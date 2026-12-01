@@ -1,0 +1,1833 @@
+<!-- Plantix - Quét Sâu Bệnh & Dinh Dưỡng -->
+<!DOCTYPE html>
+
+<html class="h-full" lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "error": "#ba1a1a", "on-error": "#ffffff", "on-secondary-fixed-variant": "#005228", "surface-container-highest": "#d0e8d6", "on-error-container": "#93000a", "outline": "#6d7b6e", "on-tertiary-fixed": "#001d32", "primary-fixed": "#77fca3", "tertiary-fixed-dim": "#96ccff", "tertiary-fixed": "#cee5ff", "inverse-surface": "#213528", "on-surface": "#0b1f14", "surface-dim": "#c8e0ce", "surface-container": "#dcf4e1", "primary-fixed-dim": "#59df89", "error-container": "#ffdad6", "on-secondary-container": "#296f42", "secondary-fixed-dim": "#8fd69f", "on-secondary": "#ffffff", "surface-container-low": "#e1fae7", "primary": "#006d38", "on-secondary-fixed": "#00210d", "surface-tint": "#006d38", "on-surface-variant": "#3d4a3f", "on-primary-fixed": "#00210d", "secondary-fixed": "#aaf3ba", "surface-variant": "#d0e8d6", "on-primary": "#ffffff", "on-background": "#0b1f14", "surface-bright": "#e9ffed", "background": "#e9ffed", "tertiary-container": "#2e99e3", "secondary": "#256b3e", "inverse-primary": "#59df89", "surface-container-high": "#d6eedc", "on-tertiary-container": "#002e4b", "surface-container-lowest": "#ffffff", "inverse-on-surface": "#dff7e4", "surface": "#e9ffed", "on-primary-fixed-variant": "#005228", "on-tertiary": "#ffffff", "primary-container": "#00a859", "on-tertiary-fixed-variant": "#004a75", "secondary-container": "#a7f0b7", "tertiary": "#00639a", "on-primary-container": "#003317", "outline-variant": "#bccabc" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin-md": "1.5rem", "margin-sm": "1rem", "space-xs": "0.25rem", "margin": "1rem", "space-xl": "1.5rem", "space-md": "0.75rem", "space-sm": "0.5rem", "space-2xl": "2rem", "gutter-lg": "1.5rem", "margin-lg": "2rem", "space-lg": "1rem", "gutter-sm": "0.75rem", "gutter": "1rem" }, "fontFamily": { "headline-lg": ["Lexend"], "display-lg-mobile": ["Lexend"], "headline-md": ["Lexend"], "body-md": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-sm": ["Lexend"], "body-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "display-lg": ["Lexend"] }, "fontSize": { "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "display-lg-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}], "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}], "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}], "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}], "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "700"}], "headline-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}], "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "500"}], "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}], "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600"}], "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}] } } } };</script></head><body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col antialiased"><header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(14,90,47,0.06)] pt-safe"><div class="h-16 px-margin-sm flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs"><button aria-label="Quay lại" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><h1 class="font-headline-sm text-headline-sm text-on-surface truncate">Quét Sâu Bệnh</h1></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col w-full bg-surface pt-16 pb-safe"><div class="flex flex-col w-full pb-20">
+<!-- Status & Quick Banner -->
+<div class="px-margin-sm pt-space-md pb-space-sm flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-container text-on-primary-container">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+</span>
+<span class="font-label-md text-label-md text-primary font-bold tracking-wide uppercase">AI Plant Doctor Chẩn đoán</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-space-sm py-1 rounded-full">Mã phân tích #PLX-8829</span>
+</div>
+<!-- 1. Diagnostic Snapshot with AI Detection Overlays -->
+<div class="px-margin-sm mb-space-md">
+<div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-inverse-surface shadow-md">
+<img alt="Ảnh lá cà chua bị đốm lá đốm vàng dưới camera phân tích AI" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDX6dbt8Bszl6AfCxwh0z9VMjJx_zwpjsgljdBe_vfHKaAhl5czQN7NlRpDLGVDlE6GetZLzXOKxYyVeV7V9DAmpP365Pe2ObPMX_xVOcCA2RIE8VJ99c3ursoK1j87davEg_amSEdGvoH-gsCmVEBK0T7W4dwLtdDKIFRbpe-huEf02PvSrPwVvpxCSUUAfR1MRZh4h5EjLYL5JPDddLUPKboHO42_k3CVY_L_lxA"/>
+<!-- AI Reticle Bounding Boxes & Badges -->
+<div class="absolute inset-0 pointer-events-none p-4 flex flex-col justify-between">
+<!-- Detection Bounding Box 1 -->
+<div class="absolute top-[28%] left-[22%] w-[42%] h-[38%] rounded-lg border-2 border-dashed border-primary-fixed animate-pulse bg-primary/10">
+<div class="absolute -top-3.5 left-2 bg-primary text-on-primary font-label-sm text-label-sm px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+<span>Bacterial Spot (98%)</span>
+</div>
+</div>
+<!-- Detection Bounding Box 2 (Secondary nutrient alert) -->
+<div class="absolute bottom-[22%] right-[16%] w-[28%] h-[26%] rounded-lg border-2 border-dashed border-tertiary-container bg-tertiary/10">
+<div class="absolute -top-3 left-1 bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm px-1.5 py-0.2 rounded-full">
+<span>EC Stress</span>
+</div>
+</div>
+<!-- Live Diagnostics Bar Overlay -->
+<div class="mt-auto flex items-center justify-between w-full bg-inverse-surface/85 backdrop-blur-md px-3 py-2 rounded-lg text-inverse-on-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-fixed text-[20px]">lens_blur</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm opacity-80">Đối tượng phát hiện</span>
+<span class="font-label-lg text-label-lg font-bold text-surface-bright">Cà chua (Solanum lycopersicum)</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 text-primary-fixed font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[16px]">sensors</span> Đã đồng bộ IoT
+          </span>
+</div>
+</div>
+</div>
+</div>
+<!-- 2. Primary Plantix Diagnosis Card -->
+<div class="px-margin-sm mb-space-md">
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md overflow-hidden relative">
+<!-- Top Colored Severity Accent -->
+<div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-secondary-container via-primary-container to-secondary"></div>
+<div class="flex items-start justify-between gap-space-sm mb-space-sm pt-1">
+<div class="flex-1">
+<div class="flex items-center gap-2 mb-1">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+              Cà chua vụ Hè Thu
+            </span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+              Tuần sinh trưởng thứ 6
+            </span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface leading-tight">
+            Bệnh Đốm Lá Do Vi Khuẩn &amp; Rối Loạn Dinh Dưỡng
+          </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic mt-0.5">
+            Bacterial Leaf Spot (Xanthomonas spp.)
+          </p>
+</div>
+</div>
+<!-- Trust Metrics & Severity Indicators -->
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs mt-space-xs border-t border-surface-container-highest/40">
+<div class="flex items-center gap-space-sm bg-surface-container-low p-2.5 rounded-lg">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Độ tin cậy AI</span>
+<span class="font-label-lg text-label-lg font-bold text-primary">98% Khớp chính xác</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-low p-2.5 rounded-lg">
+<div class="w-10 h-10 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">warning_amber</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Mức độ cảnh báo</span>
+<span class="font-label-lg text-label-lg font-bold text-secondary">Mức trung bình (Sớm)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 3. Agronomic Root Cause & AgroOT Insights -->
+<div class="px-margin-sm mb-space-md">
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">psychology_alt</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Phân Tích Nguyên Nhân Nông Học</h3>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold">AgroOT Sensor Sync</span>
+</div>
+<div class="space-y-3">
+<!-- Root cause 1 -->
+<div class="flex items-start gap-space-sm bg-surface-container-low p-space-sm rounded-lg">
+<span class="material-symbols-outlined text-tertiary text-[20px] mt-0.5">water_drop</span>
+<div class="flex-1">
+<p class="font-label-md text-label-md text-on-surface font-semibold">Độ ẩm tán lá cao liên tục &amp; EC rễ biến động</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Độ ẩm tán lá vượt 88% trong 14 giờ qua, kết hợp nồng độ dẫn điện EC vùng rễ sụt giảm tạo điều kiện khuẩn vết bệnh lan rộng.
+            </p>
+</div>
+</div>
+<!-- Root cause 2 - AgroOT Directives -->
+<div class="flex items-start gap-space-sm bg-surface-container-high p-space-sm rounded-lg">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">tune</span>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<p class="font-label-md text-label-md text-on-surface font-bold">Chỉ Dẫn Thông Số AgroOT Đề Xuất</p>
+<span class="px-2 py-0.5 bg-primary text-on-primary rounded text-[11px] font-bold">Khuyến cáo tức thời</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Điều chỉnh pH dung dịch tưới lên <strong class="text-on-surface">6.10</strong> và giữ mức <strong class="text-on-surface">EC 1.20 mS/cm</strong> để củng cố vách tế bào lá, ức chế vi khuẩn xâm nhập tầng biểu bì.
+            </p>
+<!-- Sensor comparison stats -->
+<div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-outline-variant/30">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Mục tiêu pH:</span>
+<span class="font-bold text-primary">5.80 → 6.10</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Mục tiêu EC:</span>
+<span class="font-bold text-primary">0.95 → 1.20 mS/cm</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 4. Plantix Treatment Protocol with Interactive Tabs -->
+<div class="px-margin-sm mb-space-md">
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md">
+<div class="flex items-center justify-between mb-space-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Phác Đồ Điều Trị Chuẩn Plantix</h3>
+<span class="material-symbols-outlined text-secondary text-[22px]">medical_services</span>
+</div>
+<!-- Protocol Tabs -->
+<div class="flex p-1 bg-surface-container-high rounded-full mb-space-md" role="tablist">
+<button aria-selected="true" class="flex-1 py-2 px-3 rounded-full text-center font-label-md text-label-md transition-all font-bold bg-primary text-on-primary shadow-sm" id="tab-bio" onclick="switchTreatmentTab('bio')" role="tab">
+          🌱 Sinh học (Khuyên dùng)
+        </button>
+<button aria-selected="false" class="flex-1 py-2 px-3 rounded-full text-center font-label-md text-label-md transition-all font-semibold text-on-surface-variant hover:text-on-surface" id="tab-chem" onclick="switchTreatmentTab('chem')" role="tab">
+          🧪 Hóa học
+        </button>
+</div>
+<!-- Biological Content -->
+<div class="space-y-space-sm block" id="bio-content">
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-primary-container/20 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">spa</span>
+</div>
+<div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface">Phun Chế Phẩm Sinh Học Phức Hợp</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Phun Nano Bạc 50ppm hoặc nấm đối kháng <em>Trichoderma viride</em> vào lúc sáng sớm (6-8h) khi khí khổng mở đều.
+            </p>
+</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-primary-container/20 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">content_cut</span>
+</div>
+<div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface">Tỉa Vết Bệnh &amp; Thông Tán</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Cắt bỏ các lá chân có đốm nâu lan trên 30%, tiêu hủy ngoài luống canh tác và khử trùng kéo tỉa bằng cồn 70 độ.
+            </p>
+</div>
+</div>
+<div class="p-space-sm rounded-lg bg-secondary-container/40 flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">water_ph</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<h4 class="font-label-lg text-label-lg font-bold text-on-secondary-container">Kích Hoạt Tưới Bể Trộn 100</h4>
+<span class="font-label-sm text-label-sm font-bold text-secondary underline cursor-pointer" onclick="triggerAgroTank()">Kích hoạt ngay</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Châm vi phân trung vi lượng (Canxi, Bo) để thúc đẩy tạo màng bảo vệ, chuyển tưới nhỏ giọt sang chu kỳ ngắt quãng.
+            </p>
+</div>
+</div>
+</div>
+<!-- Chemical Content (Hidden by default) -->
+<div class="space-y-space-sm hidden" id="chem-content">
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">science</span>
+</div>
+<div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface">Gốc Đồng Hoạt Tính (Copper Hydroxide)</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Áp dụng nồng độ 1.5 - 2g/lít nước khi bệnh xuất hiện diện rộng trên 40% luống. Cách ly tối thiểu 7 ngày trước thu hoạch.
+            </p>
+</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">biotech</span>
+</div>
+<div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface">Kháng Sinh Kasugamycin</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Tác động nội hấp mạnh mẽ, ngăn ngừa bào tử nấm khuẩn lây nhiễm chéo theo giọt nước đọng trên tán lá.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 5. Plantix Bottom Action Buttons -->
+<div class="px-margin-sm space-y-3 mb-6">
+<button class="w-full h-12 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-xl flex items-center justify-center gap-2 shadow-md hover:bg-primary transition-all active:scale-[0.98]" id="btn-save-crop" onclick="saveToMyCrops()">
+<span class="material-symbols-outlined text-[20px]">bookmark_add</span>
+<span>Lưu vào Cây Trồng của Tôi</span>
+</button>
+<button class="w-full h-12 bg-surface-container-lowest text-primary font-label-lg text-label-lg rounded-xl flex items-center justify-center gap-2 shadow-sm hover:bg-surface-container-low transition-all active:scale-[0.98] outline outline-1 outline-primary" onclick="openCommunityExpertModal()">
+<span class="material-symbols-outlined text-[20px]">forum</span>
+<span>Hỏi Chuyên Gia Nông Học trên Cộng Đồng</span>
+</button>
+</div>
+<!-- Floating Feedback Toast Notification (Hidden) -->
+<div class="fixed bottom-6 left-4 right-4 bg-inverse-surface text-inverse-on-surface py-3 px-4 rounded-xl shadow-xl flex items-center justify-between opacity-0 pointer-events-none transition-all duration-300 z-50" id="agro-toast">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-fixed" id="toast-icon">check_circle</span>
+<span class="font-body-md text-body-md" id="toast-message">Đã lưu thành công vào sổ theo dõi cây trồng!</span>
+</div>
+<button class="text-inverse-on-surface/80 hover:text-inverse-on-surface" onclick="hideToast()">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<script>
+  function switchTreatmentTab(tab) {
+    const bioTab = document.getElementById('tab-bio');
+    const chemTab = document.getElementById('tab-chem');
+    const bioContent = document.getElementById('bio-content');
+    const chemContent = document.getElementById('chem-content');
+
+    if (tab === 'bio') {
+      bioTab.className = "flex-1 py-2 px-3 rounded-full text-center font-label-md text-label-md transition-all font-bold bg-primary text-on-primary shadow-sm";
+      bioTab.setAttribute('aria-selected', 'true');
+      chemTab.className = "flex-1 py-2 px-3 rounded-full text-center font-label-md text-label-md transition-all font-semibold text-on-surface-variant hover:text-on-surface";
+      chemTab.setAttribute('aria-selected', 'false');
+      
+      bioContent.classList.remove('hidden');
+      bioContent.classList.add('block');
+      chemContent.classList.remove('block');
+      chemContent.classList.add('hidden');
+    } else {
+      chemTab.className = "flex-1 py-2 px-3 rounded-full text-center font-label-md text-label-md transition-all font-bold bg-secondary text-on-secondary shadow-sm";
+      chemTab.setAttribute('aria-selected', 'true');
+      bioTab.className = "flex-1 py-2 px-3 rounded-full text-center font-label-md text-label-md transition-all font-semibold text-on-surface-variant hover:text-on-surface";
+      bioTab.setAttribute('aria-selected', 'false');
+      
+      chemContent.classList.remove('hidden');
+      chemContent.classList.add('block');
+      bioContent.classList.remove('block');
+      bioContent.classList.add('hidden');
+    }
+  }
+
+  function showToast(message, icon = 'check_circle') {
+    const toast = document.getElementById('agro-toast');
+    const msgEl = document.getElementById('toast-message');
+    const iconEl = document.getElementById('toast-icon');
+    
+    msgEl.innerText = message;
+    iconEl.innerText = icon;
+    toast.classList.remove('opacity-0', 'pointer-events-none');
+    toast.classList.add('opacity-100');
+
+    setTimeout(() => {
+      hideToast();
+    }, 3800);
+  }
+
+  function hideToast() {
+    const toast = document.getElementById('agro-toast');
+    toast.classList.remove('opacity-100');
+    toast.classList.add('opacity-0', 'pointer-events-none');
+  }
+
+  function saveToMyCrops() {
+    const btn = document.getElementById('btn-save-crop');
+    btn.innerHTML = `<span class="material-symbols-outlined text-[20px] animate-spin">progress_activity</span><span>Đang đồng bộ sổ tay...</span>`;
+    
+    setTimeout(() => {
+      btn.innerHTML = `<span class="material-symbols-outlined text-[20px]">bookmark_added</span><span>Đã lưu vào Vườn Cà Chua #2</span>`;
+      btn.classList.remove('bg-primary-container');
+      btn.classList.add('bg-primary');
+      showToast('Đã lưu kết quả & phác đồ vào Vườn Cà Chua #2!');
+    }, 700);
+  }
+
+  function triggerAgroTank() {
+    showToast('Đang gửi lệnh bơm vi phân (Bể 100) đến bộ điều khiển tưới...', 'sensors');
+  }
+
+  function openCommunityExpertModal() {
+    showToast('Đang chuyển phiên tư vấn ảnh sang Diễn đàn Chuyên gia Nông học Plantix...', 'forum');
+  }
+</script></main></body></html>
+
+<!-- Plantix - Bác Sĩ Cây Trồng & Chẩn Đoán -->
+<!DOCTYPE html>
+
+<html class="h-full" lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "error": "#ba1a1a", "on-error": "#ffffff", "on-secondary-fixed-variant": "#005228", "surface-container-highest": "#d0e8d6", "on-error-container": "#93000a", "outline": "#6d7b6e", "on-tertiary-fixed": "#001d32", "primary-fixed": "#77fca3", "tertiary-fixed-dim": "#96ccff", "tertiary-fixed": "#cee5ff", "inverse-surface": "#213528", "on-surface": "#0b1f14", "surface-dim": "#c8e0ce", "surface-container": "#dcf4e1", "primary-fixed-dim": "#59df89", "error-container": "#ffdad6", "on-secondary-container": "#296f42", "secondary-fixed-dim": "#8fd69f", "on-secondary": "#ffffff", "surface-container-low": "#e1fae7", "primary": "#006d38", "on-secondary-fixed": "#00210d", "surface-tint": "#006d38", "on-surface-variant": "#3d4a3f", "on-primary-fixed": "#00210d", "secondary-fixed": "#aaf3ba", "surface-variant": "#d0e8d6", "on-primary": "#ffffff", "on-background": "#0b1f14", "surface-bright": "#e9ffed", "background": "#e9ffed", "tertiary-container": "#2e99e3", "secondary": "#256b3e", "inverse-primary": "#59df89", "surface-container-high": "#d6eedc", "on-tertiary-container": "#002e4b", "surface-container-lowest": "#ffffff", "inverse-on-surface": "#dff7e4", "surface": "#e9ffed", "on-primary-fixed-variant": "#005228", "on-tertiary": "#ffffff", "primary-container": "#00a859", "on-tertiary-fixed-variant": "#004a75", "secondary-container": "#a7f0b7", "tertiary": "#00639a", "on-primary-container": "#003317", "outline-variant": "#bccabc" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin-md": "1.5rem", "margin-sm": "1rem", "space-xs": "0.25rem", "margin": "1rem", "space-xl": "1.5rem", "space-md": "0.75rem", "space-sm": "0.5rem", "space-2xl": "2rem", "gutter-lg": "1.5rem", "margin-lg": "2rem", "space-lg": "1rem", "gutter-sm": "0.75rem", "gutter": "1rem" }, "fontFamily": { "headline-lg": ["Lexend"], "display-lg-mobile": ["Lexend"], "headline-md": ["Lexend"], "body-md": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-sm": ["Lexend"], "body-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "display-lg": ["Lexend"] }, "fontSize": { "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "display-lg-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}], "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}], "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}], "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}], "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "700"}], "headline-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}], "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "500"}], "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}], "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600"}], "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}] } } } };</script></head><body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col antialiased"><header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(14,90,47,0.06)] pt-safe"><div class="h-16 px-margin-sm flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0"><div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary shrink-0 shadow-[0_4px_10px_-2px_rgba(14,90,47,0.2)]"><span class="material-symbols-outlined text-[24px]">eco</span></div><div class="flex flex-col min-w-0"><div class="flex items-center gap-space-xs"><h1 class="font-headline-sm text-headline-sm text-on-surface truncate">Plantix - Bác sĩ Cây trồng</h1></div><div class="flex items-center gap-1.5 text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-primary-container shrink-0"></span><span class="font-label-sm text-label-sm truncate">Trang Trại Xanh • N=2 Luống</span></div></div></div><div class="flex items-center gap-space-xs shrink-0"><div class="flex items-center justify-center w-8 h-8 rounded-full bg-surface-container-high text-primary hover:bg-surface-container-highest transition-colors" title="Đồng bộ đám mây"><span class="material-symbols-outlined text-[18px]">cloud_done</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col w-full bg-surface pt-16 pb-28"><div class="flex flex-col w-full pb-8">
+<!-- Weather & Field Condition Header -->
+<div class="px-margin-sm pt-space-md pb-space-sm">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_2px_8px_-2px_rgba(14,90,47,0.08)] flex items-center justify-between">
+<div class="flex items-center gap-space-md">
+<div class="w-11 h-11 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container shadow-inner">
+<span class="material-symbols-outlined text-[26px]">wb_sunny</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">28°C</span>
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Nắng dịu • Trang trại Nam</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px] text-primary">shield</span>
+<span>Độ ẩm 75% • <strong class="text-primary font-medium">Rủi ro nấm lá thấp</strong></span>
+</p>
+</div>
+</div>
+<div class="bg-surface-container-high px-space-sm py-1 rounded-full flex items-center gap-1 text-primary">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+<span class="font-label-sm text-label-sm font-semibold">Tốt để tưới</span>
+</div>
+</div>
+</div>
+<!-- Hero Feature: Plantix AI Diagnostic Banner -->
+<div class="px-margin-sm py-space-xs">
+<div class="bg-gradient-to-br from-primary to-secondary rounded-2xl p-space-lg text-on-primary shadow-[0_12px_24px_-6px_rgba(0,109,56,0.3)] relative overflow-hidden">
+<!-- Glow ambient overlay -->
+<div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-primary-container/20 blur-2xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col gap-space-md">
+<div class="flex items-start justify-between">
+<div class="max-w-[70%]">
+<span class="inline-flex items-center gap-1 bg-surface-container-lowest/20 backdrop-blur-md px-2.5 py-0.5 rounded-full font-label-sm text-label-sm text-on-primary font-semibold mb-2">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span> Chẩn Đoán AI Tức Thì
+            </span>
+<h2 class="font-headline-md text-headline-md text-on-primary font-bold leading-tight">
+              Bắt bệnh cây qua 1 lần chạm ảnh
+            </h2>
+<p class="font-body-sm text-body-sm text-on-primary/90 mt-1">
+              Phát hiện nấm lá, đốm vi khuẩn &amp; sai lệch dinh dưỡng rễ trong 3 giây.
+            </p>
+</div>
+<div class="w-16 h-16 rounded-xl overflow-hidden shadow-md shrink-0 bg-surface-container-high/40">
+<img alt="Trang trại công nghệ cao" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBEGhvZBD4ZRwCjh3BJKxtBo_1ZjSlmUt54cyJqr-_5pujk1F-ohGnV4PaoVd13qtUSzi4h1egBwu-WpkADlZUeHtwE4cdiV5fjz24RXFmm-FvAyn2W83-McXaL6MtnWA1WZy79QvD5QyFYDr2jenYUOvQiJZ6vvU16b_uvOzW_h1h4Vrj4FyLHjiUdhEeaosXWJ5faUivSox8ZuSMaMHy20-d3IvgS8XCz0uJM61E"/>
+</div>
+</div>
+<div class="flex items-center gap-space-sm pt-1">
+<button class="flex-1 bg-primary-container hover:bg-primary active:scale-95 transition-all text-on-primary font-label-lg text-label-lg py-3 px-space-md rounded-xl flex items-center justify-center gap-2 shadow-[0_6px_16px_rgba(0,168,89,0.35)]" type="button">
+<span class="material-symbols-outlined text-[20px]">photo_camera</span>
+<span>Chụp ảnh bệnh cây ngay</span>
+</button>
+<button aria-label="Tải ảnh từ thư viện" class="w-12 h-12 bg-surface-container-lowest/20 backdrop-blur-md hover:bg-surface-container-lowest/30 active:scale-95 rounded-xl flex items-center justify-center text-on-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">add_photo_alternate</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Crop Health & Root Status Section -->
+<div class="px-margin-sm pt-space-lg">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[20px]">psychiatry</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Tình Trạng Luống Cây Trồng</h3>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold">2 Luống Hoạt Động</span>
+</div>
+<!-- Bed Cards Container -->
+<div class="flex flex-col gap-space-sm">
+<!-- Bed 1: Xà Lách -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_2px_8px_-2px_rgba(14,90,47,0.06)] relative overflow-hidden">
+<div class="absolute top-0 left-0 right-0 h-1 bg-primary-container"></div>
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-surface-container-low flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">grass</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h4 class="font-label-lg text-label-lg text-on-surface font-bold">Luống 1: Xà Lách Thủy Canh</h4>
+<span class="bg-surface-container-highest text-on-secondary-fixed-variant px-2 py-0.5 rounded-full font-label-sm text-[10px] font-bold">
+                  Bảo vệ rễ 100%
+                </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                Cây sinh trưởng đồng đều • Lá căng mướt, rễ trắng khỏe
+              </p>
+</div>
+</div>
+<span class="flex items-center gap-1 text-primary bg-surface-container-low px-2 py-1 rounded-lg shrink-0">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span class="font-label-sm text-label-sm font-semibold">An Toàn</span>
+</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm mt-space-md pt-space-sm bg-surface-container-low/60 p-space-sm rounded-lg">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Chỉ số pH Dưỡng Chất</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-headline-sm text-headline-sm text-primary font-bold">6.10</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">/ Chuẩn 6.0-6.5</span>
+</div>
+<span class="font-body-sm text-[11px] text-primary flex items-center gap-0.5 mt-0.5">
+<span class="material-symbols-outlined text-[12px]">check_circle</span> Rễ hấp thu tối đa
+            </span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Độ Dẫn Điện (EC)</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-headline-sm text-headline-sm text-primary font-bold">1.20</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">mS/cm</span>
+</div>
+<span class="font-body-sm text-[11px] text-primary flex items-center gap-0.5 mt-0.5">
+<span class="material-symbols-outlined text-[12px]">check_circle</span> Đã khử nguy cơ cháy rễ
+            </span>
+</div>
+</div>
+</div>
+<!-- Bed 2: Cải Ngọt -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_2px_8px_-2px_rgba(14,90,47,0.06)] relative overflow-hidden">
+<div class="absolute top-0 left-0 right-0 h-1 bg-tertiary-container"></div>
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-surface-container-low flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[24px]">potted_plant</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h4 class="font-label-lg text-label-lg text-on-surface font-bold">Luống 2: Cải Ngọt Cực Sớm</h4>
+<span class="bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-full font-label-sm text-[10px] font-bold">
+                  Sinh trưởng mạnh
+                </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                Đang vào pha tích lũy sinh khối • Tán lá dầy
+              </p>
+</div>
+</div>
+<span class="flex items-center gap-1 text-tertiary bg-surface-container-highest/60 px-2 py-1 rounded-lg shrink-0">
+<span class="material-symbols-outlined text-[16px]">info</span>
+<span class="font-label-sm text-label-sm font-semibold">Theo dõi</span>
+</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm mt-space-md pt-space-sm bg-surface-container-low/60 p-space-sm rounded-lg">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Chỉ số pH Dưỡng Chất</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">6.35</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Ổn định</span>
+</div>
+<span class="font-body-sm text-[11px] text-on-surface-variant flex items-center gap-0.5 mt-0.5">
+<span class="material-symbols-outlined text-[12px] text-primary">done</span> Mức tối ưu
+            </span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Độ Dẫn Điện (EC)</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-headline-sm text-headline-sm text-tertiary font-bold">1.80</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">mS/cm</span>
+</div>
+<span class="font-body-sm text-[11px] text-tertiary font-medium flex items-center gap-0.5 mt-0.5">
+<span class="material-symbols-outlined text-[12px]">water_drop</span> Cần lưu ý tưới bù
+            </span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- AgroOT Algorithm & Early Warning Alert -->
+<div class="px-margin-sm pt-space-lg">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_2px_8px_-2px_rgba(14,90,47,0.06)]">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">smart_toy</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<h4 class="font-label-lg text-label-lg text-on-surface font-bold">Điều Phối Dinh Dưỡng AgroOT</h4>
+<span class="font-label-sm text-label-sm text-primary font-semibold flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span> Tự Động Khắc Phục
+            </span>
+</div>
+<div class="mt-2 p- space-sm bg-surface-container-low rounded-lg p-2.5">
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">task_alt</span>
+<p class="font-body-sm text-body-sm text-on-surface leading-snug">
+                Phát hiện nguy cơ <strong class="text-error font-semibold">sốc mặn rễ</strong> nếu dùng công thức trung bình cũ (1.50 mS/cm).
+              </p>
+</div>
+<div class="mt-2 pt-2 border-t border-outline-variant/40 flex items-center gap-1.5 text-on-surface-variant font-body-sm text-[12px]">
+<span class="material-symbols-outlined text-[16px] text-primary">tune</span>
+<span>Đã tự động điều chỉnh về <strong>1.20 mS/cm</strong>, bảo vệ hoàn toàn ngọn lá non khỏi cháy viền.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Plantix Quick Symptom Directory -->
+<div class="px-margin-sm pt-space-lg">
+<div class="flex items-center justify-between mb-space-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Tra Cứu Bệnh Thường Gặp</h3>
+<a class="font-label-sm text-label-sm text-primary font-bold flex items-center gap-0.5" href="#">
+        Xem thư viện <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</a>
+</div>
+<div class="grid grid-cols-4 gap-space-sm">
+<!-- Item 1 -->
+<button class="flex flex-col items-center gap-1.5 bg-surface-container-lowest rounded-xl p-space-sm shadow-[0_2px_6px_rgba(14,90,47,0.04)] active:scale-95 transition-all text-center" type="button">
+<div class="w-12 h-12 rounded-full bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">filter_vintage</span>
+</div>
+<span class="font-label-sm text-[11px] text-on-surface font-medium leading-tight">Bệnh Nấm Lá</span>
+</button>
+<!-- Item 2 -->
+<button class="flex flex-col items-center gap-1.5 bg-surface-container-lowest rounded-xl p-space-sm shadow-[0_2px_6px_rgba(14,90,47,0.04)] active:scale-95 transition-all text-center" type="button">
+<div class="w-12 h-12 rounded-full bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">pest_control</span>
+</div>
+<span class="font-label-sm text-[11px] text-on-surface font-medium leading-tight">Sâu Đục Thân</span>
+</button>
+<!-- Item 3 -->
+<button class="flex flex-col items-center gap-1.5 bg-surface-container-lowest rounded-xl p-space-sm shadow-[0_2px_6px_rgba(14,90,47,0.04)] active:scale-95 transition-all text-center" type="button">
+<div class="w-12 h-12 rounded-full bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">science</span>
+</div>
+<span class="font-label-sm text-[11px] text-on-surface font-medium leading-tight">Thiếu Đạm/K</span>
+</button>
+<!-- Item 4 -->
+<button class="flex flex-col items-center gap-1.5 bg-surface-container-lowest rounded-xl p-space-sm shadow-[0_2px_6px_rgba(14,90,47,0.04)] active:scale-95 transition-all text-center" type="button">
+<div class="w-12 h-12 rounded-full bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">speed</span>
+</div>
+<span class="font-label-sm text-[11px] text-on-surface font-medium leading-tight">Sốc pH / EC</span>
+</button>
+</div>
+</div>
+<!-- Farmer Savings Summary Card -->
+<div class="px-margin-sm pt-space-lg">
+<div class="bg-gradient-to-r from-surface-container-low via-surface-container to-surface-container-high rounded-xl p-space-md shadow-[0_2px_8px_-2px_rgba(14,90,47,0.08)]">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">savings</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Hiệu Quả Tiết Kiệm Tuần Này</span>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container-lowest px-2 py-0.5 rounded-full text-primary font-bold shadow-xs">Báo Cáo Tự Động</span>
+</div>
+<div class="grid grid-cols-3 gap-2 pt-1 text-center">
+<div class="bg-surface-container-lowest/80 backdrop-blur-sm rounded-lg p-2.5 flex flex-col justify-center">
+<span class="font-headline-sm text-headline-sm text-primary font-bold">-75%</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant font-medium mt-0.5">Nước xả rửa</span>
+</div>
+<div class="bg-surface-container-lowest/80 backdrop-blur-sm rounded-lg p-2.5 flex flex-col justify-center">
+<span class="font-headline-sm text-headline-sm text-primary font-bold">490mL</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant font-medium mt-0.5">Phân A+B giảm</span>
+</div>
+<div class="bg-surface-container-lowest/80 backdrop-blur-sm rounded-lg p-2.5 flex flex-col justify-center">
+<span class="font-headline-sm text-headline-sm text-primary font-bold">18.5kWh</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant font-medium mt-0.5">Điện bơm luân chuyển</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Community Support & Field Agronomist Connect -->
+<div class="px-margin-sm pt-space-lg">
+<div class="bg-surface-container-lowest rounded-xl p-space-md flex items-center justify-between shadow-[0_2px_8px_-2px_rgba(14,90,47,0.06)]">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined text-[20px]">support_agent</span>
+</div>
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface font-bold">Hỏi Kỹ Sư Cây Trồng Plantix</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Phản hồi giải pháp tưới &amp; thuốc trong 15 phút</p>
+</div>
+</div>
+<button aria-label="Nhắn tin với kỹ sư" class="bg-surface-container-high hover:bg-surface-container-highest active:scale-95 text-primary p-2.5 rounded-xl transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">chat</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  // Simple interactive feedback for diagnostic button
+  document.addEventListener('DOMContentLoaded', () => {
+    const photoBtn = document.querySelector('button[aria-label="Tải ảnh từ thư viện"]');
+    if (photoBtn) {
+      photoBtn.addEventListener('click', () => {
+        // Trigger subtle haptic-like effect or alert
+        console.log('Open photo gallery for Plantix AI diagnosis');
+      });
+    }
+  });
+</script></main><div class="fixed bottom-0 inset-x-0 z-50 pointer-events-none pb-safe"><div class="relative flex justify-center w-full px-margin-sm"><a aria-label="Quét sâu bệnh và dinh dưỡng" class="pointer-events-auto absolute -top-8 w-16 h-16 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-[0_10px_25px_-3px_rgba(0,168,89,0.38),0_4px_10px_-2px_rgba(14,90,47,0.2)] active:scale-95 transition-all hover:bg-primary z-50" data-path="quet-sau-benh" href="#"><span class="material-symbols-outlined text-[32px]">photo_camera</span></a></div><nav class="pointer-events-auto bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_-4px_16px_rgba(14,90,47,0.06)]" data-active-classes="text-primary font-bold"><div class="grid grid-cols-5 items-center h-16 max-w-lg mx-auto px-space-xs"><a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant transition-colors min-h-[44px]" data-path="chan-doan" href="#"><span class="material-symbols-outlined text-[22px]">medical_services</span><span class="font-label-sm text-label-sm truncate">Chẩn Đoán</span></a><a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant transition-colors min-h-[44px]" data-path="cay-trong-cua-toi" href="#"><span class="material-symbols-outlined text-[22px]">potted_plant</span><span class="font-label-sm text-label-sm truncate">Cây Trồng</span></a><div class="flex flex-col items-center justify-end pb-1 min-h-[44px]"><span class="font-label-sm text-[10px] text-on-surface-variant font-semibold tracking-wide uppercase">Chụp Ảnh</span></div><a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant transition-colors min-h-[44px]" data-path="cong-dong" href="#"><span class="material-symbols-outlined text-[22px]">forum</span><span class="font-label-sm text-label-sm truncate">Cộng Đồng</span></a><a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant transition-colors min-h-[44px]" data-path="thuy-luc-iot" href="#"><span class="material-symbols-outlined text-[22px]">water_drop</span><span class="font-label-sm text-label-sm truncate">Thủy Lực</span></a></div></nav></div></body></html>
+
+<!-- Plantix - Hướng Dẫn Chăm Sóc & Sâu Bệnh Từng Tuần -->
+<!DOCTYPE html>
+
+<html class="h-full" lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "error": "#ba1a1a", "on-error": "#ffffff", "on-secondary-fixed-variant": "#005228", "surface-container-highest": "#d0e8d6", "on-error-container": "#93000a", "outline": "#6d7b6e", "on-tertiary-fixed": "#001d32", "primary-fixed": "#77fca3", "tertiary-fixed-dim": "#96ccff", "tertiary-fixed": "#cee5ff", "inverse-surface": "#213528", "on-surface": "#0b1f14", "surface-dim": "#c8e0ce", "surface-container": "#dcf4e1", "primary-fixed-dim": "#59df89", "error-container": "#ffdad6", "on-secondary-container": "#296f42", "secondary-fixed-dim": "#8fd69f", "on-secondary": "#ffffff", "surface-container-low": "#e1fae7", "primary": "#006d38", "on-secondary-fixed": "#00210d", "surface-tint": "#006d38", "on-surface-variant": "#3d4a3f", "on-primary-fixed": "#00210d", "secondary-fixed": "#aaf3ba", "surface-variant": "#d0e8d6", "on-primary": "#ffffff", "on-background": "#0b1f14", "surface-bright": "#e9ffed", "background": "#e9ffed", "tertiary-container": "#2e99e3", "secondary": "#256b3e", "inverse-primary": "#59df89", "surface-container-high": "#d6eedc", "on-tertiary-container": "#002e4b", "surface-container-lowest": "#ffffff", "inverse-on-surface": "#dff7e4", "surface": "#e9ffed", "on-primary-fixed-variant": "#005228", "on-tertiary": "#ffffff", "primary-container": "#00a859", "on-tertiary-fixed-variant": "#004a75", "secondary-container": "#a7f0b7", "tertiary": "#00639a", "on-primary-container": "#003317", "outline-variant": "#bccabc" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin-md": "1.5rem", "margin-sm": "1rem", "space-xs": "0.25rem", "margin": "1rem", "space-xl": "1.5rem", "space-md": "0.75rem", "space-sm": "0.5rem", "space-2xl": "2rem", "gutter-lg": "1.5rem", "margin-lg": "2rem", "space-lg": "1rem", "gutter-sm": "0.75rem", "gutter": "1rem" }, "fontFamily": { "headline-lg": ["Lexend"], "display-lg-mobile": ["Lexend"], "headline-md": ["Lexend"], "body-md": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-sm": ["Lexend"], "body-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "display-lg": ["Lexend"] }, "fontSize": { "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "display-lg-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}], "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}], "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}], "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}], "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "700"}], "headline-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}], "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "500"}], "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}], "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600"}], "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}] } } } };</script></head><body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col antialiased"><header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(14,90,47,0.06)] pt-safe"><div class="h-16 px-margin-sm flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs"><button aria-label="Quay lại" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><h1 class="font-headline-sm text-headline-sm text-on-surface truncate">Chụp Ảnh</h1></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">eco</span></div></div></div></header><main class="flex-1 flex flex-col w-full bg-surface pt-16 pb-safe"><div class="flex flex-col w-full pb-16">
+<!-- Crop Identity & Overview Banner -->
+<section class="px-margin-sm pt-space-md">
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col gap-space-md">
+<div class="flex gap-space-md items-center">
+<div class="relative w-20 h-20 rounded-xl overflow-hidden shadow-sm shrink-0">
+<img class="w-full h-full object-cover" data-alt="Close up of vibrant healthy cherry tomatoes ripening on vine in bright natural morning sunlight, rich red and green colors, outdoor vegetable garden photography, crisp farm aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOYbIh_tZb2cRp5rw9LU-eFnID-tD5YZAmWV0gZvMraeETwNOM9_feVbJIls4aZiGNv8PRYbbUMTBCddMJXIXCultqAh0E0SBr3SHLuTDUuHhIMgm3qsoC6FaWmBy6tg8onV7-jvSJYtdqVevaf3gZmDPMXOr4URD52T0mFyIlLa9My9I58XPTxlpo2seQZDzWD-aNnaVIIyWevRrpXI7xNF87ltnIilAOkeQkc8U"/>
+<span class="absolute bottom-1 right-1 bg-primary text-on-primary text-[10px] font-label-sm px-1.5 py-0.5 rounded-full shadow-sm">
+            F1 Hữu cơ
+          </span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-space-xs mb-0.5">
+<span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-md text-label-md text-primary uppercase tracking-wider">Cẩm nang chuẩn nông hộ</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface truncate">Cà Chua Bi Hữu Cơ</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Solanum lycopersicum var. cerasiforme</p>
+</div>
+</div>
+<!-- Quick Metrics Chips -->
+<div class="grid grid-cols-3 gap-space-xs pt-space-xs">
+<div class="bg-surface-container-low rounded-lg p-space-xs text-center flex flex-col items-center">
+<span class="material-symbols-outlined text-primary text-[20px]">calendar_today</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Chu kỳ</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">12 tuần</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-space-xs text-center flex flex-col items-center">
+<span class="material-symbols-outlined text-secondary text-[20px]">psychology</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Độ khó</span>
+<span class="font-label-md text-label-md text-secondary font-semibold">Trung bình</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-space-xs text-center flex flex-col items-center">
+<span class="material-symbols-outlined text-tertiary text-[20px]">wb_sunny</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Ánh nắng</span>
+<span class="font-label-md text-label-md text-tertiary font-semibold">6-8h/ngày</span>
+</div>
+</div>
+<!-- 4 Lifecycle Stages Progress Bar -->
+<div class="bg-surface-container rounded-lg p-space-sm flex flex-col gap-space-xs">
+<div class="flex items-center justify-between text-on-surface">
+<span class="font-label-md text-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-primary text-[16px]">pace</span>
+            Lộ trình sinh trưởng (4 Giai đoạn)
+          </span>
+<span class="font-label-sm text-label-sm font-bold text-primary">Đang ở Tuần 4</span>
+</div>
+<!-- Segmented Phase Indicators -->
+<div class="grid grid-cols-4 gap-1.5 pt-1">
+<div class="flex flex-col gap-1">
+<div class="h-2 rounded-full bg-primary"></div>
+<span class="font-label-sm text-[10px] text-on-surface-variant truncate">T1-3: Cây con</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="h-2 rounded-full bg-primary-container relative">
+<span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-on-primary rounded-full shadow-sm animate-pulse"></span>
+</div>
+<span class="font-label-sm text-[10px] text-primary font-bold truncate">T4-6: Thân lá</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="h-2 rounded-full bg-surface-variant"></div>
+<span class="font-label-sm text-[10px] text-on-surface-variant truncate">T7-9: Ra hoa</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="h-2 rounded-full bg-surface-variant"></div>
+<span class="font-label-sm text-[10px] text-on-surface-variant truncate">T10-12: Trái chín</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Segmented Control Tabs -->
+<section class="px-margin-sm pt-space-md sticky top-16 z-20 bg-surface/95 backdrop-blur-md pb-space-xs">
+<div class="bg-surface-container p-1 rounded-xl flex items-center gap-1 shadow-sm">
+<button class="tab-button flex-1 py-2 px-1 rounded-lg font-label-md text-label-md text-center flex items-center justify-center gap-1 transition-all bg-surface-container-lowest text-primary shadow-sm font-bold" id="tab-btn-weekly" onclick="switchTab('weekly')">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+<span>Theo Tuần</span>
+</button>
+<button class="tab-button flex-1 py-2 px-1 rounded-lg font-label-md text-label-md text-center flex items-center justify-center gap-1 transition-all text-on-surface-variant hover:text-on-surface" id="tab-btn-fertilizer" onclick="switchTab('fertilizer')">
+<span class="material-symbols-outlined text-[18px]">science</span>
+<span>Bón Phân</span>
+</button>
+<button class="tab-button flex-1 py-2 px-1 rounded-lg font-label-md text-label-md text-center flex items-center justify-center gap-1 transition-all text-on-surface-variant hover:text-on-surface" id="tab-btn-pests" onclick="switchTab('pests')">
+<span class="material-symbols-outlined text-[18px]">pest_control</span>
+<span>Sâu Bệnh</span>
+</button>
+</div>
+</section>
+<!-- TAB CONTENT 1: WEEKLY PROTOCOL -->
+<div class="tab-pane flex flex-col gap-space-md px-margin-sm pt-space-xs" id="tab-content-weekly">
+<!-- Horizontal Week Selector Scroller -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Chọn tuần canh tác:</span>
+<span class="font-label-sm text-label-sm text-primary flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[16px]">touch_app</span> Trượt để xem tiếp
+        </span>
+</div>
+<div class="flex gap-space-xs overflow-x-auto pb-1 pt-0.5 no-scrollbar">
+<button class="week-pill shrink-0 px-3.5 py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant flex flex-col items-center min-w-[58px]" id="week-pill-1" onclick="selectWeek(1)">
+<span class="text-[10px] text-outline">Gieo</span>
+<span class="font-bold">T.01</span>
+</button>
+<button class="week-pill shrink-0 px-3.5 py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant flex flex-col items-center min-w-[58px]" id="week-pill-2" onclick="selectWeek(2)">
+<span class="text-[10px] text-outline">Nảy mầm</span>
+<span class="font-bold">T.02</span>
+</button>
+<button class="week-pill shrink-0 px-3.5 py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant flex flex-col items-center min-w-[58px]" id="week-pill-3" onclick="selectWeek(3)">
+<span class="text-[10px] text-outline">Sang chậu</span>
+<span class="font-bold">T.03</span>
+</button>
+<button class="week-pill shrink-0 px-3.5 py-2 rounded-xl font-label-md text-label-md bg-primary text-on-primary shadow-md flex flex-col items-center min-w-[58px]" id="week-pill-4" onclick="selectWeek(4)">
+<span class="text-[10px] opacity-90">Hiện tại</span>
+<span class="font-bold">T.04</span>
+</button>
+<button class="week-pill shrink-0 px-3.5 py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant flex flex-col items-center min-w-[58px]" id="week-pill-5" onclick="selectWeek(5)">
+<span class="text-[10px] text-outline">Lên giàn</span>
+<span class="font-bold">T.05</span>
+</button>
+<button class="week-pill shrink-0 px-3.5 py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant flex flex-col items-center min-w-[58px]" id="week-pill-6" onclick="selectWeek(6)">
+<span class="text-[10px] text-outline">Phát đọt</span>
+<span class="font-bold">T.06</span>
+</button>
+<button class="week-pill shrink-0 px-3.5 py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant flex flex-col items-center min-w-[58px]" id="week-pill-7" onclick="selectWeek(7)">
+<span class="text-[10px] text-outline">Nụ hoa</span>
+<span class="font-bold">T.07</span>
+</button>
+<button class="week-pill shrink-0 px-3.5 py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant flex flex-col items-center min-w-[58px]" id="week-pill-8" onclick="selectWeek(8)">
+<span class="text-[10px] text-outline">Nở hoa</span>
+<span class="font-bold">T.08</span>
+</button>
+<button class="week-pill shrink-0 px-3.5 py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant flex flex-col items-center min-w-[58px]" id="week-pill-9" onclick="selectWeek(9)">
+<span class="text-[10px] text-outline">Đậu quả</span>
+<span class="font-bold">T.09</span>
+</button>
+<button class="week-pill shrink-0 px-3.5 py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant flex flex-col items-center min-w-[58px]" id="week-pill-10" onclick="selectWeek(10)">
+<span class="text-[10px] text-outline">Nuôi trái</span>
+<span class="font-bold">T.10</span>
+</button>
+<button class="week-pill shrink-0 px-3.5 py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant flex flex-col items-center min-w-[58px]" id="week-pill-11" onclick="selectWeek(11)">
+<span class="text-[10px] text-outline">Đổi màu</span>
+<span class="font-bold">T.11</span>
+</button>
+<button class="week-pill shrink-0 px-3.5 py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant flex flex-col items-center min-w-[58px]" id="week-pill-12" onclick="selectWeek(12)">
+<span class="text-[10px] text-outline">Thu hoạch</span>
+<span class="font-bold">T.12</span>
+</button>
+</div>
+</div>
+<!-- Active Week Detail Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<!-- Title & Status -->
+<div class="flex items-start justify-between gap-space-sm">
+<div>
+<div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm mb-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+            Giai đoạn: Bứt phá sinh khối
+          </div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface" id="active-week-title">
+            Tuần 4: Bắt đầu bấm ngọn &amp; tỉa nhánh phụ
+          </h3>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[24px]">content_cut</span>
+</div>
+</div>
+<!-- 4 Visual Action Blocks for the Active Week -->
+<div class="flex flex-col gap-space-sm">
+<!-- 1. Việc cần làm -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-tertiary-fixed flex items-center justify-center shrink-0 text-on-tertiary-fixed mt-0.5">
+<span class="material-symbols-outlined text-[18px]">water_drop</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface flex items-center justify-between">
+<span>Việc cần làm tuần này</span>
+<span class="text-tertiary font-label-sm text-label-sm">Ưu tiên số 1</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+              Tưới nước <strong class="text-on-surface font-semibold">2 lần/ngày</strong> (sáng sớm trước 8h &amp; chiều mát sau 16h30). Cắm cọc tre/thanh composite cao 1.2m và dùng dây vải mềm buộc số 8 cố định thân cây chống gió quật.
+            </p>
+</div>
+</div>
+<!-- 2. Tình trạng chuẩn -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center shrink-0 text-on-secondary-container mt-0.5">
+<span class="material-symbols-outlined text-[18px]">yard</span>
+</div>
+<div class="flex-1 min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface block">Tình trạng cây chuẩn đạt yêu cầu</span>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+              Chiều cao thân đạt <strong class="text-on-surface font-semibold">25–30 cm</strong>, phiến lá màu xanh lục đậm, xuất hiện 6–8 lá thật sum suê. Lóng thân mập mạp không bị vóng dài tìm sáng.
+            </p>
+</div>
+</div>
+<!-- 3. Nhu cầu dinh dưỡng -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center shrink-0 text-on-primary-fixed mt-0.5">
+<span class="material-symbols-outlined text-[18px]">compost</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface flex items-center justify-between">
+<span>Nhu cầu dinh dưỡng tuần này</span>
+<span class="text-primary font-label-sm text-label-sm">Bón thúc Đợt 1</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+              Tăng đạm hữu cơ: Tưới phân trùn quế pha loãng tỷ lệ 1:20 hoặc đạm cá thủy phân kết hợp xới nhẹ đất cách gốc 7cm.
+            </p>
+</div>
+</div>
+<!-- 4. Cảnh báo sâu bệnh tuần này -->
+<div class="bg-error-container p-space-sm rounded-lg flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-on-error flex items-center justify-center shrink-0 text-error mt-0.5 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">warning</span>
+</div>
+<div class="flex-1 min-w-0">
+<span class="font-label-lg text-label-lg text-on-error-container font-bold block">
+              Cảnh báo dịch hại rình rập Tuần 4
+            </span>
+<p class="font-body-md text-body-md text-on-error-container mt-1">
+              Chú ý rệp muội đen và bọ trĩ ẩn nấp ở mặt dưới lá non gây xoăn ngọn. Lật kĩ mặt dưới lá vào mỗi buổi sáng; phát hiện sớm vết chấm kim đốm nâu.
+            </p>
+</div>
+</div>
+</div>
+<!-- Quick Action Tip for week 4 -->
+<div class="p-space-sm bg-surface-container rounded-lg flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">lightbulb</span>
+<p class="font-body-sm text-body-sm text-on-surface flex-1">
+<strong class="font-semibold">Mẹo nhà vườn:</strong> Tỉa bỏ toàn bộ chồi nách phụ mọc ở nách lá dưới chùm hoa đầu tiên để dồn dinh dưỡng nuôi thân chính thẳng đứng.
+        </p>
+</div>
+</div>
+</div>
+<!-- TAB CONTENT 2: FERTILIZER PROTOCOL -->
+<div class="tab-pane hidden flex flex-col gap-space-md px-margin-sm pt-space-xs" id="tab-content-fertilizer">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed shrink-0">
+<span class="material-symbols-outlined text-[24px]">science</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Phác Đồ Bón Phân Chi Tiết</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Quy trình dinh dưỡng chuẩn sạch cho nông hộ</p>
+</div>
+</div>
+<!-- 3 Clear Stages for Easy Farm Application -->
+<div class="flex flex-col gap-space-md">
+<!-- Stage 1 -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-primary font-bold flex items-center gap-1.5">
+<span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center justify-center">1</span>
+              Giai đoạn Cây Con (Tuần 1 - 3)
+            </span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 bg-surface-container rounded-full text-on-surface">Bón Lót</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium mt-1">
+            Mục tiêu: Kích hoạt rễ non bám sâu &amp; làm đất xốp thông thoáng
+          </p>
+<div class="grid grid-cols-2 gap-space-xs pt-1">
+<div class="bg-surface-container-lowest p-space-xs rounded-lg">
+<span class="font-label-sm text-label-sm text-outline block">Loại phân:</span>
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">Phân chuồng hoai mục + Lân nung chảy</span>
+</div>
+<div class="bg-surface-container-lowest p-space-xs rounded-lg">
+<span class="font-label-sm text-label-sm text-outline block">Liều lượng:</span>
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">1-1.5 kg hoai + 50g lân / gốc</span>
+</div>
+</div>
+<div class="bg-surface-container p-2 rounded-lg text-[12px] font-body-sm text-on-surface-variant flex items-center gap-1.5 mt-1">
+<span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+            Trộn đều với đất tơi trước khi trồng 5-7 ngày để hạ nhiệt rễ.
+          </div>
+</div>
+<!-- Stage 2 -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-primary font-bold flex items-center gap-1.5">
+<span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center justify-center">2</span>
+              Giai đoạn Thân Lá (Tuần 4 - 6)
+            </span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 bg-surface-container rounded-full text-on-surface">Bón Thúc 1 &amp; 2</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium mt-1">
+            Mục tiêu: Đẩy mạnh sinh khối, thân to khỏe nhiều phân nhánh
+          </p>
+<div class="grid grid-cols-2 gap-space-xs pt-1">
+<div class="bg-surface-container-lowest p-space-xs rounded-lg">
+<span class="font-label-sm text-label-sm text-outline block">Loại phân:</span>
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">Đạm hữu cơ (Dịch chuối, đạm cá)</span>
+</div>
+<div class="bg-surface-container-lowest p-space-xs rounded-lg">
+<span class="font-label-sm text-label-sm text-outline block">Tần suất:</span>
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">7 ngày / lần, tưới quanh mép tán</span>
+</div>
+</div>
+<div class="bg-surface-container p-2 rounded-lg text-[12px] font-body-sm text-on-surface-variant flex items-center gap-1.5 mt-1">
+<span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+            Tưới nước giữ ẩm đều đặn sau khi bón, tránh để đất khô làm cháy rễ non.
+          </div>
+</div>
+<!-- Stage 3 -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-primary font-bold flex items-center gap-1.5">
+<span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center justify-center">3</span>
+              Giai đoạn Ra Hoa &amp; Nuôi Trái (Tuần 7 - 12)
+            </span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 bg-surface-container rounded-full text-on-surface">Bón Thúc Trái</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium mt-1">
+            Mục tiêu: Tăng tỷ lệ đậu hoa, chống rụng quả non, quả ngọt mọng nước
+          </p>
+<div class="grid grid-cols-2 gap-space-xs pt-1">
+<div class="bg-surface-container-lowest p-space-xs rounded-lg">
+<span class="font-label-sm text-label-sm text-outline block">Khoáng chất cốt lõi:</span>
+<span class="font-body-sm text-body-sm text-error font-semibold">Canxi - Bo &amp; Kali hữu cơ</span>
+</div>
+<div class="bg-surface-container-lowest p-space-xs rounded-lg">
+<span class="font-label-sm text-label-sm text-outline block">Công dụng then chốt:</span>
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">Ngăn thối đít trái &amp; nứt vỏ</span>
+</div>
+</div>
+<div class="bg-surface-container p-2 rounded-lg text-[12px] font-body-sm text-on-surface-variant flex items-center gap-1.5 mt-1">
+<span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+            Phun Canxi Bo dạng sương lên chùm hoa 10 ngày/lần vào sáng sớm.
+          </div>
+</div>
+</div>
+</div>
+</div>
+<!-- TAB CONTENT 3: PESTS & DISEASES -->
+<div class="tab-pane hidden flex flex-col gap-space-md px-margin-sm pt-space-xs" id="tab-content-pests">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-error-container flex items-center justify-center text-error shrink-0">
+<span class="material-symbols-outlined text-[24px]">pest_control</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">3 Sâu Bệnh Thường Gặp &amp; Cách Trị</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Giải pháp kiểm soát sinh học an toàn không độc hại</p>
+</div>
+</div>
+<!-- Disease Cards Grid -->
+<div class="flex flex-col gap-space-md">
+<!-- Pest 1: Sâu đục trái -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex gap-space-sm items-start">
+<div class="w-16 h-16 rounded-lg overflow-hidden shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Tomato fruit borer caterpillar damage on cherry tomato fruit, agronomy close-up photo, pest diagnostic inspection, high natural contrast" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcwWRVhNDGkGLJ6i7jLfoHd5U4SPJgIjJ9Bnqb40Ime23E8OCrXHsRyIstMUxLu6TB9a_rBP8YGUuQKWr33ls2h4jjs3V-bahMbiDGLHugRi7zxDb2WRNwQJ1tBgSbjhn0-JTeUmcNRqCygU3f60qwap0Dw5ckpR0xWotjOdMCVEWqCE2D7Z3A8VApciY6gY2xd2_dMt1KG5Jfldj95fyXOZTetNvljicF1nQfqzg"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<h4 class="font-headline-sm text-[16px] text-on-surface font-bold">1. Sâu Đục Quả (Helicoverpa)</h4>
+<span class="font-label-sm text-label-sm text-error bg-error-container px-2 py-0.5 rounded-full font-bold">Nguy hiểm</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                Dấu hiệu: Lỗ thủng nhỏ trên vỏ quả, đùn phân đen ra ngoài, quả thối rụng non.
+              </p>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-sm rounded-lg flex flex-col gap-1">
+<span class="font-label-md text-label-md text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+              Giải pháp sinh học khuyến nghị:
+            </span>
+<p class="font-body-sm text-body-sm text-on-surface">
+              Treo <strong>bẫy dính Pheromone</strong> dẫn dụ bướm đêm. Khi thấy sâu non mới nở, phun chế phẩm sinh học <strong>Bacillus thuringiensis (BT)</strong> vào chiều muộn.
+            </p>
+</div>
+</div>
+<!-- Pest 2: Bệnh mốc sương -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex gap-space-sm items-start">
+<div class="w-16 h-16 rounded-lg overflow-hidden shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Late blight phytophthora fungus on tomato leaves with brown water soaked lesions and white fuzzy mold underside in garden sunlight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCo0o4_htpQ7JaMz43F0Ww9j0bnIQnmi4FGihPkpcSoSiTB8S570laq-Akt3sYkLOSJtKqtpOTI5H1WTi_vS-TrBxdqDfOVNpxbuiA1G2MIBckne42Etewu5MXClFcN1RtLYCcwM97CGjk7wCx7nSz0DsKcGOMcYTpsyawfoKetNBu5jzGQ6O7V3mv1xMZht_8DsyYtNXzCVplrf1E5OEv55ZBOVzEM8NMdsPNDTFg"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<h4 class="font-headline-sm text-[16px] text-on-surface font-bold">2. Bệnh Mốc Sương (Late Blight)</h4>
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-container px-2 py-0.5 rounded-full font-bold">Mùa mưa ẩm</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                Dấu hiệu: Vết úng nước màu nâu sẫm trên mép lá, lớp nấm trắng xốp mỏng ở mặt dưới lá khi ẩm độ cao.
+              </p>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-sm rounded-lg flex flex-col gap-1">
+<span class="font-label-md text-label-md text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+              Giải pháp sinh học khuyến nghị:
+            </span>
+<p class="font-body-sm text-body-sm text-on-surface">
+              Tỉa sạch lá già sát gốc cách mặt đất 20cm để tạo độ thông thoáng. Tuyệt đối không tưới ướt tán lá lúc chiều tối; tưới gốc bằng chế phẩm nấm đối kháng <strong>Trichoderma</strong>.
+            </p>
+</div>
+</div>
+<!-- Pest 3: Bọ trĩ & Rệp muội -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex gap-space-sm items-start">
+<div class="w-16 h-16 rounded-lg overflow-hidden shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Aphids and thrips pests colonies under tomato plant leaves causing curled deformed leaves macro photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6C7fH3aHGkDKKeN4l9pIs1GXwwMdZad-w0JO5ejqEwDhDLfFcVBiLa32o_LKLda3fk5uYSIeOAgUImwYDppx1ZuwS9q9CARvIfs3LHQ_b-kqi2xIdkoivxvOoIgOy0oOCCVs9R9GLAO1rWhqjMSeWm8pey0ZG26ReNTqMgseeXl7JtaMv5D__PCC6-GHOj2XnmDQ_y5OjtgHxswAwO0i8H_05X48lrp7OXg4CQr4"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<h4 class="font-headline-sm text-[16px] text-on-surface font-bold">3. Bọ Trĩ &amp; Rệp Muội</h4>
+<span class="font-label-sm text-label-sm text-tertiary bg-tertiary-fixed px-2 py-0.5 rounded-full font-bold">Thời tiết nắng gắt</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                Dấu hiệu: Ngọn non xoăn tít, lá co rúm giòn vụn, tiết dịch mật ngọt dính thu hút kiến đen.
+              </p>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-sm rounded-lg flex flex-col gap-1">
+<span class="font-label-md text-label-md text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+              Giải pháp sinh học khuyến nghị:
+            </span>
+<p class="font-body-sm text-body-sm text-on-surface">
+              Phun xịt <strong>Dầu khoáng sinh học SK Enspray</strong> hoặc nhũ dầu Neem nguyên chất pha nước rửa chén làm chất bám dính lúc 6h sáng khi bọ trĩ chưa lẩn trốn.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Sticky Call-to-Actions for Field Workers -->
+<section class="px-margin-sm pt-space-lg flex flex-col gap-space-sm">
+<!-- Big Primary Reminder Trigger -->
+<button class="w-full bg-primary hover:bg-on-primary-container text-on-primary font-headline-sm text-[15px] py-3.5 px-space-md rounded-xl shadow-md flex items-center justify-center gap-space-xs active:scale-[0.98] transition-transform" id="btn-add-reminder" onclick="toggleReminder()">
+<span class="material-symbols-outlined text-[22px]" id="reminder-icon">notifications_active</span>
+<span id="reminder-text">Thêm Cây Này Vào Lịch Nhắc Chăm Sóc Hàng Ngày</span>
+</button>
+<!-- Secondary Instant Camera Diagnosis CTA -->
+<button class="w-full bg-surface-container-lowest text-primary font-headline-sm text-[15px] py-3.5 px-space-md rounded-xl shadow-sm flex items-center justify-center gap-space-xs active:scale-[0.98] transition-transform hover:bg-surface-container-low" onclick="openInstantDiagnose()">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
+<span>Chụp ảnh lá cây nếu thấy dấu hiệu lạ</span>
+</button>
+</section>
+<!-- Notification Toast Container -->
+<div class="fixed bottom-6 left-4 right-4 z-50 transform translate-y-32 transition-transform duration-300 pointer-events-none" id="toast">
+<div class="bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-xl shadow-xl flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-fixed text-[24px]" id="toast-icon">task_alt</span>
+<p class="font-body-md text-body-md font-medium" id="toast-msg">Đã kích hoạt lịch chăm sóc thông minh 12 tuần!</p>
+</div>
+</div>
+</div>
+<script>
+  // Tab Switching Logic
+  function switchTab(tab) {
+    const panes = {
+      weekly: document.getElementById('tab-content-weekly'),
+      fertilizer: document.getElementById('tab-content-fertilizer'),
+      pests: document.getElementById('tab-content-pests')
+    };
+
+    const buttons = {
+      weekly: document.getElementById('tab-btn-weekly'),
+      fertilizer: document.getElementById('tab-btn-fertilizer'),
+      pests: document.getElementById('tab-btn-pests')
+    };
+
+    Object.keys(panes).forEach(key => {
+      if (key === tab) {
+        panes[key].classList.remove('hidden');
+        buttons[key].className = 'tab-button flex-1 py-2 px-1 rounded-lg font-label-md text-label-md text-center flex items-center justify-center gap-1 transition-all bg-surface-container-lowest text-primary shadow-sm font-bold';
+      } else {
+        panes[key].classList.add('hidden');
+        buttons[key].className = 'tab-button flex-1 py-2 px-1 rounded-lg font-label-md text-label-md text-center flex items-center justify-center gap-1 transition-all text-on-surface-variant hover:text-on-surface';
+      }
+    });
+  }
+
+  // Week Selector Mock Content
+  const weekData = {
+    1: { title: "Tuần 1: Ngâm ủ hạt & gieo khay ươm", priority: "Giữ ẩm đất gieo 70-80%", cut: "Chưa cần tỉa" },
+    2: { title: "Tuần 2: Nảy mầm & đón nắng sớm nhẹ", priority: "Cho tắm nắng sáng 2 giờ", cut: "Chưa cần tỉa" },
+    3: { title: "Tuần 3: Ra 2-3 lá thật & sang chậu lớn", priority: "Tưới kích rễ pha loãng", cut: "Chưa cần tỉa" },
+    4: { title: "Tuần 4: Bắt đầu bấm ngọn & tỉa nhánh phụ", priority: "Tưới 2 lần/ngày & cắm cọc", cut: "Bấm chồi nách" },
+    5: { title: "Tuần 5: Định hình thân chính & buộc giàn", priority: "Bón thúc đợt 2 tăng đạm", cut: "Tỉa lá già sát gốc" },
+    6: { title: "Tuần 6: Tăng sinh khối & chuẩn bị nụ hoa", priority: "Bổ sung vi lượng & kẽm", cut: "Tỉa nhánh tăm" },
+    7: { title: "Tuần 7: Chùm nụ đầu tiên hé nở", priority: "Rung nhẹ chùm hoa thụ phấn", cut: "Không ngắt ngọn chính" },
+    8: { title: "Tuần 8: Hoa nở rộ & đậu quả non đợt 1", priority: "Phun Canxi-Bo chống rụng hoa", cut: "Tỉa bớt hoa dị dạng" },
+    9: { title: "Tuần 9: Chùm quả non lớn nhanh", priority: "Giữ ẩm ổn định chống nứt", cut: "Tỉa lá che quả" },
+    10: { title: "Tuần 10: Nuôi quả đẫy đà & tích ngọt", priority: "Bón bổ sung Kali hữu cơ", cut: "Tỉa bớt ngọn đỉnh" },
+    11: { title: "Tuần 11: Trái chuyển màu ửng hồng", priority: "Giảm tưới 20% tăng độ ngọt", cut: "Vặt lá vàng úa" },
+    12: { title: "Tuần 12: Trái đỏ mọng & thu hoạch rộ", priority: "Hái quả khi cuống còn tươi", cut: "Dọn dẹp tàn dư" }
+  };
+
+  function selectWeek(weekNum) {
+    // Update active pill styling
+    for (let i = 1; i <= 12; i++) {
+      const pill = document.getElementById('week-pill-' + i);
+      if (pill) {
+        if (i === weekNum) {
+          pill.className = 'week-pill shrink-0 px-3.5 py-2 rounded-xl font-label-md text-label-md bg-primary text-on-primary shadow-md flex flex-col items-center min-w-[58px] transition-all transform scale-105';
+        } else {
+          pill.className = 'week-pill shrink-0 px-3.5 py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant flex flex-col items-center min-w-[58px] transition-all';
+        }
+      }
+    }
+
+    // Update active title
+    const activeTitle = document.getElementById('active-week-title');
+    if (activeTitle && weekData[weekNum]) {
+      activeTitle.innerText = weekData[weekNum].title;
+    }
+  }
+
+  // Toast Display Helper
+  let isReminderActive = false;
+  function toggleReminder() {
+    isReminderActive = !isReminderActive;
+    const btn = document.getElementById('btn-add-reminder');
+    const icon = document.getElementById('reminder-icon');
+    const text = document.getElementById('reminder-text');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-msg');
+
+    if (isReminderActive) {
+      btn.classList.remove('bg-primary');
+      btn.classList.add('bg-secondary');
+      icon.innerText = 'check_circle';
+      text.innerText = 'Đã Bật Nhắc Nhở Hàng Ngày (7:00 & 16:30)';
+      toastMsg.innerText = 'Đã thêm Cà Chua Bi vào lịch chăm sóc tự động!';
+    } else {
+      btn.classList.add('bg-primary');
+      btn.classList.remove('bg-secondary');
+      icon.innerText = 'notifications_active';
+      text.innerText = 'Thêm Cây Này Vào Lịch Nhắc Chăm Sóc Hàng Ngày';
+      toastMsg.innerText = 'Đã hủy lịch nhắc chăm sóc hàng ngày.';
+    }
+
+    // Trigger Toast
+    toast.classList.remove('translate-y-32');
+    setTimeout(() => {
+      toast.classList.add('translate-y-32');
+    }, 2800);
+  }
+
+  function openInstantDiagnose() {
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-msg');
+    toastMsg.innerText = 'Mở camera chẩn đoán lá cây theo chuẩn AI Plantix...';
+    toast.classList.remove('translate-y-32');
+    setTimeout(() => {
+      toast.classList.add('translate-y-32');
+    }, 2400);
+  }
+</script></main></body></html>
+
+<!-- Plantix - Cộng Đồng Nông Dân & Bác Sĩ -->
+<!DOCTYPE html>
+
+<html class="h-full" lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "error": "#ba1a1a", "on-error": "#ffffff", "on-secondary-fixed-variant": "#005228", "surface-container-highest": "#d0e8d6", "on-error-container": "#93000a", "outline": "#6d7b6e", "on-tertiary-fixed": "#001d32", "primary-fixed": "#77fca3", "tertiary-fixed-dim": "#96ccff", "tertiary-fixed": "#cee5ff", "inverse-surface": "#213528", "on-surface": "#0b1f14", "surface-dim": "#c8e0ce", "surface-container": "#dcf4e1", "primary-fixed-dim": "#59df89", "error-container": "#ffdad6", "on-secondary-container": "#296f42", "secondary-fixed-dim": "#8fd69f", "on-secondary": "#ffffff", "surface-container-low": "#e1fae7", "primary": "#006d38", "on-secondary-fixed": "#00210d", "surface-tint": "#006d38", "on-surface-variant": "#3d4a3f", "on-primary-fixed": "#00210d", "secondary-fixed": "#aaf3ba", "surface-variant": "#d0e8d6", "on-primary": "#ffffff", "on-background": "#0b1f14", "surface-bright": "#e9ffed", "background": "#e9ffed", "tertiary-container": "#2e99e3", "secondary": "#256b3e", "inverse-primary": "#59df89", "surface-container-high": "#d6eedc", "on-tertiary-container": "#002e4b", "surface-container-lowest": "#ffffff", "inverse-on-surface": "#dff7e4", "surface": "#e9ffed", "on-primary-fixed-variant": "#005228", "on-tertiary": "#ffffff", "primary-container": "#00a859", "on-tertiary-fixed-variant": "#004a75", "secondary-container": "#a7f0b7", "tertiary": "#00639a", "on-primary-container": "#003317", "outline-variant": "#bccabc" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin-md": "1.5rem", "margin-sm": "1rem", "space-xs": "0.25rem", "margin": "1rem", "space-xl": "1.5rem", "space-md": "0.75rem", "space-sm": "0.5rem", "space-2xl": "2rem", "gutter-lg": "1.5rem", "margin-lg": "2rem", "space-lg": "1rem", "gutter-sm": "0.75rem", "gutter": "1rem" }, "fontFamily": { "headline-lg": ["Lexend"], "display-lg-mobile": ["Lexend"], "headline-md": ["Lexend"], "body-md": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-sm": ["Lexend"], "body-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "display-lg": ["Lexend"] }, "fontSize": { "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "display-lg-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}], "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}], "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}], "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}], "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "700"}], "headline-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}], "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "500"}], "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}], "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600"}], "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col antialiased"><header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(14,90,47,0.06)] pt-safe"><div class="h-16 px-margin-sm flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0"><div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary shrink-0 shadow-[0_4px_10px_-2px_rgba(14,90,47,0.2)]"><span class="material-symbols-outlined text-[24px]">eco</span></div><div class="flex flex-col min-w-0"><div class="flex items-center gap-space-xs"><h1 class="font-headline-sm text-headline-sm text-on-surface truncate">Plantix - Bác sĩ Cây trồng</h1></div><div class="flex items-center gap-1.5 text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-primary-container shrink-0"></span><span class="font-label-sm text-label-sm truncate">Trang Trại Xanh • N=2 Luống</span></div></div></div><div class="flex items-center gap-space-xs shrink-0"><div class="flex items-center justify-center w-8 h-8 rounded-full bg-surface-container-high text-primary hover:bg-surface-container-highest transition-colors" title="Đồng bộ đám mây"><span class="material-symbols-outlined text-[18px]">cloud_done</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col w-full bg-surface pt-16 pb-28"><div class="flex flex-col w-full">
+<div class="px-margin-sm py-space-sm flex flex-col gap-space-md">
+<!-- Search Section -->
+<div class="relative w-full">
+<div class="absolute inset-y-0 left-0 pl-space-md flex items-center pointer-events-none text-primary">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</div>
+<input class="w-full h-[48px] pl-11 pr-10 bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-md text-body-md rounded-xl shadow-sm focus:outline-none focus:bg-surface-container-low transition-all" placeholder="Tìm kiếm triệu chứng bệnh, sâu hại hoặc kỹ thuật tưới..." type="search"/>
+<button class="absolute inset-y-0 right-0 pr-space-md flex items-center text-outline hover:text-primary transition-colors" title="Bộ lọc nâng cao">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+</button>
+</div>
+<!-- Category Filter Pills -->
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar -mx-margin-sm px-margin-sm py-1">
+<button class="shrink-0 h-9 px-space-md rounded-full font-label-md text-label-md flex items-center gap-1.5 bg-primary text-on-primary shadow-sm transition-transform active:scale-95">
+<span class="material-symbols-outlined text-[16px]">all_inclusive</span>
+<span>Tất cả</span>
+</button>
+<button class="shrink-0 h-9 px-space-md rounded-full font-label-md text-label-md flex items-center gap-1.5 bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[16px] text-error">coronavirus</span>
+<span>Bệnh cây</span>
+</button>
+<button class="shrink-0 h-9 px-space-md rounded-full font-label-md text-label-md flex items-center gap-1.5 bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[16px] text-tertiary">science</span>
+<span>Dinh dưỡng &amp; EC/pH</span>
+</button>
+<button class="shrink-0 h-9 px-space-md rounded-full font-label-md text-label-md flex items-center gap-1.5 bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[16px] text-primary">psychiatry</span>
+<span>Rau ăn lá</span>
+</button>
+<button class="shrink-0 h-9 px-space-md rounded-full font-label-md text-label-md flex items-center gap-1.5 bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
+<span>Kỹ sư giải đáp</span>
+</button>
+</div>
+<!-- Ask Doctor & Community Highlight CTA Button -->
+<div class="relative overflow-hidden bg-gradient-to-r from-primary-container via-primary to-secondary p-space-md rounded-2xl shadow-[0_8px_20px_-4px_rgba(0,168,89,0.32)] flex items-center justify-between text-on-primary">
+<div class="flex flex-col gap-0.5 z-10 max-w-[70%]">
+<div class="inline-flex items-center gap-1 bg-surface-container-lowest/20 backdrop-blur-md px-2 py-0.5 rounded-full w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-on-primary">Phản hồi AI &amp; Bác Sĩ &lt; 5 phút</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-primary mt-1">Cây trồng có dấu hiệu lạ?</h2>
+<p class="font-body-sm text-body-sm text-on-primary/90">Chụp ảnh lá hoặc thân bệnh để nhận chẩn đoán ngay lập tức.</p>
+</div>
+<button aria-label="Hỏi bác sĩ cây trồng và cộng đồng" class="shrink-0 w-14 h-14 rounded-full bg-surface-container-lowest text-primary shadow-lg flex items-center justify-center active:scale-95 hover:bg-surface-container-low transition-all z-10">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">add_a_photo</span>
+</button>
+<div class="absolute -right-4 -bottom-6 w-24 h-24 bg-surface-container-lowest/10 rounded-full blur-xl pointer-events-none"></div>
+</div>
+<!-- Online Agronomist Specialists Live Ribbon -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-md shadow-[0_2px_8px_-2px_rgba(14,90,47,0.06)] flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="relative flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
+</span>
+<span class="font-label-lg text-label-lg text-on-surface">Bác Sĩ Cây Trồng Trực Tuyến (24/7)</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-container px-2 py-0.5 rounded-full font-semibold">12 Kỹ Sư Sẵn Sàng</span>
+</div>
+<div class="flex items-center gap-space-md overflow-x-auto no-scrollbar py-1">
+<!-- Expert 1 -->
+<div class="flex items-center gap-space-sm shrink-0 bg-surface-container-low px-3 py-2 rounded-xl">
+<div class="relative">
+<div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A warm, confident Vietnamese female agronomist smiling wearing a clean green uniform and protective agricultural hat in a smart greenhouse with hydroponic lettuce" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgK6dfGZRjrZa7Ly9aCDwcTGjXpOJtms3Z1MtcsKyjkyo0Iug4qeR_TfOHRnIVrQ3yc6wY7fpxnM3qdlW1sJrIhLkoh0AUvzKxBTy1LEyUis7XJxN6PPeJvEB6ON2KMXRbNBz5sKf7U5yiM97nKwIBfxf30bFCNhGmMI3_Dqs5AxRUVqQsLGdW27sXHosMbcUljlp730yzzr-TOLlr-_V-mwbFhMs9pK6uvMMniOY"/>
+</div>
+<span class="absolute bottom-0 right-0 w-3 h-3 bg-primary-container border-2 border-surface-container-lowest rounded-full"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-label-md text-label-md text-on-surface font-bold truncate">KS. Mai Hoàng</span>
+<span class="material-symbols-outlined text-primary text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Chuyên gia Thủy Canh &amp; EC</span>
+</div>
+</div>
+<!-- Expert 2 -->
+<div class="flex items-center gap-space-sm shrink-0 bg-surface-container-low px-3 py-2 rounded-xl">
+<div class="relative">
+<div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="An experienced middle-aged male crop protection specialist in Dalat holding a digital tablet examining plant pathology in an organic vegetable farm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBE1PIsx0EpnJXwde9c-26_KwGTofH-qrrrD9kKpiyrwt2UCWEXX-8XT9etAm3zNk-ksmfLgAd9zEW2vxPbqMsZqQrG-QiH0MYWnv0HQGLpjWmskZasyI_0Pj63DdJb5MtDxmsx7PLgYD2uepLL2TdR1yEbvru2Uv2o286MDb684ol2h63TSzjzrFWlA5q955iX-OYxBOfCi1LTZcqUjP1r9dFWg1S1dnoRctiKuf4"/>
+</div>
+<span class="absolute bottom-0 right-0 w-3 h-3 bg-primary-container border-2 border-surface-container-lowest rounded-full"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-label-md text-label-md text-on-surface font-bold truncate">ThS. Lê Trọng</span>
+<span class="material-symbols-outlined text-primary text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Bệnh Hại &amp; Nấm Rễ</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Section Title -->
+<div class="flex items-center justify-between pt-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[22px]">forum</span>
+        Thảo Luận Nổi Bật
+      </h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sắp xếp: Mới nhất</span>
+</div>
+<!-- Feed List -->
+<div class="flex flex-col gap-space-md">
+<!-- Post 1: Question with Official Resolution Badge -->
+<article class="bg-surface-container-lowest rounded-2xl shadow-[0_2px_8px_-2px_rgba(14,90,47,0.06)] p-space-md flex flex-col gap-space-sm relative overflow-hidden">
+<div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-error via-secondary to-primary"></div>
+<!-- Post Header -->
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center font-label-lg text-label-lg text-primary font-bold overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Close up portrait of a friendly Vietnamese farmer wearing a light sun hat standing in front of lush vegetable terraces in Dalat" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBEUuWHvN8ny1jPsvjP34qiF1-sFRsNTsbsFDPs557gx4uMD0oKJNpYA0AVnH0CPuQLEYDEEXp4Iw4w5Gsda35gJyKmXrWBxEbwWT5NpD7xsWbID8UxR6WMyOu3xyNv81n5HotA3D5T32FC55sU6TuxeXIbNJqaeWqfIWE8RDj0hsWElXkVka8DXqExzfIrc46JKm1ZvOqNsrfKDegYGT7D7QDstHMyc7Gyz4HOhdg"/>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1">
+<span class="font-label-lg text-label-lg text-on-surface">Nguyễn Văn Nam - Đà Lạt</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">25 phút trước • Vườn Xà Lách N=2</span>
+</div>
+</div>
+<button aria-label="Thao tác khác" class="text-outline hover:text-on-surface">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+<!-- Tags -->
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="bg-surface-container-high text-on-surface-variant px-2.5 py-0.5 rounded-full font-label-sm text-label-sm">#XàLách</span>
+<span class="bg-error-container text-on-error-container px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">#CháyRễ</span>
+<span class="bg-secondary-container text-on-secondary-container px-2.5 py-0.5 rounded-full font-label-sm text-label-sm">#DinhDưỡngEC</span>
+</div>
+<!-- Question Body -->
+<p class="font-body-lg text-body-lg text-on-surface font-medium leading-relaxed">
+          Lá xà lách mép ngoài bị vàng và khô đầu lá, có phải do EC tưới 1.6 quá cao không các bác?
+        </p>
+<!-- Official Diagnostic Badge & Solution Card -->
+<div class="bg-surface-container-low rounded-xl p-space-sm flex flex-col gap-2 shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-primary">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider">Phản hồi chính thức</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">AI Plantix &amp; AgroOT</span>
+</div>
+<div class="flex items-start gap-2 bg-surface-container-lowest/80 p-2.5 rounded-lg">
+<div class="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[15px]">eco</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface">
+<strong class="text-primary font-semibold">Đúng, EC xà lách không được quá 1.25 mS/cm.</strong> Thuật toán đã tự động hạ về <span class="bg-surface-container-highest px-1.5 py-0.5 rounded text-primary font-bold">1.20 mS/cm</span> cho chu kỳ tưới tiếp theo để cứu rễ tơ.
+            </p>
+</div>
+</div>
+<!-- Engagement Footer -->
+<div class="flex items-center justify-between pt-1 text-on-surface-variant font-label-sm text-label-sm">
+<div class="flex items-center gap-space-md">
+<button class="flex items-center gap-1.5 text-primary hover:text-primary-container transition-colors py-1">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">thumb_up</span>
+<span class="font-bold">42</span>
+</button>
+<button class="flex items-center gap-1.5 hover:text-on-surface transition-colors py-1">
+<span class="material-symbols-outlined text-[18px]">chat_bubble_outline</span>
+<span>18 bình luận</span>
+</button>
+</div>
+<button class="flex items-center gap-1 hover:text-primary transition-colors" title="Chia sẻ">
+<span class="material-symbols-outlined text-[18px]">share</span>
+<span>Chia sẻ</span>
+</button>
+</div>
+</article>
+<!-- Post 2: Community Farming Practice Sharing with Media Attachment -->
+<article class="bg-surface-container-lowest rounded-2xl shadow-[0_2px_8px_-2px_rgba(14,90,47,0.06)] p-space-md flex flex-col gap-space-sm relative overflow-hidden">
+<!-- Post Header -->
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center font-label-lg text-label-lg text-secondary font-bold overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Modern organic agricultural farm logo emblem with green tea leaves and water droplet representing Moc Chau highland farm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDOv2C9218k17EP7m9BgvCK6JyTJpCqHLiyvsaJAUJwPiGGfjyU3AOE0oSBrbc_yLccQhnttVy1Td3_829Njfxpnyd0-PFew4dOyf77swu0IvIUYBRCJx7yqpyPIqGdUrODQNBA21hk4eT3mTIOqKnsIYiBB3jQ6lqy1Sjv7Qz7c_55b_f0gHC0B7AM-L0WczYPNBLLCLvdzkL_pK8FTF2WrGQyxZaV_NXz-1UnpeM"/>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1">
+<span class="font-label-lg text-label-lg text-on-surface">Trang Trại Hữu Cơ Mộc Châu</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">2 giờ trước • Hệ Thống Tưới Tự Động</span>
+</div>
+</div>
+<button aria-label="Thao tác khác" class="text-outline hover:text-on-surface">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+<!-- Tags -->
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="bg-secondary-container text-on-secondary-container px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">#BểTrộn100</span>
+<span class="bg-surface-container-high text-on-surface-variant px-2.5 py-0.5 rounded-full font-label-sm text-label-sm">#HệThốngTưới</span>
+<span class="bg-surface-container-high text-on-surface-variant px-2.5 py-0.5 rounded-full font-label-sm text-label-sm">#TiếtKiệmNước</span>
+</div>
+<!-- Question / Sharing Body -->
+<p class="font-body-lg text-body-lg text-on-surface leading-relaxed">
+          Chia sẻ kinh nghiệm tái sử dụng 100% dung dịch tồn trong ống dẫn 180m, tiết kiệm được cả khối nước mỗi ngày! Anh em làm nhà màng tham khảo sơ đồ đấu van hồi lưu 3 ngả này nhé.
+        </p>
+<!-- Media Attachment Showcase -->
+<div class="rounded-xl overflow-hidden shadow-sm bg-surface-container-high relative">
+<img class="w-full h-48 object-cover" data-alt="An engineering photo of a modern automated fertigation mixing system with clear 100-liter nutrient tanks, PVC piping, pressure gauges, and digital solenoid valves inside a high-tech agricultural greenhouse in Moc Chau" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBztnZ2pQk0WYX-OPP8kc_K0sXIFZpoyUscU2-Qwl546e1eOqkX5B8AM4XUd-mAjlSZBuewL-QpU8WNFidxplYF5kyeF-uRCtkSDbpFXnIJfdWDZpK8tHX8oK7O_l2YXo0mSSLzuiLkNsBx09fBqmm5gNZsHgLSqBSC64TIrw8zM1bMjwHQPGTE6q4z390IG_Afz7GOTnfg54boUmsBwUYF68pm9AbSDQ6hAoGhpkI"/>
+<div class="absolute bottom-2 right-2 bg-inverse-surface/85 backdrop-blur-md text-inverse-on-surface px-2 py-1 rounded-md text-label-sm font-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">photo_library</span>
+<span>+2 ảnh sơ đồ</span>
+</div>
+</div>
+<!-- Mini Metric Stat Highlights -->
+<div class="grid grid-cols-2 gap-space-xs bg-surface-container-low p-2 rounded-xl text-center">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Lượng nước thu hồi</span>
+<span class="font-label-lg text-label-lg text-primary font-bold">~1.2 m³/ngày</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Chi phí điện năng</span>
+<span class="font-label-lg text-label-lg text-secondary font-bold">Giảm 14%</span>
+</div>
+</div>
+<!-- Engagement Footer -->
+<div class="flex items-center justify-between pt-1 text-on-surface-variant font-label-sm text-label-sm">
+<div class="flex items-center gap-space-md">
+<button class="flex items-center gap-1.5 text-primary hover:text-primary-container transition-colors py-1">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">thumb_up</span>
+<span class="font-bold">89</span>
+</button>
+<button class="flex items-center gap-1.5 hover:text-on-surface transition-colors py-1">
+<span class="material-symbols-outlined text-[18px]">chat_bubble_outline</span>
+<span>34 bình luận</span>
+</button>
+</div>
+<button class="flex items-center gap-1 hover:text-primary transition-colors" title="Lưu bài viết">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+<span>Lưu lại</span>
+</button>
+</div>
+</article>
+</div>
+<!-- Quick Floating Action Prompt Helper -->
+<div class="p-space-md rounded-2xl bg-surface-container-high/60 flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[18px]">psychology</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">Không thấy triệu chứng tương tự trên luống của bạn?</p>
+</div>
+<button class="shrink-0 px-3 py-1.5 bg-primary text-on-primary rounded-lg font-label-sm text-label-sm font-bold shadow-sm hover:bg-primary-container transition-all">
+        Gửi câu hỏi
+      </button>
+</div>
+</div>
+</div></main><div class="fixed bottom-0 inset-x-0 z-50 pointer-events-none pb-safe"><div class="relative flex justify-center w-full px-margin-sm"><a aria-label="Quét sâu bệnh và dinh dưỡng" class="pointer-events-auto absolute -top-8 w-16 h-16 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-[0_10px_25px_-3px_rgba(0,168,89,0.38),0_4px_10px_-2px_rgba(14,90,47,0.2)] active:scale-95 transition-all hover:bg-primary z-50" data-path="quet-sau-benh" href="#"><span class="material-symbols-outlined text-[32px]">photo_camera</span></a></div><nav class="pointer-events-auto bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_-4px_16px_rgba(14,90,47,0.06)]" data-active-classes="text-primary font-bold"><div class="grid grid-cols-5 items-center h-16 max-w-lg mx-auto px-space-xs"><a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant transition-colors min-h-[44px]" data-path="chan-doan" href="#"><span class="material-symbols-outlined text-[22px]">medical_services</span><span class="font-label-sm text-label-sm truncate">Chẩn Đoán</span></a><a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant transition-colors min-h-[44px]" data-path="cay-trong-cua-toi" href="#"><span class="material-symbols-outlined text-[22px]">potted_plant</span><span class="font-label-sm text-label-sm truncate">Cây Trồng</span></a><div class="flex flex-col items-center justify-end pb-1 min-h-[44px]"><span class="font-label-sm text-[10px] text-on-surface-variant font-semibold tracking-wide uppercase">Chụp Ảnh</span></div><a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant transition-colors min-h-[44px]" data-path="cong-dong" href="#"><span class="material-symbols-outlined text-[22px]">forum</span><span class="font-label-sm text-label-sm truncate">Cộng Đồng</span></a><a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant transition-colors min-h-[44px]" data-path="thuy-luc-iot" href="#"><span class="material-symbols-outlined text-[22px]">water_drop</span><span class="font-label-sm text-label-sm truncate">Thủy Lực</span></a></div></nav></div></body></html>
+
+<!-- Plantix - Cây Trồng Của Tôi -->
+<!DOCTYPE html>
+
+<html class="h-full" lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "error": "#ba1a1a", "on-error": "#ffffff", "on-secondary-fixed-variant": "#005228", "surface-container-highest": "#d0e8d6", "on-error-container": "#93000a", "outline": "#6d7b6e", "on-tertiary-fixed": "#001d32", "primary-fixed": "#77fca3", "tertiary-fixed-dim": "#96ccff", "tertiary-fixed": "#cee5ff", "inverse-surface": "#213528", "on-surface": "#0b1f14", "surface-dim": "#c8e0ce", "surface-container": "#dcf4e1", "primary-fixed-dim": "#59df89", "error-container": "#ffdad6", "on-secondary-container": "#296f42", "secondary-fixed-dim": "#8fd69f", "on-secondary": "#ffffff", "surface-container-low": "#e1fae7", "primary": "#006d38", "on-secondary-fixed": "#00210d", "surface-tint": "#006d38", "on-surface-variant": "#3d4a3f", "on-primary-fixed": "#00210d", "secondary-fixed": "#aaf3ba", "surface-variant": "#d0e8d6", "on-primary": "#ffffff", "on-background": "#0b1f14", "surface-bright": "#e9ffed", "background": "#e9ffed", "tertiary-container": "#2e99e3", "secondary": "#256b3e", "inverse-primary": "#59df89", "surface-container-high": "#d6eedc", "on-tertiary-container": "#002e4b", "surface-container-lowest": "#ffffff", "inverse-on-surface": "#dff7e4", "surface": "#e9ffed", "on-primary-fixed-variant": "#005228", "on-tertiary": "#ffffff", "primary-container": "#00a859", "on-tertiary-fixed-variant": "#004a75", "secondary-container": "#a7f0b7", "tertiary": "#00639a", "on-primary-container": "#003317", "outline-variant": "#bccabc" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin-md": "1.5rem", "margin-sm": "1rem", "space-xs": "0.25rem", "margin": "1rem", "space-xl": "1.5rem", "space-md": "0.75rem", "space-sm": "0.5rem", "space-2xl": "2rem", "gutter-lg": "1.5rem", "margin-lg": "2rem", "space-lg": "1rem", "gutter-sm": "0.75rem", "gutter": "1rem" }, "fontFamily": { "headline-lg": ["Lexend"], "display-lg-mobile": ["Lexend"], "headline-md": ["Lexend"], "body-md": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-sm": ["Lexend"], "body-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "display-lg": ["Lexend"] }, "fontSize": { "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "display-lg-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}], "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}], "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}], "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}], "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "700"}], "headline-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}], "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "500"}], "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}], "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600"}], "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col antialiased"><header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(14,90,47,0.06)] pt-safe"><div class="h-16 px-margin-sm flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0"><div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary shrink-0 shadow-[0_4px_10px_-2px_rgba(14,90,47,0.2)]"><span class="material-symbols-outlined text-[24px]">eco</span></div><div class="flex flex-col min-w-0"><div class="flex items-center gap-space-xs"><h1 class="font-headline-sm text-headline-sm text-on-surface truncate">Plantix - Bác sĩ Cây trồng</h1></div><div class="flex items-center gap-1.5 text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-primary-container shrink-0"></span><span class="font-label-sm text-label-sm truncate">Trang Trại Xanh • N=2 Luống</span></div></div></div><div class="flex items-center gap-space-xs shrink-0"><div class="flex items-center justify-center w-8 h-8 rounded-full bg-surface-container-high text-primary hover:bg-surface-container-highest transition-colors" title="Đồng bộ đám mây"><span class="material-symbols-outlined text-[18px]">cloud_done</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col w-full bg-surface pt-16 pb-28"><div class="flex flex-col w-full pb-8 space-y-4">
+<!-- Season Banner & Quick Action -->
+<section class="px-margin-sm">
+<div class="bg-surface-container-high rounded-xl p-space-md shadow-[0_2px_8px_-2px_rgba(14,90,47,0.06)] flex items-center justify-between gap-space-sm relative overflow-hidden">
+<div class="absolute -right-6 -bottom-6 w-28 h-28 bg-primary/10 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-center gap-space-sm min-w-0 z-10">
+<div class="w-11 h-11 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[24px]">agriculture</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wider">Vụ Mùa Hoạt Động</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">Vụ Đông Xuân 2025</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Trang Trại Luống Mở • 3 Vùng Canh Tác</p>
+</div>
+</div>
+<button class="shrink-0 z-10 h-10 px-space-md bg-primary-container text-on-primary font-label-lg text-label-lg rounded-xl flex items-center gap-1 shadow-sm active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span class="hidden sm:inline">Thêm Cây Trồng</span>
+<span class="sm:hidden">Thêm</span>
+</button>
+</div>
+</section>
+<!-- Filter & Stat Quick Bar -->
+<section class="px-margin-sm">
+<div class="flex items-center gap-space-xs overflow-x-auto py-1">
+<button class="h-9 px-space-md rounded-full bg-secondary text-on-secondary font-label-md text-label-md flex items-center gap-1.5 shrink-0 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">all_inclusive</span>
+<span>Tất cả (3)</span>
+</button>
+<button class="h-9 px-space-md rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5 shrink-0 hover:bg-surface-container-highest transition-colors" type="button">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span>Tốt (1)</span>
+</button>
+<button class="h-9 px-space-md rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5 shrink-0 hover:bg-surface-container-highest transition-colors" type="button">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+<span>Cần Chăm Sóc (1)</span>
+</button>
+<button class="h-9 px-space-md rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5 shrink-0 hover:bg-surface-container-highest transition-colors" type="button">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<span>Theo Dõi (1)</span>
+</button>
+</div>
+</section>
+<!-- Crops List Section -->
+<section class="px-margin-sm space-y-3.5">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Cây Trồng Đang Theo Dõi</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Cập nhật 15 phút trước</span>
+</div>
+<!-- Card 1: Xà Lách Cuộn F1 -->
+<article class="bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_-2px_rgba(14,90,47,0.06)] overflow-hidden transition-all">
+<div class="h-1.5 w-full bg-primary-container"></div>
+<div class="p-space-md space-y-space-md">
+<!-- Title and Health Badge -->
+<div class="flex items-start gap-space-sm">
+<div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-surface-container-high relative">
+<img class="w-full h-full object-cover" data-alt="Close up fresh crisp iceberg head lettuce growing outdoors in fertile dark soil farm field, morning natural warm sunlight, droplets of dew, organic vibrant green agriculture photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8FbQEVelGezoIZIydWuKyBXWt8pp4ITfN7FWsRoqBMtVkyftPW4G6a3suM3oh6Ew2O_2v0Y76odE3wCLxQNS86rbaocu_lGlv6rTmbrrSnkulSCeL3uDxF-or7cgYoJQfOoafvxnPzIdDG-Ton6-B8_38elDcqjg01hiRRUzGmsR1BmOXQTT8OGRTBsAPJMzjuAumT8VoxD2BB5CJLHxBMi7JxwaPaooq8ZSXpzI"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1 mb-1">
+<span class="font-label-sm text-label-sm text-primary font-semibold px-2 py-0.5 rounded-full bg-surface-container">Luống 117_1</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                Khỏe mạnh 96%
+              </span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface truncate">Rau Xà Lách Cuộn F1</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Giai đoạn: <span class="font-semibold text-on-surface">Lá lớn tích cực</span></p>
+</div>
+</div>
+<!-- Progress Timeline Bar -->
+<div class="space-y-1.5 bg-surface-container-low rounded-xl p-space-sm">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span class="text-on-surface font-semibold">Ngày 18 / 32 ngày</span>
+<span class="text-primary font-bold">56% chu kỳ</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 56%"></div>
+</div>
+</div>
+<!-- Diagnostics Metrics Grid -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="bg-surface-container rounded-xl p-2.5 flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">water_ph</span>
+</div>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Độ pH rễ</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">5.80</span>
+</div>
+</div>
+<div class="bg-surface-container rounded-xl p-2.5 flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+</div>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Độ dẫn EC</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">1.20 <span class="font-body-sm text-[11px] font-normal text-on-surface-variant">mS</span></span>
+</div>
+</div>
+</div>
+<!-- Plantix Advice Pill -->
+<div class="bg-surface-container-low rounded-xl p-space-sm flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">psychology_alt</span>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wide">Lời khuyên Plantix hôm nay</span>
+<p class="font-body-sm text-body-sm text-on-surface mt-0.5">Thời tiết ấm, giữ ẩm rễ nhưng không để đọng nước lá buổi chiều.</p>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 2: Rau Cải Ngọt Cao Sản -->
+<article class="bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_-2px_rgba(14,90,47,0.06)] overflow-hidden transition-all">
+<div class="h-1.5 w-full bg-tertiary-container"></div>
+<div class="p-space-md space-y-space-md">
+<!-- Title and Health Badge -->
+<div class="flex items-start gap-space-sm">
+<div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-surface-container-high relative">
+<img class="w-full h-full object-cover" data-alt="Vibrant healthy Asian choy sum brassica greens vegetable beds in hydroponic open soil bed farm, bright natural sunlight, lush green leaf rows agronomy photo" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6l8-RYJ2SmY_XGFFA2Xx7DWYDAbYq2HZ0KMuX2Be2lsfn-TmFy-812u2h-lniwgteI64hC5yJt00KOHqy97G_pFy2364ppz4HPXBZD3wfBx-kcwB71mCXlTc-g9YiSUZ7Kj0p0eyvSj2pOLIvbKfG70ZNU6s-6NMfSmnoD34UDQQGF75spoLtCfaNg5jSyl7M5rXBpycBqskwWdq1If-MXs4LQzOVCPFSBoE2Zcw"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1 mb-1">
+<span class="font-label-sm text-label-sm text-primary font-semibold px-2 py-0.5 rounded-full bg-surface-container">Luống 117_2</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                Cần bổ sung vi lượng
+              </span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface truncate">Rau Cải Ngọt Cao Sản</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Giai đoạn: <span class="font-semibold text-on-surface">Sinh trưởng mạnh</span></p>
+</div>
+</div>
+<!-- Progress Timeline Bar -->
+<div class="space-y-1.5 bg-surface-container-low rounded-xl p-space-sm">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span class="text-on-surface font-semibold">Ngày 14 / 25 ngày</span>
+<span class="text-tertiary font-bold">56% chu kỳ</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-tertiary-container rounded-full" style="width: 56%"></div>
+</div>
+</div>
+<!-- Diagnostics Metrics Grid -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="bg-surface-container rounded-xl p-2.5 flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">water_ph</span>
+</div>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Độ pH rễ</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">6.40</span>
+</div>
+</div>
+<div class="bg-surface-container rounded-xl p-2.5 flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+</div>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Độ dẫn EC</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">1.80 <span class="font-body-sm text-[11px] font-normal text-on-surface-variant">mS</span></span>
+</div>
+</div>
+</div>
+<!-- Plantix Advice Pill -->
+<div class="bg-surface-container-low rounded-xl p-space-sm flex items-start gap-2.5">
+<span class="material-symbols-outlined text-tertiary text-[20px] shrink-0 mt-0.5">tips_and_updates</span>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm text-tertiary font-bold uppercase tracking-wide">Lời khuyên Plantix hôm nay</span>
+<p class="font-body-sm text-body-sm text-on-surface mt-0.5">Tăng nhẹ vi phân ở chu kỳ chiều qua hệ thống châm phân tự động.</p>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 3: Cà Chua Bi Hướng Hữu Cơ -->
+<article class="bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_-2px_rgba(14,90,47,0.06)] overflow-hidden transition-all">
+<div class="h-1.5 w-full bg-secondary"></div>
+<div class="p-space-md space-y-space-md">
+<!-- Title and Health Badge -->
+<div class="flex items-start gap-space-sm">
+<div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-surface-container-high relative">
+<img class="w-full h-full object-cover" data-alt="Clusters of young organic cherry tomatoes on lush vine with yellow blossoms, greenhouse trellis structure, outdoor daylight, fresh agricultural farming scenery" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpjhdFCOe5UBpDYnpgpCI6Lg2vAwf3QPDqoX4wuJz8xlMZ5qbJ2Xb0ERCp4XvRHYt6xdXLN-l-MzDNwBGTt-Q5Tn2W-jJG2g56BMy2XFierFASWrT2_-V6_JNxB89i2uEsBWNV-xR4c6YF88TSL55nJgf3BKCF6OccwCOmPQVrOtlQwkWs6b7Q-_ZLwocMm1GSwl_PlVrCufvqxSoxY9wvvEaMfu-2EyrIPR7E7AA"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1 mb-1">
+<span class="font-label-sm text-label-sm text-primary font-semibold px-2 py-0.5 rounded-full bg-surface-container">Luống 117_3</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">local_florist</span>
+                Ra hoa kết trái
+              </span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface truncate">Cà Chua Bi Hướng Hữu Cơ</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Giai đoạn: <span class="font-semibold text-on-surface">Đang nở hoa đậu quả</span></p>
+</div>
+</div>
+<!-- Progress Timeline Bar -->
+<div class="space-y-1.5 bg-surface-container-low rounded-xl p-space-sm">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span class="text-on-surface font-semibold">Ngày 42 / 90 ngày</span>
+<span class="text-secondary font-bold">47% chu kỳ</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 47%"></div>
+</div>
+</div>
+<!-- Plantix Advice Pill -->
+<div class="bg-surface-container-low rounded-xl p-space-sm flex items-start gap-2.5">
+<span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">nature_people</span>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm text-secondary font-bold uppercase tracking-wide">Lời khuyên Plantix hôm nay</span>
+<p class="font-body-sm text-body-sm text-on-surface mt-0.5">Chú ý bọ trĩ và nấm phấn trắng khi nắng gắt. Bổ sung bẫy dính sinh học.</p>
+</div>
+</div>
+</div>
+</article>
+</section>
+<!-- Fertigation Calendar Section (Lịch Chăm Sóc & Bón Phân) -->
+<section class="px-margin-sm">
+<div class="bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_-2px_rgba(14,90,47,0.06)] p-space-md space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">calendar_month</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Lịch Chăm Sóc &amp; Phân Bón</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Tuần này • Bể Phối Trộn 100</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold px-2 py-1 rounded bg-surface-container">Tự Động Hóa</span>
+</div>
+<!-- Weekly Calendar Strip -->
+<div class="grid grid-cols-7 gap-1.5 text-center">
+<!-- T2 -->
+<div class="flex flex-col items-center py-2 px-1 rounded-xl bg-surface-container-low">
+<span class="font-label-sm text-[10px] text-on-surface-variant">T2</span>
+<span class="font-label-md text-label-md text-on-surface mt-0.5">17</span>
+<div class="mt-2 flex flex-col gap-1 items-center">
+<span class="w-2 h-2 rounded-full bg-primary-container" title="Tưới tiêu"></span>
+</div>
+</div>
+<!-- T3 -->
+<div class="flex flex-col items-center py-2 px-1 rounded-xl bg-surface-container-low">
+<span class="font-label-sm text-[10px] text-on-surface-variant">T3</span>
+<span class="font-label-md text-label-md text-on-surface mt-0.5">18</span>
+<div class="mt-2 flex flex-col gap-1 items-center">
+<span class="w-2 h-2 rounded-full bg-tertiary-container" title="Bón phân N-P-K"></span>
+</div>
+</div>
+<!-- T4 (Hôm nay - Active Highlight) -->
+<div class="flex flex-col items-center py-2 px-1 rounded-xl bg-primary text-on-primary shadow-sm scale-105 z-10">
+<span class="font-label-sm text-[10px] text-primary-fixed">HÔM NAY</span>
+<span class="font-label-lg text-label-lg font-bold mt-0.5">19</span>
+<div class="mt-2 flex gap-1 items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-primary-fixed" title="Tưới"></span>
+<span class="w-2 h-2 rounded-full bg-secondary-fixed" title="Vi lượng"></span>
+</div>
+</div>
+<!-- T5 -->
+<div class="flex flex-col items-center py-2 px-1 rounded-xl bg-surface-container-low">
+<span class="font-label-sm text-[10px] text-on-surface-variant">T5</span>
+<span class="font-label-md text-label-md text-on-surface mt-0.5">20</span>
+<div class="mt-2 flex flex-col gap-1 items-center">
+<span class="w-2 h-2 rounded-full bg-primary-container" title="Tưới ẩm"></span>
+</div>
+</div>
+<!-- T6 -->
+<div class="flex flex-col items-center py-2 px-1 rounded-xl bg-surface-container-low">
+<span class="font-label-sm text-[10px] text-on-surface-variant">T6</span>
+<span class="font-label-md text-label-md text-on-surface mt-0.5">21</span>
+<div class="mt-2 flex flex-col gap-1 items-center">
+<span class="w-2 h-2 rounded-full bg-tertiary-container" title="Châm vi lượng"></span>
+</div>
+</div>
+<!-- T7 -->
+<div class="flex flex-col items-center py-2 px-1 rounded-xl bg-surface-container-low">
+<span class="font-label-sm text-[10px] text-on-surface-variant">T7</span>
+<span class="font-label-md text-label-md text-on-surface mt-0.5">22</span>
+<div class="mt-2 flex flex-col gap-1 items-center">
+<span class="w-2 h-2 rounded-full bg-primary-container" title="Tưới"></span>
+</div>
+</div>
+<!-- CN -->
+<div class="flex flex-col items-center py-2 px-1 rounded-xl bg-surface-container-low">
+<span class="font-label-sm text-[10px] text-on-surface-variant">CN</span>
+<span class="font-label-md text-label-md text-on-surface mt-0.5">23</span>
+<div class="mt-2 flex flex-col gap-1 items-center">
+<span class="w-2 h-2 rounded-full bg-surface-container-highest" title="Nghỉ sục rửa"></span>
+</div>
+</div>
+</div>
+<!-- Schedule Legend & Tank Status -->
+<div class="bg-surface-container rounded-xl p-space-sm flex flex-col gap-2">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<span>Tưới dinh dưỡng nền</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary-container"></span>
+<span>Châm vi phân chiều</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1 text-on-surface">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">propane_tank</span>
+<span class="font-body-sm text-body-sm font-semibold">Bể Phối Trộn 100</span>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-primary">Sẵn sàng (820L/1000L)</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Sync Button CTA -->
+<section class="px-margin-sm pt-2">
+<div class="bg-gradient-to-r from-primary to-primary-container p-space-md rounded-xl shadow-[0_8px_20px_-4px_rgba(0,168,89,0.35)] flex flex-col gap-3 text-on-primary">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[24px]">sensors</span>
+<span class="font-headline-sm text-headline-sm">Đồng Bộ Hệ Thống IoT</span>
+</div>
+<span class="flex items-center gap-1 font-label-sm text-label-sm bg-on-primary/20 px-2 py-0.5 rounded-full text-on-primary">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed animate-ping"></span>
+          Trực tuyến
+        </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-primary/90">
+        Nghiệm dinh dưỡng đề xuất đã sẵn sàng để nạp vào bộ điều khiển châm phân tự động cho cả 3 luống canh tác.
+      </p>
+<button class="w-full h-12 bg-surface-container-lowest text-primary font-label-lg text-label-lg rounded-xl shadow-sm flex items-center justify-center gap-2 active:scale-95 transition-all" id="sync-iot-btn" type="button">
+<span class="material-symbols-outlined text-[20px]" id="sync-icon">sync</span>
+<span id="sync-text">Đồng bộ nghiệm dinh dưỡng lên IoT</span>
+</button>
+</div>
+</section>
+<!-- Quick Field Notes / Delight Tip -->
+<section class="px-margin-sm pb-2">
+<div class="p-space-md rounded-xl bg-surface-container-high flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[28px] shrink-0">wb_sunny</span>
+<div class="min-w-0">
+<h5 class="font-label-lg text-label-lg text-on-surface">Khuyến nghị canh tác vi khí hậu</h5>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Độ ẩm không khí hôm nay 68%, chỉ số bốc thoát hơi nước ET0 ở mức 3.2 mm/ngày.</p>
+</div>
+</div>
+</section>
+</div>
+<script>
+  (function() {
+    const syncBtn = document.getElementById('sync-iot-btn');
+    const syncIcon = document.getElementById('sync-icon');
+    const syncText = document.getElementById('sync-text');
+
+    if (!syncBtn) return;
+
+    syncBtn.addEventListener('click', function() {
+      // Micro-interaction: spinning sync state
+      syncIcon.classList.add('animate-spin');
+      syncText.textContent = 'Đang đồng bộ tới Bể Phối Trộn 100...';
+      syncBtn.disabled = true;
+      syncBtn.classList.add('opacity-90');
+
+      setTimeout(function() {
+        syncIcon.classList.remove('animate-spin');
+        syncIcon.textContent = 'task_alt';
+        syncText.textContent = 'Đã cập nhật nghiệm IoT thành công!';
+        syncBtn.classList.remove('text-primary');
+        syncBtn.classList.add('text-on-secondary-container', 'bg-secondary-container');
+
+        setTimeout(function() {
+          syncIcon.textContent = 'sync';
+          syncText.textContent = 'Đồng bộ nghiệm dinh dưỡng lên IoT';
+          syncBtn.classList.remove('text-on-secondary-container', 'bg-secondary-container');
+          syncBtn.classList.add('text-primary', 'bg-surface-container-lowest');
+          syncBtn.disabled = false;
+          syncBtn.classList.remove('opacity-90');
+        }, 3000);
+      }, 1200);
+    });
+  })();
+</script></main><div class="fixed bottom-0 inset-x-0 z-50 pointer-events-none pb-safe"><div class="relative flex justify-center w-full px-margin-sm"><a aria-label="Quét sâu bệnh và dinh dưỡng" class="pointer-events-auto absolute -top-8 w-16 h-16 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-[0_10px_25px_-3px_rgba(0,168,89,0.38),0_4px_10px_-2px_rgba(14,90,47,0.2)] active:scale-95 transition-all hover:bg-primary z-50" data-path="quet-sau-benh" href="#"><span class="material-symbols-outlined text-[32px]">photo_camera</span></a></div><nav class="pointer-events-auto bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_-4px_16px_rgba(14,90,47,0.06)]" data-active-classes="text-primary font-bold"><div class="grid grid-cols-5 items-center h-16 max-w-lg mx-auto px-space-xs"><a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant transition-colors min-h-[44px]" data-path="chan-doan" href="#"><span class="material-symbols-outlined text-[22px]">medical_services</span><span class="font-label-sm text-label-sm truncate">Chẩn Đoán</span></a><a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant transition-colors min-h-[44px]" data-path="cay-trong-cua-toi" href="#"><span class="material-symbols-outlined text-[22px]">potted_plant</span><span class="font-label-sm text-label-sm truncate">Cây Trồng</span></a><div class="flex flex-col items-center justify-end pb-1 min-h-[44px]"><span class="font-label-sm text-[10px] text-on-surface-variant font-semibold tracking-wide uppercase">Chụp Ảnh</span></div><a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant transition-colors min-h-[44px]" data-path="cong-dong" href="#"><span class="material-symbols-outlined text-[22px]">forum</span><span class="font-label-sm text-label-sm truncate">Cộng Đồng</span></a><a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant transition-colors min-h-[44px]" data-path="thuy-luc-iot" href="#"><span class="material-symbols-outlined text-[22px]">water_drop</span><span class="font-label-sm text-label-sm truncate">Thủy Lực</span></a></div></nav></div></body></html>
