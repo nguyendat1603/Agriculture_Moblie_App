@@ -3,7 +3,7 @@ import 'crop_bed.dart';
 /// Chế độ tính trọng số giữa N luống cây trong hàm mục tiêu Vận tải tối ưu.
 enum WeightingMode {
   equalWeights('Đồng đều (1/N - Chuẩn ví dụ tài liệu)'),
-  areaAndSensitivity('Theo Diện tích (m²) & Độ nhạy cảm giống cây');
+  areaAndSensitivity('Theo Số lượng cây & Độ nhạy cảm giống cây');
 
   final String label;
   const WeightingMode(this.label);
