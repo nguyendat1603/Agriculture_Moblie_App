@@ -1,0 +1,263 @@
+================================================================================
+BỘ PROMPT THIẾT KẾ GIAO DIỆN MOBILE APP TRÊN GOOGLE STITCH (FULL UI/UX SPEC)
+Dự án: AgroOT - Ứng dụng Điều phối Độ đo Dinh dưỡng Tổng thể cho N Luống Cây
+Phong cách tham chiếu: Plantix ("Digital Crop Doctor") + Smart IoT Fertigation
+Nền tảng mục tiêu: Cross-Platform Mobile App (Flutter - iOS & Android)
+================================================================================
+
+HƯỚNG DẪN SỬ DỤNG TRÊN STITCH:
+1. Nếu bạn muốn Stitch tạo tổng quan toàn bộ ứng dụng trong 1 lần: Hãy copy
+   [PHẦN 1A - MASTER PROMPT TIẾNG VIỆT] hoặc [PHẦN 1B - MASTER PROMPT TIẾNG ANH].
+   (Mẹo: Stitch hoạt động cực kỳ chính xác khi dùng prompt cấu trúc Tiếng Anh
+   nhưng giữ nguyên các nhãn hiển thị UI bằng Tiếng Việt trong dấu ngoặc kép).
+2. Nếu bạn muốn Stitch thiết kế chi tiết, sắc nét từng màn hình một (Khuyên dùng):
+   Hãy copy lần lượt từng Prompt từ [MÀN HÌNH 1] đến [MÀN HÌNH 6] ở [PHẦN 3].
+
+================================================================================
+PHẦN 1A: MASTER PROMPT TỔNG THỂ (BẢN TIẾNG VIỆT ĐẦY ĐỦ)
+================================================================================
+
+Hãy thiết kế giao diện Mobile App hiện đại, độ tương phản cao ngoài trời (Outdoor High-Contrast Light Mode) lấy cảm hứng từ ứng dụng nông nghiệp "Plantix" cho ứng dụng mang tên "AgroOT – Điều Phối Dinh Dưỡng Tổng Thể Trang Trại".
+
+1. BỐI CẢNH & BÀI TOÁN CỐT LÕI:
+Ứng dụng điều khiển hệ thống tưới và pha trộn phân bón tự động tại cánh đồng mở có 1 Bể phối trộn dinh dưỡng trung tâm (ký hiệu 100) phục vụ N luống cây trồng biệt lập (ký hiệu 117_1 đến 117_N). Mỗi luống cây có nhu cầu độ pH mục tiêu (x_i) và nồng độ dinh dưỡng dẫn điện EC mục tiêu (y_i, đơn vị mS/cm) khác nhau theo giống cây và 4 giai đoạn sinh trưởng.
+Thay vì phải pha trộn rời rạc 4*N lần/ngày gây hao mòn van cơ khí và tốn nước xả ống, hoặc lấy trung bình cộng Euclidean gây cháy rễ cây nhạy cảm, ứng dụng sử dụng mô hình Toán học Vận tải tối ưu (Optimal Transport - Generalized Wasserstein Barycenter), thuật toán tìm cực tiểu Nelder-Mead Simplex 2D và Phân cụm động Wasserstein K-Means kết hợp Hàm chi phí tổn thất sinh học bất đối xứng D_bio (phạt lệch dưới w_low khi thiếu chất, phạt lệch trên cực đoan w_high >= k_t * w_low khi dư EC gây cháy rễ hoặc lệch trên pH gây bó rễ) để tìm ra Độ đo dinh dưỡng tổng thể tối ưu (x*, y*) thích ứng theo Chu kỳ Hàng ngày (1 lần/ngày) hoặc 4 Khối giờ sinh học (Sáng sớm 6h-8h, Trưa nắng gắt 10h-14h, Chiều mát 15h-17h, Ban đêm sau 18h ngắt hoàn toàn) và điều kiện thời tiết (Ôn hòa, Nắng gắt K_sunny, Mưa lớn K_rainy).
+
+2. HỆ THỐNG MÀU SẮC & PHONG CÁCH THỊ GIÁC (PLANTIX DESIGN SYSTEM):
+- Nền chính (Background): Trắng kem sáng sạch (#F4F7F4), thẻ Card màu trắng tinh (#FFFFFF) bo góc 16px, viền mảnh (#E0E8E0), đổ bóng mềm.
+- Màu chủ đạo (Primary Agri-Green): Xanh lá đậm (#1B5E20) và Xanh lá tươi (#2E7D32).
+- Màu điểm nhấn Tâm Vận tải tối ưu (OT Barycenter Teal): Xanh ngọc (#00897B).
+- Màu hệ thống Thủy lực & Đường ống (Hydraulic Blue): Xanh nước biển (#0288D1).
+- Hệ màu Chẩn đoán An toàn Sinh học Rễ (Plantix Doctor Badges):
+  + An toàn tối ưu (Root Safe): Nền #E8F5E9, chữ/icon #2E7D32.
+  + Thiếu hụt nhẹ an toàn (Mild Sub-optimal): Nền #FFF8E1, chữ/icon #F57F17.
+  + Nguy cơ Cháy rễ / Bó rễ (Root Burn / Lockout Danger): Nền #FFEBEE, chữ/icon #C62828.
+  + Chế độ Nghỉ Ban đêm (Khối 4 Night Shutdown): Nền #EDE7F6, chữ/icon #4527A0.
+- Font chữ: Sans-serif hiện đại (Inter / Plus Jakarta Sans / Roboto), các con số pH, EC (mS/cm), thể tích (mL), thời gian mở van (giây) hiển thị to, đậm, rõ nét dưới ánh nắng mặt trời.
+
+3. CẤU TRÚC ĐIỀU HƯỚNG (4 TAB BOTTOM NAVIGATION + CLOUD SYNC):
+- Tab 1: "Trạm Điều Phối" (Home Dashboard) – Chọn Chu kỳ Hàng ngày hoặc 4 Khối giờ sinh học (t=1..4), chọn Thời tiết (Ôn hòa, Nắng gắt, Mưa lớn), Thẻ Hero hiển thị Độ đo dinh dưỡng tổng thể (x* = 6.10 pH, y* = 1.20 mS/cm) đối chiếu với Trung bình cộng Euclidean (6.10 pH, 1.50 mS/cm - Cảnh báo cháy rễ), Thẻ "Bác sĩ Cây trồng Plantix" giải thích lý do bảo vệ rễ, và Thẻ thống kê tiết kiệm 5 chi phí điều khiển (Điện Wh, Nước sạch L, Dinh dưỡng mL, Acid mL, Bazơ mL).
+- Tab 2: "Luống Cây (N)" (My Crops & Plantix 4-Stage Library) – Nút nạp nhanh "Mẫu Sáng Chế (N=2: Xà lách & Cải ngọt)" và "Trang Trại Đa Canh (N=6)", công tắc Trọng số Kép (Đồng đều 1/N vs Diện tích m² & Độ nhạy cảm), danh sách thẻ Crop Cards hiển thị hình minh họa cây, bộ chọn 4 giai đoạn sinh trưởng (Cây con, Sinh trưởng lá, Ra hoa, Nuôi quả), thông số (pH, EC) mục tiêu và huy hiệu an toàn rễ.
+- Tab 3: "Biểu Đồ OT" (2D Coordinate Map & Nelder-Mead Visualizer) – Biểu đồ mặt phẳng tọa độ 2D (Trục hoành: Độ pH từ 5.0–7.5; Trục tung: Nồng độ EC từ 0.5–3.0 mS/cm) hiển thị N điểm luống cây, Ngôi sao Tâm Vận tải tối ưu (x*, y*), Quỹ đạo tam giác hội tụ Nelder-Mead Simplex, các cụm Wasserstein K-Means nối bằng mũi tên bơm bù vi phân (Δx, Δy), điểm X đỏ Trung bình cộng Euclidean, cùng bảng đối chiếu 4 thước đo học thuật (Euclidean [24], DTW [25], TTW [27], Generalized Bio-Wasserstein Barycenter).
+- Tab 4: "Thủy Lực & IoT" (Hydraulic Queue & Mixing Tank 100 Simulator) – Sơ đồ kỹ thuật trực quan đánh số đúng chuẩn sáng chế: Bể nước lọc (102), 4 Bể thành phần A (103 - Phân A), B (104 - Phân B), C (105 - Acid hạ pH), D (106 - Bazơ nâng pH) nối với 4 Van định lượng (107, 108, 109, 110) dẫn vào Bể phối trộn trung tâm (100), Đầu đo (119), Phần cứng IoT (112), Đám mây (114) và Cụm van phân phối (113) ra các luống cây (117). Bên dưới là Hàng đợi thủy lực cuốn chiếu từng kỳ: Kỳ 1 pha mới (5.8 pH, 1.2 mS/cm) cho Xà lách -> Kỳ 2 tái sử dụng 100% dung dịch nền trong ống, bơm bù vi phân (+0.6 pH, +0.6 mS/cm) lên (6.4 pH, 1.8 mS/cm) cho Cải ngọt kèm số mL và số giây mở từng van 107–110.
+
+
+================================================================================
+PHẦN 1B: MASTER PROMPT TỔNG THỂ (BẢN TIẾNG ANH TỐI ƯU HÓA CHO STITCH AI)
+================================================================================
+
+Design a high-contrast, outdoor-readable cross-platform mobile application inspired by the "Plantix" agricultural app, named "AgroOT - Smart Farm Nutrition Coordinator" (Vietnamese UI labels).
+
+PRODUCT PURPOSE:
+The app calculates and coordinates the Overall Nutrition Metric (pH x*, Electrical Conductivity EC y* in mS/cm) for an open-field farm with N distinct crop beds (117_1..117_N) sharing a single Central Mixing Tank (100), using Optimal Transport (Generalized Wasserstein Barycenter), 2D Nelder-Mead Simplex optimization, and Dynamic Wasserstein K-Means clustering with an Expert Asymmetric Biological Loss Function D_bio (preventing root burn from excess EC and nutrient lockout from high pH).
+
+VISUAL STYLE & COLOR PALETTE:
+- Style: Plantix-inspired visual-first agronomy UX, clean cards (16px border radius), bold outdoor-friendly typography, tactile pills, scientific data visualization.
+- Background: Soft Agri-Surface (#F4F7F4), Card Surface: Pure White (#FFFFFF) with subtle border (#E0E8E0).
+- Primary Color: Deep Forest Agri-Green (#1B5E20) & Leaf Green (#2E7D32).
+- Optimal Transport Barycenter Accent: Bio-Teal (#00897B).
+- Hydraulic & Water Pipeline Accent: Ocean Blue (#0288D1).
+- Diagnostic Status Colors:
+  * Safe Root Zone: Background #E8F5E9, Text #2E7D32.
+  * Mild Acceptable Deficit: Background #FFF8E1, Text #F57F17.
+  * Root Burn / Nutrient Lockout Danger: Background #FFEBEE, Text #C62828.
+  * Night Shutdown (Block 4): Background #EDE7F6, Text #4527A0.
+
+NAVIGATION BAR (4 Bottom Tabs with Vietnamese labels):
+1. "Trạm Điều Phối" (Dashboard)
+2. "Luống Cây (N)" (Crop Beds & 4-Stage Library)
+3. "Biểu Đồ OT" (2D pH-EC Map & Nelder-Mead)
+4. "Thủy Lực & IoT" (Tank 100 & Valves 107-113)
+
+
+================================================================================
+PHẦN 2: PROMPT CHI TIẾT TỪNG MÀN HÌNH (COPY TỪNG PHẦN DƯỚI ĐÂY VÀO STITCH)
+================================================================================
+
+--------------------------------------------------------------------------------
+[PROMPT MÀN HÌNH 1]: TRẠM ĐIỀU PHỐI DINH DƯỠNG CHÍNH (HOME DASHBOARD - PLANTIX STYLE)
+--------------------------------------------------------------------------------
+Design a mobile app home screen titled "AgroOT - Trạm Điều Phối Dinh Dưỡng" inspired by the Plantix app, using an outdoor-readable light theme (#F4F7F4 background, #1B5E20 primary green, #00897B bio-teal, 16px rounded white cards).
+
+Include the following vertical sections from top to bottom:
+1. Top App Bar:
+   - Farm title: "Trang Trại Đa Canh Thông Minh (N = 2 Luống)"
+   - Cloud sync badge on the right: "☁️ Đám mây 114: Đã đồng bộ" (green pill) and user avatar icon.
+
+2. Biological Time Block & Micro-Climate Card ("Đồng Hồ Sinh Học & Vi Khí Hậu"):
+   - A segmented toggle for Control Cycle: "Chu kỳ 4 Khối giờ (t=1..4)" (selected) vs "Chu kỳ Hàng ngày (1 lần/ngày)".
+   - 4 horizontally scrollable selectable time-block pills:
+     * "🌅 Khối 1 (06h-08h): Sáng sớm" (Active/Selected in #1B5E20 green)
+     * "☀️ Khối 2 (10h-14h): Trưa nắng gắt"
+     * "🌤️ Khối 3 (15h-17h): Chiều mát"
+     * "🌙 Khối 4 (Sau 18h): Ban đêm"
+   - 3 weather chips below: "🍃 Ôn hòa (K=1.0)" (selected), "🔥 Nắng gắt (K_sunny=2.0)", "🌧️ Mưa lớn (K_rainy=1.8)".
+   - Active penalty weights readout bar: "Trọng số phạt: w_low = 1.5 | w_high = 9.0 (k_1 = 6.0) | Phân vị an toàn τ = 0.143".
+
+3. Hero Overall Nutrition Metric Card ("Độ Đo Dinh Dưỡng Tổng Thể Tối Ưu (x*, y*)"):
+   - Top status badge in bio-teal (#00897B): "✓ ĐƠN TÂM TOÀN CỤC (1 KỲ PHỐI TRỘN DUY NHẤT)".
+   - Two large, high-contrast digital metric gauges side by side:
+     * Left gauge: "Độ pH Tổng Thể (x*)" -> "6.10 pH" (with sublabel "Cân bằng hấp thụ ion - Chống bó rễ").
+     * Right gauge: "Nồng độ EC Tổng Thể (y*)" -> "1.20 mS/cm" (with sublabel "Biên dưới an toàn - Chống cháy rễ").
+   - Comparison strip inside the card comparing against Traditional Euclidean Mean [24]:
+     * "Trung bình cộng Euclidean: 6.10 pH | 1.50 mS/cm  ⚠️ Gây cháy rễ 1/2 luống cây (Tổn thất D_bio = 2.88 so với 0.78 của OT)".
+
+4. Plantix "Crop Doctor" Diagnostic Advisory Card ("Chẩn Đoán Bác Sĩ Cây Trồng"):
+   - Styled like a Plantix diagnosis card with a stethoscope/leaf icon on a soft green background (#E8F5E9).
+   - Title: "Bảo vệ tuyệt đối Luống 1 (Rau Xà Lách) khỏi nguy cơ cháy lá & thối rễ"
+   - Body text: "Do hệ số phạt lệch trên w_high = 9.0 >> w_low = 1.5, thuật toán Vận tải tối ưu tự động kéo nồng độ EC từ mức trung bình 1.50 về 1.20 mS/cm. Luống Cải ngọt chỉ thiếu hụt khoáng nhẹ trong ngắn hạn và tự điều hòa nội sinh an toàn."
+
+5. 5-Resource Control Cost Savings Card ("Tiết Kiệm 5 Chi Phí Điều Khiển (1 Lần vs 4×N = 8 Lần)"):
+   - A 5-column icon metric grid showing daily savings:
+     * "⚡ Điện năng: -315 Wh"
+     * "💧 Nước xả ống: -245 Lít (100%)"
+     * "🧪 Phân A+B: -490 mL"
+     * "🔻 Acid (Bể C): -126 mL"
+     * "🔺 Bazơ (Bể D): -126 mL"
+
+6. Bottom Navigation Bar with 4 tabs: "Trạm Điều Phối" (active), "Luống Cây (N)", "Biểu Đồ OT", "Thủy Lực & IoT".
+
+
+--------------------------------------------------------------------------------
+[PROMPT MÀN HÌNH 2]: QUẢN LÝ N LUỐNG CÂY & THƯ VIỆN PLANTIX 4 GIAI ĐOẠN SINH TRƯỞNG
+--------------------------------------------------------------------------------
+Design a mobile screen titled "Quản Lý N Luống Cây & Thư Viện Cây Trồng" inspired by Plantix's visual crop cards (#F4F7F4 background, #1B5E20 primary green, 16px rounded white cards).
+
+Include the following components:
+1. Top Quick-Load Preset Bar:
+   - Two prominent action chips:
+     * "🧪 Nạp Mẫu Sáng Chế (N = 2: Xà lách & Cải ngọt)" (Selected)
+     * "🚜 Nạp Trang Trại Đa Canh (N = 6 loại cây)"
+   - Floating or top "+ Thêm Luống Cây" button in #2E7D32 green.
+
+2. Dual Weighting Mode Toggle Card ("Chế Độ Trọng Số Vận Tải Tối Ưu"):
+   - Segmented switch between:
+     * "Đồng đều (1/N - Chuẩn tài liệu)" (Selected)
+     * "Theo Diện tích (m²) & Độ nhạy cảm (s_i)"
+
+3. Visual Crop Bed Cards List (Plantix Crop Card Style for Beds 117_1..117_N):
+   - Card 1: "Luống 117_1 – Rau Xà Lách Thủy Canh" (🥬 icon, badge "Độ nhạy cảm cao: s_1 = 2.0 | 100 m²"):
+     * 4-Stage Growth Selector Pills: [1. Cây con] [2. Sinh trưởng lá (Active)] [3. Ra hoa] [4. Thu hoạch].
+     * Target Parameters Row: "Mục tiêu: x_1 = 5.80 pH | y_1 = 1.20 mS/cm".
+     * Expert Penalty Mini-Badges: "Phạt cháy rễ EC: Cực cao | Phạt bó rễ pH: 0.0".
+     * Live Root Safety Status Bar (Green #E8F5E9): "✅ An toàn tuyệt đối dưới nghiệm (6.10 pH, 1.20 mS/cm) • ΔEC = 0.00 mS/cm • Cụm 1".
+   - Card 2: "Luống 117_2 – Rau Cải Ngọt" (🌿 icon, badge "Chịu đựng tốt: s_2 = 1.0 | 100 m²"):
+     * 4-Stage Growth Selector Pills: [1. Cây con] [2. Sinh trưởng lá (Active)] [3. Ra hoa] [4. Thu hoạch].
+     * Target Parameters Row: "Mục tiêu: x_2 = 6.40 pH | y_2 = 1.80 mS/cm".
+     * Live Root Safety Status Bar (Amber #FFF8E1): "💧 Hơi loãng nhẹ an toàn (Khối 1: ΔEC = -0.60 mS/cm) hoặc Cấp chuẩn 1.80 mS/cm ở Kỳ 2 (Khối 2) • Cụm 2".
+   - Preview Card 3 (dimmed or expandable): "Luống 117_3 – Dâu Tây Đà Lạt (🍓 x_3 = 5.8 pH, y_3 = 1.3 mS/cm)" and "Luống 117_4 – Cà Chua Nuôi Quả (🍅 x_4 = 6.3 pH, y_4 = 2.6 mS/cm)".
+
+4. Bottom Navigation Bar with Tab 2 "Luống Cây (N)" active.
+
+
+--------------------------------------------------------------------------------
+[PROMPT MÀN HÌNH 3]: BIỂU ĐỒ TỌA ĐỘ 2D (pH, EC), QUỸ ĐẠO NELDER-MEAD & ĐỐI CHIẾU 4 THƯỚC ĐO
+--------------------------------------------------------------------------------
+Design a scientific yet farmer-friendly mobile analytics screen titled "Phân Tích Không Gian Vận Tải Tối Ưu (pH, EC)" with interactive 2D charts and algorithm controls.
+
+Include the following sections:
+1. Algorithm & Clustering Mode Control Card:
+   - Mode selector pills: "Tự động (Auto-Detect)" | "Đơn tâm (1 cụm)" | "Đa tâm K-Means (M = 2, 3, 4 cụm)".
+   - Solver selector: "Phân vị Vận tải tối ưu (OT Quantile)" + "Hiển thị quỹ đạo Nelder-Mead Simplex 2D" (checked).
+
+2. Interactive 2D Coordinate Scatter & Trajectory Chart Card ("Mặt Phẳng Trạng Thái Dinh Dưỡng 2D"):
+   - X-axis: "Chỉ số Độ pH (x)" ranging from 5.2 to 7.0.
+   - Y-axis: "Nồng độ dẫn điện EC (y - mS/cm)" ranging from 0.8 to 2.4.
+   - Shaded red top danger zone above y = 1.25 mS/cm labeled "🔥 Vùng nguy hiểm cháy rễ Xà lách (High Penalty w_high)".
+   - Plotted points:
+     * Circle 1 at (5.8, 1.2): "🥬 Luống 1: Xà lách (5.8, 1.2)".
+     * Circle 2 at (6.4, 1.8): "🌿 Luống 2: Cải ngọt (6.4, 1.8)".
+     * Red 'X' marker at (6.1, 1.5) inside the red danger zone: "❌ Trung bình cộng Euclidean (6.1, 1.5) - Gây cháy rễ!".
+     * Glowing Bio-Teal Star at (6.1, 1.2) in the safe green zone: "⭐ Tâm Vận tải tối ưu (x*=6.1, y*=1.2)".
+     * Dashed orange polyline with triangle vertices leading from (6.1, 1.5) down to (6.1, 1.2): "📐 Quỹ đạo hội tụ đơn hình Nelder-Mead".
+     * Dashed blue vector arrow from Cluster 1 (5.8, 1.2) to Cluster 2 (6.4, 1.8) labeled "Bơm bù vi phân (Δx = +0.6, Δy = +0.6)".
+
+3. Expert Asymmetric Penalty Sliders Card ("Tinh Chỉnh Hệ Số Phạt Chuyên Gia"):
+   - Slider 1: "Hệ số phạt thiếu EC (w_low,t): 1.5"
+   - Slider 2: "Tỷ lệ phạt cực đoan cháy rễ (k_t = w_high / w_low): 15.0x (w_high = 24.0)"
+   - Slider 3: "Hệ số chuẩn hóa pH (α_t): 1.2 & Phạt lệch trên pH chống bó rễ: 0.5"
+
+4. Academic Benchmark Comparison Table Card ("Đối Chiếu 4 Thước Đo Học Thuật [24-27]"):
+   - Clean comparison rows:
+     * "1. Euclidean [24]: Đối xứng phẳng -> ❌ Sai lệch lớn (D_bio = 7.66), gây cháy rễ & bó rễ."
+     * "2. Dynamic Time Warping (DTW) [25]: Bậc hai O(N²), vi phạm bất đẳng thức tam giác -> ❌ Quá tải IoT."
+     * "3. Temporal Tree Wasserstein (TTW) [27]: Nhanh O(N) nhưng thuần hình học -> ⚠️ Chưa bảo vệ rễ."
+     * "4. Generalized Bio-Wasserstein Barycenter (Đề xuất): Bất đối xứng + Nelder-Mead -> ✅ Tối ưu (D_bio = 0.00 - 0.78), giảm 4N lần pha xuống 1 lần."
+
+5. Bottom Navigation Bar with Tab 3 "Biểu Đồ OT" active.
+
+
+--------------------------------------------------------------------------------
+[PROMPT MÀN HÌNH 4]: HÀNG ĐỢI THỦY LỰC, SƠ ĐỒ BỂ PHỐI TRỘN 100 & ĐỊNH LƯỢNG 4 VAN 107-110
+--------------------------------------------------------------------------------
+Design an interactive IoT Fertigation & Hydraulic Queue mobile screen titled "Sơ Đồ Bể Phối Trộn 100 & Hàng Đợi Thủy Lực" matching the patent hardware diagram (Fig. 1 & Fig. 2).
+
+Include the following sections:
+1. Interactive Patent Hardware Schematic Card ("Sơ Đồ Hệ Thống Phối Trộn Trung Tâm (Fig. 1)"):
+   - Visual block diagram with clear numbered badges matching the patent:
+     * Top row: "Bể nước sơ cấp (101)" -> "Hệ lọc (122)" -> "Bể nước đã lọc (102)".
+     * Four Dosing Tanks feeding into the center:
+       - "Bể A (103 - Phân gốc A)" -> "Van 107" (Green active LED)
+       - "Bể B (104 - Phân gốc B)" -> "Van 108" (Green active LED)
+       - "Bể C (105 - Acid hạ pH)" -> "Van 109" (Grey closed LED)
+       - "Bể D (106 - Bazơ nâng pH)" -> "Van 110" (Blue active LED)
+     * Center: Large "Bể Phối Trộn Trung Tâm (100)" showing live solution "(116): 6.40 pH | 1.80 mS/cm", connected to "Đầu đo pH/EC (119)" -> "Cáp (120)" -> "Phần cứng IoT (112)" <-> "Đám mây (114)".
+     * Bottom output: "Cụm van phân phối (113)" routing to "Luống 117_1 (Xà lách)" and "Luống 117_2 (Cải ngọt)".
+
+2. Multi-Period Sequential Hydraulic Queue Timeline ("Hàng Đợi Thủy Lực & Tái Sử Dụng Dung Dịch Nền (Khối 2 Nắng Gắt)"):
+   - Period 1 Card ("Kỳ Phối Trộn 1 – Cấp cho Cụm 1: Luống 117_1 Rau Xà Lách"):
+     * Target badge: "x*_1,2 = 5.80 pH | y*_1,2 = 1.20 mS/cm"
+     * Action badge: "💧 Hòa trộn mới từ bể nước lọc 102 (V_bể = 500 L)"
+     * 4-Valve Dosing Grid:
+       - "Van 107 (Bể A): 1100 mL (Mở 44.0 giây)"
+       - "Van 108 (Bể B): 1100 mL (Mở 44.0 giây)"
+       - "Van 109 (Acid C): 300 mL (Mở 12.0 giây)"
+       - "Van 110 (Bazơ D): 0 mL (Đóng)"
+   - Connector Banner between Period 1 and Period 2 (Highlighted in bright Bio-Teal #00897B):
+     * "♻️ TÁI SỬ DỤNG DUNG DỊCH NỀN ĐƯỜNG ỐNG: Giữ nguyên dịch tồn lưu (5.80 pH; 1.20 mS/cm) • Bỏ qua xả rửa • Tiết kiệm 100% nước sạch!"
+   - Period 2 Card ("Kỳ Phối Trộn 2 – Bơm Bù Vi Phân cho Cụm 2: Luống 117_2 Rau Cải Ngọt"):
+     * Target badge: "x*_2,2 = 6.40 pH | y*_2,2 = 1.80 mS/cm"
+     * Differential Vector badge: "Khoảng cách vận tải vi phân: Δx = +0.60 pH | Δy = +0.60 mS/cm"
+     * 4-Valve Differential Dosing Grid:
+       - "Van 107 (Bể A): +600 mL (Mở 24.0 giây)"
+       - "Van 108 (Bể B): +600 mL (Mở 24.0 giây)"
+       - "Van 109 (Acid C): 0 mL (Đóng)"
+       - "Van 110 (Bazơ D): +150 mL (Mở 6.0 giây)"
+
+3. Bottom Navigation Bar with Tab 4 "Thủy Lực & IoT" active.
+
+
+--------------------------------------------------------------------------------
+[PROMPT MÀN HÌNH 5]: BOTTOM SHEET THÊM / CHỈNH SỬA LUỐNG CÂY TỪ THƯ VIỆN PLANTIX
+--------------------------------------------------------------------------------
+Design a mobile bottom-sheet modal titled "Thêm / Cấu Hình Luống Cây (Thư Viện Plantix)" over a dimmed background.
+
+Include:
+1. Crop Preset Grid ("Chọn Nhanh Từ Thư Viện Cây Trồng Chuẩn"):
+   - 8 selectable icon tiles: "🥬 Xà lách", "🌿 Cải ngọt", "🍅 Cà chua", "🍓 Dâu tây", "🍈 Dưa lưới", "🫑 Ớt chuông", "🥒 Dưa chuột", "🌱 Rau muống".
+2. 4-Stage Biological Growth Selector ("Giai Đoạn Sinh Trưởng Sinh Lý"):
+   - 4 pills: "1. Cây con (Kiến thiết)" | "2. Sinh trưởng thân lá" (Selected) | "3. Ra hoa" | "4. Nuôi quả / Thu hoạch".
+   - Auto-populated banner: "Thông số khuyến nghị tự động: pH = 5.80 | EC = 1.20 mS/cm | Độ nhạy cảm s_i = 2.0 (Cao)".
+3. Fine-Tuning Sliders & Inputs:
+   - "Mã luống (117_i): 117_1" & "Diện tích canh tác: 100 m²"
+   - Slider for "Độ pH mục tiêu (x_target): 5.80 pH"
+   - Slider for "Nồng độ EC mục tiêu (y_target): 1.20 mS/cm"
+   - Expandable section "Cấu hình Hệ số phạt Chuyên gia (Chống bó rễ & cháy rễ)".
+4. Primary button: "Lưu Luống Cây & Tính Lại Độ Đo (x*, y*)" in #1B5E20 green.
+
+
+--------------------------------------------------------------------------------
+[PROMPT MÀN HÌNH 6]: ĐĂNG NHẬP TÀI KHOẢN TRANG TRẠI & ĐỒNG BỘ ĐÁM MÂY 114
+--------------------------------------------------------------------------------
+Design a clean mobile authentication and cloud synchronization screen titled "Tài Khoản Trang Trại & Giải Pháp Đám Mây (114)" in the Plantix Agri-Green theme.
+
+Include:
+1. Hero Illustration: Smart open-field farm connected to Cloud (114) and IoT Controller (112) with a central mixing tank (100).
+2. Hybrid Offline-First Status Banner:
+   - "✅ Chế độ Offline-First luôn sẵn sàng: Toàn bộ thuật toán Vận tải tối ưu chạy cục bộ < 50ms ngay cả khi mất mạng ngoài đồng ruộng."
+3. Farm Account Login Form (Supabase / Firebase Cloud Sync):
+   - Input fields: "Email Chủ Trang Trại / Kỹ Sư Nông Học", "Mật khẩu", and optional "Mã Trạm IoT (112) / Supabase Project URL".
+   - Primary button: "Đăng Nhập & Đồng Bộ Lịch Dinh Dưỡng (118)" in #1B5E20 green.
+4. Frictionless Quick-Start Button (Plantix style):
+   - Outlined prominent button: "🚀 Vào Nhanh Chế Độ Demo / Offline (Nạp sẵn Kịch bản Sáng chế N=2 & N=6)".
+================================================================================
