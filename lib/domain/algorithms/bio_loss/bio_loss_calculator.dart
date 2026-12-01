@@ -78,7 +78,9 @@ class BioLossCalculator {
     }
 
     final rawWeights = beds
-        .map((b) => math.max(1.0, b.areaM2) * math.max(0.5, b.sensitivityFactor))
+        .map((b) =>
+            math.max(1, b.plantCount).toDouble() *
+            math.max(0.5, b.sensitivityFactor))
         .toList();
     final sumW = rawWeights.fold<double>(0.0, (acc, v) => acc + v);
     if (sumW <= 0) {
