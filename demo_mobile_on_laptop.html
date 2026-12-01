@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plantix • Thư viện Cây trồng (Demo Mobile trên Laptop)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #008744;
+      --primary-dark: #006633;
+      --primary-tint: #eaf7ef;
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --border: #e5ece7;
+      --text: #14241b;
+      --sub: #5a6b60;
+      --muted: #8a9a90;
+      --blue: #1976d2;
+      --blue-tint: #ebf4ff;
+      --amber: #d97706;
+      --amber-tint: #fff6e5;
+      --coral: #d32f2f;
+      --coral-tint: #fdecec;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, sans-serif; }
+    body {
+      background: #161f1a;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .laptop-bar {
+      width: 100%;
+      background: #0e1511;
+      color: #fff;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .laptop-bar span { color: #86efac; font-weight: 500; font-size: 12px; }
+    .phone-wrap {
+      padding: 18px 0 24px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .phone {
+      width: 396px;
+      height: 820px;
+      background: var(--bg);
+      border-radius: 42px;
+      border: 8px solid #2d3b32;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .status-bar {
+      height: 28px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .notch { width: 80px; height: 14px; background: #000; border-radius: 10px; }
+    .app-bar {
+      background: #fff;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .app-bar h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: none;
+    }
+    .screen.active { display: block; }
+    .crop-row {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+    }
+    .crop-avatar {
+      width: 66px;
+      flex-shrink: 0;
+      text-align: center;
+      cursor: pointer;
+    }
+    .crop-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 27px;
+      margin: 0 auto 6px;
+      transition: transform .15s;
+    }
+    .crop-avatar:hover .crop-circle { transform: translateY(-2px); border-color: var(--primary); }
+    .crop-avatar p { font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 15.5px; font-weight: 800; margin-bottom: 14px; }
+    .steps { display: flex; align-items: center; justify-content: space-around; margin-bottom: 18px; }
+    .step { text-align: center; }
+    .step-icon {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--primary-tint); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin: 0 auto 6px;
+    }
+    .step span { font-size: 11.5px; font-weight: 600; color: var(--sub); }
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 28px;
+      padding: 13px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .hero-tool {
+      background: var(--primary-tint);
+      border: 1px solid rgba(0, 135, 68, 0.25);
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .hero-tool-icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .hero-tool h3 { font-size: 14.5px; font-weight: 800; color: var(--primary-dark); }
+    .hero-tool p { font-size: 12px; color: var(--sub); margin-top: 2px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .tool-tile {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      cursor: pointer;
+    }
+    .tool-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 19px; margin-bottom: 10px;
+    }
+    .tool-tile h4 { font-size: 14px; font-weight: 700; }
+    .tool-tile p { font-size: 11.5px; color: var(--sub); margin-top: 2px; }
+    .weather {
+      display: flex; align-items: center; gap: 12px;
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px 16px;
+    }
+    .search-box {
+      width: 100%; padding: 11px 14px; border-radius: 13px;
+      border: 1px solid var(--border); background: #fff;
+      font-size: 13.5px; margin-bottom: 12px; outline: none;
+    }
+    .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip {
+      padding: 7px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 600;
+      background: #fff; border: 1px solid var(--border); cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .list-item {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px; display: flex; align-items: center; gap: 12px;
+      margin-bottom: 10px; cursor: pointer;
+    }
+    .badge {
+      padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 700;
+    }
+    .result-box {
+      background: #fff; border: 1.5px solid var(--primary);
+      border-radius: 20px; padding: 18px; margin-top: 14px;
+    }
+    .metric-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .metric { padding: 14px; border-radius: 14px; }
+    .metric small { font-size: 11.5px; font-weight: 600; display: block; }
+    .metric strong { font-size: 26px; font-weight: 800; }
+    .bottom-nav {
+      height: 64px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      border: none; background: transparent; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; color: var(--sub); font-size: 11px; font-weight: 600;
+    }
+    .nav-btn.active { color: var(--primary); font-weight: 700; }
+    .nav-btn .ico { font-size: 20px; }
+    .modal-backdrop {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: flex-end; z-index: 20;
+    }
+    .modal-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%; max-height: 78%; overflow-y: auto;
+      background: #fff; border-radius: 24px 24px 0 0;
+      padding: 16px 20px 26px;
+    }
+    .sheet-handle { width: 38px; height: 4px; background: var(--border); border-radius: 4px; margin: 0 auto 14px; }
+    .sheet h2 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .sheet-sec { background: var(--bg); border-radius: 14px; padding: 12px; margin-top: 10px; }
+    .sheet-sec h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--primary-dark); }
+    .sheet-sec li { font-size: 12.5px; color: var(--text); margin-left: 16px; margin-bottom: 4px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="laptop-bar">
+    <div>🌿 Plantix • Thư viện Cây trồng (Mobile Preview)</div>
+    <span>Nguyên mẫu tối giản · Không cảm biến · Tích hợp Công cụ Tính pH &amp; EC chung</span>
+  </div>
+
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="status-bar">
+        <span>09:41</span>
+        <div class="notch"></div>
+        <span>📶 🔋</span>
+      </div>
+
+      <div class="app-bar">
+        <h1 id="appBarTitle">🌿 Plantix</h1>
+        <button id="backBtn" style="display:none;border:none;background:var(--primary-tint);color:var(--primary);padding:6px 12px;border-radius:10px;font-weight:700;cursor:pointer;" onclick="closeCalculator()">← Quay lại</button>
+      </div>
+
+      <!-- TAB 1: CÂY TRỒNG -->
+      <div id="tab-home" class="screen active">
+        <div class="crop-row" id="homeCropRow"></div>
+
+        <div class="card">
+          <div class="card-title">Chẩn đoán cây trồng</div>
+          <div class="steps">
+            <div class="step"><div class="step-icon">📷</div><span>Chụp ảnh</span></div>
+            <div style="color:var(--muted)">›</div>
+            <div class="step"><div class="step-icon">📋</div><span>Chẩn đoán</span></div>
+            <div style="color:var(--muted)">›</div>
+            <div class="step"><div class="step-icon">💊</div><span>Cách xử lý</span></div>
+          </div>
+          <button class="btn-primary" onclick="openDisease('bacterial_spot')">📷 Chụp ảnh lá cây</button>
+        </div>
+
+        <div class="hero-tool" onclick="openCalculator()">
+          <div class="hero-tool-icon">🧪</div>
+          <div style="flex:1">
+            <h3>Tính pH &amp; EC chung</h3>
+            <p>Gợi ý 1 công thức dinh dưỡng cho nhiều loại cây</p>
+          </div>
+          <div style="font-size:18px;color:var(--primary-dark)">›</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="tool-tile" onclick="switchTab('library')">
+            <div class="tool-icon" style="background:var(--coral-tint)">🐛</div>
+            <h4>Sâu bệnh hại</h4>
+            <p>5 bệnh phổ biến</p>
+          </div>
+          <div class="tool-tile" onclick="openTips()">
+            <div class="tool-icon" style="background:var(--blue-tint)">📖</div>
+            <h4>Mẹo canh tác</h4>
+            <p>4 hướng dẫn nhanh</p>
+          </div>
+        </div>
+
+        <div class="weather">
+          <div style="font-size:26px">☀️</div>
+          <div>
+            <div style="font-size:13.5px;font-weight:700">Hôm nay · 27°C Nắng nhẹ</div>
+            <div style="font-size:12px;color:var(--sub);margin-top:2px">Thuận lợi để tưới và bón phân sáng sớm</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: THƯ VIỆN -->
+      <div id="tab-library" class="screen">
+        <input class="search-box" id="libSearch" placeholder="Tìm tên cây hoặc sâu bệnh..." oninput="renderLibrary()" />
+        <div class="chip-row" id="diseaseFilterRow"></div>
+        <div id="diseaseList"></div>
+      </div>
+
+      <!-- TAB 3: CỘNG ĐỒNG -->
+      <div id="tab-community" class="screen">
+        <div id="communityList"></div>
+      </div>
+
+      <!-- TAB 4: CÁ NHÂN -->
+      <div id="tab-profile" class="screen">
+        <div class="card" style="display:flex;align-items:center;gap:14px">
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--primary-tint);display:flex;align-items:center;justify-content:center;font-size:24px">👨‍🌾</div>
+          <div>
+            <div style="font-size:16px;font-weight:800">Người làm vườn</div>
+            <div style="font-size:12.5px;color:var(--sub)">Đang theo dõi 4 loại cây trong thư viện</div>
+          </div>
+        </div>
+        <div class="list-item" onclick="openCalculator()">
+          <div class="tool-icon" style="background:var(--primary-tint);margin:0">🧪</div>
+          <div style="flex:1"><div style="font-weight:700;font-size:14px">Công cụ tính pH &amp; EC chung</div><div style="font-size:12px;color:var(--sub)">Gợi ý pha dinh dưỡng cho nhiều loại cây</div></div>
+          <div>›</div>
+        </div>
+        <div class="list-item" onclick="switchTab('library')">
+          <div class="tool-icon" style="background:var(--blue-tint);margin:0">📚</div>
+          <div style="flex:1"><div style="font-weight:700;font-size:14px">Thư viện sâu bệnh &amp; cây trồng</div><div style="font-size:12px;color:var(--sub)">Tra cứu nhanh mọi lúc</div></div>
+          <div>›</div>
+        </div>
+      </div>
+
+      <!-- CÔNG CỤ TÍNH pH & EC CHUNG -->
+      <div id="tab-calc" class="screen">
+        <div style="font-size:14.5px;font-weight:800;margin-bottom:10px">1. Chọn các loại cây trồng</div>
+        <div class="chip-row" id="calcCrops"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px">
+          <div style="font-size:14.5px;font-weight:800">2. Số lượng từng loại cây</div>
+          <span class="badge" id="calcTotalPlants" style="background:var(--primary-tint);color:var(--primary-dark)">Tổng: 100 cây</span>
+        </div>
+        <div id="calcBedRows"></div>
+        <div style="font-size:14.5px;font-weight:800;margin:14px 0 10px">3. Thời điểm tưới &amp; thời tiết</div>
+        <div class="chip-row" id="calcTimes"></div>
+        <div id="calcResult"></div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="ico">🌿</span>Cây trồng</button>
+        <button class="nav-btn" id="nav-library" onclick="switchTab('library')"><span class="ico">📖</span>Thư viện</button>
+        <button class="nav-btn" id="nav-community" onclick="switchTab('community')"><span class="ico">💬</span>Cộng đồng</button>
+        <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span class="ico">👤</span>Cá nhân</button>
+      </div>
+
+      <div class="modal-backdrop" id="modal" onclick="if(event.target===this) closeModal()">
+        <div class="sheet" id="sheetContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const crops = [
+      { id: 'tomato', name: 'Cà chua', emoji: '🍅', ph: 6.2, ec: 2.4, phRange: '6.0 – 6.3', ecRange: '1.8 – 2.6', cycle: '75–90 ngày', tips: ['Bổ sung Canxi và Bo khi ra hoa.', 'Tăng Kali giai đoạn nuôi quả giúp trái ngọt chắc.'] },
+      { id: 'lettuce', name: 'Rau xà lách', emoji: '🥬', ph: 5.8, ec: 1.2, phRange: '5.8 – 6.0', ecRange: '0.8 – 1.3', cycle: '35–45 ngày', tips: ['Giữ EC ≤ 1.2 để tránh cháy rìa lá (tipburn).', 'Hạ nồng độ phân nhẹ vào ngày nắng nóng.'] },
+      { id: 'strawberry', name: 'Dâu tây', emoji: '🍓', ph: 5.8, ec: 1.3, phRange: '5.6 – 5.9', ecRange: '0.8 – 1.6', cycle: '90–120 ngày', tips: ['Ưa đất hơi chua pH 5.8 để hấp thụ Sắt tốt.', 'Lót rơm tránh quả chạm đất ẩm gây thối.'] },
+      { id: 'mustard', name: 'Rau cải ngọt', emoji: '🌿', ph: 6.4, ec: 1.8, phRange: '6.2 – 6.4', ecRange: '1.2 – 1.8', cycle: '30–35 ngày', tips: ['Đủ nước và Đạm giúp bẹ mọng, không bị xơ.', 'Ngưng bón phân đạm 7 ngày trước thu hoạch.'] },
+      { id: 'cucumber', name: 'Dưa chuột', emoji: '🥒', ph: 5.9, ec: 1.9, phRange: '5.6 – 6.0', ecRange: '1.1 – 2.2', cycle: '50–65 ngày', tips: ['Tưới đủ ẩm buổi sáng để trái không bị đắng.', 'Thu hoạch đều mỗi 2 ngày giúp ra quả liên tục.'] }
+    ];
+
+    const diseases = [
+      { id: 'bacterial_spot', name: 'Đốm lá vi khuẩn', cat: 'Vi khuẩn', icon: '🦠', color: '#d32f2f', tint: '#fdecec', short: 'Đốm nhỏ màu nâu đen có viền vàng trên mặt lá.', symptoms: ['Chấm sũng nước chuyển nâu sẫm có quầng vàng.', 'Lá bị nặng vàng úa và rụng sớm.'], bio: ['Cắt bỏ lá bệnh tiêu hủy xa vườn.', 'Phun chế phẩm gốc Đồng sinh học.'] },
+      { id: 'late_blight', name: 'Sương mai (Mốc sương)', cat: 'Nấm hại', icon: '☁️', color: '#7c3aed', tint: '#f3eeff', short: 'Mảng xanh tái như luộc, mặt dưới có mốc trắng.', symptoms: ['Vết bệnh loang nhanh ở mép lá khi trời ẩm lạnh.', 'Mặt dưới lá có lớp phấn mốc trắng xám sáng sớm.'], bio: ['Tỉa lá già sát gốc tăng thông thoáng.', 'Phun nấm đối kháng Trichoderma.'] },
+      { id: 'tipburn', name: 'Cháy rìa lá (Tipburn)', cat: 'Dinh dưỡng', icon: '🔥', color: '#d97706', tint: '#fff6e5', short: 'Mép lá non chuyển nâu khô do EC cao hoặc thiếu Canxi.', symptoms: ['Đầu lá non héo mềm rồi chuyển nâu giòn.', 'Hay gặp vào ngày nắng nóng, pha phân quá đậm.'], bio: ['Hạ EC xuống khoảng 1.0 – 1.2 mS/cm.', 'Giữ pH quanh 5.8 và che nắng trưa.'] },
+      { id: 'whitefly', name: 'Bọ phấn trắng', cat: 'Côn trùng', icon: '🦟', color: '#0284c7', tint: '#eaf6ff', short: 'Côn trùng trắng nhỏ mặt dưới lá làm xoăn ngọn.', symptoms: ['Bay rộ khi rung lá, tập trung chích hút mặt dưới lá non.', 'Để lại dịch mật đen gây nấm bồ hóng.'], bio: ['Treo bẫy dính màu vàng xung quanh vườn.', 'Phun dầu Neem sinh học vào chiều mát.'] }
+    ];
+
+    const posts = [
+      { author: 'Nguyễn Văn Nam', loc: 'Đà Lạt · 2 giờ trước', tag: '🍅 Cà chua', q: 'Lá cà chua xuất hiện đốm nâu viền vàng ở tầng dưới, có phải đốm lá vi khuẩn không mọi người?', expert: 'KS. Mai Hoàng', reply: 'Đúng dấu hiệu đốm lá vi khuẩn rồi bạn nhé. Tỉa bỏ lá bệnh, tránh tưới lên lá buổi chiều và phun gốc Đồng sinh học.' },
+      { author: 'Trần Thu Hà', loc: 'Mộc Châu · 5 giờ trước', tag: '🥬 Rau xà lách', q: 'Trồng chung xà lách và cải ngọt nên pha pH với EC bao nhiêu để không bị cháy lá xà lách?', expert: 'ThS. Lê Trọng', reply: 'Ưu tiên giữ EC thấp về phía xà lách nhé: khoảng pH 6.1 và EC 1.2 mS/cm vào buổi sáng sẽ an toàn cho cả hai.' }
+    ];
+
+    let selectedFilter = 'Tất cả';
+    let calcBeds = [
+      { id: 'lettuce', count: 50 },
+      { id: 'mustard', count: 50 }
+    ];
+    let calcTime = 'morning';
+
+    function renderHome() {
+      document.getElementById('homeCropRow').innerHTML = crops.slice(0, 4).map(c => `
+        <div class="crop-avatar" onclick="openCrop('${c.id}')">
+          <div class="crop-circle">${c.emoji}</div>
+          <p>${c.name}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderLibrary() {
+      const cats = ['Tất cả', 'Vi khuẩn', 'Nấm hại', 'Côn trùng', 'Dinh dưỡng'];
+      document.getElementById('diseaseFilterRow').innerHTML = cats.map(c => `
+        <div class="chip ${selectedFilter === c ? 'active' : ''}" onclick="selectedFilter='${c}';renderLibrary()">${c}</div>
+      `).join('');
+
+      const q = (document.getElementById('libSearch').value || '').toLowerCase();
+      const filtered = diseases.filter(d => (selectedFilter === 'Tất cả' || d.cat === selectedFilter) && (d.name.toLowerCase().includes(q) || d.short.toLowerCase().includes(q)));
+      document.getElementById('diseaseList').innerHTML = filtered.map(d => `
+        <div class="list-item" onclick="openDisease('${d.id}')">
+          <div class="tool-icon" style="background:${d.tint};margin:0;width:46px;height:46px;font-size:21px">${d.icon}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+              <strong style="font-size:14.5px">${d.name}</strong>
+              <span class="badge" style="background:${d.tint};color:${d.color}">${d.cat}</span>
+            </div>
+            <div style="font-size:12px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.short}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCommunity() {
+      document.getElementById('communityList').innerHTML = posts.map(p => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div><strong style="font-size:13.5px">${p.author}</strong><div style="font-size:11.5px;color:var(--sub)">${p.loc}</div></div>
+            <span class="badge" style="background:var(--primary-tint);color:var(--primary-dark)">${p.tag}</span>
+          </div>
+          <div style="font-size:13.5px;line-height:1.45;margin-bottom:10px">${p.q}</div>
+          <div style="background:var(--primary-tint);border-radius:12px;padding:10px;font-size:12.5px;line-height:1.4">
+            <strong style="color:var(--primary-dark)">✓ ${p.expert}:</strong> ${p.reply}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCalculator() {
+      const selectedIds = new Set(calcBeds.map(b => b.id));
+      document.getElementById('calcCrops').innerHTML = crops.map(c => `
+        <div class="chip ${selectedIds.has(c.id) ? 'active' : ''}" onclick="toggleCalcCrop('${c.id}')">${c.emoji} ${c.name}</div>
+      `).join('');
+
+      const totalPlants = calcBeds.reduce((s, b) => s + (parseInt(b.count, 10) || 0), 0);
+      document.getElementById('calcTotalPlants').textContent = `Tổng: ${totalPlants} cây`;
+
+      document.getElementById('calcBedRows').innerHTML = calcBeds.map((b, idx) => {
+        const c = crops.find(x => x.id === b.id);
+        const pct = totalPlants > 0 ? Math.round((b.count / totalPlants) * 100) : 0;
+        return `
+          <div class="card" style="padding:12px;margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <div><strong style="font-size:13.5px">${c.emoji} ${c.name}</strong><div style="font-size:11.5px;color:var(--sub)">Chiếm ${pct}% · pH ${c.ph} · EC ${c.ec}</div></div>
+              ${calcBeds.length > 1 ? `<button onclick="removeCalcBed(${idx})" style="border:none;background:none;color:var(--muted);cursor:pointer;font-size:16px">✕</button>` : ''}
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button onclick="stepBedCount(${idx}, -5)" style="width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-weight:700;cursor:pointer">−</button>
+              <input type="number" min="1" step="1" value="${b.count}" oninput="setBedCount(${idx}, this.value)" style="width:74px;text-align:center;padding:6px;border-radius:8px;border:1px solid var(--border);font-weight:800;font-size:13.5px" />
+              <span style="font-size:12px;color:var(--sub);font-weight:600">cây</span>
+              <button onclick="stepBedCount(${idx}, 5)" style="width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-weight:700;cursor:pointer">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const times = [['morning', '🌅 Sáng mát'], ['noon', '☀️ Trưa nắng'], ['afternoon', '🌤️ Chiều dịu']];
+      document.getElementById('calcTimes').innerHTML = times.map(([id, label]) => `
+        <div class="chip ${calcTime === id ? 'active' : ''}" onclick="calcTime='${id}';renderCalculator()">${label}</div>
+      `).join('');
+
+      const chosen = calcBeds.map(b => ({ ...crops.find(x => x.id === b.id), count: Math.max(1, parseInt(b.count, 10) || 1) }));
+      const sumN = chosen.reduce((s, c) => s + c.count, 0);
+      const minEc = Math.min(...chosen.map(c => c.ec));
+      const maxEc = Math.max(...chosen.map(c => c.ec));
+      const weightedPh = chosen.reduce((s, c) => s + c.ph * c.count, 0) / sumN;
+      const shouldSplit = (calcTime === 'noon' && (maxEc - minEc) >= 0.5) || (maxEc - minEc) >= 1.1;
+
+      if (!shouldSplit) {
+        const weightedEc = chosen.reduce((s, c) => s + c.ec * c.count, 0) / sumN;
+        const safeEc = Math.min(weightedEc, minEc + 0.15);
+        const recEc = calcTime === 'noon' ? Math.max(0.8, safeEc * 0.88) : safeEc;
+        document.getElementById('calcResult').innerHTML = `
+          <div class="result-box">
+            <span class="badge" style="background:var(--primary-tint);color:var(--primary-dark)">Pha chung 1 công thức</span>
+            <div class="metric-row">
+              <div class="metric" style="background:var(--primary-tint);color:var(--primary-dark)"><small>pH tối ưu</small><strong>${weightedPh.toFixed(2)}</strong></div>
+              <div class="metric" style="background:var(--blue-tint);color:var(--blue)"><small>EC tối ưu</small><strong>${recEc.toFixed(2)}</strong></div>
+            </div>
+            <div style="font-size:12.5px;color:var(--sub);line-height:1.45">Áp dụng cho tổng ${sumN} cây (${chosen.length} nhóm), tính theo trọng số số lượng cây và bảo vệ cây rễ nhạy cảm.</div>
+          </div>
+        `;
+      } else {
+        const mid = (minEc + maxEc) / 2;
+        const lowGroup = chosen.filter(c => c.ec <= mid);
+        const highGroup = chosen.filter(c => c.ec > mid);
+        const n1 = lowGroup.reduce((s, c) => s + c.count, 0);
+        const n2 = highGroup.reduce((s, c) => s + c.count, 0);
+        const ph1 = (lowGroup.reduce((s, c) => s + c.ph * c.count, 0) / n1).toFixed(1);
+        const ec1 = Math.min(...lowGroup.map(c => c.ec)).toFixed(1);
+        const ph2 = (highGroup.reduce((s, c) => s + c.ph * c.count, 0) / n2).toFixed(1);
+        const ec2 = (highGroup.reduce((s, c) => s + c.ec * c.count, 0) / n2).toFixed(1);
+        document.getElementById('calcResult').innerHTML = `
+          <div class="result-box" style="border-color:var(--amber)">
+            <span class="badge" style="background:var(--amber-tint);color:var(--amber)">Gợi ý chia 2 nhóm pha</span>
+            <p style="font-size:12.5px;color:var(--sub);margin:10px 0">Nhu cầu dinh dưỡng chênh lệch cao dưới thời tiết này:</p>
+            <div class="sheet-sec"><h4>Nhóm 1 (${n1} cây): ${lowGroup.map(c => c.name).join(', ')}</h4><div style="font-weight:800;color:var(--primary)">pH ${ph1} · EC ${ec1} mS/cm</div></div>
+            <div class="sheet-sec"><h4>Nhóm 2 (${n2} cây): ${highGroup.map(c => c.name).join(', ')}</h4><div style="font-weight:800;color:var(--blue)">pH ${ph2} · EC ${ec2} mS/cm</div></div>
+          </div>
+        `;
+      }
+    }
+
+    function toggleCalcCrop(id) {
+      const idx = calcBeds.findIndex(b => b.id === id);
+      if (idx >= 0) {
+        if (calcBeds.length > 1) calcBeds.splice(idx, 1);
+      } else {
+        calcBeds.push({ id, count: 20 });
+      }
+      renderCalculator();
+    }
+
+    function removeCalcBed(idx) {
+      if (calcBeds.length > 1) { calcBeds.splice(idx, 1); renderCalculator(); }
+    }
+
+    function stepBedCount(idx, delta) {
+      calcBeds[idx].count = Math.max(1, (parseInt(calcBeds[idx].count, 10) || 0) + delta);
+      renderCalculator();
+    }
+
+    function setBedCount(idx, val) {
+      const n = parseInt(val, 10);
+      if (n >= 1) { calcBeds[idx].count = n; renderCalculator(); }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab).classList.add('active');
+      document.getElementById('backBtn').style.display = 'none';
+      const titles = { home: '🌿 Plantix', library: 'Thư viện', community: 'Cộng đồng', profile: 'Cá nhân' };
+      document.getElementById('appBarTitle').textContent = titles[tab];
+    }
+
+    function openCalculator() {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-calc').classList.add('active');
+      document.getElementById('appBarTitle').textContent = 'Tính pH & EC chung';
+      document.getElementById('backBtn').style.display = 'inline-block';
+      renderCalculator();
+    }
+
+    function closeCalculator() { switchTab('home'); }
+
+    function openCrop(id) {
+      const c = crops.find(x => x.id === id);
+      document.getElementById('sheetContent').innerHTML = `
+        <div class="sheet-handle"></div>
+        <h2>${c.emoji} ${c.name}</h2>
+        <div style="font-size:12.5px;color:var(--sub);margin-bottom:10px">Chu kỳ: ${c.cycle} · pH ${c.phRange} · EC ${c.ecRange}</div>
+        <div class="sheet-sec"><h4>Mẹo chăm sóc chính</h4><ul>${c.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      `;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function openDisease(id) {
+      const d = diseases.find(x => x.id === id);
+      document.getElementById('sheetContent').innerHTML = `
+        <div class="sheet-handle"></div>
+        <h2>${d.icon} ${d.name}</h2>
+        <span class="badge" style="background:${d.tint};color:${d.color}">${d.cat}</span>
+        <div class="sheet-sec"><h4>Dấu hiệu nhận biết</h4><ul>${d.symptoms.map(s => `<li>${s}</li>`).join('')}</ul></div>
+        <div class="sheet-sec"><h4>Xử lý sinh học khuyên dùng</h4><ul>${d.bio.map(s => `<li>${s}</li>`).join('')}</ul></div>
+      `;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function openTips() {
+      document.getElementById('sheetContent').innerHTML = `
+        <div class="sheet-handle"></div>
+        <h2>📖 Mẹo canh tác nhanh</h2>
+        <div class="sheet-sec"><h4>Tưới nước đúng giờ</h4><ul><li>Sáng sớm 6h–8h giúp lá khô nhanh, giảm nấm bệnh.</li></ul></div>
+        <div class="sheet-sec"><h4>Giữ pH 5.8 – 6.3</h4><ul><li>Ngưỡng rễ hấp thụ dinh dưỡng và vi lượng tối ưu nhất.</li></ul></div>
+        <div class="sheet-sec"><h4>Pha loãng phân ngày nắng</h4><ul><li>Giảm EC 15–20% buổi trưa để tránh sốc muối, cháy rễ.</li></ul></div>
+      `;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+    renderHome();
+    renderLibrary();
+    renderCommunity();
+  </script>
+</body>
+</html>
