@@ -1,0 +1,222 @@
+{
+  "version": "1.1.0",
+  "source": "Thị trường Phân bón Việt Nam (Bình Điền, Phú Mỹ, Yara, Sông Gianh)",
+  "items": [
+    {
+      "id": "dau_trau_30_10_10",
+      "name": "Đầu Trâu NPK 30-10-10 + TE",
+      "brand": "Phân bón Bình Điền",
+      "npkLabel": "30-10-10 + TE",
+      "nPct": 30.0,
+      "pPct": 10.0,
+      "kPct": 10.0,
+      "fertilizerType": "NPK Bón gốc",
+      "suitableStages": [
+        "seedling",
+        "vegetative"
+      ],
+      "usageGuide": "Hòa tưới gốc hoặc rải nhẹ cách gốc 5–10 cm giúp bung đọt, xanh dày lá rau ăn lá.",
+      "priceRangeVnd": "20.000 – 25.000 đ/kg",
+      "packUnit": "kg",
+      "highlights": "Giàu Đạm + vi lượng TE, lý tưởng cho xà lách, cải ngọt, rau muống giai đoạn phát triển thân lá."
+    },
+    {
+      "id": "dau_trau_16_16_8",
+      "name": "Đầu Trâu NPK 16-16-8 + 13S",
+      "brand": "Phân bón Bình Điền",
+      "npkLabel": "16-16-8 + 13S",
+      "nPct": 16.0,
+      "pPct": 16.0,
+      "kPct": 8.0,
+      "fertilizerType": "NPK Bón gốc",
+      "suitableStages": [
+        "seedling",
+        "vegetative"
+      ],
+      "usageGuide": "Bón lót hoặc bón thúc giai đoạn cây con – kiến thiết cơ bản, kích rễ phát triển đều.",
+      "priceRangeVnd": "16.000 – 20.000 đ/kg",
+      "packUnit": "kg",
+      "highlights": "Cân bằng Đạm – Lân + Lưu huỳnh (13S), bán rộng rãi tại hầu hết đại lý vật tư nông nghiệp VN."
+    },
+    {
+      "id": "dau_trau_20_20_15",
+      "name": "Đầu Trâu NPK 20-20-15 + TE",
+      "brand": "Phân bón Bình Điền",
+      "npkLabel": "20-20-15 + TE",
+      "nPct": 20.0,
+      "pPct": 20.0,
+      "kPct": 15.0,
+      "fertilizerType": "NPK Bón gốc",
+      "suitableStages": [
+        "vegetative",
+        "flowering"
+      ],
+      "usageGuide": "Bón thúc giữa vụ cho cà chua, dưa chuột, ớt, bắp cải; chia làm 2–3 lần cách nhau 12–15 ngày.",
+      "priceRangeVnd": "18.000 – 23.000 đ/kg",
+      "packUnit": "kg",
+      "highlights": "Công thức đa dụng quốc dân, giúp thân mập, lá khỏe và chuẩn bị phân hóa mầm hoa."
+    },
+    {
+      "id": "phu_my_16_16_8",
+      "name": "NPK Phú Mỹ 16-16-8 + TE",
+      "brand": "Đạm Phú Mỹ (PVFCCo)",
+      "npkLabel": "16-16-8 + TE",
+      "nPct": 16.0,
+      "pPct": 16.0,
+      "kPct": 8.0,
+      "fertilizerType": "NPK Bón gốc",
+      "suitableStages": [
+        "seedling",
+        "vegetative"
+      ],
+      "usageGuide": "Công nghệ hóa học 1 hạt đồng đều, dễ hòa tan; bón thúc cho rau màu và cây con mới bén rễ.",
+      "priceRangeVnd": "15.000 – 19.000 đ/kg",
+      "packUnit": "kg",
+      "highlights": "Dinh dưỡng phân bố đều trong từng hạt, giảm hiện tượng cây lớn không đồng đều."
+    },
+    {
+      "id": "phu_my_20_20_15",
+      "name": "NPK Phú Mỹ 20-20-15 + TE",
+      "brand": "Đạm Phú Mỹ (PVFCCo)",
+      "npkLabel": "20-20-15 + TE",
+      "nPct": 20.0,
+      "pPct": 20.0,
+      "kPct": 15.0,
+      "fertilizerType": "NPK Bón gốc",
+      "suitableStages": [
+        "vegetative",
+        "flowering"
+      ],
+      "usageGuide": "Bón gốc cách rễ 8–10 cm rồi tưới đẫm nước, phù hợp giai đoạn vươn thân và bắt đầu ra nụ.",
+      "priceRangeVnd": "18.000 – 22.000 đ/kg",
+      "packUnit": "kg",
+      "highlights": "Hạt một màu tan nhanh, bổ sung vi lượng giúp bộ tán khỏe và hoa mập."
+    },
+    {
+      "id": "yaramila_complex",
+      "name": "YaraMila Complex 12-11-18 + TE",
+      "brand": "Yara Việt Nam",
+      "npkLabel": "12-11-18 + SOP",
+      "nPct": 12.0,
+      "pPct": 11.0,
+      "kPct": 18.0,
+      "fertilizerType": "NPK Bón gốc",
+      "suitableStages": [
+        "flowering",
+        "fruiting"
+      ],
+      "usageGuide": "Bón thúc giai đoạn ra hoa – nuôi quả/củ; dùng Kali trắng (SOP) không Clo, an toàn cho dâu tây & khoai tây.",
+      "priceRangeVnd": "28.000 – 35.000 đ/kg",
+      "packUnit": "kg",
+      "highlights": "Phức hợp cao cấp chứa đạm kép Nitrat + Amon, tan hoàn toàn không để cặn muối hại rễ."
+    },
+    {
+      "id": "yaramila_winner",
+      "name": "YaraMila Winner 15-9-20 + TE",
+      "brand": "Yara Việt Nam",
+      "npkLabel": "15-9-20 + TE",
+      "nPct": 15.0,
+      "pPct": 9.0,
+      "kPct": 20.0,
+      "fertilizerType": "NPK Bón gốc",
+      "suitableStages": [
+        "fruiting"
+      ],
+      "usageGuide": "Chuyên bón giai đoạn nuôi trái to, tạo lưới (dưa lưới) và lên màu ngọt trái (cà chua, ớt chuông).",
+      "priceRangeVnd": "28.000 – 35.000 đ/kg",
+      "packUnit": "kg",
+      "highlights": "Tỷ lệ Kali cao (20%) giúp tăng độ ngọt Brix, quả chắc thịt và bảo quản lâu."
+    },
+    {
+      "id": "dau_trau_mk501",
+      "name": "Đầu Trâu MK 501 (30-15-10)",
+      "brand": "Phân bón Bình Điền",
+      "npkLabel": "30-15-10 + TE",
+      "nPct": 30.0,
+      "pPct": 15.0,
+      "kPct": 10.0,
+      "fertilizerType": "Phân bón lá",
+      "suitableStages": [
+        "seedling",
+        "vegetative"
+      ],
+      "usageGuide": "Pha 1–2 g/lít nước phun ướt đều lá vào sáng sớm hoặc chiều mát, định kỳ 7–10 ngày/lần.",
+      "priceRangeVnd": "30.000 – 38.000 đ/hũ 100g",
+      "packUnit": "g",
+      "highlights": "Kích rễ mạnh, nảy chồi nhanh và phục hồi cây con sau khi trồng mới."
+    },
+    {
+      "id": "dau_trau_mk701",
+      "name": "Đầu Trâu MK 701 (10-30-20)",
+      "brand": "Phân bón Bình Điền",
+      "npkLabel": "10-30-20 + TE",
+      "nPct": 10.0,
+      "pPct": 30.0,
+      "kPct": 20.0,
+      "fertilizerType": "Phân bón lá",
+      "suitableStages": [
+        "flowering"
+      ],
+      "usageGuide": "Pha 1–2 g/lít nước phun 2–3 lần trước khi hoa nở rộ giúp ra hoa đồng loạt, tăng đậu trái.",
+      "priceRangeVnd": "30.000 – 38.000 đ/hũ 100g",
+      "packUnit": "g",
+      "highlights": "Hàm lượng Lân (30%) rất cao chuyên kích thích phân hóa mầm hoa cho cà chua, dâu tây, ớt."
+    },
+    {
+      "id": "dau_trau_mk901",
+      "name": "Đầu Trâu MK 901 (15-20-25)",
+      "brand": "Phân bón Bình Điền",
+      "npkLabel": "15-20-25 + TE",
+      "nPct": 15.0,
+      "pPct": 20.0,
+      "kPct": 25.0,
+      "fertilizerType": "Phân bón lá",
+      "suitableStages": [
+        "fruiting"
+      ],
+      "usageGuide": "Pha 1–2 g/lít nước phun định kỳ 7–10 ngày/lần khi trái đang lớn; ngưng trước thu hoạch 7 ngày.",
+      "priceRangeVnd": "30.000 – 38.000 đ/hũ 100g",
+      "packUnit": "g",
+      "highlights": "Giàu Kali (25%) giúp trái lớn đều, bóng đẹp, tăng hương vị và chống nứt trái."
+    },
+    {
+      "id": "canxi_bo_calcinit",
+      "name": "YaraLiva Calcinit / Canxi Bo",
+      "brand": "Yara / Hợp Trí",
+      "npkLabel": "15.5% N + 26% CaO + Bo",
+      "nPct": 15.5,
+      "pPct": 0.0,
+      "kPct": 0.0,
+      "fertilizerType": "Trung vi lượng",
+      "suitableStages": [
+        "flowering",
+        "fruiting",
+        "vegetative"
+      ],
+      "usageGuide": "Pha 1–1.5 g/lít tưới gốc hoặc phun nhẹ sáng sớm (không pha chung phân giàu Lân/Sulfat).",
+      "priceRangeVnd": "22.000 – 32.000 đ/kg",
+      "packUnit": "kg",
+      "highlights": "Đặc trị phòng thối đáy quả cà chua, ớt chuông và chống cháy rìa lá (tipburn) ở rau xà lách."
+    },
+    {
+      "id": "huu_co_song_gianh",
+      "name": "Phân Hữu Cơ Vi Sinh Sông Gianh / Quế Lâm",
+      "brand": "Sông Gianh / Tập đoàn Quế Lâm",
+      "npkLabel": "Hữu cơ ≥ 20% + Vi sinh",
+      "nPct": 2.5,
+      "pPct": 2.0,
+      "kPct": 2.0,
+      "fertilizerType": "Hữu cơ",
+      "suitableStages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "usageGuide": "Trộn bón lót vào đất trước trồng 7 ngày hoặc rải quanh gốc bổ sung mỗi 15–20 ngày.",
+      "priceRangeVnd": "8.000 – 14.000 đ/kg",
+      "packUnit": "kg",
+      "highlights": "Làm tơi xốp đất, giữ ẩm và nuôi hệ vi sinh vật có lợi bảo vệ rễ non."
+    }
+  ]
+}
