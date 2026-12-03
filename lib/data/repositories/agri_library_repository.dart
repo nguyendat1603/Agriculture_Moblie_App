@@ -1,0 +1,279 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/agri_models.dart';
+import '../datasources/remote/agro_api_client.dart';
+
+/// Repository Offline-First:
+/// - Nạp ngay bộ thư viện mở 25 cây + 40 sâu bệnh + 12 mẹo từ `assets/presets/*.json`.
+/// - Lưu bền vững dữ liệu người dùng (Cây theo dõi, Đánh dấu, Lịch sử chẩn đoán, Công thức pH/EC, Cộng đồng) vào SharedPreferences.
+/// - Tự đồng bộ nền với Backend REST API (`/api/v1`) và Open-Meteo API khi có mạng.
+class AgriLibraryRepository {
+  static const _kTrackedCropsKey = 'agro_tracked_crops_v1';
+  static const _kBookmarksKey = 'agro_bookmarked_diseases_v1';
+  static const _kDiagnosisHistoryKey = 'agro_diagnosis_history_v1';
+  static const _kSavedRecipesKey = 'agro_saved_recipes_v1';
+  static const _kCommunityPostsKey = 'agro_community_posts_v1';
+  static const _kSelectedCityKey = 'agro_selected_city_v1';
+
+  final AgroApiClient apiClient;
+
+  const AgriLibraryRepository({
+    this.apiClient = const AgroApiClient(),
+  });
+
+  Future<
+      ({
+        List<AgriCrop> crops,
+        List<AgriDisease> diseases,
+        List<AgriTip> tips,
+        List<MarketFertilizer> fertilizers,
+      })> loadLocalOpenLibrary() async {
+    final cropsRaw =
+        await rootBundle.loadString('assets/presets/crops_library.json');
+    final diseasesRaw =
+        await rootBundle.loadString('assets/presets/diseases_library.json');
+    final tipsRaw =
+        await rootBundle.loadString('assets/presets/tips_library.json');
+    final fertsRaw =
+        await rootBundle.loadString('assets/presets/fertilizers_library.json');
+
+    final cropsJson =
+        (jsonDecode(cropsRaw) as Map<String, dynamic>)['items'] as List<dynamic>;
+    final diseasesJson = (jsonDecode(diseasesRaw) as Map<String, dynamic>)['items']
+        as List<dynamic>;
+    final tipsJson =
+        (jsonDecode(tipsRaw) as Map<String, dynamic>)['items'] as List<dynamic>;
+    final fertsJson =
+        (jsonDecode(fertsRaw) as Map<String, dynamic>)['items'] as List<dynamic>;
+
+    return (
+      crops: cropsJson
+          .whereType<Map<String, dynamic>>()
+          .map(AgriCrop.fromJson)
+          .toList(),
+      diseases: diseasesJson
+          .whereType<Map<String, dynamic>>()
+          .map(AgriDisease.fromJson)
+          .toList(),
+      tips: tipsJson
+          .whereType<Map<String, dynamic>>()
+          .map(AgriTip.fromJson)
+          .toList(),
+      fertilizers: fertsJson
+          .whereType<Map<String, dynamic>>()
+          .map(MarketFertilizer.fromJson)
+          .toList(),
+    );
+  }
+
+  Future<List<UserTrackedCrop>> loadTrackedCrops() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kTrackedCropsKey);
+    if (raw == null || raw.isEmpty) {
+      final now = DateTime.now();
+      return [
+        UserTrackedCrop(
+          id: 'uc_tomato',
+          cropId: 'tomato',
+          plantCount: 30,
+          plantedDate: now.subtract(const Duration(days: 28)),
+        ),
+        UserTrackedCrop(
+          id: 'uc_lettuce',
+          cropId: 'lettuce',
+          plantCount: 50,
+          plantedDate: now.subtract(const Duration(days: 15)),
+        ),
+        UserTrackedCrop(
+          id: 'uc_strawberry',
+          cropId: 'strawberry',
+          plantCount: 25,
+          plantedDate: now.subtract(const Duration(days: 42)),
+        ),
+        UserTrackedCrop(
+          id: 'uc_mustard',
+          cropId: 'mustard',
+          plantCount: 40,
+          plantedDate: now.subtract(const Duration(days: 12)),
+        ),
+      ];
+    }
+    final list = jsonDecode(raw) as List<dynamic>;
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(UserTrackedCrop.fromJson)
+        .toList();
+  }
+
+  Future<void> saveTrackedCrops(List<UserTrackedCrop> items) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _kTrackedCropsKey,
+      jsonEncode(items.map((e) => e.toJson()).toList()),
+    );
+  }
+
+  Future<Set<String>> loadBookmarkedDiseases() async {
+    final prefs = await SharedPreferences.getInstance();
+    return (prefs.getStringList(_kBookmarksKey) ?? const []).toSet();
+  }
+
+  Future<void> saveBookmarkedDiseases(Set<String> ids) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_kBookmarksKey, ids.toList());
+  }
+
+  Future<List<DiagnosisHistoryRecord>> loadDiagnosisHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kDiagnosisHistoryKey);
+    if (raw == null || raw.isEmpty) return [];
+    final list = jsonDecode(raw) as List<dynamic>;
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(DiagnosisHistoryRecord.fromJson)
+        .toList();
+  }
+
+  Future<void> saveDiagnosisHistory(List<DiagnosisHistoryRecord> items) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _kDiagnosisHistoryKey,
+      jsonEncode(items.take(40).map((e) => e.toJson()).toList()),
+    );
+  }
+
+  Future<List<SavedNutritionRecipe>> loadSavedRecipes() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kSavedRecipesKey);
+    if (raw == null || raw.isEmpty) return [];
+    final list = jsonDecode(raw) as List<dynamic>;
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(SavedNutritionRecipe.fromJson)
+        .toList();
+  }
+
+  Future<void> saveRecipes(List<SavedNutritionRecipe> items) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _kSavedRecipesKey,
+      jsonEncode(items.take(30).map((e) => e.toJson()).toList()),
+    );
+  }
+
+  Future<String> loadSelectedCityKey() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_kSelectedCityKey) ?? 'da_lat';
+  }
+
+  Future<void> saveSelectedCityKey(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kSelectedCityKey, key);
+  }
+
+  Future<List<CommunityPostModel>> loadCommunityPosts() async {
+    // Ưu tiên đồng bộ bài mới từ REST API nếu backend đang chạy
+    final remote = await apiClient.fetchCommunityPosts();
+    if (remote != null && remote.isNotEmpty) {
+      await saveCommunityPosts(remote);
+      return remote;
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kCommunityPostsKey);
+    if (raw != null && raw.isNotEmpty) {
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map(CommunityPostModel.fromJson)
+          .toList();
+    }
+
+    final now = DateTime.now();
+    return [
+      CommunityPostModel(
+        id: 'seed_post_1',
+        author: 'Nguyễn Văn Nam',
+        location: 'Đà Lạt',
+        cropId: 'tomato',
+        cropTag: 'Cà chua',
+        cropEmoji: '🍅',
+        content:
+            'Lá cà chua nhà mình xuất hiện đốm nâu viền vàng ở tầng dưới, có phải đốm lá vi khuẩn không mọi người?',
+        likesCount: 24,
+        likedByMe: false,
+        hasExpertReply: true,
+        createdAt: now.subtract(const Duration(hours: 2)),
+        comments: [
+          CommunityCommentModel(
+            id: 'seed_c1',
+            author: 'KS. Mai Hoàng',
+            content:
+                'Đúng dấu hiệu đốm lá vi khuẩn rồi bạn nhé. Tỉa bỏ lá bệnh, tránh tưới lên lá buổi chiều và phun chế phẩm gốc Đồng sinh học sau 5–7 ngày sẽ ổn.',
+            isExpertAnswer: true,
+            createdAt: now.subtract(const Duration(hours: 1)),
+          ),
+        ],
+      ),
+      CommunityPostModel(
+        id: 'seed_post_2',
+        author: 'Trần Thu Hà',
+        location: 'Mộc Châu',
+        cropId: 'lettuce',
+        cropTag: 'Rau xà lách',
+        cropEmoji: '🥬',
+        content:
+            'Trồng chung 50 cây xà lách và 50 cây cải ngọt thì nên pha mức pH với EC khoảng bao nhiêu để không bị cháy lá xà lách?',
+        likesCount: 31,
+        likedByMe: false,
+        hasExpertReply: true,
+        createdAt: now.subtract(const Duration(hours: 5)),
+        comments: [
+          CommunityCommentModel(
+            id: 'seed_c2',
+            author: 'ThS. Lê Trọng',
+            content:
+                'Với 50 cây xà lách và 50 cây cải ngọt vào sáng mát, mức pH 6.1 và EC 1.2 mS/cm sẽ an toàn tuyệt đối cho bộ rễ xà lách.',
+            isExpertAnswer: true,
+            createdAt: now.subtract(const Duration(hours: 4)),
+          ),
+        ],
+      ),
+      CommunityPostModel(
+        id: 'seed_post_3',
+        author: 'Lê Minh Quân',
+        location: 'Lâm Đồng',
+        cropId: 'strawberry',
+        cropTag: 'Dâu tây',
+        cropEmoji: '🍓',
+        content:
+            'Dâu tây lá non ngọn bị vàng nhưng gân lá vẫn xanh đậm là bị bệnh gì hay thiếu chất ạ?',
+        likesCount: 18,
+        likedByMe: false,
+        hasExpertReply: true,
+        createdAt: now.subtract(const Duration(days: 1)),
+        comments: [
+          CommunityCommentModel(
+            id: 'seed_c3',
+            author: 'KS. Quốc Bảo',
+            content:
+                'Đây là dấu hiệu thiếu Sắt do pH hơi cao (bó rễ). Bạn hạ pH về quanh 5.8 và bổ sung Sắt chelate nhé.',
+            isExpertAnswer: true,
+            createdAt: now.subtract(const Duration(hours: 20)),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  Future<void> saveCommunityPosts(List<CommunityPostModel> items) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _kCommunityPostsKey,
+      jsonEncode(items.take(50).map((e) => e.toJson()).toList()),
+    );
+  }
+}

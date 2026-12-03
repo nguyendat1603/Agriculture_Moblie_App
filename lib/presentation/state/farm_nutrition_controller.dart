@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/datasources/presets/plantix_crop_library.dart';
+import '../../data/models/agri_models.dart';
 import '../../domain/entities/climate_condition.dart';
 import '../../domain/entities/crop_bed.dart';
 import '../../domain/entities/optimization_result.dart';
@@ -180,6 +181,32 @@ class FarmNutritionController extends ChangeNotifier {
       sensitivityFactor: preset.sensitivityFactor,
       expertPhHighPenalty: preset.expertPhHighPenalty,
       agronomicNote: preset.agronomicNote,
+    );
+    _beds = [..._beds, newBed];
+    _recalculate();
+  }
+
+  /// Thêm nhóm cây trực tiếp từ bộ Thư viện Mở 25 loại cây (`AgriCrop`).
+  void addCropBedFromAgriCrop({
+    required AgriCrop crop,
+    required GrowthStage stage,
+    int plantCount = 20,
+  }) {
+    final nextIndex = _beds.length + 1;
+    final targets = crop.targetForStage(stage);
+    final newBed = CropBed(
+      id: 'bed_open_${crop.id}_${DateTime.now().millisecondsSinceEpoch}',
+      code: '117_$nextIndex',
+      name: 'Nhóm $nextIndex - ${crop.nameVi}',
+      cropType: crop.nameVi,
+      icon: crop.emoji,
+      growthStage: stage,
+      targetPh: targets.$1,
+      targetEc: targets.$2,
+      plantCount: plantCount,
+      sensitivityFactor: crop.sensitivityFactor,
+      expertPhHighPenalty: crop.expertPhHighPenalty,
+      agronomicNote: crop.shortSummary,
     );
     _beds = [..._beds, newBed];
     _recalculate();
