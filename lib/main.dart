@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/theme/plantix_theme.dart';
 import 'presentation/screens/main_shell_screen.dart';
+import 'presentation/state/agri_library_controller.dart';
 import 'presentation/state/farm_nutrition_controller.dart';
 import 'presentation/widgets/phone_frame_wrapper.dart';
 
@@ -17,26 +18,32 @@ class AgroOtMobileApp extends StatefulWidget {
 }
 
 class _AgroOtMobileAppState extends State<AgroOtMobileApp> {
-  final FarmNutritionController _controller = FarmNutritionController();
+  final FarmNutritionController _nutritionController =
+      FarmNutritionController();
+  final AgriLibraryController _libraryController = AgriLibraryController();
 
   @override
   void dispose() {
-    _controller.dispose();
+    _nutritionController.dispose();
+    _libraryController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _controller,
+      animation: _nutritionController,
       builder: (context, _) {
         return MaterialApp(
-          title: 'Plantix - Thư viện Cây trồng',
+          title: 'AgroLib - Thư viện Cây trồng & Tính pH/EC',
           debugShowCheckedModeBanner: false,
           theme: PlantixTheme.lightTheme(),
           home: PhoneFrameWrapper(
-            controller: _controller,
-            child: MainShellScreen(controller: _controller),
+            controller: _nutritionController,
+            child: MainShellScreen(
+              controller: _nutritionController,
+              library: _libraryController,
+            ),
           ),
         );
       },

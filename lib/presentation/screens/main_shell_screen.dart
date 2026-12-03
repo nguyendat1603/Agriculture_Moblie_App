@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/plantix_theme.dart';
+import '../state/agri_library_controller.dart';
 import '../state/farm_nutrition_controller.dart';
 import 'tabs/community_tab.dart';
 import 'tabs/library_tab.dart';
@@ -11,10 +12,12 @@ import 'tabs/your_crops_tab.dart';
 /// 1. Cây trồng | 2. Thư viện | 3. Cộng đồng | 4. Cá nhân
 class MainShellScreen extends StatefulWidget {
   final FarmNutritionController controller;
+  final AgriLibraryController library;
 
   const MainShellScreen({
     super.key,
     required this.controller,
+    required this.library,
   });
 
   @override
@@ -24,40 +27,19 @@ class MainShellScreen extends StatefulWidget {
 class _MainShellScreenState extends State<MainShellScreen> {
   int _currentIndex = 0;
 
-  // Các loại cây người dùng đang quan tâm (dữ liệu mẫu ban đầu)
-  final List<String> _savedCropIds = [
-    'tomato',
-    'lettuce',
-    'strawberry',
-    'mustard',
-  ];
-
-  void _toggleSaveCrop(String cropId) {
-    setState(() {
-      if (_savedCropIds.contains(cropId)) {
-        if (_savedCropIds.length > 1) {
-          _savedCropIds.remove(cropId);
-        }
-      } else {
-        _savedCropIds.add(cropId);
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final pages = [
       YourCropsTab(
-        controller: widget.controller,
-        savedCropIds: _savedCropIds,
-        onToggleSaveCrop: _toggleSaveCrop,
+        nutritionController: widget.controller,
+        library: widget.library,
         onOpenLibraryTab: () => setState(() => _currentIndex = 1),
       ),
-      const LibraryTab(),
-      const CommunityTab(),
+      LibraryTab(library: widget.library),
+      CommunityTab(library: widget.library),
       ProfileTab(
-        controller: widget.controller,
-        savedCropCount: _savedCropIds.length,
+        nutritionController: widget.controller,
+        library: widget.library,
         onOpenLibraryTab: () => setState(() => _currentIndex = 1),
       ),
     ];
