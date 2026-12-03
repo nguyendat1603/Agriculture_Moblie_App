@@ -1,0 +1,238 @@
+openapi: 3.0.3
+info:
+  title: AgroLibrary REST API (Plantix-style Workflows + Optimal Transport Nutrition)
+  version: 1.0.0
+  description: >-
+    REST API chuẩn cho 6 nhóm nghiệp vụ thư viện cây trồng, chẩn đoán sâu bệnh (triệu chứng & ảnh),
+    thời tiết nông nghiệp (Open-Meteo), tính công thức pH & EC chung theo số lượng cây và cộng đồng.
+    100% sử dụng nguồn dữ liệu nông học mở (FAO EcoCrop, EPPO, CABI PlantwisePlus, Open-Meteo).
+servers:
+  - url: http://127.0.0.1:8080
+    description: Local REST API Server
+paths:
+  /api/v1/health:
+    get:
+      summary: Kiểm tra tình trạng server & số lượng bản ghi thư viện
+      responses:
+        '200':
+          description: OK
+  /api/v1/library/sync:
+    get:
+      summary: Tải trọn gói dữ liệu thư viện (25 cây, 40 bệnh, 12 mẹo) cho Offline-First cache
+      responses:
+        '200':
+          description: Sync bundle JSON
+  /api/v1/crops:
+    get:
+      summary: Tra cứu danh sách cây trồng (hỗ trợ tìm tiếng Việt có dấu / không dấu)
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: category
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Danh sách cây trồng
+  /api/v1/crops/{id}:
+    get:
+      summary: Chi tiết 1 loại cây kèm 4 giai đoạn sinh trưởng & sâu bệnh thường gặp
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Chi tiết cây trồng
+  /api/v1/diseases:
+    get:
+      summary: Tra cứu thư viện sâu bệnh & rối loạn dinh dưỡng
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: agent_type
+          in: query
+          schema: { type: string }
+        - name: crop_id
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Danh sách sâu bệnh
+  /api/v1/diseases/{id}:
+    get:
+      summary: Chi tiết sâu bệnh (triệu chứng, xử lý sinh học, hóa học, phòng ngừa)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Chi tiết bệnh
+  /api/v1/fertilizers:
+    get:
+      summary: Danh sách 12 phân bón phổ biến tại thị trường Việt Nam (Đầu Trâu, Phú Mỹ, YaraMila, Sông Gianh...)
+      parameters:
+        - name: stage
+          in: query
+          schema: { type: string, enum: [seedling, vegetative, flowering, fruiting] }
+        - name: q
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Danh sách phân bón thị trường kèm thành phần NPK và giá tham khảo
+  /api/v1/tips:
+    get:
+      summary: Danh sách mẹo canh tác
+      parameters:
+        - name: crop_id
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Danh sách mẹo
+  /api/v1/diagnose/symptoms:
+    post:
+      summary: Chẩn đoán sâu bệnh theo Bộ lọc Triệu chứng (Cây + Bộ phận + Dấu hiệu)
+      responses:
+        '201':
+          description: Top-3 bệnh nghi ngờ kèm độ tin cậy & lưu lịch sử
+  /api/v1/diagnose/image:
+    post:
+      summary: Chẩn đoán qua ảnh lá cây (Base64) & lưu lịch sử
+      responses:
+        '201':
+          description: Top-3 dự đoán & đường dẫn ảnh đã lưu
+  /api/v1/diagnose/history:
+    get:
+      summary: Lịch sử chẩn đoán của người dùng
+      responses:
+        '200':
+          description: Danh sách bản ghi chẩn đoán
+  /api/v1/weather/advisory:
+    get:
+      summary: Thời tiết nông nghiệp Open-Meteo + Cửa sổ phun/tưới + Cảnh báo nấm ẩm
+      parameters:
+        - name: city
+          in: query
+          schema: { type: string, enum: [da_lat, ha_noi, ho_chi_minh, moc_chau, can_tho, buon_ma_thuot] }
+        - name: lat
+          in: query
+          schema: { type: number }
+        - name: lon
+          in: query
+          schema: { type: number }
+      responses:
+        '200':
+          description: Thông tin thời tiết và khuyến nghị nông học
+  /api/v1/me/crops:
+    get:
+      summary: Danh sách cây trồng cá nhân (tự tính tuổi cây & giai đoạn theo ngày gieo)
+      responses:
+        '200':
+          description: Danh sách cây người dùng theo dõi
+    post:
+      summary: Thêm cây trồng cá nhân (số lượng cây, ngày trồng)
+      responses:
+        '201':
+          description: Đã tạo bản ghi
+  /api/v1/me/crops/{id}:
+    patch:
+      summary: Cập nhật số lượng cây, giai đoạn hoặc ghi chú nhắc nhở
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Đã cập nhật
+    delete:
+      summary: Xóa cây khỏi danh sách theo dõi
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Đã xóa
+  /api/v1/me/bookmarks:
+    get:
+      summary: Danh sách bệnh/cây/mẹo đã đánh dấu lưu ngoại tuyến
+      responses:
+        '200':
+          description: Danh sách đánh dấu
+    post:
+      summary: Thêm đánh dấu mới
+      responses:
+        '201':
+          description: Đã lưu đánh dấu
+  /api/v1/nutrition/recipes:
+    get:
+      summary: Danh sách công thức pH & EC chung đã lưu
+      responses:
+        '200':
+          description: Danh sách công thức
+    post:
+      summary: Lưu công thức pH & EC chung tính theo số lượng cây
+      responses:
+        '201':
+          description: Đã lưu công thức
+  /api/v1/community/posts:
+    get:
+      summary: Bảng tin hỏi đáp nông dân & chuyên gia
+      parameters:
+        - name: crop_id
+          in: query
+          schema: { type: string }
+        - name: expert_only
+          in: query
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: Danh sách bài đăng kèm bình luận
+    post:
+      summary: Đăng câu hỏi mới lên cộng đồng
+      responses:
+        '201':
+          description: Đã tạo bài viết
+  /api/v1/community/posts/{id}/comments:
+    post:
+      summary: Thêm bình luận vào bài viết
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '201':
+          description: Đã thêm bình luận
+  /api/v1/community/posts/{id}/like:
+    post:
+      summary: Bật/tắt lượt thích bài viết
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Trạng thái thích mới
+  /api/v1/auth/register:
+    post:
+      summary: Đăng ký tài khoản người làm vườn
+      responses:
+        '201':
+          description: Trả về userId và Bearer token
+  /api/v1/auth/login:
+    post:
+      summary: Đăng nhập lấy Bearer token
+      responses:
+        '200':
+          description: Thông tin đăng nhập thành công
