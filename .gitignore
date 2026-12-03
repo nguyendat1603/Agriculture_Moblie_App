@@ -43,3 +43,8 @@ app.*.map.json
 /ios/Flutter/Generated.xcconfig
 /ios/Flutter/flutter_export_environment.sh
 /ios/Flutter/ephemeral/
+
+# Local Python backend runtime data
+/backend/data/
+/backend/uploads/
+**/__pycache__/
