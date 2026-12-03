@@ -1,0 +1,2849 @@
+{
+  "version": "1.1.0",
+  "source": "FAO EcoCrop & Khuyến nông VN",
+  "items": [
+    {
+      "id": "lettuce",
+      "slug": "rau-xa-lach",
+      "nameVi": "Rau xà lách",
+      "nameEn": "Lettuce",
+      "scientificName": "Lactuca sativa",
+      "category": "Rau ăn lá",
+      "emoji": "🥬",
+      "cycleDaysMin": 35,
+      "cycleDaysMax": 45,
+      "phMin": 5.8,
+      "phMax": 6.0,
+      "ecMin": 0.8,
+      "ecMax": 1.3,
+      "sensitivityFactor": 2.0,
+      "expertPhHighPenalty": 0.2,
+      "sunlight": "Nắng nhẹ / Mát",
+      "watering": "2 lần / ngày",
+      "shortSummary": "Rau thân mềm, rễ rất nhạy cảm với EC cao; cần hạ nồng độ phân vào ngày nắng.",
+      "accentHex": "#1B8A4C",
+      "tintHex": "#EAF7EF",
+      "sourceRef": "FAO EcoCrop (Lactuca sativa) & Khuyến nông VN",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 9,
+          "duration": "Ngày 1 – 9",
+          "idealPh": 5.8,
+          "idealEc": 0.8,
+          "tips": [
+            "Dùng dung dịch loãng EC ~0.8 để tránh cháy rễ non.",
+            "Giữ nhiệt độ mát dưới 25°C giúp nảy mầm đều."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.4,
+          "pGramPerPlant": 0.4,
+          "kGramPerPlant": 0.2,
+          "organicGramPerPlant": 15.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 10,
+          "dayEnd": 25,
+          "duration": "Ngày 10 – 25",
+          "idealPh": 5.8,
+          "idealEc": 1.2,
+          "tips": [
+            "Duy trì pH 5.8 giúp hấp thụ Canxi tốt, ngừa cháy rìa lá.",
+            "Tránh tưới đẫm ban đêm để phòng thối nhũn."
+          ],
+          "npkRatio": "30-10-10",
+          "nGramPerPlant": 1.5,
+          "pGramPerPlant": 0.5,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 20.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_30_10_10",
+            "dau_trau_mk501"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 26,
+          "dayEnd": 35,
+          "duration": "Ngày 26 – 35",
+          "idealPh": 6.0,
+          "idealEc": 1.3,
+          "tips": [
+            "Bổ sung ánh sáng dịu và thông gió tốt để búp cuộn chặt.",
+            "Hạn chế đạm thừa vào ngày nóng tránh mềm thân."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 1.2,
+          "pGramPerPlant": 0.8,
+          "kGramPerPlant": 0.9,
+          "organicGramPerPlant": 15.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "canxi_bo_calcinit"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 36,
+          "dayEnd": 45,
+          "duration": "Ngày 36 – 45",
+          "idealPh": 6.0,
+          "idealEc": 1.1,
+          "tips": [
+            "Giảm nhẹ EC 5 ngày trước thu hoạch giúp rau giòn ngọt.",
+            "Thu hoạch vào sáng sớm để giữ lá tươi lâu."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.6,
+          "pGramPerPlant": 0.4,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 10.0,
+          "recommendedFertilizerIds": [
+            "phu_my_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mustard",
+      "slug": "rau-cai-ngot",
+      "nameVi": "Rau cải ngọt",
+      "nameEn": "Choy sum",
+      "scientificName": "Brassica rapa var. parachinensis",
+      "category": "Rau ăn lá",
+      "emoji": "🌿",
+      "cycleDaysMin": 30,
+      "cycleDaysMax": 35,
+      "phMin": 6.2,
+      "phMax": 6.4,
+      "ecMin": 1.2,
+      "ecMax": 1.8,
+      "sensitivityFactor": 1.0,
+      "expertPhHighPenalty": 0.0,
+      "sunlight": "Nắng trung bình",
+      "watering": "2 lần / ngày",
+      "shortSummary": "Lớn nhanh, chịu thiếu hụt ngắn hạn tốt, ưa dinh dưỡng khá đậm giai đoạn vươn bẹ.",
+      "accentHex": "#0D9488",
+      "tintHex": "#E8FAF8",
+      "sourceRef": "FAO EcoCrop (Brassica rapa) & Khuyến nông VN",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 7,
+          "duration": "Ngày 1 – 7",
+          "idealPh": 6.2,
+          "idealEc": 1.2,
+          "tips": [
+            "Tỉa thưa cây yếu khi có 2–3 lá thật.",
+            "Che lưới ngăn bọ nhảy đục lỗ lá non."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.4,
+          "pGramPerPlant": 0.4,
+          "kGramPerPlant": 0.2,
+          "organicGramPerPlant": 15.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 8,
+          "dayEnd": 19,
+          "duration": "Ngày 8 – 19",
+          "idealPh": 6.4,
+          "idealEc": 1.8,
+          "tips": [
+            "Cung cấp đủ Đạm và nước để bẹ mọng, không bị xơ.",
+            "Kiểm tra mặt dưới lá thường xuyên phòng sâu tơ."
+          ],
+          "npkRatio": "30-10-10",
+          "nGramPerPlant": 1.5,
+          "pGramPerPlant": 0.5,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 20.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_30_10_10",
+            "dau_trau_mk501"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 20,
+          "dayEnd": 27,
+          "duration": "Ngày 20 – 27",
+          "idealPh": 6.4,
+          "idealEc": 2.0,
+          "tips": [
+            "Giữ ẩm đều giúp thân vươn cao, lá xanh đậm.",
+            "Tránh để khô hạn khiến cây trổ hoa sớm."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 1.2,
+          "pGramPerPlant": 0.8,
+          "kGramPerPlant": 0.9,
+          "organicGramPerPlant": 15.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "canxi_bo_calcinit"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 28,
+          "dayEnd": 35,
+          "duration": "Ngày 28 – 35",
+          "idealPh": 6.3,
+          "idealEc": 1.6,
+          "tips": [
+            "Ngưng bón phân đạm ít nhất 7 ngày trước thu hoạch.",
+            "Thu hoạch trước khi ngồng hoa nở rộ."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.6,
+          "pGramPerPlant": 0.4,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 10.0,
+          "recommendedFertilizerIds": [
+            "phu_my_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "water_spinach",
+      "slug": "rau-muong",
+      "nameVi": "Rau muống",
+      "nameEn": "Water spinach",
+      "scientificName": "Ipomoea aquatica",
+      "category": "Rau ăn lá",
+      "emoji": "🌱",
+      "cycleDaysMin": 25,
+      "cycleDaysMax": 32,
+      "phMin": 6.0,
+      "phMax": 6.5,
+      "ecMin": 1.2,
+      "ecMax": 2.1,
+      "sensitivityFactor": 0.9,
+      "expertPhHighPenalty": 0.0,
+      "sunlight": "Nắng nhiều",
+      "watering": "Ưa ẩm cao",
+      "shortSummary": "Sức sống khỏe, chịu nhiệt tốt, tái sinh nhanh sau mỗi lứa cắt.",
+      "accentHex": "#15803D",
+      "tintHex": "#ECFDF3",
+      "sourceRef": "FAO EcoCrop (Ipomoea aquatica)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 7,
+          "duration": "Ngày 1 – 7",
+          "idealPh": 6.0,
+          "idealEc": 1.2,
+          "tips": [
+            "Ngâm hạt nước ấm 6 giờ trước gieo để nảy mầm nhanh.",
+            "Giữ mặt luống luôn ẩm trong tuần đầu."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.2,
+          "pGramPerPlant": 0.2,
+          "kGramPerPlant": 0.1,
+          "organicGramPerPlant": 7.5,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 8,
+          "dayEnd": 18,
+          "duration": "Ngày 8 – 18",
+          "idealPh": 6.3,
+          "idealEc": 1.9,
+          "tips": [
+            "Tăng Đạm và giữ ẩm cao giúp ngọn non vươn dài.",
+            "Làm sạch cỏ dại để hạn chế rầy mềm."
+          ],
+          "npkRatio": "30-10-10",
+          "nGramPerPlant": 0.75,
+          "pGramPerPlant": 0.25,
+          "kGramPerPlant": 0.3,
+          "organicGramPerPlant": 10.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_30_10_10",
+            "dau_trau_mk501"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 19,
+          "dayEnd": 25,
+          "duration": "Ngày 19 – 25",
+          "idealPh": 6.4,
+          "idealEc": 2.1,
+          "tips": [
+            "Bổ sung Kali nhẹ giúp thân cứng, lá xanh bóng.",
+            "Phòng bệnh rỉ trắng khi trời mưa nhiều."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 0.6,
+          "pGramPerPlant": 0.4,
+          "kGramPerPlant": 0.45,
+          "organicGramPerPlant": 7.5,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "canxi_bo_calcinit"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 26,
+          "dayEnd": 32,
+          "duration": "Ngày 26 – 32",
+          "idealPh": 6.3,
+          "idealEc": 1.8,
+          "tips": [
+            "Cắt cách gốc 3–4 cm để cây nảy chồi cho lứa tiếp theo.",
+            "Bón phục hồi sau cắt 3 ngày."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.3,
+          "pGramPerPlant": 0.2,
+          "kGramPerPlant": 0.3,
+          "organicGramPerPlant": 5.0,
+          "recommendedFertilizerIds": [
+            "phu_my_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bok_choy",
+      "slug": "cai-thia",
+      "nameVi": "Cải thìa (Cải chíp)",
+      "nameEn": "Bok choy",
+      "scientificName": "Brassica rapa subsp. chinensis",
+      "category": "Rau ăn lá",
+      "emoji": "🥬",
+      "cycleDaysMin": 35,
+      "cycleDaysMax": 45,
+      "phMin": 6.0,
+      "phMax": 6.6,
+      "ecMin": 1.2,
+      "ecMax": 1.8,
+      "sensitivityFactor": 1.1,
+      "expertPhHighPenalty": 0.1,
+      "sunlight": "Nắng trung bình",
+      "watering": "Đều ẩm mỗi ngày",
+      "shortSummary": "Bẹ trắng mọng, dễ trồng quanh năm, cần phòng bọ nhảy và thối nhũn gốc.",
+      "accentHex": "#059669",
+      "tintHex": "#E8FBF3",
+      "sourceRef": "FAO EcoCrop (Brassica rapa)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 9,
+          "duration": "Ngày 1 – 9",
+          "idealPh": 6.0,
+          "idealEc": 1.1,
+          "tips": [
+            "Giữ khoảng cách 15 cm để bẹ nở tròn đều.",
+            "Tưới phun sương nhẹ tránh dập lá mầm."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.4,
+          "pGramPerPlant": 0.4,
+          "kGramPerPlant": 0.2,
+          "organicGramPerPlant": 15.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 10,
+          "dayEnd": 25,
+          "duration": "Ngày 10 – 25",
+          "idealPh": 6.3,
+          "idealEc": 1.6,
+          "tips": [
+            "Bổ sung Canxi và Bo giúp cuống giòn, không nứt.",
+            "Vệ sinh lá gốc giảm độ ẩm sát đất."
+          ],
+          "npkRatio": "30-10-10",
+          "nGramPerPlant": 1.5,
+          "pGramPerPlant": 0.5,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 20.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_30_10_10",
+            "dau_trau_mk501"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 26,
+          "dayEnd": 35,
+          "duration": "Ngày 26 – 35",
+          "idealPh": 6.4,
+          "idealEc": 1.8,
+          "tips": [
+            "Giữ EC ổn định để cây tăng trọng nhanh.",
+            "Kiểm tra sâu xanh bướm trắng định kỳ."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 1.2,
+          "pGramPerPlant": 0.8,
+          "kGramPerPlant": 0.9,
+          "organicGramPerPlant": 15.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "canxi_bo_calcinit"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 36,
+          "dayEnd": 45,
+          "duration": "Ngày 36 – 45",
+          "idealPh": 6.3,
+          "idealEc": 1.5,
+          "tips": [
+            "Thu hoạch cả gốc khi bẹ chắc và lá mở đều.",
+            "Tránh tưới đẫm sát ngày thu hoạch."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.6,
+          "pGramPerPlant": 0.4,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 10.0,
+          "recommendedFertilizerIds": [
+            "phu_my_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spinach",
+      "slug": "cai-bo-xoi",
+      "nameVi": "Cải bó xôi",
+      "nameEn": "Spinach",
+      "scientificName": "Spinacia oleracea",
+      "category": "Rau ăn lá",
+      "emoji": "🍃",
+      "cycleDaysMin": 40,
+      "cycleDaysMax": 50,
+      "phMin": 6.0,
+      "phMax": 6.8,
+      "ecMin": 1.0,
+      "ecMax": 1.8,
+      "sensitivityFactor": 1.5,
+      "expertPhHighPenalty": 0.2,
+      "sunlight": "Mát, nắng dịu",
+      "watering": "Ẩm nhẹ, thoát nước tốt",
+      "shortSummary": "Giàu sắt, ưa khí hậu mát mẻ (16–22°C), nhạy cảm với đất quá chua (pH < 5.8).",
+      "accentHex": "#166534",
+      "tintHex": "#EAF7EE",
+      "sourceRef": "FAO EcoCrop (Spinacia oleracea)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 10,
+          "duration": "Ngày 1 – 10",
+          "idealPh": 6.2,
+          "idealEc": 1.0,
+          "tips": [
+            "Không để pH dưới 6.0 vì cây rất dễ còi cọc.",
+            "Ủ lạnh hạt 24 giờ giúp nảy mầm tốt ở vùng ấm."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.4,
+          "pGramPerPlant": 0.4,
+          "kGramPerPlant": 0.2,
+          "organicGramPerPlant": 15.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 11,
+          "dayEnd": 28,
+          "duration": "Ngày 11 – 28",
+          "idealPh": 6.4,
+          "idealEc": 1.6,
+          "tips": [
+            "Cung cấp đủ vi lượng Sắt và Magie cho lá xanh dày.",
+            "Che lưới cắt nắng 30% vào buổi trưa."
+          ],
+          "npkRatio": "30-10-10",
+          "nGramPerPlant": 1.5,
+          "pGramPerPlant": 0.5,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 20.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_30_10_10",
+            "dau_trau_mk501"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 29,
+          "dayEnd": 39,
+          "duration": "Ngày 29 – 39",
+          "idealPh": 6.5,
+          "idealEc": 1.8,
+          "tips": [
+            "Duy trì tưới gốc, tránh đọng nước trên phiến lá.",
+            "Phòng nấm sương mai trong thời tiết ẩm."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 1.2,
+          "pGramPerPlant": 0.8,
+          "kGramPerPlant": 0.9,
+          "organicGramPerPlant": 15.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "canxi_bo_calcinit"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 40,
+          "dayEnd": 50,
+          "duration": "Ngày 40 – 50",
+          "idealPh": 6.4,
+          "idealEc": 1.4,
+          "tips": [
+            "Tỉa lá ngoài trước hoặc thu cả bụi khi lá dài 15–20 cm.",
+            "Bảo quản mát ngay sau khi cắt."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.6,
+          "pGramPerPlant": 0.4,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 10.0,
+          "recommendedFertilizerIds": [
+            "phu_my_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cabbage",
+      "slug": "bap-cai",
+      "nameVi": "Bắp cải",
+      "nameEn": "Cabbage",
+      "scientificName": "Brassica oleracea var. capitata",
+      "category": "Rau ăn lá",
+      "emoji": "🥬",
+      "cycleDaysMin": 75,
+      "cycleDaysMax": 95,
+      "phMin": 6.0,
+      "phMax": 6.8,
+      "ecMin": 1.4,
+      "ecMax": 2.4,
+      "sensitivityFactor": 1.1,
+      "expertPhHighPenalty": 0.1,
+      "sunlight": "Nắng trung bình",
+      "watering": "Đều ẩm, tránh nứt bắp",
+      "shortSummary": "Cần giai đoạn trải lá mạnh trước khi cuốn bắp; dễ bị sâu tơ và thối đen gân lá.",
+      "accentHex": "#15803D",
+      "tintHex": "#E9F8EF",
+      "sourceRef": "FAO EcoCrop & CABI PlantwisePlus",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 19,
+          "duration": "Ngày 1 – 19",
+          "idealPh": 6.2,
+          "idealEc": 1.3,
+          "tips": [
+            "Trồng cây con có 4–5 lá thật, lấp đất ngang cổ rễ.",
+            "Giữ ẩm đều 10 ngày đầu cho cây bén rễ."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.72,
+          "pGramPerPlant": 0.72,
+          "kGramPerPlant": 0.36,
+          "organicGramPerPlant": 27.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 20,
+          "dayEnd": 52,
+          "duration": "Ngày 20 – 52",
+          "idealPh": 6.4,
+          "idealEc": 1.9,
+          "tips": [
+            "Tăng Đạm và Lân giúp bộ lá ngoài xòe rộng.",
+            "Bẫy bướm và kiểm tra sâu tơ mỗi tuần."
+          ],
+          "npkRatio": "30-10-10",
+          "nGramPerPlant": 2.7,
+          "pGramPerPlant": 0.9,
+          "kGramPerPlant": 1.08,
+          "organicGramPerPlant": 36.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_30_10_10",
+            "dau_trau_mk501"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 53,
+          "dayEnd": 74,
+          "duration": "Ngày 53 – 74",
+          "idealPh": 6.5,
+          "idealEc": 2.3,
+          "tips": [
+            "Giai đoạn vào cuốn cần bổ sung Kali và Canxi.",
+            "Phòng bệnh thối nhũn vi khuẩn khi mưa kéo dài."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 2.16,
+          "pGramPerPlant": 1.44,
+          "kGramPerPlant": 1.62,
+          "organicGramPerPlant": 27.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "canxi_bo_calcinit"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 75,
+          "dayEnd": 95,
+          "duration": "Ngày 75 – 95",
+          "idealPh": 6.5,
+          "idealEc": 2.0,
+          "tips": [
+            "Không tưới quá nhiều đột ngột tránh nứt đầu bắp.",
+            "Thu hoạch khi ấn tay thấy bắp chắc đều."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 1.08,
+          "pGramPerPlant": 0.72,
+          "kGramPerPlant": 1.08,
+          "organicGramPerPlant": 18.0,
+          "recommendedFertilizerIds": [
+            "phu_my_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amaranth",
+      "slug": "rau-den",
+      "nameVi": "Rau dền",
+      "nameEn": "Amaranth",
+      "scientificName": "Amaranthus tricolor",
+      "category": "Rau ăn lá",
+      "emoji": "🌺",
+      "cycleDaysMin": 25,
+      "cycleDaysMax": 35,
+      "phMin": 6.0,
+      "phMax": 6.6,
+      "ecMin": 1.1,
+      "ecMax": 1.7,
+      "sensitivityFactor": 0.9,
+      "expertPhHighPenalty": 0.0,
+      "sunlight": "Nắng nhiều",
+      "watering": "1–2 lần / ngày",
+      "shortSummary": "Chịu nóng tốt, ít sâu bệnh, thu hoạch nhanh chỉ sau 25–30 ngày.",
+      "accentHex": "#BE185D",
+      "tintHex": "#FDF2F8",
+      "sourceRef": "FAO EcoCrop (Amaranthus)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 7,
+          "duration": "Ngày 1 – 7",
+          "idealPh": 6.0,
+          "idealEc": 1.0,
+          "tips": [
+            "Trộn hạt với cát mịn để gieo đều tay.",
+            "Tưới phun mưa mịn tránh trôi hạt."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.18,
+          "pGramPerPlant": 0.18,
+          "kGramPerPlant": 0.09,
+          "organicGramPerPlant": 6.8,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 8,
+          "dayEnd": 19,
+          "duration": "Ngày 8 – 19",
+          "idealPh": 6.2,
+          "idealEc": 1.5,
+          "tips": [
+            "Tỉa thưa cây đạt 5–7 cm để thân mập.",
+            "Bón phân hữu cơ hòa tan giúp lá đỏ đẹp."
+          ],
+          "npkRatio": "30-10-10",
+          "nGramPerPlant": 0.68,
+          "pGramPerPlant": 0.23,
+          "kGramPerPlant": 0.27,
+          "organicGramPerPlant": 9.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_30_10_10",
+            "dau_trau_mk501"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 20,
+          "dayEnd": 27,
+          "duration": "Ngày 20 – 27",
+          "idealPh": 6.4,
+          "idealEc": 1.7,
+          "tips": [
+            "Giữ nắng đầy đủ để màu lá đậm và thơm.",
+            "Phòng sâu cuốn lá nhỏ vào mùa hè."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 0.54,
+          "pGramPerPlant": 0.36,
+          "kGramPerPlant": 0.41,
+          "organicGramPerPlant": 6.8,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "canxi_bo_calcinit"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 28,
+          "dayEnd": 35,
+          "duration": "Ngày 28 – 35",
+          "idealPh": 6.2,
+          "idealEc": 1.4,
+          "tips": [
+            "Cắt ngang cách gốc 10 cm để cây ra nhánh lứa 2.",
+            "Thu hoạch lúc thân còn mềm giòn."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.27,
+          "pGramPerPlant": 0.18,
+          "kGramPerPlant": 0.27,
+          "organicGramPerPlant": 4.5,
+          "recommendedFertilizerIds": [
+            "phu_my_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "basil",
+      "slug": "hung-que",
+      "nameVi": "Húng quế",
+      "nameEn": "Sweet basil",
+      "scientificName": "Ocimum basilicum",
+      "category": "Rau ăn lá",
+      "emoji": "🌿",
+      "cycleDaysMin": 40,
+      "cycleDaysMax": 60,
+      "phMin": 5.8,
+      "phMax": 6.4,
+      "ecMin": 1.0,
+      "ecMax": 1.6,
+      "sensitivityFactor": 1.3,
+      "expertPhHighPenalty": 0.1,
+      "sunlight": "Nắng nhiều (6h+)",
+      "watering": "Tưới gốc buổi sáng",
+      "shortSummary": "Cây gia vị giàu tinh dầu, cần bấm ngọn hoa thường xuyên để đẻ nhánh liên tục.",
+      "accentHex": "#16A34A",
+      "tintHex": "#ECFDF5",
+      "sourceRef": "FAO EcoCrop (Ocimum basilicum)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 12,
+          "duration": "Ngày 1 – 12",
+          "idealPh": 5.8,
+          "idealEc": 0.9,
+          "tips": [
+            "Hạt có lớp nhầy, chỉ phủ đất mỏng 2 mm.",
+            "Đặt nơi ấm và sáng để cây con không vống."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.24,
+          "pGramPerPlant": 0.24,
+          "kGramPerPlant": 0.12,
+          "organicGramPerPlant": 9.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 13,
+          "dayEnd": 33,
+          "duration": "Ngày 13 – 33",
+          "idealPh": 6.0,
+          "idealEc": 1.4,
+          "tips": [
+            "Bấm ngọn khi cây cao 15 cm để kích thích phân nhánh.",
+            "Tránh tưới ướt lá buổi tối ngừa sương mai."
+          ],
+          "npkRatio": "30-10-10",
+          "nGramPerPlant": 0.9,
+          "pGramPerPlant": 0.3,
+          "kGramPerPlant": 0.36,
+          "organicGramPerPlant": 12.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_30_10_10",
+            "dau_trau_mk501"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 34,
+          "dayEnd": 47,
+          "duration": "Ngày 34 – 47",
+          "idealPh": 6.2,
+          "idealEc": 1.6,
+          "tips": [
+            "Ngắt bỏ sớm các chồi hoa để giữ hương thơm của lá.",
+            "Duy trì EC vừa phải để tinh dầu đậm."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 0.72,
+          "pGramPerPlant": 0.48,
+          "kGramPerPlant": 0.54,
+          "organicGramPerPlant": 9.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "canxi_bo_calcinit"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 48,
+          "dayEnd": 60,
+          "duration": "Ngày 48 – 60",
+          "idealPh": 6.0,
+          "idealEc": 1.4,
+          "tips": [
+            "Thu hoạch ngọn non phía trên mắt lá mỗi 7–10 ngày.",
+            "Bổ sung dinh dưỡng nhẹ sau mỗi đợt cắt."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.36,
+          "pGramPerPlant": 0.24,
+          "kGramPerPlant": 0.36,
+          "organicGramPerPlant": 6.0,
+          "recommendedFertilizerIds": [
+            "phu_my_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tomato",
+      "slug": "ca-chua",
+      "nameVi": "Cà chua",
+      "nameEn": "Tomato",
+      "scientificName": "Solanum lycopersicum",
+      "category": "Cây ăn quả",
+      "emoji": "🍅",
+      "cycleDaysMin": 75,
+      "cycleDaysMax": 95,
+      "phMin": 6.0,
+      "phMax": 6.3,
+      "ecMin": 1.2,
+      "ecMax": 2.6,
+      "sensitivityFactor": 1.4,
+      "expertPhHighPenalty": 0.5,
+      "sunlight": "Nắng nhiều",
+      "watering": "Tưới gốc đều đặn",
+      "shortSummary": "Ưa sáng, cần tăng Kali và EC khi nuôi quả; chú ý Canxi ngừa thối đáy quả.",
+      "accentHex": "#D93829",
+      "tintHex": "#FDECEB",
+      "sourceRef": "FAO EcoCrop & CABI PlantwisePlus",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 19,
+          "duration": "Ngày 1 – 19",
+          "idealPh": 6.0,
+          "idealEc": 1.2,
+          "tips": [
+            "Giữ ẩm nhẹ, tránh úng gốc gây chết cây con.",
+            "Che nắng gắt buổi trưa trong 7 ngày đầu sau trồng."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 1.2,
+          "pGramPerPlant": 1.2,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 20,
+          "dayEnd": 52,
+          "duration": "Ngày 20 – 52",
+          "idealPh": 6.0,
+          "idealEc": 2.0,
+          "tips": [
+            "Làm giàn leo và tỉa chồi nách dưới tán.",
+            "Bổ sung Đạm cân đối giúp thân mập, lá xanh dày."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 3.0,
+          "pGramPerPlant": 2.4,
+          "kGramPerPlant": 2.2,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "phu_my_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 53,
+          "dayEnd": 74,
+          "duration": "Ngày 53 – 74",
+          "idealPh": 6.2,
+          "idealEc": 2.4,
+          "tips": [
+            "Bổ sung Canxi và Bo tăng tỷ lệ đậu quả, chống thối đít trái.",
+            "Không tưới phun lên hoa vào chiều tối."
+          ],
+          "npkRatio": "10-30-20",
+          "nGramPerPlant": 2.4,
+          "pGramPerPlant": 4.2,
+          "kGramPerPlant": 3.4,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_mk701",
+            "canxi_bo_calcinit",
+            "yaramila_complex"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 75,
+          "dayEnd": 95,
+          "duration": "Ngày 75 – 95",
+          "idealPh": 6.3,
+          "idealEc": 2.6,
+          "tips": [
+            "Tăng Kali giúp quả chắc, đỏ đều và ngọt đậm.",
+            "Tỉa lá già sát gốc để thông thoáng, ngừa nấm sương mai."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 3.5,
+          "pGramPerPlant": 2.2,
+          "kGramPerPlant": 5.4,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "yaramila_winner",
+            "dau_trau_mk901",
+            "canxi_bo_calcinit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strawberry",
+      "slug": "dau-tay",
+      "nameVi": "Dâu tây",
+      "nameEn": "Strawberry",
+      "scientificName": "Fragaria × ananassa",
+      "category": "Cây ăn quả",
+      "emoji": "🍓",
+      "cycleDaysMin": 90,
+      "cycleDaysMax": 120,
+      "phMin": 5.6,
+      "phMax": 5.9,
+      "ecMin": 0.8,
+      "ecMax": 1.6,
+      "sensitivityFactor": 2.2,
+      "expertPhHighPenalty": 0.8,
+      "sunlight": "Mát, nắng sáng",
+      "watering": "Tưới gốc thoát nước tốt",
+      "shortSummary": "Bộ rễ cực kỳ nhạy cảm với EC cao và pH kiềm (dễ bó rễ thiếu sắt); ưa pH ~5.8.",
+      "accentHex": "#E11D48",
+      "tintHex": "#FFEEF2",
+      "sourceRef": "FAO EcoCrop (Fragaria) & Khuyến nông Đà Lạt",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 24,
+          "duration": "Ngày 1 – 24",
+          "idealPh": 5.6,
+          "idealEc": 0.8,
+          "tips": [
+            "Không lấp đất quá cổ rễ khi trồng mới.",
+            "Dùng giá thể tơi xốp, thoát nước nhanh."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.66,
+          "pGramPerPlant": 0.66,
+          "kGramPerPlant": 0.33,
+          "organicGramPerPlant": 33.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 25,
+          "dayEnd": 66,
+          "duration": "Ngày 25 – 66",
+          "idealPh": 5.8,
+          "idealEc": 1.1,
+          "tips": [
+            "Ngắt bỏ ngó (dây bò) để tập trung nuôi thân mẹ.",
+            "Bổ sung Sắt chelate nếu thấy lá non vàng gân."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 1.65,
+          "pGramPerPlant": 1.32,
+          "kGramPerPlant": 1.21,
+          "organicGramPerPlant": 44.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "phu_my_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 67,
+          "dayEnd": 94,
+          "duration": "Ngày 67 – 94",
+          "idealPh": 5.8,
+          "idealEc": 1.3,
+          "tips": [
+            "Tránh phun nước lên nhụy hoa gây thối hoa.",
+            "Tỉa bớt hoa nhỏ để quả chính to đều."
+          ],
+          "npkRatio": "10-30-20",
+          "nGramPerPlant": 1.32,
+          "pGramPerPlant": 2.31,
+          "kGramPerPlant": 1.87,
+          "organicGramPerPlant": 33.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_mk701",
+            "canxi_bo_calcinit",
+            "yaramila_complex"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 95,
+          "dayEnd": 120,
+          "duration": "Ngày 95 – 120",
+          "idealPh": 5.9,
+          "idealEc": 1.6,
+          "tips": [
+            "Lót rơm hoặc màng phủ tránh quả chạm đất ẩm.",
+            "Tăng Kali nhẹ giúp quả đỏ bóng và thơm."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 1.93,
+          "pGramPerPlant": 1.21,
+          "kGramPerPlant": 2.97,
+          "organicGramPerPlant": 44.0,
+          "recommendedFertilizerIds": [
+            "yaramila_winner",
+            "dau_trau_mk901",
+            "canxi_bo_calcinit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cucumber",
+      "slug": "dua-chuot",
+      "nameVi": "Dưa chuột",
+      "nameEn": "Cucumber",
+      "scientificName": "Cucumis sativus",
+      "category": "Cây ăn quả",
+      "emoji": "🥒",
+      "cycleDaysMin": 50,
+      "cycleDaysMax": 65,
+      "phMin": 5.6,
+      "phMax": 6.0,
+      "ecMin": 1.1,
+      "ecMax": 2.2,
+      "sensitivityFactor": 1.6,
+      "expertPhHighPenalty": 0.3,
+      "sunlight": "Nắng nhiều",
+      "watering": "Đều ẩm, chống sốc khô",
+      "shortSummary": "Thoát hơi nước lớn buổi trưa; cần hạ EC trưa và giữ đủ ẩm để quả không bị đắng.",
+      "accentHex": "#15803D",
+      "tintHex": "#ECFDF3",
+      "sourceRef": "FAO EcoCrop (Cucumis sativus)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 13,
+          "duration": "Ngày 1 – 13",
+          "idealPh": 5.6,
+          "idealEc": 1.1,
+          "tips": [
+            "Giữ ẩm ổn định, tránh gió mạnh làm gãy thân non.",
+            "Che nhẹ nếu nhiệt độ vượt 34°C."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 1.2,
+          "pGramPerPlant": 1.2,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 14,
+          "dayEnd": 36,
+          "duration": "Ngày 14 – 36",
+          "idealPh": 5.8,
+          "idealEc": 1.6,
+          "tips": [
+            "Làm giàn sớm và bấm chồi nách 4–5 đốt gốc đầu tiên.",
+            "Phòng bệnh phấn trắng và bọ trĩ mặt dưới lá."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 3.0,
+          "pGramPerPlant": 2.4,
+          "kGramPerPlant": 2.2,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "phu_my_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 37,
+          "dayEnd": 51,
+          "duration": "Ngày 37 – 51",
+          "idealPh": 5.9,
+          "idealEc": 1.9,
+          "tips": [
+            "Giữ đủ nước buổi sáng để tránh rụng hoa non.",
+            "Bổ sung Bo và Canxi cho cuống quả chắc."
+          ],
+          "npkRatio": "10-30-20",
+          "nGramPerPlant": 2.4,
+          "pGramPerPlant": 4.2,
+          "kGramPerPlant": 3.4,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_mk701",
+            "canxi_bo_calcinit",
+            "yaramila_complex"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 52,
+          "dayEnd": 65,
+          "duration": "Ngày 52 – 65",
+          "idealPh": 6.0,
+          "idealEc": 2.2,
+          "tips": [
+            "Thu hoạch đều đặn mỗi 2 ngày giúp cây tiếp tục ra quả.",
+            "Hạ nhẹ EC vào khung trưa nắng gắt."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 3.5,
+          "pGramPerPlant": 2.2,
+          "kGramPerPlant": 5.4,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "yaramila_winner",
+            "dau_trau_mk901",
+            "canxi_bo_calcinit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "melon",
+      "slug": "dua-luoi",
+      "nameVi": "Dưa lưới",
+      "nameEn": "Muskmelon",
+      "scientificName": "Cucumis melo",
+      "category": "Cây ăn quả",
+      "emoji": "🍈",
+      "cycleDaysMin": 75,
+      "cycleDaysMax": 90,
+      "phMin": 6.0,
+      "phMax": 6.5,
+      "ecMin": 1.2,
+      "ecMax": 2.6,
+      "sensitivityFactor": 1.3,
+      "expertPhHighPenalty": 0.4,
+      "sunlight": "Nắng mạnh",
+      "watering": "Giảm nước trước thu hoạch",
+      "shortSummary": "Tăng mạnh nhu cầu EC và Kali ở giai đoạn tạo vân lưới và tích đường (Brix).",
+      "accentHex": "#65A30D",
+      "tintHex": "#F3FAE8",
+      "sourceRef": "FAO EcoCrop (Cucumis melo)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 18,
+          "duration": "Ngày 1 – 18",
+          "idealPh": 6.0,
+          "idealEc": 1.2,
+          "tips": [
+            "Dùng giá thể xơ dừa đã xử lý sạch chát (EC < 0.5).",
+            "Giữ gốc khô thoáng tránh thối thân."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 1.2,
+          "pGramPerPlant": 1.2,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 19,
+          "dayEnd": 50,
+          "duration": "Ngày 19 – 50",
+          "idealPh": 6.1,
+          "idealEc": 1.8,
+          "tips": [
+            "Tỉa nhánh nách từ lá 1 đến lá 8, giữ thân chính khỏe.",
+            "Phòng bọ trĩ và nhện đỏ từ sớm."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 3.0,
+          "pGramPerPlant": 2.4,
+          "kGramPerPlant": 2.2,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "phu_my_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 51,
+          "dayEnd": 70,
+          "duration": "Ngày 51 – 70",
+          "idealPh": 6.3,
+          "idealEc": 2.2,
+          "tips": [
+            "Thụ phấn buổi sáng (7h–9h), chọn giữ 1 quả đẹp mỗi cây.",
+            "Treo dây nâng quả khi quả bằng nắm tay."
+          ],
+          "npkRatio": "10-30-20",
+          "nGramPerPlant": 2.4,
+          "pGramPerPlant": 4.2,
+          "kGramPerPlant": 3.4,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_mk701",
+            "canxi_bo_calcinit",
+            "yaramila_complex"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 71,
+          "dayEnd": 90,
+          "duration": "Ngày 71 – 90",
+          "idealPh": 6.5,
+          "idealEc": 2.6,
+          "tips": [
+            "Tăng Kali cao giai đoạn tạo lưới để tăng độ ngọt Brix.",
+            "Giảm nước tưới 7 ngày cuối tránh nứt quả."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 3.5,
+          "pGramPerPlant": 2.2,
+          "kGramPerPlant": 5.4,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "yaramila_winner",
+            "dau_trau_mk901",
+            "canxi_bo_calcinit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bell_pepper",
+      "slug": "ot-chuong",
+      "nameVi": "Ớt chuông",
+      "nameEn": "Bell pepper",
+      "scientificName": "Capsicum annuum",
+      "category": "Cây ăn quả",
+      "emoji": "🫑",
+      "cycleDaysMin": 80,
+      "cycleDaysMax": 100,
+      "phMin": 5.8,
+      "phMax": 6.2,
+      "ecMin": 1.3,
+      "ecMax": 2.4,
+      "sensitivityFactor": 1.5,
+      "expertPhHighPenalty": 0.6,
+      "sunlight": "Nắng nhiều",
+      "watering": "Đều ẩm, không úng",
+      "shortSummary": "Cần giữ pH ổn định 5.8–6.2 để hấp thụ Canxi tốt, chống thối đáy quả và bó rễ.",
+      "accentHex": "#D97706",
+      "tintHex": "#FFF7E6",
+      "sourceRef": "FAO EcoCrop (Capsicum annuum)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 20,
+          "duration": "Ngày 1 – 20",
+          "idealPh": 5.8,
+          "idealEc": 1.3,
+          "tips": [
+            "Đặt nơi nhiều ánh sáng để cây con cứng cáp.",
+            "Tránh tưới đẫm gây nấm lở cổ rễ."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 1.2,
+          "pGramPerPlant": 1.2,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 21,
+          "dayEnd": 55,
+          "duration": "Ngày 21 – 55",
+          "idealPh": 6.0,
+          "idealEc": 1.8,
+          "tips": [
+            "Tỉa bông hoa đầu tiên ở chạc ba để cây phân tán khỏe.",
+            "Cắm cọc đỡ tránh đổ gãy khi mang trái."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 3.0,
+          "pGramPerPlant": 2.4,
+          "kGramPerPlant": 2.2,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "phu_my_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 56,
+          "dayEnd": 78,
+          "duration": "Ngày 56 – 78",
+          "idealPh": 6.1,
+          "idealEc": 2.2,
+          "tips": [
+            "Bổ sung Canxi và Magie định kỳ ngừa thối đít trái.",
+            "Kiểm tra bọ trĩ làm xoăn lá ngọn."
+          ],
+          "npkRatio": "10-30-20",
+          "nGramPerPlant": 2.4,
+          "pGramPerPlant": 4.2,
+          "kGramPerPlant": 3.4,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_mk701",
+            "canxi_bo_calcinit",
+            "yaramila_complex"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 79,
+          "dayEnd": 100,
+          "duration": "Ngày 79 – 100",
+          "idealPh": 6.2,
+          "idealEc": 2.4,
+          "tips": [
+            "Tăng Kali giúp quả dày thịt, lên màu vàng/đỏ đẹp.",
+            "Thu hoạch bằng kéo sắc tránh tước cành."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 3.5,
+          "pGramPerPlant": 2.2,
+          "kGramPerPlant": 5.4,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "yaramila_winner",
+            "dau_trau_mk901",
+            "canxi_bo_calcinit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chili",
+      "slug": "ot-chi-thien",
+      "nameVi": "Ớt chỉ thiên",
+      "nameEn": "Bird's eye chili",
+      "scientificName": "Capsicum frutescens",
+      "category": "Cây ăn quả",
+      "emoji": "🌶️",
+      "cycleDaysMin": 75,
+      "cycleDaysMax": 110,
+      "phMin": 5.8,
+      "phMax": 6.5,
+      "ecMin": 1.2,
+      "ecMax": 2.2,
+      "sensitivityFactor": 1.2,
+      "expertPhHighPenalty": 0.3,
+      "sunlight": "Nắng nhiều",
+      "watering": "Đủ ẩm, thoát nước tốt",
+      "shortSummary": "Cho trái nhiều lứa, cần phòng bệnh thán thư quả và xoăn lá virus do bọ trĩ.",
+      "accentHex": "#DC2626",
+      "tintHex": "#FEF2F2",
+      "sourceRef": "CABI PlantwisePlus & Khuyến nông VN",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 22,
+          "duration": "Ngày 1 – 22",
+          "idealPh": 5.8,
+          "idealEc": 1.2,
+          "tips": [
+            "Che lưới khi cây mới trồng 5 ngày đầu.",
+            "Xử lý đất bằng nấm Trichoderma trước trồng."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 1.2,
+          "pGramPerPlant": 1.2,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 23,
+          "dayEnd": 61,
+          "duration": "Ngày 23 – 61",
+          "idealPh": 6.0,
+          "idealEc": 1.7,
+          "tips": [
+            "Tỉa nhánh gốc dưới chạc ba giúp vườn thoáng gió.",
+            "Treo bẫy xanh/vàng theo dõi bọ trĩ, rầy mềm."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 3.0,
+          "pGramPerPlant": 2.4,
+          "kGramPerPlant": 2.2,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "phu_my_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 62,
+          "dayEnd": 86,
+          "duration": "Ngày 62 – 86",
+          "idealPh": 6.2,
+          "idealEc": 2.0,
+          "tips": [
+            "Phun phòng thán thư vào đầu mùa mưa.",
+            "Bổ sung Bo giúp hạn chế rụng hoa sinh lý."
+          ],
+          "npkRatio": "10-30-20",
+          "nGramPerPlant": 2.4,
+          "pGramPerPlant": 4.2,
+          "kGramPerPlant": 3.4,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_mk701",
+            "canxi_bo_calcinit",
+            "yaramila_complex"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 87,
+          "dayEnd": 110,
+          "duration": "Ngày 87 – 110",
+          "idealPh": 6.3,
+          "idealEc": 2.2,
+          "tips": [
+            "Thu hoạch thường xuyên kích thích ra đợt hoa mới.",
+            "Không để quả thối bệnh rụng lại dưới gốc."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 3.5,
+          "pGramPerPlant": 2.2,
+          "kGramPerPlant": 5.4,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "yaramila_winner",
+            "dau_trau_mk901",
+            "canxi_bo_calcinit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eggplant",
+      "slug": "ca-tim",
+      "nameVi": "Cà tím",
+      "nameEn": "Eggplant",
+      "scientificName": "Solanum melongena",
+      "category": "Cây ăn quả",
+      "emoji": "🍆",
+      "cycleDaysMin": 75,
+      "cycleDaysMax": 100,
+      "phMin": 5.8,
+      "phMax": 6.5,
+      "ecMin": 1.4,
+      "ecMax": 2.5,
+      "sensitivityFactor": 1.2,
+      "expertPhHighPenalty": 0.3,
+      "sunlight": "Nắng nhiều",
+      "watering": "Đều ẩm mỗi ngày",
+      "shortSummary": "Ưa ấm, năng suất cao, chú ý phòng sâu đục thân/quả và héo xanh vi khuẩn.",
+      "accentHex": "#7C3AED",
+      "tintHex": "#F5F3FF",
+      "sourceRef": "FAO EcoCrop (Solanum melongena)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 20,
+          "duration": "Ngày 1 – 20",
+          "idealPh": 5.8,
+          "idealEc": 1.3,
+          "tips": [
+            "Trồng luống cao thoát nước tốt ngừa héo xanh.",
+            "Che rơm giữ ẩm vùng gốc."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 1.2,
+          "pGramPerPlant": 1.2,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 21,
+          "dayEnd": 55,
+          "duration": "Ngày 21 – 55",
+          "idealPh": 6.0,
+          "idealEc": 1.9,
+          "tips": [
+            "Tỉa nhánh yếu dưới tán, chỉ giữ 3–4 cành chính.",
+            "Bổ sung Đạm-Lân giúp thân khỏe."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 3.0,
+          "pGramPerPlant": 2.4,
+          "kGramPerPlant": 2.2,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "phu_my_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 56,
+          "dayEnd": 78,
+          "duration": "Ngày 56 – 78",
+          "idealPh": 6.2,
+          "idealEc": 2.2,
+          "tips": [
+            "Kiểm tra ngọn non phòng sâu đục ngọn.",
+            "Đảm bảo đủ nước giúp hoa đậu trái đều."
+          ],
+          "npkRatio": "10-30-20",
+          "nGramPerPlant": 2.4,
+          "pGramPerPlant": 4.2,
+          "kGramPerPlant": 3.4,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_mk701",
+            "canxi_bo_calcinit",
+            "yaramila_complex"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 79,
+          "dayEnd": 100,
+          "duration": "Ngày 79 – 100",
+          "idealPh": 6.3,
+          "idealEc": 2.5,
+          "tips": [
+            "Thu hoạch khi vỏ quả còn bóng tím, hạt chưa già cứng.",
+            "Bón bổ sung Kali sau mỗi 2 tuần thu quả."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 3.5,
+          "pGramPerPlant": 2.2,
+          "kGramPerPlant": 5.4,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "yaramila_winner",
+            "dau_trau_mk901",
+            "canxi_bo_calcinit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "okra",
+      "slug": "dau-bap",
+      "nameVi": "Đậu bắp",
+      "nameEn": "Okra",
+      "scientificName": "Abelmoschus esculentus",
+      "category": "Cây ăn quả",
+      "emoji": "🫛",
+      "cycleDaysMin": 55,
+      "cycleDaysMax": 85,
+      "phMin": 6.0,
+      "phMax": 6.8,
+      "ecMin": 1.2,
+      "ecMax": 2.0,
+      "sensitivityFactor": 1.0,
+      "expertPhHighPenalty": 0.1,
+      "sunlight": "Nắng mạnh",
+      "watering": "Tưới gốc đều",
+      "shortSummary": "Chịu nóng cực tốt, thu trái liên tục 2 ngày/lần sau khi ra hoa.",
+      "accentHex": "#15803D",
+      "tintHex": "#ECFDF3",
+      "sourceRef": "FAO EcoCrop (Abelmoschus esculentus)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 17,
+          "duration": "Ngày 1 – 17",
+          "idealPh": 6.0,
+          "idealEc": 1.1,
+          "tips": [
+            "Ngâm hạt qua đêm để phá miên trạng vỏ cứng.",
+            "Gieo thẳng vì rễ cọc nhạy cảm khi đánh bầu."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 1.2,
+          "pGramPerPlant": 1.2,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 18,
+          "dayEnd": 47,
+          "duration": "Ngày 18 – 47",
+          "idealPh": 6.2,
+          "idealEc": 1.6,
+          "tips": [
+            "Làm cỏ vun gốc giúp cây đứng vững.",
+            "Phòng rầy xanh và nhện đỏ mặt dưới lá."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 3.0,
+          "pGramPerPlant": 2.4,
+          "kGramPerPlant": 2.2,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "phu_my_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 48,
+          "dayEnd": 66,
+          "duration": "Ngày 48 – 66",
+          "idealPh": 6.4,
+          "idealEc": 1.9,
+          "tips": [
+            "Tăng Lân và Kali khi cây bắt đầu đóng nụ.",
+            "Tỉa lá già phía dưới chùm trái."
+          ],
+          "npkRatio": "10-30-20",
+          "nGramPerPlant": 2.4,
+          "pGramPerPlant": 4.2,
+          "kGramPerPlant": 3.4,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_mk701",
+            "canxi_bo_calcinit",
+            "yaramila_complex"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 67,
+          "dayEnd": 85,
+          "duration": "Ngày 67 – 85",
+          "idealPh": 6.5,
+          "idealEc": 2.0,
+          "tips": [
+            "Thu trái dài 8–10 cm lúc còn non giòn (cách 2 ngày/lần).",
+            "Không để trái già trên cây sẽ làm giảm ra hoa mới."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 3.5,
+          "pGramPerPlant": 2.2,
+          "kGramPerPlant": 5.4,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "yaramila_winner",
+            "dau_trau_mk901",
+            "canxi_bo_calcinit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bitter_melon",
+      "slug": "kho-qua",
+      "nameVi": "Khổ qua (Mướp đắng)",
+      "nameEn": "Bitter melon",
+      "scientificName": "Momordica charantia",
+      "category": "Cây ăn quả",
+      "emoji": "🥒",
+      "cycleDaysMin": 60,
+      "cycleDaysMax": 85,
+      "phMin": 6.0,
+      "phMax": 6.7,
+      "ecMin": 1.2,
+      "ecMax": 2.1,
+      "sensitivityFactor": 1.2,
+      "expertPhHighPenalty": 0.2,
+      "sunlight": "Nắng nhiều",
+      "watering": "Đều ẩm mỗi ngày",
+      "shortSummary": "Cây leo giàn ưa nắng, cần bao trái sớm để tránh ruồi vàng đục quả.",
+      "accentHex": "#0F766E",
+      "tintHex": "#F0FDFA",
+      "sourceRef": "CABI PlantwisePlus & Khuyến nông VN",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 17,
+          "duration": "Ngày 1 – 17",
+          "idealPh": 6.0,
+          "idealEc": 1.1,
+          "tips": [
+            "Cắt nhẹ đầu vỏ hạt trước khi ngâm ủ cho dễ nảy mầm.",
+            "Cắm cọc dẫn dây leo lên giàn."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 1.2,
+          "pGramPerPlant": 1.2,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 18,
+          "dayEnd": 47,
+          "duration": "Ngày 18 – 47",
+          "idealPh": 6.2,
+          "idealEc": 1.6,
+          "tips": [
+            "Tỉa nhánh gốc dưới 50 cm giúp gốc thông thoáng.",
+            "Phòng bọ trĩ và bệnh giả sương mai."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 3.0,
+          "pGramPerPlant": 2.4,
+          "kGramPerPlant": 2.2,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "phu_my_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 48,
+          "dayEnd": 66,
+          "duration": "Ngày 48 – 66",
+          "idealPh": 6.4,
+          "idealEc": 1.9,
+          "tips": [
+            "Dùng túi giấy/lưới bao trái ngay khi quả dài 4–5 cm chống ruồi vàng.",
+            "Bổ sung Bo tăng đậu trái."
+          ],
+          "npkRatio": "10-30-20",
+          "nGramPerPlant": 2.4,
+          "pGramPerPlant": 4.2,
+          "kGramPerPlant": 3.4,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_mk701",
+            "canxi_bo_calcinit",
+            "yaramila_complex"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 67,
+          "dayEnd": 85,
+          "duration": "Ngày 67 – 85",
+          "idealPh": 6.5,
+          "idealEc": 2.1,
+          "tips": [
+            "Thu hoạch khi gai trái nở căng, vỏ xanh bóng.",
+            "Bón nuôi dưỡng định kỳ 10 ngày/lần."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 3.5,
+          "pGramPerPlant": 2.2,
+          "kGramPerPlant": 5.4,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "yaramila_winner",
+            "dau_trau_mk901",
+            "canxi_bo_calcinit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "green_onion",
+      "slug": "hanh-la",
+      "nameVi": "Hành lá",
+      "nameEn": "Green onion",
+      "scientificName": "Allium fistulosum",
+      "category": "Củ & Gia vị",
+      "emoji": "🧅",
+      "cycleDaysMin": 40,
+      "cycleDaysMax": 55,
+      "phMin": 6.0,
+      "phMax": 6.8,
+      "ecMin": 1.1,
+      "ecMax": 1.8,
+      "sensitivityFactor": 1.2,
+      "expertPhHighPenalty": 0.1,
+      "sunlight": "Nắng trung bình",
+      "watering": "Ẩm nhẹ, không úng",
+      "shortSummary": "Trồng được từ củ hoặc hạt, rễ chùm nông cần đất tơi và phòng sâu xanh da láng.",
+      "accentHex": "#16A34A",
+      "tintHex": "#ECFDF5",
+      "sourceRef": "FAO EcoCrop (Allium fistulosum)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 11,
+          "duration": "Ngày 1 – 11",
+          "idealPh": 6.0,
+          "idealEc": 1.0,
+          "tips": [
+            "Trồng luống nổi cao 20 cm tránh ngập úng rễ.",
+            "Cắt bớt 1/3 lá khi trồng từ nhánh tách."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.28,
+          "pGramPerPlant": 0.35,
+          "kGramPerPlant": 0.17,
+          "organicGramPerPlant": 14.0,
+          "recommendedFertilizerIds": [
+            "phu_my_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 12,
+          "dayEnd": 30,
+          "duration": "Ngày 12 – 30",
+          "idealPh": 6.3,
+          "idealEc": 1.6,
+          "tips": [
+            "Kiểm tra ống lá phòng sâu xanh da láng đục trong ống.",
+            "Bón phân cân đối giúp dọc hành mập trắng."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 0.7,
+          "pGramPerPlant": 0.63,
+          "kGramPerPlant": 0.56,
+          "organicGramPerPlant": 17.5,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 31,
+          "dayEnd": 43,
+          "duration": "Ngày 31 – 43",
+          "idealPh": 6.5,
+          "idealEc": 1.8,
+          "tips": [
+            "Phun phòng bệnh thán thư và cháy đầu lá mùa mưa.",
+            "Tránh tưới mạnh làm gãy đổ dọc hành."
+          ],
+          "npkRatio": "12-11-18",
+          "nGramPerPlant": 0.63,
+          "pGramPerPlant": 0.7,
+          "kGramPerPlant": 1.12,
+          "organicGramPerPlant": 14.0,
+          "recommendedFertilizerIds": [
+            "yaramila_complex",
+            "dau_trau_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 44,
+          "dayEnd": 55,
+          "duration": "Ngày 44 – 55",
+          "idealPh": 6.4,
+          "idealEc": 1.5,
+          "tips": [
+            "Nhổ tỉa hoặc thu toàn bộ sau 45 ngày.",
+            "Giữ đất hơi ráo 2 ngày trước thu hoạch."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 0.56,
+          "pGramPerPlant": 0.49,
+          "kGramPerPlant": 1.26,
+          "organicGramPerPlant": 10.5,
+          "recommendedFertilizerIds": [
+            "yaramila_complex",
+            "yaramila_winner"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "potato",
+      "slug": "khoai-tay",
+      "nameVi": "Khoai tây",
+      "nameEn": "Potato",
+      "scientificName": "Solanum tuberosum",
+      "category": "Củ & Gia vị",
+      "emoji": "🥔",
+      "cycleDaysMin": 80,
+      "cycleDaysMax": 100,
+      "phMin": 5.4,
+      "phMax": 6.0,
+      "ecMin": 1.2,
+      "ecMax": 2.2,
+      "sensitivityFactor": 1.4,
+      "expertPhHighPenalty": 0.7,
+      "sunlight": "Nắng nhẹ / Mát",
+      "watering": "Đều ẩm, tuyệt đối không úng",
+      "shortSummary": "Ưa đất hơi chua (pH 5.5–5.8) để giảm bệnh ghẻ củ; cần vun luống kỹ chống xanh củ.",
+      "accentHex": "#B45309",
+      "tintHex": "#FEF3C7",
+      "sourceRef": "FAO EcoCrop & EPPO (Solanum tuberosum)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 20,
+          "duration": "Ngày 1 – 20",
+          "idealPh": 5.5,
+          "idealEc": 1.2,
+          "tips": [
+            "Dùng củ giống đã nảy mầm khỏe, không nhiễm bệnh.",
+            "Giữ pH hơi chua (< 6.0) giảm nấm ghẻ củ."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.8,
+          "pGramPerPlant": 1.0,
+          "kGramPerPlant": 0.5,
+          "organicGramPerPlant": 40.0,
+          "recommendedFertilizerIds": [
+            "phu_my_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 21,
+          "dayEnd": 55,
+          "duration": "Ngày 21 – 55",
+          "idealPh": 5.6,
+          "idealEc": 1.8,
+          "tips": [
+            "Vun luống lần 1 và lần 2 cao kỹ để củ không lộ nắng bị xanh.",
+            "Phòng bệnh mốc sương hại lá rất nguy hiểm."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 2.0,
+          "pGramPerPlant": 1.8,
+          "kGramPerPlant": 1.6,
+          "organicGramPerPlant": 50.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 56,
+          "dayEnd": 78,
+          "duration": "Ngày 56 – 78",
+          "idealPh": 5.8,
+          "idealEc": 2.2,
+          "tips": [
+            "Giai đoạn tạo củ cần đủ Kali và độ ẩm ổn định.",
+            "Phòng héo xanh vi khuẩn và rệp muội."
+          ],
+          "npkRatio": "12-11-18",
+          "nGramPerPlant": 1.8,
+          "pGramPerPlant": 2.0,
+          "kGramPerPlant": 3.2,
+          "organicGramPerPlant": 40.0,
+          "recommendedFertilizerIds": [
+            "yaramila_complex",
+            "dau_trau_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 79,
+          "dayEnd": 100,
+          "duration": "Ngày 79 – 100",
+          "idealPh": 5.8,
+          "idealEc": 1.8,
+          "tips": [
+            "Ngưng tưới 10 ngày trước thu hoạch để vỏ củ dày chắc.",
+            "Thu hoạch lúc trời khô ráo."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 1.6,
+          "pGramPerPlant": 1.4,
+          "kGramPerPlant": 3.6,
+          "organicGramPerPlant": 30.0,
+          "recommendedFertilizerIds": [
+            "yaramila_complex",
+            "yaramila_winner"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carrot",
+      "slug": "ca-rot",
+      "nameVi": "Cà rốt",
+      "nameEn": "Carrot",
+      "scientificName": "Daucus carota",
+      "category": "Củ & Gia vị",
+      "emoji": "🥕",
+      "cycleDaysMin": 75,
+      "cycleDaysMax": 95,
+      "phMin": 6.0,
+      "phMax": 6.6,
+      "ecMin": 1.0,
+      "ecMax": 1.8,
+      "sensitivityFactor": 1.3,
+      "expertPhHighPenalty": 0.2,
+      "sunlight": "Nắng trung bình",
+      "watering": "Đều ẩm, tránh khô-ướt thất thường",
+      "shortSummary": "Cần đất tơi sâu tối thiểu 25 cm không đá sỏi để củ thẳng; tránh đạm quá cao gây rẽ củ.",
+      "accentHex": "#EA580C",
+      "tintHex": "#FFF7ED",
+      "sourceRef": "FAO EcoCrop (Daucus carota)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 19,
+          "duration": "Ngày 1 – 19",
+          "idealPh": 6.0,
+          "idealEc": 1.0,
+          "tips": [
+            "Làm đất thật tơi sâu, không bón phân chuồng tươi gây phân nhánh củ.",
+            "Che ẩm mặt luống 10 ngày chờ hạt nảy mầm."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.8,
+          "pGramPerPlant": 1.0,
+          "kGramPerPlant": 0.5,
+          "organicGramPerPlant": 40.0,
+          "recommendedFertilizerIds": [
+            "phu_my_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 20,
+          "dayEnd": 52,
+          "duration": "Ngày 20 – 52",
+          "idealPh": 6.2,
+          "idealEc": 1.5,
+          "tips": [
+            "Tỉa định cây cách nhau 5–7 cm khi cây cao 5 cm.",
+            "Vun nhẹ cổ củ tránh lộ nắng xanh đầu củ."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 2.0,
+          "pGramPerPlant": 1.8,
+          "kGramPerPlant": 1.6,
+          "organicGramPerPlant": 50.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 53,
+          "dayEnd": 74,
+          "duration": "Ngày 53 – 74",
+          "idealPh": 6.4,
+          "idealEc": 1.8,
+          "tips": [
+            "Tăng Kali và Bo giúp củ phình to, màu cam đậm và ngọt.",
+            "Giữ ẩm đều để củ không bị nứt dọc."
+          ],
+          "npkRatio": "12-11-18",
+          "nGramPerPlant": 1.8,
+          "pGramPerPlant": 2.0,
+          "kGramPerPlant": 3.2,
+          "organicGramPerPlant": 40.0,
+          "recommendedFertilizerIds": [
+            "yaramila_complex",
+            "dau_trau_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 75,
+          "dayEnd": 95,
+          "duration": "Ngày 75 – 95",
+          "idealPh": 6.4,
+          "idealEc": 1.5,
+          "tips": [
+            "Thu hoạch khi vai củ đạt 2.5–3.5 cm.",
+            "Tưới nhẹ đất trước nhổ nếu đất cứng."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 1.6,
+          "pGramPerPlant": 1.4,
+          "kGramPerPlant": 3.6,
+          "organicGramPerPlant": 30.0,
+          "recommendedFertilizerIds": [
+            "yaramila_complex",
+            "yaramila_winner"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "radish",
+      "slug": "cu-cai-trang",
+      "nameVi": "Củ cải trắng",
+      "nameEn": "Daikon radish",
+      "scientificName": "Raphanus sativus",
+      "category": "Củ & Gia vị",
+      "emoji": "🥗",
+      "cycleDaysMin": 45,
+      "cycleDaysMax": 60,
+      "phMin": 6.0,
+      "phMax": 6.8,
+      "ecMin": 1.1,
+      "ecMax": 1.8,
+      "sensitivityFactor": 1.1,
+      "expertPhHighPenalty": 0.1,
+      "sunlight": "Nắng trung bình",
+      "watering": "Đều ẩm mỗi ngày",
+      "shortSummary": "Nhanh thu hoạch, củ giòn ngọt nếu đủ nước và Bo; dễ bị bọ nhảy giai đoạn đầu.",
+      "accentHex": "#475569",
+      "tintHex": "#F1F5F9",
+      "sourceRef": "FAO EcoCrop (Raphanus sativus)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 12,
+          "duration": "Ngày 1 – 12",
+          "idealPh": 6.0,
+          "idealEc": 1.1,
+          "tips": [
+            "Gieo thẳng trên luống tơi xốp, không cấy lại.",
+            "Phủ lưới chắn bọ nhảy ăn lá mầm."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 0.8,
+          "pGramPerPlant": 1.0,
+          "kGramPerPlant": 0.5,
+          "organicGramPerPlant": 40.0,
+          "recommendedFertilizerIds": [
+            "phu_my_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 13,
+          "dayEnd": 33,
+          "duration": "Ngày 13 – 33",
+          "idealPh": 6.2,
+          "idealEc": 1.6,
+          "tips": [
+            "Tỉa bớt cây yếu, giữ khoảng cách 10–12 cm.",
+            "Giữ ẩm đều tránh củ bị cay và xốp ruột."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 2.0,
+          "pGramPerPlant": 1.8,
+          "kGramPerPlant": 1.6,
+          "organicGramPerPlant": 50.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 34,
+          "dayEnd": 47,
+          "duration": "Ngày 34 – 47",
+          "idealPh": 6.4,
+          "idealEc": 1.8,
+          "tips": [
+            "Bổ sung Bo và Kali giúp củ nặng, ruột đặc.",
+            "Phòng sâu tơ và thối mềm củ."
+          ],
+          "npkRatio": "12-11-18",
+          "nGramPerPlant": 1.8,
+          "pGramPerPlant": 2.0,
+          "kGramPerPlant": 3.2,
+          "organicGramPerPlant": 40.0,
+          "recommendedFertilizerIds": [
+            "yaramila_complex",
+            "dau_trau_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 48,
+          "dayEnd": 60,
+          "duration": "Ngày 48 – 60",
+          "idealPh": 6.4,
+          "idealEc": 1.5,
+          "tips": [
+            "Thu đúng tuổi 45–55 ngày, tránh để quá già bị xơ bọng.",
+            "Rửa nhẹ lớp đất bám sau nhổ."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 1.6,
+          "pGramPerPlant": 1.4,
+          "kGramPerPlant": 3.6,
+          "organicGramPerPlant": 30.0,
+          "recommendedFertilizerIds": [
+            "yaramila_complex",
+            "yaramila_winner"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ginger",
+      "slug": "gung",
+      "nameVi": "Gừng",
+      "nameEn": "Ginger",
+      "scientificName": "Zingiber officinale",
+      "category": "Củ & Gia vị",
+      "emoji": "🫚",
+      "cycleDaysMin": 180,
+      "cycleDaysMax": 240,
+      "phMin": 5.8,
+      "phMax": 6.5,
+      "ecMin": 1.2,
+      "ecMax": 2.0,
+      "sensitivityFactor": 1.3,
+      "expertPhHighPenalty": 0.2,
+      "sunlight": "Bán râm (Che nắng 30%)",
+      "watering": "Ẩm nhẹ, thoát nước tuyệt đối",
+      "shortSummary": "Ưa bán râm và giá thể cực thoáng; bệnh thối củ vi khuẩn là rủi ro lớn nhất.",
+      "accentHex": "#CA8A04",
+      "tintHex": "#FEFCE8",
+      "sourceRef": "FAO EcoCrop & CABI PlantwisePlus",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 48,
+          "duration": "Ngày 1 – 48",
+          "idealPh": 5.8,
+          "idealEc": 1.1,
+          "tips": [
+            "Xử lý hom giống sạch bệnh bằng chế phẩm Trichoderma.",
+            "Đặt nơi râm mát, thoát nước tốt."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 1.04,
+          "pGramPerPlant": 1.3,
+          "kGramPerPlant": 0.65,
+          "organicGramPerPlant": 52.0,
+          "recommendedFertilizerIds": [
+            "phu_my_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 49,
+          "dayEnd": 132,
+          "duration": "Ngày 49 – 132",
+          "idealPh": 6.0,
+          "idealEc": 1.6,
+          "tips": [
+            "Vun gốc cao dần khi cây đẻ nhánh mạnh.",
+            "Kiểm tra lá vàng đột ngột để cách ly sớm cây thối củ."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 2.6,
+          "pGramPerPlant": 2.34,
+          "kGramPerPlant": 2.08,
+          "organicGramPerPlant": 65.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_20_20_15",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 133,
+          "dayEnd": 187,
+          "duration": "Ngày 133 – 187",
+          "idealPh": 6.2,
+          "idealEc": 2.0,
+          "tips": [
+            "Tăng Kali và Lân giai đoạn phình nhánh củ.",
+            "Che phủ rơm giữ ẩm mát vùng rễ."
+          ],
+          "npkRatio": "12-11-18",
+          "nGramPerPlant": 2.34,
+          "pGramPerPlant": 2.6,
+          "kGramPerPlant": 4.16,
+          "organicGramPerPlant": 52.0,
+          "recommendedFertilizerIds": [
+            "yaramila_complex",
+            "dau_trau_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 188,
+          "dayEnd": 240,
+          "duration": "Ngày 188 – 240",
+          "idealPh": 6.2,
+          "idealEc": 1.6,
+          "tips": [
+            "Giảm tưới khi lá bắt đầu ngả vàng báo hiệu củ già.",
+            "Thu hoạch củ già đạt tinh dầu cay thơm cao."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 2.08,
+          "pGramPerPlant": 1.82,
+          "kGramPerPlant": 4.68,
+          "organicGramPerPlant": 39.0,
+          "recommendedFertilizerIds": [
+            "yaramila_complex",
+            "yaramila_winner"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "green_bean",
+      "slug": "dau-co-ve",
+      "nameVi": "Đậu cô ve",
+      "nameEn": "French bean",
+      "scientificName": "Phaseolus vulgaris",
+      "category": "Lương thực & Khác",
+      "emoji": "🫘",
+      "cycleDaysMin": 55,
+      "cycleDaysMax": 70,
+      "phMin": 6.0,
+      "phMax": 6.8,
+      "ecMin": 1.2,
+      "ecMax": 2.0,
+      "sensitivityFactor": 1.2,
+      "expertPhHighPenalty": 0.2,
+      "sunlight": "Nắng nhiều",
+      "watering": "Đều ẩm, không úng",
+      "shortSummary": "Họ đậu tự cố định đạm một phần, cần Lân & Kali cho sai quả và phòng rỉ sắt lá.",
+      "accentHex": "#15803D",
+      "tintHex": "#ECFDF3",
+      "sourceRef": "FAO EcoCrop (Phaseolus vulgaris)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 14,
+          "duration": "Ngày 1 – 14",
+          "idealPh": 6.0,
+          "idealEc": 1.1,
+          "tips": [
+            "Gieo hạt thẳng, không tưới quá đẫm trước khi hạt nảy mầm.",
+            "Phòng ruồi đục thân cây con."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 1.0,
+          "pGramPerPlant": 1.2,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 50.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 15,
+          "dayEnd": 38,
+          "duration": "Ngày 15 – 38",
+          "idealPh": 6.3,
+          "idealEc": 1.6,
+          "tips": [
+            "Cắm chà/làm giàn chữ A khi cây có tua cuốn.",
+            "Tránh bón dư đạm làm rậm lá, dễ sâu bệnh."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 2.8,
+          "pGramPerPlant": 2.0,
+          "kGramPerPlant": 2.0,
+          "organicGramPerPlant": 70.0,
+          "recommendedFertilizerIds": [
+            "phu_my_20_20_15",
+            "dau_trau_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 39,
+          "dayEnd": 55,
+          "duration": "Ngày 39 – 55",
+          "idealPh": 6.4,
+          "idealEc": 1.9,
+          "tips": [
+            "Tăng Lân, Kali và Bo giúp hoa đậu quả dày.",
+            "Kiểm tra bệnh gỉ sắt mặt dưới lá."
+          ],
+          "npkRatio": "12-11-18",
+          "nGramPerPlant": 2.4,
+          "pGramPerPlant": 2.8,
+          "kGramPerPlant": 3.2,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "yaramila_complex",
+            "dau_trau_mk701"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 56,
+          "dayEnd": 70,
+          "duration": "Ngày 56 – 70",
+          "idealPh": 6.4,
+          "idealEc": 1.8,
+          "tips": [
+            "Thu quả non đều mỗi 2–3 ngày trước khi hạt nổi cộm.",
+            "Vệ sinh tàn dư dây đậu sau cuối vụ."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 3.0,
+          "pGramPerPlant": 2.0,
+          "kGramPerPlant": 4.8,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "yaramila_winner",
+            "dau_trau_mk901"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sweet_corn",
+      "slug": "ngo-ngot",
+      "nameVi": "Ngô ngọt",
+      "nameEn": "Sweet corn",
+      "scientificName": "Zea mays convar. saccharata",
+      "category": "Lương thực & Khác",
+      "emoji": "🌽",
+      "cycleDaysMin": 68,
+      "cycleDaysMax": 80,
+      "phMin": 5.8,
+      "phMax": 6.8,
+      "ecMin": 1.4,
+      "ecMax": 2.4,
+      "sensitivityFactor": 1.0,
+      "expertPhHighPenalty": 0.1,
+      "sunlight": "Nắng mạnh",
+      "watering": "Cần nhiều nước lúc trổ cờ",
+      "shortSummary": "Trồng theo khối nhiều hàng để thụ phấn tốt; chú ý sâu keo mùa thu giai đoạn non.",
+      "accentHex": "#CA8A04",
+      "tintHex": "#FEF9C3",
+      "sourceRef": "FAO EcoCrop & CABI (Zea mays)",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 16,
+          "duration": "Ngày 1 – 16",
+          "idealPh": 5.8,
+          "idealEc": 1.3,
+          "tips": [
+            "Trồng thành ô vuông nhiều hàng thay vì 1 hàng đơn để dễ thụ phấn.",
+            "Kiểm tra loa kèn lá phòng sâu keo mùa thu."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 1.0,
+          "pGramPerPlant": 1.2,
+          "kGramPerPlant": 0.6,
+          "organicGramPerPlant": 50.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 17,
+          "dayEnd": 44,
+          "duration": "Ngày 17 – 44",
+          "idealPh": 6.2,
+          "idealEc": 1.9,
+          "tips": [
+            "Vun gốc cao chống đổ ngã khi gió lớn.",
+            "Bón thúc Đạm lúc cây 7–9 lá."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 2.8,
+          "pGramPerPlant": 2.0,
+          "kGramPerPlant": 2.0,
+          "organicGramPerPlant": 70.0,
+          "recommendedFertilizerIds": [
+            "phu_my_20_20_15",
+            "dau_trau_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 45,
+          "dayEnd": 62,
+          "duration": "Ngày 45 – 62",
+          "idealPh": 6.4,
+          "idealEc": 2.3,
+          "tips": [
+            "Giai đoạn trổ cờ phun râu tuyệt đối không để thiếu nước.",
+            "Bổ sung Kali giúp hạt mẩy kín đầu bắp."
+          ],
+          "npkRatio": "12-11-18",
+          "nGramPerPlant": 2.4,
+          "pGramPerPlant": 2.8,
+          "kGramPerPlant": 3.2,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "yaramila_complex",
+            "dau_trau_mk701"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 63,
+          "dayEnd": 80,
+          "duration": "Ngày 63 – 80",
+          "idealPh": 6.4,
+          "idealEc": 2.0,
+          "tips": [
+            "Thu hoạch sau phun râu 18–22 ngày khi râu chuyển nâu khô.",
+            "Bấm thử hạt thấy dịch trắng sữa là ngọt nhất."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 3.0,
+          "pGramPerPlant": 2.0,
+          "kGramPerPlant": 4.8,
+          "organicGramPerPlant": 60.0,
+          "recommendedFertilizerIds": [
+            "yaramila_winner",
+            "dau_trau_mk901"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "passion_fruit",
+      "slug": "chanh-day",
+      "nameVi": "Chanh dây",
+      "nameEn": "Passion fruit",
+      "scientificName": "Passiflora edulis",
+      "category": "Lương thực & Khác",
+      "emoji": "🟣",
+      "cycleDaysMin": 150,
+      "cycleDaysMax": 210,
+      "phMin": 5.8,
+      "phMax": 6.5,
+      "ecMin": 1.3,
+      "ecMax": 2.3,
+      "sensitivityFactor": 1.4,
+      "expertPhHighPenalty": 0.3,
+      "sunlight": "Nắng nhiều",
+      "watering": "Đều ẩm, thoát nước tốt",
+      "shortSummary": "Dây leo lâu năm giá trị cao, cần phòng đốm nâu, phấn trắng và bệnh virus khảm lá.",
+      "accentHex": "#7E22CE",
+      "tintHex": "#FAF5FF",
+      "sourceRef": "FAO EcoCrop & Khuyến nông Tây Nguyên",
+      "stages": [
+        {
+          "stageCode": "seedling",
+          "title": "Cây con",
+          "dayStart": 1,
+          "dayEnd": 42,
+          "duration": "Ngày 1 – 42",
+          "idealPh": 5.8,
+          "idealEc": 1.2,
+          "tips": [
+            "Chọn cây giống sạch virus có chứng nhận.",
+            "Cắm cọc dẫn thân chính leo lên mặt giàn."
+          ],
+          "npkRatio": "16-16-8",
+          "nGramPerPlant": 1.6,
+          "pGramPerPlant": 1.92,
+          "kGramPerPlant": 0.96,
+          "organicGramPerPlant": 80.0,
+          "recommendedFertilizerIds": [
+            "dau_trau_16_16_8",
+            "huu_co_song_gianh"
+          ]
+        },
+        {
+          "stageCode": "vegetative",
+          "title": "Sinh trưởng",
+          "dayStart": 43,
+          "dayEnd": 116,
+          "duration": "Ngày 43 – 116",
+          "idealPh": 6.0,
+          "idealEc": 1.8,
+          "tips": [
+            "Bấm ngọn chính khi chạm giàn để chia 2–4 cành cấp 1.",
+            "Phòng bọ trĩ và rệp sáp truyền virus."
+          ],
+          "npkRatio": "20-20-15",
+          "nGramPerPlant": 4.48,
+          "pGramPerPlant": 3.2,
+          "kGramPerPlant": 3.2,
+          "organicGramPerPlant": 112.0,
+          "recommendedFertilizerIds": [
+            "phu_my_20_20_15",
+            "dau_trau_20_20_15"
+          ]
+        },
+        {
+          "stageCode": "flowering",
+          "title": "Ra hoa / Tạo tán",
+          "dayStart": 117,
+          "dayEnd": 164,
+          "duration": "Ngày 117 – 164",
+          "idealPh": 6.2,
+          "idealEc": 2.1,
+          "tips": [
+            "Bổ sung Canxi, Bo và Magie tăng tỷ lệ đậu quả.",
+            "Tỉa cành rủ rậm rạp để nắng lọt vào tán."
+          ],
+          "npkRatio": "12-11-18",
+          "nGramPerPlant": 3.84,
+          "pGramPerPlant": 4.48,
+          "kGramPerPlant": 5.12,
+          "organicGramPerPlant": 96.0,
+          "recommendedFertilizerIds": [
+            "yaramila_complex",
+            "dau_trau_mk701"
+          ]
+        },
+        {
+          "stageCode": "fruiting",
+          "title": "Nuôi quả / Thu hoạch",
+          "dayStart": 165,
+          "dayEnd": 210,
+          "duration": "Ngày 165 – 210",
+          "idealPh": 6.3,
+          "idealEc": 2.3,
+          "tips": [
+            "Tăng Kali giúp quả nặng nước, vỏ tím bóng đẹp.",
+            "Thu quả khi vỏ chuyển màu tím đều 70–80%."
+          ],
+          "npkRatio": "15-9-20",
+          "nGramPerPlant": 4.8,
+          "pGramPerPlant": 3.2,
+          "kGramPerPlant": 7.68,
+          "organicGramPerPlant": 96.0,
+          "recommendedFertilizerIds": [
+            "yaramila_winner",
+            "dau_trau_mk901"
+          ]
+        }
+      ]
+    }
+  ]
+}

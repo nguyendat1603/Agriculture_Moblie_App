@@ -1,0 +1,174 @@
+{
+  "version": "1.1.0",
+  "source": "Open Agronomy Standards",
+  "items": [
+    {
+      "id": "tip_water_morning",
+      "cropId": null,
+      "topic": "Tưới nước",
+      "title": "Tưới nước vào sáng sớm 6h–8h",
+      "subtitle": "Giúp lá khô nhanh, giảm 70% nấm bệnh",
+      "iconKey": "water_drop",
+      "colorHex": "#0284C7",
+      "tintHex": "#EAF6FF",
+      "details": [
+        "Tưới buổi sáng giúp cây đủ nước cho cả ngày quang hợp và tán lá kịp khô ráo trước tối.",
+        "Tránh tưới phun lên lá sau 17h vì độ ẩm đọng qua đêm kích thích sương mai và thối nhũn."
+      ]
+    },
+    {
+      "id": "tip_ph_window",
+      "cropId": null,
+      "topic": "Dinh dưỡng",
+      "title": "Giữ pH tối ưu từ 5.8 đến 6.3",
+      "subtitle": "Ngưỡng rễ hấp thụ phân & vi lượng tốt nhất",
+      "iconKey": "science",
+      "colorHex": "#008744",
+      "tintHex": "#EAF7EF",
+      "details": [
+        "pH trên 6.6 dễ khóa Sắt, Mangan, Kẽm khiến lá non bị vàng gân xanh (bó rễ).",
+        "pH dưới 5.3 làm giảm hấp thụ Canxi, Magie và gây ngộ độc nhôm vùng rễ."
+      ]
+    },
+    {
+      "id": "tip_ec_sunny",
+      "cropId": null,
+      "topic": "Dinh dưỡng",
+      "title": "Pha loãng phân vào ngày nắng nóng",
+      "subtitle": "Giảm EC 15–20% để bảo vệ bộ rễ",
+      "iconKey": "wb_sunny",
+      "colorHex": "#D97706",
+      "tintHex": "#FFF6E5",
+      "details": [
+        "Trời nắng gắt (> 32°C) cây thoát hơi nước mạnh nên hút nước nhanh hơn hút khoáng.",
+        "Hạ EC xuống mức an toàn giúp ngăn sốc thẩm thấu và cháy rìa lá (tipburn)."
+      ]
+    },
+    {
+      "id": "tip_spray_window",
+      "cropId": null,
+      "topic": "Phòng bệnh",
+      "title": "Chọn cửa sổ phun thuốc sinh học đúng lúc",
+      "subtitle": "Gió < 12 km/h, không mưa trong 4 giờ tới",
+      "iconKey": "air",
+      "colorHex": "#0D9488",
+      "tintHex": "#E8FAF8",
+      "details": [
+        "Phun vào sáng sớm hoặc chiều mát để hạn chế bay hơi và không gây cháy lá.",
+        "Không phun khi trời sắp mưa hoặc gió mạnh làm thuốc rửa trôi và bay tạt."
+      ]
+    },
+    {
+      "id": "tip_prune_lower",
+      "cropId": "tomato",
+      "topic": "Chăm sóc",
+      "title": "Tỉa lá già sát gốc cho cây ăn quả",
+      "subtitle": "Thông thoáng gốc, ngăn đất bắn bào tử nấm",
+      "iconKey": "content_cut",
+      "colorHex": "#7C3AED",
+      "tintHex": "#F3EEFF",
+      "details": [
+        "Tỉa bỏ lá già dưới chùm quả đầu tiên trên cà chua, dưa chuột giúp nắng lọt xuống gốc.",
+        "Sát khuẩn kéo cắt bằng cồn 70° trước khi chuyển sang cây khác để tránh lây virus."
+      ]
+    },
+    {
+      "id": "tip_trichoderma",
+      "cropId": null,
+      "topic": "Đất & Giá thể",
+      "title": "Bổ sung nấm đối kháng Trichoderma",
+      "subtitle": "Lá chắn sinh học bảo vệ bộ rễ khỏe mạnh",
+      "iconKey": "shield",
+      "colorHex": "#15803D",
+      "tintHex": "#ECFDF3",
+      "details": [
+        "Trộn Trichoderma vào giá thể hoặc tưới gốc định kỳ 15–20 ngày/lần.",
+        "Không trộn chung Trichoderma cùng lúc với thuốc diệt nấm hóa học."
+      ]
+    },
+    {
+      "id": "tip_sticky_trap",
+      "cropId": null,
+      "topic": "Phòng bệnh",
+      "title": "Dùng bẫy dính màu vàng & xanh dương",
+      "subtitle": "Phát hiện sớm bọ phấn trắng, bọ trĩ, rệp",
+      "iconKey": "bug_report",
+      "colorHex": "#CA8A04",
+      "tintHex": "#FEF9C3",
+      "details": [
+        "Bẫy vàng thu hút mạnh bọ phấn trắng, rệp muội và ruồi vẽ bùa.",
+        "Bẫy xanh dương thu hút đặc hiệu bọ trĩ hại ớt, dưa lưới và dâu tây."
+      ]
+    },
+    {
+      "id": "tip_crop_rotation",
+      "cropId": null,
+      "topic": "Canh tác",
+      "title": "Luân canh khác họ sau mỗi vụ",
+      "subtitle": "Cắt đứt vòng đời nấm héo xanh & tuyến trùng",
+      "iconKey": "autorenew",
+      "colorHex": "#1976D2",
+      "tintHex": "#EBF4FF",
+      "details": [
+        "Không trồng liên tiếp cà chua → ớt → khoai tây (cùng họ Cà) trên cùng đất cũ.",
+        "Xen kẽ với cây họ Hành tỏi hoặc họ Đậu giúp đất phục hồi tự nhiên."
+      ]
+    },
+    {
+      "id": "tip_mulching",
+      "cropId": "strawberry",
+      "topic": "Chăm sóc",
+      "title": "Phủ rơm hoặc màng phủ giữ ẩm gốc",
+      "subtitle": "Chống cỏ dại, giữ rễ mát và quả luôn sạch",
+      "iconKey": "layers",
+      "colorHex": "#B45309",
+      "tintHex": "#FEF3C7",
+      "details": [
+        "Lớp rơm rạ khô dày 3–5 cm giúp giảm bốc hơi nước và giữ nhiệt độ vùng rễ ổn định.",
+        "Ngăn quả dâu tây, dưa chuột chạm trực tiếp đất ẩm gây nấm mốc xám."
+      ]
+    },
+    {
+      "id": "tip_calcium_consistency",
+      "cropId": "bell_pepper",
+      "topic": "Dinh dưỡng",
+      "title": "Tưới đều để phòng thối đáy quả",
+      "subtitle": "Canxi chỉ di chuyển theo dòng nước lên quả",
+      "iconKey": "opacity",
+      "colorHex": "#EA580C",
+      "tintHex": "#FFF7ED",
+      "details": [
+        "Nhiều vườn đủ Canxi trong đất nhưng quả vẫn thối đáy do tưới lúc quá khô lúc quá ướt.",
+        "Chia nhỏ lần tưới trong ngày giúp dòng nhựa vận chuyển Canxi liên tục lên trái non."
+      ]
+    },
+    {
+      "id": "tip_bagging_fruit",
+      "cropId": "bitter_melon",
+      "topic": "Phòng bệnh",
+      "title": "Bao trái sớm phòng ruồi vàng 100%",
+      "subtitle": "Giảm tối đa thuốc trừ sâu trên quả ăn tươi",
+      "iconKey": "inventory_2",
+      "colorHex": "#0F766E",
+      "tintHex": "#F0FDFA",
+      "details": [
+        "Bao quả khổ qua, dưa lưới, ổi khi quả vừa rụng râu hoa (dài 4–5 cm).",
+        "Dùng túi giấy chuyên dụng hoặc túi lưới mịn có lỗ thoát hơi ẩm ở đáy."
+      ]
+    },
+    {
+      "id": "tip_harvest_morning",
+      "cropId": "lettuce",
+      "topic": "Thu hoạch",
+      "title": "Thu hoạch rau ăn lá vào sáng sớm",
+      "subtitle": "Rau giòn nhất, ít nitrat và bảo quản lâu",
+      "iconKey": "eco",
+      "colorHex": "#008744",
+      "tintHex": "#EAF7EF",
+      "details": [
+        "Sáng sớm (6h–8h) mô lá căng nước tối đa, giúp rau xà lách và cải giữ độ giòn gấp đôi.",
+        "Ngưng bón phân đạm tối thiểu 7 ngày trước thu hoạch để đảm bảo rau an toàn."
+      ]
+    }
+  ]
+}

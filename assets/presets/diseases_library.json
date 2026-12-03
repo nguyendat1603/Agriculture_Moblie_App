@@ -1,0 +1,1829 @@
+{
+  "version": "1.1.0",
+  "source": "EPPO Global DB, CABI & Wikimedia Commons",
+  "items": [
+    {
+      "id": "bacterial_spot",
+      "slug": "dom-la-vi-khuan",
+      "eppoCode": "XANTVE",
+      "nameVi": "Đốm lá vi khuẩn",
+      "scientificName": "Xanthomonas vesicatoria",
+      "agentType": "Vi khuẩn",
+      "severity": "Cao",
+      "affectedCrops": [
+        "tomato",
+        "bell_pepper",
+        "chili"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Quả",
+        "Thân"
+      ],
+      "symptomTags": [
+        "Đốm nâu đen",
+        "Viền vàng",
+        "Vàng lá",
+        "Rụng lá"
+      ],
+      "shortSymptom": "Đốm nhỏ màu nâu đen sũng nước có quầng vàng trên mặt lá và vỏ quả.",
+      "symptoms": [
+        "Xuất hiện chấm nhỏ sũng nước, sau chuyển nâu sẫm có viền vàng.",
+        "Lá bệnh nặng vàng úa và rụng sớm từ tán dưới lên.",
+        "Trên quả có các nốt sần ghẻ nhỏ hơi nhô lên."
+      ],
+      "bioTreatments": [
+        "Cắt bỏ lá bệnh đem tiêu hủy xa vườn, rửa sạch kéo bằng cồn.",
+        "Phun chế phẩm gốc Đồng sinh học (Copper Hydroxide) hoặc Bacillus subtilis."
+      ],
+      "chemTreatments": [
+        "Phun luân phiên hoạt chất Kasugamycin hoặc Oxolinic acid theo liều nhãn (cách ly 7 ngày)."
+      ],
+      "preventions": [
+        "Tránh tưới phun lên lá vào buổi chiều tối.",
+        "Dùng hạt giống sạch bệnh và luân canh với cây khác họ Cà."
+      ],
+      "accentHex": "#D32F2F",
+      "tintHex": "#FDECEC",
+      "sourceRef": "EPPO (XANTVE) & CABI PlantwisePlus",
+      "visualPattern": "spots_halo",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Bacterial_spot_of_tomato.jpg?width=480"
+    },
+    {
+      "id": "late_blight",
+      "slug": "suong-mai-moc-suong",
+      "eppoCode": "PHYTIN",
+      "nameVi": "Sương mai (Mốc sương)",
+      "scientificName": "Phytophthora infestans",
+      "agentType": "Nấm hại",
+      "severity": "Rất cao",
+      "affectedCrops": [
+        "tomato",
+        "potato"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Thân",
+        "Quả"
+      ],
+      "symptomTags": [
+        "Mảng xanh tái",
+        "Mốc trắng mặt dưới",
+        "Thối đen",
+        "Khô cháy lá"
+      ],
+      "shortSymptom": "Mảng xanh tái như nước sôi ở mép lá, sáng sớm có lớp mốc trắng mặt dưới.",
+      "symptoms": [
+        "Vết bệnh loang nhanh ở mép lá, chuyển nâu đen khi trời ẩm lạnh.",
+        "Mặt dưới lá xuất hiện lớp phấn mốc màu trắng xám vào sáng sớm.",
+        "Thân và quả xuất hiện vết thâm cứng lan rộng rất nhanh."
+      ],
+      "bioTreatments": [
+        "Tỉa lá già sát gốc tăng thông thoáng, cắt hủy ngay lá nhiễm.",
+        "Phun phòng bằng nấm đối kháng Trichoderma hoặc nano Bạc-Đồng."
+      ],
+      "chemTreatments": [
+        "Sử dụng hoạt chất Mancozeb, Dimethomorph hoặc Cymoxanil khi trời âm u kéo dài (cách ly 7–14 ngày)."
+      ],
+      "preventions": [
+        "Không tưới đẫm vào buổi tối hoặc khi độ ẩm không khí > 85%.",
+        "Trồng mật độ thoáng và luân canh sau mỗi vụ."
+      ],
+      "accentHex": "#7C3AED",
+      "tintHex": "#F3EEFF",
+      "sourceRef": "EPPO (PHYTIN) & CABI PlantwisePlus",
+      "visualPattern": "late_blight",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Phytophthora_infestans_(late_blight)_on_tomato.jpg?width=480"
+    },
+    {
+      "id": "early_blight",
+      "slug": "dom-vong-la",
+      "eppoCode": "ALTESO",
+      "nameVi": "Đốm vòng (Cháy lá sớm)",
+      "scientificName": "Alternaria solani",
+      "agentType": "Nấm hại",
+      "severity": "Cao",
+      "affectedCrops": [
+        "tomato",
+        "potato",
+        "eggplant"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Thân",
+        "Quả"
+      ],
+      "symptomTags": [
+        "Đốm nâu đen",
+        "Vòng đồng tâm",
+        "Vàng lá",
+        "Khô cháy lá"
+      ],
+      "shortSymptom": "Đốm nâu tròn có các vòng đồng tâm giống bia bắn trên lá già.",
+      "symptoms": [
+        "Xuất hiện trước ở lá già sát gốc rồi lan dần lên trên.",
+        "Bên trong vết nâu có các đường vòng tròn đồng tâm rõ rệt."
+      ],
+      "bioTreatments": [
+        "Tỉa sạch lá già gần gốc và phủ rơm hạn chế đất bắn lên lá.",
+        "Phun chế phẩm Bacillus amyloliquefaciens hoặc gốc Đồng hữu cơ."
+      ],
+      "chemTreatments": [
+        "Phun hoạt chất Azoxystrobin hoặc Difenoconazole khi vết bệnh bắt đầu lan."
+      ],
+      "preventions": [
+        "Bón cân đối Kali và không để cây thiếu dinh dưỡng giai đoạn nuôi quả."
+      ],
+      "accentHex": "#9333EA",
+      "tintHex": "#FAF5FF",
+      "sourceRef": "EPPO (ALTESO) & CABI",
+      "visualPattern": "concentric_rings",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Alternaria_solani_-_tomato_leaf.jpg?width=480"
+    },
+    {
+      "id": "bacterial_wilt",
+      "slug": "heo-xanh-vi-khuan",
+      "eppoCode": "RALSSO",
+      "nameVi": "Héo xanh vi khuẩn",
+      "scientificName": "Ralstonia solanacearum",
+      "agentType": "Vi khuẩn",
+      "severity": "Rất cao",
+      "affectedCrops": [
+        "tomato",
+        "potato",
+        "eggplant",
+        "chili",
+        "bell_pepper",
+        "ginger"
+      ],
+      "affectedParts": [
+        "Thân",
+        "Rễ",
+        "Lá"
+      ],
+      "symptomTags": [
+        "Héo rũ xanh",
+        "Thối rễ",
+        "Mạch dẫn nâu"
+      ],
+      "shortSymptom": "Cây héo rũ đột ngột ban ngày nhưng lá vẫn còn xanh, cắt gốc có dịch sữa đục.",
+      "symptoms": [
+        "Cây héo rũ nhanh vào buổi trưa, tối hơi tỉnh lại rồi chết hẳn sau 3–5 ngày dù lá vẫn xanh.",
+        "Cắt ngang thân gốc ngâm vào ly nước trong thấy sợi dịch vi khuẩn trắng đục chảy ra."
+      ],
+      "bioTreatments": [
+        "Nhổ bỏ toàn bộ cây bệnh cho vào bao kín tiêu hủy, rắc vôi bột khử trùng hố.",
+        "Tưới phòng các cây lân cận bằng vi sinh vật đối kháng Pseudomonas fluorescens."
+      ],
+      "chemTreatments": [
+        "Chưa có thuốc hóa học đặc trị khi cây đã héo nặng; chỉ xử lý phòng vùng rễ bằng gốc Đồng hoặc Streptomycin cho cây khỏe lân cận."
+      ],
+      "preventions": [
+        "Trồng luống cao thoát nước tốt, tuyệt đối không để úng nước.",
+        "Luân canh với cây họ lúa hoặc họ hành tỏi ít nhất 2 vụ."
+      ],
+      "accentHex": "#B91C1C",
+      "tintHex": "#FEF2F2",
+      "sourceRef": "EPPO (RALSSO) & CABI PlantwisePlus",
+      "visualPattern": "wilt",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Bacterial_wilt_tomato.jpg?width=480"
+    },
+    {
+      "id": "tipburn",
+      "slug": "chay-ria-la-tipburn",
+      "eppoCode": null,
+      "nameVi": "Cháy rìa lá (Tipburn)",
+      "scientificName": "Calcium Deficiency / High EC Stress",
+      "agentType": "Dinh dưỡng",
+      "severity": "Trung bình",
+      "affectedCrops": [
+        "lettuce",
+        "strawberry",
+        "cabbage",
+        "bok_choy",
+        "spinach"
+      ],
+      "affectedParts": [
+        "Lá"
+      ],
+      "symptomTags": [
+        "Cháy mép lá",
+        "Khô đầu lá non",
+        "Xoăn lá non"
+      ],
+      "shortSymptom": "Mép lá non chuyển nâu khô giòn do thiếu Canxi cục bộ hoặc pha phân EC quá cao.",
+      "symptoms": [
+        "Đầu lá non hoặc rìa lá trong búp bị héo mềm rồi cháy nâu khô.",
+        "Thường bùng phát vào ngày nắng nóng hoặc khi nồng độ EC vượt 1.4 mS/cm."
+      ],
+      "bioTreatments": [
+        "Hạ nồng độ dinh dưỡng (EC) xuống ngưỡng an toàn ~1.0–1.2 mS/cm.",
+        "Giữ pH dung dịch quanh 5.8–6.0 để rễ hấp thụ Canxi tối ưu."
+      ],
+      "chemTreatments": [
+        "Phun bổ sung Canxi-Bo dạng chelate qua lá vào sáng sớm."
+      ],
+      "preventions": [
+        "Che lưới cắt nắng buổi trưa và tăng lưu thông gió trong tán rau."
+      ],
+      "accentHex": "#D97706",
+      "tintHex": "#FFF6E5",
+      "sourceRef": "FAO Hydroponics & Khuyến nông VN",
+      "visualPattern": "tipburn",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Tipburn_on_lettuce.jpg?width=480"
+    },
+    {
+      "id": "blossom_end_rot",
+      "slug": "thoi-day-qua",
+      "eppoCode": null,
+      "nameVi": "Thối đáy quả (Thiếu Canxi)",
+      "scientificName": "Physiological Calcium Deficiency",
+      "agentType": "Dinh dưỡng",
+      "severity": "Cao",
+      "affectedCrops": [
+        "tomato",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "melon"
+      ],
+      "affectedParts": [
+        "Quả"
+      ],
+      "symptomTags": [
+        "Thối đen đáy quả",
+        "Vết lõm đen trên quả"
+      ],
+      "shortSymptom": "Phần đít quả xuất hiện mảng thâm đen lõm khô, không phải do nấm vi khuẩn.",
+      "symptoms": [
+        "Vết sũng nước nhỏ xuất hiện ở đầu núm quả xanh rồi lan thành mảng đen dai, lõm xuống.",
+        "Xảy ra mạnh khi tưới nước thất thường (lúc quá khô lúc quá ướt) hoặc pH bị lệch."
+      ],
+      "bioTreatments": [
+        "Duy trì độ ẩm giá thể đều đặn mỗi ngày và giữ pH 6.0–6.2.",
+        "Cắt bỏ quả đã thối đáy để cây tập trung nuôi quả mới."
+      ],
+      "chemTreatments": [
+        "Bổ sung Canxi Nitrat qua gốc hoặc phun Canxi-Bo chelate lên chùm quả non."
+      ],
+      "preventions": [
+        "Không bón thừa Đạm Amoni (NH4+) hoặc Kali quá cao gây ức chế hút Canxi."
+      ],
+      "accentHex": "#B45309",
+      "tintHex": "#FEF3C7",
+      "sourceRef": "FAO Agronomy Guide",
+      "visualPattern": "blossom_end_rot",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Blossom_end_rot.jpg?width=480"
+    },
+    {
+      "id": "powdery_mildew",
+      "slug": "phan-trang",
+      "eppoCode": "PODSXA",
+      "nameVi": "Bệnh phấn trắng",
+      "scientificName": "Podosphaera xanthii / Erysiphe spp.",
+      "agentType": "Nấm hại",
+      "severity": "Cao",
+      "affectedCrops": [
+        "cucumber",
+        "melon",
+        "bitter_melon",
+        "strawberry",
+        "okra",
+        "green_bean",
+        "passion_fruit"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Thân"
+      ],
+      "symptomTags": [
+        "Phấn trắng mặt lá",
+        "Vàng lá",
+        "Khô cháy lá"
+      ],
+      "shortSymptom": "Các đốm bột trắng như phấn rắc phủ kín mặt trên lá, làm lá vàng khô nhanh.",
+      "symptoms": [
+        "Ban đầu là chấm trắng nhỏ như bột phấn trên mặt trên lá, sau lan phủ toàn bộ lá và cuống.",
+        "Phát triển mạnh khi trời khô ấm ban ngày và có sương ẩm ban đêm."
+      ],
+      "bioTreatments": [
+        "Phun dung dịch Baking Soda loãng (3 g/lít + dầu Neem) hoặc sữa tươi pha loãng 1:9.",
+        "Tỉa bớt lá rậm cho nắng chiếu vào tán."
+      ],
+      "chemTreatments": [
+        "Phun hoạt chất Lưu huỳnh (Sulfur), Azoxystrobin hoặc Hexaconazole vào chiều mát."
+      ],
+      "preventions": [
+        "Giữ khoảng cách trồng thoáng và tránh bón thừa Đạm."
+      ],
+      "accentHex": "#6D28D9",
+      "tintHex": "#F3EEFF",
+      "sourceRef": "EPPO (PODSXA) & CABI",
+      "visualPattern": "powdery_mildew",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Powdery_mildew_on_cucumber.jpg?width=480"
+    },
+    {
+      "id": "downy_mildew",
+      "slug": "gia-suong-mai",
+      "eppoCode": "PSPECU",
+      "nameVi": "Bệnh giả sương mai",
+      "scientificName": "Pseudoperonospora cubensis / Peronospora spp.",
+      "agentType": "Nấm hại",
+      "severity": "Cao",
+      "affectedCrops": [
+        "cucumber",
+        "melon",
+        "bitter_melon",
+        "lettuce",
+        "spinach",
+        "basil",
+        "cabbage"
+      ],
+      "affectedParts": [
+        "Lá"
+      ],
+      "symptomTags": [
+        "Đốm vàng góc cạnh",
+        "Mốc tím xám mặt dưới",
+        "Khô cháy lá"
+      ],
+      "shortSymptom": "Đốm vàng góc cạnh bị giới hạn bởi gân lá, mặt dưới có lớp mốc tím xám.",
+      "symptoms": [
+        "Mặt trên lá xuất hiện đốm vàng hình đa giác giới hạn bởi các gân lá.",
+        "Mặt dưới vết bệnh có lớp bào tử mịn màu xám tím khi trời ẩm."
+      ],
+      "bioTreatments": [
+        "Hạ độ ẩm tán lá, không tưới buổi tối, tỉa lá bệnh.",
+        "Phun chế phẩm gốc Đồng sinh học hoặc nano Chitosan."
+      ],
+      "chemTreatments": [
+        "Luân phiên hoạt chất Metalaxyl-M, Fosetyl-Aluminium hoặc Dimethomorph."
+      ],
+      "preventions": [
+        "Thông gió tốt và sử dụng giống kháng giả sương mai."
+      ],
+      "accentHex": "#7C3AED",
+      "tintHex": "#F5F3FF",
+      "sourceRef": "EPPO (PSPECU) & CABI",
+      "visualPattern": "downy_mildew",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Pseudoperonospora_cubensis.jpg?width=480"
+    },
+    {
+      "id": "whitefly",
+      "slug": "bo-phan-trang",
+      "eppoCode": "BEMITA",
+      "nameVi": "Bọ phấn trắng",
+      "scientificName": "Bemisia tabaci",
+      "agentType": "Côn trùng",
+      "severity": "Cao",
+      "affectedCrops": [
+        "tomato",
+        "cucumber",
+        "melon",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "mustard",
+        "cabbage",
+        "okra"
+      ],
+      "affectedParts": [
+        "Lá"
+      ],
+      "symptomTags": [
+        "Côn trùng trắng bay",
+        "Xoăn lá non",
+        "Mật đen bồ hóng",
+        "Vàng lá"
+      ],
+      "shortSymptom": "Con trắng nhỏ bay rộ khi rung tán, chích hút nhựa và truyền virus xoăn lá.",
+      "symptoms": [
+        "Tập trung dày đặc ở mặt dưới lá non, bay trắng xóa khi động vào cây.",
+        "Tiết dịch mật gây nấm bồ hóng đen và là môi giới chính truyền virus xoăn vàng lá."
+      ],
+      "bioTreatments": [
+        "Treo bẫy dính màu vàng mật độ 1 bẫy / 10 m².",
+        "Phun dầu Neem, xà phòng Kali hoặc nấm xanh Metarhizium vào chiều mát."
+      ],
+      "chemTreatments": [
+        "Luân phiên hoạt chất Dinotefuran, Pymetrozine hoặc Spirotetramat (tuân thủ thời gian cách ly)."
+      ],
+      "preventions": [
+        "Dọn sạch cỏ dại quanh vườn và che lưới chắn côn trùng."
+      ],
+      "accentHex": "#0284C7",
+      "tintHex": "#EAF6FF",
+      "sourceRef": "EPPO (BEMITA) & CABI",
+      "visualPattern": "whitefly",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Bemisia_tabaci.jpg?width=480"
+    },
+    {
+      "id": "thrips",
+      "slug": "bo-tri-xoan-ngon",
+      "eppoCode": "FRANOC",
+      "nameVi": "Bọ trĩ (Rầy lửa)",
+      "scientificName": "Frankliniella occidentalis / Thrips palmi",
+      "agentType": "Côn trùng",
+      "severity": "Cao",
+      "affectedCrops": [
+        "chili",
+        "bell_pepper",
+        "cucumber",
+        "melon",
+        "strawberry",
+        "tomato",
+        "passion_fruit",
+        "green_onion"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Hoa",
+        "Quả"
+      ],
+      "symptomTags": [
+        "Xoăn lá non",
+        "Chồi non còi cọc",
+        "Vết sẹo bạc trên quả"
+      ],
+      "shortSymptom": "Đọt non xoăn tít cứng lại, mặt dưới lá có ánh bạc đồng, quả non bị sẹo xám.",
+      "symptoms": [
+        "Bọ trĩ rất nhỏ (1 mm) ẩn trong đọt non và hoa, chích hút làm lá non cong vểnh lên.",
+        "Vỏ quả non xuất hiện vết cào xám bạc làm quả dị dạng."
+      ],
+      "bioTreatments": [
+        "Treo bẫy dính màu xanh dương quanh vườn.",
+        "Phun dầu khoáng sinh học hoặc chế phẩm Spinosad vào sáng sớm / chiều mát."
+      ],
+      "chemTreatments": [
+        "Luân phiên hoạt chất Emamectin benzoate hoặc Spinetoram (tránh phun lặp 1 hoạt chất gây kháng)."
+      ],
+      "preventions": [
+        "Giữ ẩm đều vì bọ trĩ bùng phát rất mạnh trong thời tiết khô nóng."
+      ],
+      "accentHex": "#0369A1",
+      "tintHex": "#E0F2FE",
+      "sourceRef": "EPPO (FRANOC) & CABI",
+      "visualPattern": "thrips_curl",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Frankliniella_occidentalis_5365132.jpg?width=480"
+    },
+    {
+      "id": "aphids",
+      "slug": "rep-muoi-ray-mem",
+      "eppoCode": "MYZUPE",
+      "nameVi": "Rệp muội (Rầy mềm)",
+      "scientificName": "Myzus persicae / Aphis gossypii",
+      "agentType": "Côn trùng",
+      "severity": "Trung bình",
+      "affectedCrops": [
+        "mustard",
+        "bok_choy",
+        "cabbage",
+        "lettuce",
+        "chili",
+        "cucumber",
+        "green_bean",
+        "potato",
+        "okra"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Thân",
+        "Hoa"
+      ],
+      "symptomTags": [
+        "Cụm rệp mặt dưới lá",
+        "Xoăn lá non",
+        "Mật đen bồ hóng"
+      ],
+      "shortSymptom": "Rệp nhỏ màu xanh hoặc đen bám thành đám dày ở đọt non và mặt dưới lá.",
+      "symptoms": [
+        "Đọt non và lá non bị cuốn xoăn, chậm lớn, có kiến bò lên hút dịch mật.",
+        "Gây nấm bồ hóng đen phủ mặt lá và truyền bệnh virus khảm."
+      ],
+      "bioTreatments": [
+        "Xịt tia nước sạch mạnh rửa trôi đám rệp ở quy mô nhỏ.",
+        "Phun dung dịch tỏi-ớt-gừng, dầu Neem hoặc xà phòng sinh học."
+      ],
+      "chemTreatments": [
+        "Sử dụng hoạt chất Flonicamid hoặc Acetamiprid nếu mật độ quá dày."
+      ],
+      "preventions": [
+        "Bảo vệ thiên địch tự nhiên như bọ rùa và không bón quá thừa Đạm."
+      ],
+      "accentHex": "#0284C7",
+      "tintHex": "#EAF6FF",
+      "sourceRef": "EPPO (MYZUPE) & CABI",
+      "visualPattern": "aphids",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Myzus_persicae.jpg?width=480"
+    },
+    {
+      "id": "spider_mites",
+      "slug": "nhen-do",
+      "eppoCode": "TETRUR",
+      "nameVi": "Nhện đỏ hai chấm",
+      "scientificName": "Tetranychus urticae",
+      "agentType": "Côn trùng",
+      "severity": "Cao",
+      "affectedCrops": [
+        "strawberry",
+        "melon",
+        "cucumber",
+        "tomato",
+        "eggplant",
+        "okra",
+        "green_bean",
+        "passion_fruit"
+      ],
+      "affectedParts": [
+        "Lá"
+      ],
+      "symptomTags": [
+        "Chấm vàng lấm tấm",
+        "Tơ mỏng mặt dưới lá",
+        "Vàng lá"
+      ],
+      "shortSymptom": "Mặt trên lá lấm tấm vàng bạc như rắc cám, mặt dưới có mạng tơ siêu mảnh.",
+      "symptoms": [
+        "Lá mất màu xanh, nổi chấm vàng li ti, sau chuyển màu đồng khô và rụng.",
+        "Dùng kính lúp thấy nhện li ti màu đỏ cam bò dưới mạng tơ mặt dưới lá."
+      ],
+      "bioTreatments": [
+        "Tăng độ ẩm không khí và phun rửa mặt dưới lá bằng nước sạch.",
+        "Phun dầu khoáng sinh học hoặc dầu Neem định kỳ 5 ngày/lần."
+      ],
+      "chemTreatments": [
+        "Dùng thuốc đặc trị nhện gốc Abamectin, Spiromesifen hoặc Pyridaben (luân phiên tránh kháng)."
+      ],
+      "preventions": [
+        "Không để vườn quá khô nóng kéo dài; kiểm tra mặt dưới lá hàng tuần."
+      ],
+      "accentHex": "#EA580C",
+      "tintHex": "#FFF7ED",
+      "sourceRef": "EPPO (TETRUR) & CABI",
+      "visualPattern": "spider_mites",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Tetranychus_urticae_with_silk_threads.jpg?width=480"
+    },
+    {
+      "id": "root_rot_pythium",
+      "slug": "thoi-re-pythium",
+      "eppoCode": "PYTHAP",
+      "nameVi": "Thối rễ nấm Pythium",
+      "scientificName": "Pythium aphanidermatum",
+      "agentType": "Nấm hại",
+      "severity": "Cao",
+      "affectedCrops": [
+        "strawberry",
+        "lettuce",
+        "spinach",
+        "cucumber",
+        "melon",
+        "tomato",
+        "bell_pepper"
+      ],
+      "affectedParts": [
+        "Rễ",
+        "Thân"
+      ],
+      "symptomTags": [
+        "Thối rễ",
+        "Héo rũ xanh",
+        "Vàng lá"
+      ],
+      "shortSymptom": "Cây héo rũ ban ngày dù đủ nước, nhổ lên thấy rễ chuyển nâu mềm dễ tuột vỏ.",
+      "symptoms": [
+        "Bộ rễ trắng chuyển nâu sẫm, nhũn, phần vỏ rễ dễ tuột khỏi lõi rễ.",
+        "Cây chậm phát triển, lá dưới vàng rồi héo dần."
+      ],
+      "bioTreatments": [
+        "Ngừng tưới đẫm, tăng thoát nước và oxy cho vùng rễ.",
+        "Tưới gốc nấm đối kháng Trichoderma harzianum hoặc Bacillus subtilis."
+      ],
+      "chemTreatments": [
+        "Tưới xử lý vùng rễ bằng hoạt chất Fosetyl-Aluminium hoặc Propamocarb."
+      ],
+      "preventions": [
+        "Không pha EC quá đặc và giữ nhiệt độ nước/giá thể mát mẻ (< 26°C)."
+      ],
+      "accentHex": "#B45309",
+      "tintHex": "#FEF3E2",
+      "sourceRef": "EPPO (PYTHAP) & CABI",
+      "visualPattern": "root_rot",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Pythium_root_rot.jpg?width=480"
+    },
+    {
+      "id": "soft_rot",
+      "slug": "thoi-nhun-vi-khuan",
+      "eppoCode": "PECCCA",
+      "nameVi": "Thối nhũn vi khuẩn",
+      "scientificName": "Pectobacterium carotovorum",
+      "agentType": "Vi khuẩn",
+      "severity": "Cao",
+      "affectedCrops": [
+        "cabbage",
+        "bok_choy",
+        "mustard",
+        "lettuce",
+        "carrot",
+        "radish",
+        "potato",
+        "ginger"
+      ],
+      "affectedParts": [
+        "Thân",
+        "Lá",
+        "Rễ"
+      ],
+      "symptomTags": [
+        "Thối nhũn có mùi hôi",
+        "Gãy gục gốc",
+        "Thối rễ"
+      ],
+      "shortSymptom": "Phần bẹ gốc hoặc củ mềm nhũn thành dịch nhớt, bốc mùi hôi thối đặc trưng.",
+      "symptoms": [
+        "Ban đầu xuất hiện vết úng nước ở cổ gốc rồi lan nhanh làm cả bắp/bẹ đổ gục.",
+        "Mô cây phân hủy mềm nhũn và có mùi hôi rất rõ."
+      ],
+      "bioTreatments": [
+        "Nhổ bỏ cây bệnh ngay, rắc vôi bột vào vị trí nhổ.",
+        "Phun phòng các cây xung quanh bằng chế phẩm gốc Đồng hoặc Bacillus."
+      ],
+      "chemTreatments": [
+        "Xử lý vùng gốc các cây chưa bệnh bằng Kasugamycin hoặc Oxolinic acid."
+      ],
+      "preventions": [
+        "Tránh làm trầy xước bẹ/củ khi chăm sóc và không tưới đẫm ban đêm."
+      ],
+      "accentHex": "#DC2626",
+      "tintHex": "#FEE2E2",
+      "sourceRef": "EPPO (PECCCA) & CABI",
+      "visualPattern": "soft_rot",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Bacterial_soft_rot.jpg?width=480"
+    },
+    {
+      "id": "anthracnose",
+      "slug": "than-thu",
+      "eppoCode": "COLLGL",
+      "nameVi": "Bệnh thán thư",
+      "scientificName": "Colletotrichum gloeosporioides / C. capsici",
+      "agentType": "Nấm hại",
+      "severity": "Cao",
+      "affectedCrops": [
+        "chili",
+        "bell_pepper",
+        "strawberry",
+        "tomato",
+        "green_onion",
+        "green_bean",
+        "passion_fruit"
+      ],
+      "affectedParts": [
+        "Quả",
+        "Lá",
+        "Thân"
+      ],
+      "symptomTags": [
+        "Vết lõm tròn trên quả",
+        "Đốm nâu đen",
+        "Vòng đồng tâm"
+      ],
+      "shortSymptom": "Vết lõm tròn màu nâu đen trên quả, giữa có các vòng đồng tâm chấm cam/đen.",
+      "symptoms": [
+        "Trên quả xuất hiện vết tròn hơi lõm, lan rộng làm thối nhăn cả trái.",
+        "Khi trời ẩm, tâm vết bệnh nổi khối bào tử màu hồng cam."
+      ],
+      "bioTreatments": [
+        "Thu gom tiêu hủy sạch quả bệnh, không để rơi xuống đất.",
+        "Phun phòng nấm đối kháng Trichoderma hoặc nano Đồng."
+      ],
+      "chemTreatments": [
+        "Phun hoạt chất Azoxystrobin, Propineb hoặc Prochloraz trước và sau mưa."
+      ],
+      "preventions": [
+        "Phủ màng nilon/rơm tránh nước mưa bắn bào tử từ đất lên quả."
+      ],
+      "accentHex": "#9333EA",
+      "tintHex": "#F3E8FF",
+      "sourceRef": "EPPO (COLLGL) & CABI",
+      "visualPattern": "anthracnose",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthracnose_pepper.jpg?width=480"
+    },
+    {
+      "id": "fusarium_wilt",
+      "slug": "heo-vang-fusarium",
+      "eppoCode": "FUSAOX",
+      "nameVi": "Héo vàng do nấm Fusarium",
+      "scientificName": "Fusarium oxysporum",
+      "agentType": "Nấm hại",
+      "severity": "Rất cao",
+      "affectedCrops": [
+        "tomato",
+        "melon",
+        "cucumber",
+        "strawberry",
+        "basil",
+        "green_bean",
+        "passion_fruit"
+      ],
+      "affectedParts": [
+        "Thân",
+        "Rễ",
+        "Lá"
+      ],
+      "symptomTags": [
+        "Vàng một bên tán",
+        "Mạch dẫn nâu",
+        "Héo rũ xanh"
+      ],
+      "shortSymptom": "Lá vàng một phía cành rồi lan dần lên ngọn, chẻ thân thấy mạch gỗ nâu đen.",
+      "symptoms": [
+        "Thường vàng rũ một bên thân trước, sau đó toàn bộ cây héo chết.",
+        "Chẻ dọc gốc thân thấy bó mạch chuyển màu nâu sẫm (nhưng không có dịch đục như héo xanh)."
+      ],
+      "bioTreatments": [
+        "Loại bỏ cây bệnh và xử lý giá thể bằng Trichoderma liều cao.",
+        "Giữ pH đất không quá chua (duy trì 6.2–6.5 để ức chế Fusarium)."
+      ],
+      "chemTreatments": [
+        "Tưới phòng gốc các cây khỏe bằng hoạt chất Carbendazim hoặc Thiophanate-methyl ở giai đoạn sớm."
+      ],
+      "preventions": [
+        "Ưu tiên giống kháng nấm Fusarium (ký hiệu F1/F2) và xử lý sạch giá thể."
+      ],
+      "accentHex": "#A21CAF",
+      "tintHex": "#FDF4FF",
+      "sourceRef": "EPPO (FUSAOX) & CABI",
+      "visualPattern": "wilt",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Fusarium_wilt_tomato.jpg?width=480"
+    },
+    {
+      "id": "diamondback_moth",
+      "slug": "sau-to-hai-rau-cai",
+      "eppoCode": "PLUTMA",
+      "nameVi": "Sâu tơ hại rau họ cải",
+      "scientificName": "Plutella xylostella",
+      "agentType": "Côn trùng",
+      "severity": "Cao",
+      "affectedCrops": [
+        "cabbage",
+        "mustard",
+        "bok_choy",
+        "radish"
+      ],
+      "affectedParts": [
+        "Lá"
+      ],
+      "symptomTags": [
+        "Lá thủng lỗ chỗ",
+        "Sâu xanh nhỏ mặt dưới",
+        "Khuyết biểu bì trắng"
+      ],
+      "shortSymptom": "Sâu xanh nhỏ ăn biểu bì mặt dưới tạo lớp màng trắng mỏng rồi thủng lỗ khắp lá.",
+      "symptoms": [
+        "Lá rau cải bị gặm lấm tấm cửa sổ trắng trong, sau thủng xơ xác.",
+        "Sâu non dài ~1 cm màu xanh nhạt, động vào hay nhả tơ rơi xuống."
+      ],
+      "bioTreatments": [
+        "Phun chế phẩm vi khuẩn Bt (Bacillus thuringiensis) vào chiều mát — rất hiệu quả và an toàn.",
+        "Đặt bẫy pheromone thu hút bướm trưởng thành."
+      ],
+      "chemTreatments": [
+        "Luân phiên hoạt chất Chlorantraniliprole hoặc Indoxacarb nếu sâu kháng nặng."
+      ],
+      "preventions": [
+        "Che nhà lưới chống côn trùng và luân canh với cây khác họ cải."
+      ],
+      "accentHex": "#0369A1",
+      "tintHex": "#E0F2FE",
+      "sourceRef": "EPPO (PLUTMA) & CABI",
+      "visualPattern": "leaf_holes",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Plutella_xylostella_larva.jpg?width=480"
+    },
+    {
+      "id": "flea_beetle",
+      "slug": "bo-nhay-sọc-vang",
+      "eppoCode": "PHYLST",
+      "nameVi": "Bọ nhảy sọc vàng",
+      "scientificName": "Phyllotreta striolata",
+      "agentType": "Côn trùng",
+      "severity": "Cao",
+      "affectedCrops": [
+        "mustard",
+        "bok_choy",
+        "cabbage",
+        "radish"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Rễ"
+      ],
+      "symptomTags": [
+        "Lá thủng lỗ tròn nhỏ",
+        "Bọ đen nhảy nhanh"
+      ],
+      "shortSymptom": "Bọ nhỏ màu đen có 2 sọc vàng nhảy tanh tách, đục hàng trăm lỗ tròn nhỏ trên lá.",
+      "symptoms": [
+        "Lá rau cải thủng dày đặc lỗ tròn đường kính 1–2 mm như sàng gạo.",
+        "Ấu trùng sống dưới đất gặm vỏ rễ làm cây con còi cọc, dễ thối gốc."
+      ],
+      "bioTreatments": [
+        "Che lưới mịn ngay từ khi mới gieo hạt.",
+        "Phun nấm xanh Metarhizium anisopliae xuống mặt đất diệt ấu trùng."
+      ],
+      "chemTreatments": [
+        "Phun phòng chiều tối bằng hoạt chất Dinotefuran hoặc Thiamethoxam khi mật độ bùng phát (cách ly 10 ngày)."
+      ],
+      "preventions": [
+        "Cày phơi ải đất 7–10 ngày giữa hai vụ rau cải."
+      ],
+      "accentHex": "#0284C7",
+      "tintHex": "#EAF6FF",
+      "sourceRef": "EPPO (PHYLST) & Khuyến nông VN",
+      "visualPattern": "leaf_holes",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Phyllotreta_striolata.jpg?width=480"
+    },
+    {
+      "id": "fruit_fly",
+      "slug": "ruoi-vang-duc-qua",
+      "eppoCode": "BACTCU",
+      "nameVi": "Ruồi vàng đục quả",
+      "scientificName": "Zeugodacus cucurbitae / Bactrocera dorsalis",
+      "agentType": "Côn trùng",
+      "severity": "Cao",
+      "affectedCrops": [
+        "bitter_melon",
+        "cucumber",
+        "melon",
+        "tomato",
+        "chili",
+        "passion_fruit"
+      ],
+      "affectedParts": [
+        "Quả"
+      ],
+      "symptomTags": [
+        "Chấm chích nhựa trên quả",
+        "Dòi trong quả",
+        "Rụng quả non"
+      ],
+      "shortSymptom": "Vỏ quả có vết châm rỉ nhựa vàng, bên trong có dòi trắng làm thối rụng trái.",
+      "symptoms": [
+        "Ruồi cái chích đẻ trứng dưới vỏ quả non để lại chấm nhỏ chảy nhựa.",
+        "Quả phát triển dị dạng, vàng thối bên trong đầy dòi trắng và rụng sớm."
+      ],
+      "bioTreatments": [
+        "Bao quả sớm bằng túi giấy/vải không dệt ngay sau đậu trái — biện pháp hiệu quả nhất.",
+        "Treo bẫy bả protein sinh học hoặc Cue-lure bên ngoài rìa vườn."
+      ],
+      "chemTreatments": [
+        "Phun bả mồi điểm (Protein + Spinosad) lên tán cây rìa vườn, không phun tràn lan lên quả."
+      ],
+      "preventions": [
+        "Thu gom toàn bộ quả rụng cho vào túi buộc kín tiêu hủy để cắt lứa dòi."
+      ],
+      "accentHex": "#0369A1",
+      "tintHex": "#E0F2FE",
+      "sourceRef": "EPPO (BACTCU) & CABI",
+      "visualPattern": "fruit_borer",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Bactrocera_cucurbitae.jpg?width=480"
+    },
+    {
+      "id": "leaf_miner",
+      "slug": "sau-ve-bua",
+      "eppoCode": "LIRISA",
+      "nameVi": "Sâu vẽ bùa hại lá",
+      "scientificName": "Liriomyza sativae",
+      "agentType": "Côn trùng",
+      "severity": "Trung bình",
+      "affectedCrops": [
+        "tomato",
+        "cucumber",
+        "melon",
+        "green_bean",
+        "green_onion",
+        "lettuce"
+      ],
+      "affectedParts": [
+        "Lá"
+      ],
+      "symptomTags": [
+        "Đường ngoằn ngoèo trắng trên lá",
+        "Khô cháy lá"
+      ],
+      "shortSymptom": "Các đường hầm màu trắng bạc ngoằn ngoèo như nét vẽ ngoặc chạy khắp mặt lá.",
+      "symptoms": [
+        "Ấu trùng ruồi nhỏ đục ăn phần thịt lá nằm giữa hai lớp biểu bì tạo đường trắng uốn lượn.",
+        "Lá bị dày đặc đường hầm sẽ khô cháy, giảm mạnh quang hợp."
+      ],
+      "bioTreatments": [
+        "Ngắt bỏ lá bị nặng và treo bẫy dính màu vàng bắt ruồi trưởng thành.",
+        "Phun dầu Neem sinh học định kỳ 5–7 ngày/lần."
+      ],
+      "chemTreatments": [
+        "Phun hoạt chất Cyromazine hoặc Abamectin khi thấy đường hầm mới xuất hiện."
+      ],
+      "preventions": [
+        "Giữ sạch cỏ dại xung quanh luống trồng."
+      ],
+      "accentHex": "#0284C7",
+      "tintHex": "#EAF6FF",
+      "sourceRef": "EPPO (LIRISA) & CABI",
+      "visualPattern": "leaf_miner",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Liriomyza_leaf_mine.jpg?width=480"
+    },
+    {
+      "id": "fall_armyworm",
+      "slug": "sau-keo-mua-thu",
+      "eppoCode": "LAPHFR",
+      "nameVi": "Sâu keo mùa thu",
+      "scientificName": "Spodoptera frugiperda",
+      "agentType": "Côn trùng",
+      "severity": "Rất cao",
+      "affectedCrops": [
+        "sweet_corn"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Quả"
+      ],
+      "symptomTags": [
+        "Lá thủng lỗ chỗ",
+        "Phân sâu trong nõn lá",
+        "Sâu đầu chữ Y ngược"
+      ],
+      "shortSymptom": "Sâu gặm rách bươm lá nõn ngô, để lại nhiều phân mùn cưa trong loa kèn.",
+      "symptoms": [
+        "Lá non mở ra có hàng lỗ thủng đối xứng, nõn ngô đầy phân ẩm màu nâu.",
+        "Đầu sâu có hình chữ Y ngược màu sáng và 4 chấm đen vuông ở đốt cuối bụng."
+      ],
+      "bioTreatments": [
+        "Phun chế phẩm Bt hoặc virus NPV vào thẳng loa kèn lá lúc chiều tối.",
+        "Bắt thủ công ổ trứng màu xám có lông tơ ở mặt dưới lá."
+      ],
+      "chemTreatments": [
+        "Phun đúng thời điểm sâu tuổi 1–2 bằng Emamectin benzoate hoặc Indoxacarb."
+      ],
+      "preventions": [
+        "Gieo trồng đồng loạt, vệ sinh tàn dư thân ngô sau thu hoạch."
+      ],
+      "accentHex": "#0369A1",
+      "tintHex": "#E0F2FE",
+      "sourceRef": "EPPO (LAPHFR) & FAO Fall Armyworm Guide",
+      "visualPattern": "leaf_holes",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Spodoptera_frugiperda_larva.jpg?width=480"
+    },
+    {
+      "id": "tomato_yellow_leaf_curl",
+      "slug": "xoan-vang-la-virus",
+      "eppoCode": "TYLCV0",
+      "nameVi": "Bệnh xoăn vàng lá (Virus TYLCV)",
+      "scientificName": "Tomato yellow leaf curl virus",
+      "agentType": "Virus",
+      "severity": "Rất cao",
+      "affectedCrops": [
+        "tomato",
+        "chili",
+        "bell_pepper"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Hoa"
+      ],
+      "symptomTags": [
+        "Xoăn lá non",
+        "Vàng mép lá",
+        "Cây lùn chùn ngọn"
+      ],
+      "shortSymptom": "Lá ngọn nhỏ xoăn cụp như hình thìa, mép lá vàng, cây chùn lại không đậu trái.",
+      "symptoms": [
+        "Lá non nhỏ bất thường, cuốn cong lên trên, viền lá vàng sáng.",
+        "Cây thấp lùn, rụng hoa hàng loạt; lây truyền hoàn toàn qua bọ phấn trắng."
+      ],
+      "bioTreatments": [
+        "Nhổ bỏ ngay cây nhiễm nặng để cắt nguồn virus (không có thuốc chữa khỏi virus).",
+        "Tập trung diệt triệt để bọ phấn trắng bằng bẫy vàng và dầu Neem."
+      ],
+      "chemTreatments": [
+        "Chỉ dùng thuốc trừ bọ phấn trắng (Dinotefuran/Pymetrozine) bảo vệ cây khỏe chưa nhiễm."
+      ],
+      "preventions": [
+        "Dùng giống kháng TYLCV và che lưới chắn côn trùng từ vườn ươm."
+      ],
+      "accentHex": "#E11D48",
+      "tintHex": "#FFF1F2",
+      "sourceRef": "EPPO (TYLCV0) & CABI",
+      "visualPattern": "thrips_curl",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Tomato_yellow_leaf_curl_virus.jpg?width=480"
+    },
+    {
+      "id": "mosaic_virus",
+      "slug": "kham-la-virus",
+      "eppoCode": "CMV000",
+      "nameVi": "Bệnh khảm lá virus (CMV)",
+      "scientificName": "Cucumber mosaic virus",
+      "agentType": "Virus",
+      "severity": "Cao",
+      "affectedCrops": [
+        "cucumber",
+        "melon",
+        "bitter_melon",
+        "chili",
+        "tomato",
+        "passion_fruit",
+        "spinach"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Quả"
+      ],
+      "symptomTags": [
+        "Lá loang lổ xanh vàng",
+        "Xoăn lá non",
+        "Quả sần sùi dị dạng"
+      ],
+      "shortSymptom": "Phiến lá loang lổ mảng xanh đậm – vàng nhạt, lá biến dạng hẹp, quả nổi u cục.",
+      "symptoms": [
+        "Lá non nổi màu khảm xanh vàng không đều, nhăn nheo biến dạng.",
+        "Quả nhỏ, bề mặt sần sùi có đốm loang màu; lây mạnh qua rệp muội và dụng cụ cắt tỉa."
+      ],
+      "bioTreatments": [
+        "Loại bỏ cây bị nặng, rửa tay và kéo bằng nước xà phòng/sữa tách béo trước khi chạm cây khỏe.",
+        "Kiểm soát chặt rệp muội và bọ trĩ."
+      ],
+      "chemTreatments": [
+        "Không có thuốc hóa học đặc trị virus; phun bổ sung vi lượng giúp cây khỏe tăng sức đề kháng."
+      ],
+      "preventions": [
+        "Chọn giống sạch bệnh và diệt cỏ dại ký chủ trung gian."
+      ],
+      "accentHex": "#BE123C",
+      "tintHex": "#FFF1F2",
+      "sourceRef": "EPPO (CMV000) & CABI",
+      "visualPattern": "virus_mosaic",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Cucumber_mosaic_virus.jpg?width=480"
+    },
+    {
+      "id": "gray_mold",
+      "slug": "moc-xam-botrytis",
+      "eppoCode": "BOTRCI",
+      "nameVi": "Mốc xám (Thối trái Botrytis)",
+      "scientificName": "Botrytis cinerea",
+      "agentType": "Nấm hại",
+      "severity": "Cao",
+      "affectedCrops": [
+        "strawberry",
+        "tomato",
+        "lettuce",
+        "bell_pepper",
+        "green_bean"
+      ],
+      "affectedParts": [
+        "Quả",
+        "Hoa",
+        "Lá"
+      ],
+      "symptomTags": [
+        "Mốc lông xám trên quả",
+        "Thối mềm quả",
+        "Thối hoa"
+      ],
+      "shortSymptom": "Quả chín hoặc hoa phủ lớp mốc lông màu xám tro, thối mềm rất nhanh khi ẩm.",
+      "symptoms": [
+        "Vết thối nâu nhạt trên quả chín nhanh chóng phủ lớp bào tử mốc xám dày như nhung.",
+        "Gặp phổ biến trên dâu tây và cà chua trong thời tiết lạnh ẩm, mưa phùn."
+      ],
+      "bioTreatments": [
+        "Lót màng phủ/rơm không cho quả chạm đất; hái bỏ ngay quả mốc cho vào túi kín.",
+        "Phun chế phẩm Bacillus subtilis hoặc Trichoderma phòng ngừa."
+      ],
+      "chemTreatments": [
+        "Phun hoạt chất Iprodione, Pyrimethanil hoặc Boscalid giai đoạn trước thu hoạch (đảm bảo cách ly)."
+      ],
+      "preventions": [
+        "Tăng thông thoáng tán lá và tưới nhỏ giọt vào gốc buổi sáng."
+      ],
+      "accentHex": "#6B21A8",
+      "tintHex": "#F3E8FF",
+      "sourceRef": "EPPO (BOTRCI) & CABI",
+      "visualPattern": "gray_mold",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Botrytis_cinerea_strawberry.jpg?width=480"
+    },
+    {
+      "id": "damping_off",
+      "slug": "chet-eo-cay-con",
+      "eppoCode": "RHIZSO",
+      "nameVi": "Chết ẻo cây con (Lở cổ rễ)",
+      "scientificName": "Rhizoctonia solani / Pythium spp.",
+      "agentType": "Nấm hại",
+      "severity": "Cao",
+      "affectedCrops": [
+        "tomato",
+        "lettuce",
+        "mustard",
+        "bok_choy",
+        "cabbage",
+        "bell_pepper",
+        "cucumber",
+        "basil"
+      ],
+      "affectedParts": [
+        "Thân",
+        "Rễ"
+      ],
+      "symptomTags": [
+        "Thắt cổ rễ",
+        "Gãy gục gốc",
+        "Thối rễ"
+      ],
+      "shortSymptom": "Cây con bị thắt đen ở sát mặt đất rồi đổ rạp hàng loạt dù lá còn tươi.",
+      "symptoms": [
+        "Phần thân sát mặt đất tóp nhỏ, chuyển nâu đen rồi cây đổ gục ngang.",
+        "Lây lan thành từng chòm tròn trên khay ươm khi tưới quá đẫm."
+      ],
+      "bioTreatments": [
+        "Ngừng tưới, đưa khay ươm ra chỗ thoáng nắng nhẹ.",
+        "Tưới nấm đối kháng Trichoderma ngay khi trộn giá thể gieo hạt."
+      ],
+      "chemTreatments": [
+        "Tưới phòng bằng Validamycin hoặc Propamocarb cho khay ươm bị đe dọa."
+      ],
+      "preventions": [
+        "Dùng giá thể ươm sạch đã xử lý, không gieo hạt quá dày."
+      ],
+      "accentHex": "#7E22CE",
+      "tintHex": "#FAF5FF",
+      "sourceRef": "EPPO (RHIZSO) & CABI",
+      "visualPattern": "root_rot",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Damping_off.jpg?width=480"
+    },
+    {
+      "id": "rust_disease",
+      "slug": "benh-gi-sat",
+      "eppoCode": "UROMAP",
+      "nameVi": "Bệnh gỉ sắt",
+      "scientificName": "Uromyces appendiculatus / Puccinia spp.",
+      "agentType": "Nấm hại",
+      "severity": "Trung bình",
+      "affectedCrops": [
+        "green_bean",
+        "sweet_corn",
+        "green_onion"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Thân"
+      ],
+      "symptomTags": [
+        "Ổ bào tử màu nâu đỏ gỉ sắt",
+        "Vàng lá",
+        "Rụng lá"
+      ],
+      "shortSymptom": "Mặt dưới lá nổi nhiều ổ mụn nhỏ màu nâu đỏ như bột gỉ sắt, quệt tay dính bột.",
+      "symptoms": [
+        "Xuất hiện các chấm vàng nhỏ rồi vỡ ra thành ổ bột màu nâu đỏ cam ở mặt dưới lá.",
+        "Lá bệnh nặng vàng rụng sớm làm giảm năng suất đậu và bắp."
+      ],
+      "bioTreatments": [
+        "Tỉa bỏ lá già bị nặng và giữ mật độ trồng thông thoáng.",
+        "Phun chế phẩm lưu huỳnh sinh học hoặc gốc Đồng."
+      ],
+      "chemTreatments": [
+        "Phun hoạt chất Hexaconazole, Tebuconazole hoặc Azoxystrobin."
+      ],
+      "preventions": [
+        "Không tưới phun mưa lên tán lá vào chiều tối."
+      ],
+      "accentHex": "#B45309",
+      "tintHex": "#FEF3C7",
+      "sourceRef": "EPPO (UROMAP) & CABI",
+      "visualPattern": "rust",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Bean_rust.jpg?width=480"
+    },
+    {
+      "id": "white_rust",
+      "slug": "ri-trang-rau-muong",
+      "eppoCode": "ALBUIP",
+      "nameVi": "Bệnh rỉ trắng rau muống",
+      "scientificName": "Albugo ipomoeae-panduratae",
+      "agentType": "Nấm hại",
+      "severity": "Trung bình",
+      "affectedCrops": [
+        "water_spinach",
+        "mustard",
+        "amaranth"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Thân"
+      ],
+      "symptomTags": [
+        "Mụn trắng nổi gồ mặt dưới",
+        "Vàng lá"
+      ],
+      "shortSymptom": "Mặt dưới lá nổi từng cụm mụn trắng sáng như sứ, mặt trên tương ứng bị vàng.",
+      "symptoms": [
+        "Các mụn nổi phồng màu trắng tinh ở mặt dưới lá và dọc thân non.",
+        "Bùng phát mạnh khi trời mưa nhiều, ẩm độ cao và rau trồng quá dày."
+      ],
+      "bioTreatments": [
+        "Cắt sát gốc toàn bộ lứa bị nặng đem hủy, phơi nắng mặt luống 2–3 ngày.",
+        "Tỉa thưa mật độ rau để tăng ánh nắng."
+      ],
+      "chemTreatments": [
+        "Phun phòng trên lứa mầm mới bằng Metalaxyl hoặc Mancozeb (chú ý cách ly 14 ngày với rau ăn lá)."
+      ],
+      "preventions": [
+        "Không để rau quá lứa và luân canh với cây khác họ."
+      ],
+      "accentHex": "#7C3AED",
+      "tintHex": "#F5F3FF",
+      "sourceRef": "EPPO (ALBUIP) & Khuyến nông VN",
+      "visualPattern": "powdery_mildew",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Albugo_candida.jpg?width=480"
+    },
+    {
+      "id": "black_rot",
+      "slug": "thoi-den-gan-la-ho-cai",
+      "eppoCode": "XANTCA",
+      "nameVi": "Thối đen gân lá họ cải",
+      "scientificName": "Xanthomonas campestris pv. campestris",
+      "agentType": "Vi khuẩn",
+      "severity": "Cao",
+      "affectedCrops": [
+        "cabbage",
+        "bok_choy",
+        "mustard",
+        "radish"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Thân"
+      ],
+      "symptomTags": [
+        "Vết vàng hình chữ V mép lá",
+        "Gân lá hóa đen"
+      ],
+      "shortSymptom": "Mép lá xuất hiện mảng vàng hình chữ V hướng vào trong, các gân lá chuyển đen.",
+      "symptoms": [
+        "Đặc trưng rất dễ nhận: vết vàng hình chữ V ở rìa lá với mạng lưới gân màu đen rõ nét.",
+        "Cắt cuống lá thấy bó mạch dẫn bị thâm đen."
+      ],
+      "bioTreatments": [
+        "Cắt bỏ lá bệnh, không đi lại chăm sóc vườn khi lá đang ướt sương/mưa.",
+        "Phun phòng chế phẩm gốc Đồng sinh học."
+      ],
+      "chemTreatments": [
+        "Sử dụng Kasugamycin hoặc Bismerthiazol khi mới chớm xuất hiện."
+      ],
+      "preventions": [
+        "Ngâm hạt giống nước ấm 50°C trong 20 phút trước gieo và luân canh 2 vụ."
+      ],
+      "accentHex": "#DC2626",
+      "tintHex": "#FEF2F2",
+      "sourceRef": "EPPO (XANTCA) & CABI",
+      "visualPattern": "v_lesion",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Black_rot_cabbage.jpg?width=480"
+    },
+    {
+      "id": "root_knot_nematode",
+      "slug": "tuyen-trung-not-sung-re",
+      "eppoCode": "MELOIN",
+      "nameVi": "Tuyến trùng nốt sưng rễ",
+      "scientificName": "Meloidogyne incognita",
+      "agentType": "Côn trùng",
+      "severity": "Cao",
+      "affectedCrops": [
+        "tomato",
+        "cucumber",
+        "melon",
+        "carrot",
+        "okra",
+        "eggplant",
+        "ginger",
+        "passion_fruit"
+      ],
+      "affectedParts": [
+        "Rễ",
+        "Lá"
+      ],
+      "symptomTags": [
+        "Rễ nổi u sưng cục",
+        "Cây còi cọc vàng lá",
+        "Héo rũ xanh"
+      ],
+      "shortSymptom": "Cây còi cọc vàng lá chậm lớn, nhổ lên thấy bộ rễ nổi đầy u sưng như chuỗi hạt.",
+      "symptoms": [
+        "Rễ chính và rễ phụ phồng to thành nhiều u bướu biến dạng, mất khả năng hút nước.",
+        "Trên cà rốt làm củ bị phân nhánh, sần sùi mất giá trị."
+      ],
+      "bioTreatments": [
+        "Bón bổ sung nấm ký sinh tuyến trùng Paecilomyces lilacinus hoặc Chitosan.",
+        "Trồng xen hoa cúc vạn thọ (Tagetes) giúp xua đuổi tuyến trùng tự nhiên."
+      ],
+      "chemTreatments": [
+        "Xử lý đất trước trồng bằng hoạt chất sinh học Abamectin hoặc Fluopyram khi mật độ cao."
+      ],
+      "preventions": [
+        "Cày phơi ải đất kỹ, bón nhiều phân hữu cơ hoai mục ủ Trichoderma."
+      ],
+      "accentHex": "#0369A1",
+      "tintHex": "#E0F2FE",
+      "sourceRef": "EPPO (MELOIN) & CABI",
+      "visualPattern": "root_knot",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Meloidogyne_incognita_galls.jpg?width=480"
+    },
+    {
+      "id": "iron_chlorosis",
+      "slug": "vang-la-gan-xanh-thieu-sat",
+      "eppoCode": null,
+      "nameVi": "Vàng lá gân xanh (Thiếu Sắt / Bó rễ pH cao)",
+      "scientificName": "Iron Chlorosis (High pH Lockout)",
+      "agentType": "Dinh dưỡng",
+      "severity": "Trung bình",
+      "affectedCrops": [
+        "strawberry",
+        "tomato",
+        "bell_pepper",
+        "spinach",
+        "lettuce",
+        "passion_fruit"
+      ],
+      "affectedParts": [
+        "Lá"
+      ],
+      "symptomTags": [
+        "Vàng lá non gân vẫn xanh",
+        "Cây còi cọc vàng lá"
+      ],
+      "shortSymptom": "Lá non trên ngọn chuyển vàng trắng nhưng toàn bộ gân lá vẫn còn xanh đậm.",
+      "symptoms": [
+        "Xuất hiện trước tiên trên lá non ở ngọn (khác thiếu Đạm xuất hiện ở lá già).",
+        "Nguyên nhân phổ biến nhất là pH vượt > 6.6 khiến rễ bị khóa hấp thụ Sắt."
+      ],
+      "bioTreatments": [
+        "Kiểm tra và hạ pH nước/giá thể về ngưỡng tối ưu 5.8–6.1.",
+        "Không tưới quá đẫm gây thiếu oxy vùng rễ."
+      ],
+      "chemTreatments": [
+        "Bổ sung Sắt chelate (Fe-EDDHA hoặc Fe-EDTA) tưới gốc hoặc phun nhẹ qua lá."
+      ],
+      "preventions": [
+        "Giữ pH ổn định quanh 5.8–6.2 bằng công cụ Tính pH & EC chung."
+      ],
+      "accentHex": "#D97706",
+      "tintHex": "#FFFBEB",
+      "sourceRef": "FAO Plant Nutrition Manual",
+      "visualPattern": "iron_chlorosis",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Iron_chlorosis_leaf.jpg?width=480"
+    },
+    {
+      "id": "nitrogen_deficiency",
+      "slug": "thieu-dam-vang-la-gia",
+      "eppoCode": null,
+      "nameVi": "Thiếu Đạm (Vàng lá già)",
+      "scientificName": "Nitrogen Deficiency",
+      "agentType": "Dinh dưỡng",
+      "severity": "Nhẹ",
+      "affectedCrops": [
+        "lettuce",
+        "mustard",
+        "water_spinach",
+        "bok_choy",
+        "cabbage",
+        "sweet_corn",
+        "tomato",
+        "cucumber"
+      ],
+      "affectedParts": [
+        "Lá"
+      ],
+      "symptomTags": [
+        "Vàng đều lá già phía dưới",
+        "Cây còi cọc vàng lá"
+      ],
+      "shortSymptom": "Lá già phía gốc vàng đều từ chóp lá vào trong, thân gầy mảnh và lớn chậm.",
+      "symptoms": [
+        "Lá già ở tầng dưới chuyển xanh nhạt rồi vàng đều, sau rụng sớm.",
+        "Cây thấp bé, tán hẹp, màu lá tổng thể nhạt thiếu sức sống."
+      ],
+      "bioTreatments": [
+        "Bổ sung phân hữu cơ giàu đạm (đạm cá, phân trùn quế, dịch chuối-đậu tương ủ).",
+        "Kiểm tra xem EC dung dịch có đang pha quá loãng hay không."
+      ],
+      "chemTreatments": [
+        "Tăng nhẹ phân NPK cân đối giàu Đạm (ví dụ 20-10-10) đúng theo EC giai đoạn sinh trưởng."
+      ],
+      "preventions": [
+        "Bón phân đúng định kỳ theo từng giai đoạn sinh trưởng trong thư viện."
+      ],
+      "accentHex": "#CA8A04",
+      "tintHex": "#FEFCE8",
+      "sourceRef": "FAO Plant Nutrition Manual",
+      "visualPattern": "yellow_leaf",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Nitrogen_deficiency_leaf.jpg?width=480"
+    },
+    {
+      "id": "potassium_deficiency",
+      "slug": "thieu-kali-chay-mep-la-gia",
+      "eppoCode": null,
+      "nameVi": "Thiếu Kali (Cháy mép lá già)",
+      "scientificName": "Potassium Deficiency",
+      "agentType": "Dinh dưỡng",
+      "severity": "Trung bình",
+      "affectedCrops": [
+        "tomato",
+        "melon",
+        "strawberry",
+        "bell_pepper",
+        "potato",
+        "passion_fruit",
+        "cucumber"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Quả"
+      ],
+      "symptomTags": [
+        "Cháy mép lá già",
+        "Vàng mép lá",
+        "Quả nhạt chín không đều"
+      ],
+      "shortSymptom": "Rìa lá già chuyển vàng rồi cháy nâu khô, quả chín loang màu và kém ngọt.",
+      "symptoms": [
+        "Mép các lá già cháy vàng-nâu trong khi phần giữa lá còn xanh.",
+        "Quả cà chua/dưa lưới nhỏ, ruột xốp, chín không đều màu."
+      ],
+      "bioTreatments": [
+        "Bón tro bếp sạch rây mịn hoặc dịch chuối ủ hữu cơ giàu Kali.",
+        "Giữ ẩm đều để rễ hấp thụ Kali thuận lợi."
+      ],
+      "chemTreatments": [
+        "Bổ sung Kali Sunfat (K2SO4) hoặc phân NPK giàu Kali giai đoạn nuôi quả."
+      ],
+      "preventions": [
+        "Tăng tỷ lệ Kali ngay khi cây chuyển sang giai đoạn ra hoa – nuôi quả."
+      ],
+      "accentHex": "#D97706",
+      "tintHex": "#FFF7ED",
+      "sourceRef": "FAO Plant Nutrition Manual",
+      "visualPattern": "potassium_edge",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Potassium_deficiency_tomato.jpg?width=480"
+    },
+    {
+      "id": "magnesium_deficiency",
+      "slug": "thieu-magie-la-gia",
+      "eppoCode": null,
+      "nameVi": "Thiếu Magie (Vàng giữa gân lá già)",
+      "scientificName": "Magnesium Deficiency",
+      "agentType": "Dinh dưỡng",
+      "severity": "Nhẹ",
+      "affectedCrops": [
+        "tomato",
+        "bell_pepper",
+        "cucumber",
+        "melon",
+        "potato",
+        "cabbage"
+      ],
+      "affectedParts": [
+        "Lá"
+      ],
+      "symptomTags": [
+        "Vàng giữa gân lá già",
+        "Vàng lá"
+      ],
+      "shortSymptom": "Phần thịt giữa các gân trên lá già bị vàng loang trong khi gân lá vẫn xanh.",
+      "symptoms": [
+        "Ngược với thiếu Sắt: biểu hiện xuất hiện ở lá già tầng dưới trước.",
+        "Hay gặp khi bón quá nhiều Kali hoặc pH đất quá thấp (< 5.5)."
+      ],
+      "bioTreatments": [
+        "Bón bổ sung vôi Dolomite (giàu Ca và Mg) nếu đất bị chua.",
+        "Cân đối lại lượng Kali không để vượt quá mức khuyến nghị."
+      ],
+      "chemTreatments": [
+        "Pha muối Epsom (MgSO4 · 7H2O) nồng độ 1–2 g/lít tưới gốc hoặc phun qua lá."
+      ],
+      "preventions": [
+        "Duy trì pH 6.0–6.3 và cân bằng tỷ lệ K : Ca : Mg."
+      ],
+      "accentHex": "#CA8A04",
+      "tintHex": "#FEFCE8",
+      "sourceRef": "FAO Plant Nutrition Manual",
+      "visualPattern": "iron_chlorosis",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Magnesium_deficiency_tomato.jpg?width=480"
+    },
+    {
+      "id": "salt_burn_high_ec",
+      "slug": "chay-re-soc-phan-ec-cao",
+      "eppoCode": null,
+      "nameVi": "Cháy rễ & Sốc phân (EC quá cao)",
+      "scientificName": "Osmotic Salt Stress",
+      "agentType": "Dinh dưỡng",
+      "severity": "Cao",
+      "affectedCrops": [
+        "lettuce",
+        "strawberry",
+        "spinach",
+        "cucumber",
+        "basil",
+        "bok_choy"
+      ],
+      "affectedParts": [
+        "Rễ",
+        "Lá"
+      ],
+      "symptomTags": [
+        "Cháy mép lá",
+        "Héo rũ xanh",
+        "Đầu rễ nâu đen"
+      ],
+      "shortSymptom": "Cây héo dù đủ nước, mép lá cháy sém khô nhanh sau khi bón phân đậm đặc.",
+      "symptoms": [
+        "Đầu rễ non chuyển nâu cháy, cây mất nước ngược do áp suất thẩm thấu cao.",
+        "Xảy ra nhanh nhất vào buổi trưa nắng gắt khi pha chung EC cao cho rau ăn lá."
+      ],
+      "bioTreatments": [
+        "Xả rửa ngay giá thể bằng nước sạch (EC < 0.3) để hạ nồng độ muối tức thì.",
+        "Dùng công cụ Tính pH & EC chung để chọn mức EC an toàn cho cây nhạy cảm."
+      ],
+      "chemTreatments": [
+        "Không bón thêm bất kỳ loại phân nào trong 3–5 ngày cho tới khi ra rễ trắng mới."
+      ],
+      "preventions": [
+        "Giảm EC 15–20% vào khung trưa nắng và không trộn chung cây cần EC quá lệch."
+      ],
+      "accentHex": "#DC2626",
+      "tintHex": "#FEF2F2",
+      "sourceRef": "Optimal Transport Agronomy Model & FAO",
+      "visualPattern": "tipburn",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Leaf_burn_salt_stress.jpg?width=480"
+    },
+    {
+      "id": "beet_armyworm",
+      "slug": "sau-xanh-da-lang",
+      "eppoCode": "LAPHEX",
+      "nameVi": "Sâu xanh da láng",
+      "scientificName": "Spodoptera exigua",
+      "agentType": "Côn trùng",
+      "severity": "Cao",
+      "affectedCrops": [
+        "green_onion",
+        "amaranth",
+        "spinach",
+        "cabbage",
+        "chili",
+        "tomato",
+        "okra"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Quả"
+      ],
+      "symptomTags": [
+        "Lá thủng lỗ chỗ",
+        "Sâu chui trong ống hành",
+        "Ăn khuyết lá"
+      ],
+      "shortSymptom": "Sâu màu xanh bóng có sọc vàng bên hông, chui vào trong ống hành hoặc gặm nát lá.",
+      "symptoms": [
+        "Trên hành lá sâu đục chui vào rỗng bên trong ống lá làm lá trắng bạc và gãy gập.",
+        "Hoạt động ăn phá mạnh vào ban đêm và sáng sớm."
+      ],
+      "bioTreatments": [
+        "Ngắt ổ trứng có lớp lông trắng ở đầu lá hành, bắt sâu lúc sáng sớm.",
+        "Phun virus NPV hoặc vi khuẩn Bt vào chiều tối."
+      ],
+      "chemTreatments": [
+        "Luân phiên hoạt chất Lufenuron, Chlorfenapyr hoặc Emamectin benzoate."
+      ],
+      "preventions": [
+        "Bẫy pheromone và vệ sinh sạch tàn dư vụ trước."
+      ],
+      "accentHex": "#0284C7",
+      "tintHex": "#EAF6FF",
+      "sourceRef": "EPPO (LAPHEX) & CABI",
+      "visualPattern": "leaf_holes",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Spodoptera_exigua.jpg?width=480"
+    },
+    {
+      "id": "fruit_borer",
+      "slug": "sau-duc-qua",
+      "eppoCode": "HELIAR",
+      "nameVi": "Sâu đục quả (Sâu xanh đục trái)",
+      "scientificName": "Helicoverpa armigera / Leucinodes orbonalis",
+      "agentType": "Côn trùng",
+      "severity": "Cao",
+      "affectedCrops": [
+        "tomato",
+        "eggplant",
+        "bell_pepper",
+        "chili",
+        "okra",
+        "sweet_corn",
+        "green_bean"
+      ],
+      "affectedParts": [
+        "Quả",
+        "Hoa"
+      ],
+      "symptomTags": [
+        "Lỗ đục tròn trên quả",
+        "Phân sâu ngoài vỏ quả",
+        "Rụng quả non"
+      ],
+      "shortSymptom": "Trên quả có lỗ đục tròn kèm phân sâu đẩy ra ngoài, làm thối rụng trái.",
+      "symptoms": [
+        "Sâu non gặm nụ hoa rồi chui vào bên trong quả non ăn thịt quả và hạt.",
+        "Nước mưa lọt qua lỗ đục gây thối nhũn nhanh cả quả."
+      ],
+      "bioTreatments": [
+        "Hái bỏ quả bị đục tiêu hủy ngay để sâu không hóa nhộng.",
+        "Phun chế phẩm Bt hoặc NPV lúc sâu mới nở chưa chui vào quả."
+      ],
+      "chemTreatments": [
+        "Sử dụng hoạt chất Chlorantraniliprole hoặc Indoxacarb vào chiều mát."
+      ],
+      "preventions": [
+        "Treo bẫy pheromone và dọn cỏ dại quanh bờ vườn."
+      ],
+      "accentHex": "#0369A1",
+      "tintHex": "#E0F2FE",
+      "sourceRef": "EPPO (HELIAR) & CABI",
+      "visualPattern": "fruit_borer",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Helicoverpa_armigera_tomato.jpg?width=480"
+    },
+    {
+      "id": "cercospora_leaf_spot",
+      "slug": "dom-la-cercospora",
+      "eppoCode": "CERCCA",
+      "nameVi": "Đốm mắt cua (Cercospora)",
+      "scientificName": "Cercospora capsici / C. beticola",
+      "agentType": "Nấm hại",
+      "severity": "Trung bình",
+      "affectedCrops": [
+        "chili",
+        "bell_pepper",
+        "spinach",
+        "amaranth",
+        "carrot",
+        "okra"
+      ],
+      "affectedParts": [
+        "Lá"
+      ],
+      "symptomTags": [
+        "Đốm tròn tâm trắng viền nâu",
+        "Vàng lá",
+        "Rụng lá"
+      ],
+      "shortSymptom": "Đốm tròn nhỏ giữa trắng xám có viền nâu sẫm giống mắt cua, lá rụng sớm.",
+      "symptoms": [
+        "Nhiều đốm tròn đường kính 3–5 mm có tâm sáng màu xám trắng và viền nâu đậm.",
+        "Khi bệnh nặng các đốm liên kết làm lá vàng và rụng trơ cành."
+      ],
+      "bioTreatments": [
+        "Cắt bỏ lá bệnh dưới gốc, tránh tưới văng đất lên lá.",
+        "Phun chế phẩm gốc Đồng sinh học hoặc nano Bạc."
+      ],
+      "chemTreatments": [
+        "Phun hoạt chất Difenoconazole hoặc Mancozeb luân phiên."
+      ],
+      "preventions": [
+        "Bón cân đối phân bón và giữ vườn thông thoáng."
+      ],
+      "accentHex": "#7C3AED",
+      "tintHex": "#F5F3FF",
+      "sourceRef": "EPPO (CERCCA) & CABI",
+      "visualPattern": "spots_halo",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Cercospora_leaf_spot.jpg?width=480"
+    },
+    {
+      "id": "gummy_stem_blight",
+      "slug": "nut-than-chay-nhua",
+      "eppoCode": "DIDYBR",
+      "nameVi": "Nứt thân chảy nhựa (Họ bầu bí)",
+      "scientificName": "Stagonosporopsis cucurbitacearum",
+      "agentType": "Nấm hại",
+      "severity": "Rất cao",
+      "affectedCrops": [
+        "melon",
+        "cucumber",
+        "bitter_melon"
+      ],
+      "affectedParts": [
+        "Thân",
+        "Lá"
+      ],
+      "symptomTags": [
+        "Nứt gốc chảy nhựa nâu đỏ",
+        "Héo rũ xanh",
+        "Khô cháy lá"
+      ],
+      "shortSymptom": "Gốc thân nứt dọc và rỉ giọt nhựa màu hổ phách nâu đỏ, dây héo nhanh.",
+      "symptoms": [
+        "Vết bệnh úng nước ở đốt thân và gốc, sau nứt vỏ tiết nhựa màu nâu cánh gián.",
+        "Trên lá tạo vết cháy nâu hình chữ V từ mép lá ăn vào."
+      ],
+      "bioTreatments": [
+        "Quét trực tiếp hỗn hợp vôi + gốc Đồng sinh học lên vết nứt thân.",
+        "Giữ cổ rễ luôn khô thoáng, tránh nước nhỏ giọt trúng thẳng vào gốc."
+      ],
+      "chemTreatments": [
+        "Phun quét hoạt chất Azoxystrobin + Difenoconazole hoặc Chlorothalonil."
+      ],
+      "preventions": [
+        "Không làm xước thân khi cuốn dây lên giàn và khử trùng kéo tỉa."
+      ],
+      "accentHex": "#9333EA",
+      "tintHex": "#FAF5FF",
+      "sourceRef": "EPPO (DIDYBR) & CABI",
+      "visualPattern": "gummy_stem",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Gummy_stem_blight.jpg?width=480"
+    },
+    {
+      "id": "common_scab",
+      "slug": "ghe-cu-khoai-tay",
+      "eppoCode": "STRESC",
+      "nameVi": "Bệnh ghẻ củ (Khoai tây & Củ cải)",
+      "scientificName": "Streptomyces scabies",
+      "agentType": "Vi khuẩn",
+      "severity": "Trung bình",
+      "affectedCrops": [
+        "potato",
+        "carrot",
+        "radish"
+      ],
+      "affectedParts": [
+        "Rễ"
+      ],
+      "symptomTags": [
+        "Vỏ củ sần sùi đóng vảy nâu",
+        "Lõm ghẻ trên củ"
+      ],
+      "shortSymptom": "Bề mặt vỏ củ đóng nhiều mảng sần xù xì màu nâu như vảy ghẻ.",
+      "symptoms": [
+        "Vỏ củ xuất hiện các mảng sần nâu hơi lồi hoặc lõm làm giảm thẩm mỹ và bảo quản kém.",
+        "Bùng phát mạnh khi đất quá kiềm (pH > 6.5) và khô hạn lúc đang hình thành củ."
+      ],
+      "bioTreatments": [
+        "Giữ pH đất ở mức hơi chua (5.4–5.8 đối với khoai tây).",
+        "Duy trì độ ẩm đều đặn trong suốt 4–6 tuần hình thành củ."
+      ],
+      "chemTreatments": [
+        "Chủ yếu xử lý củ giống sạch bệnh và điều chỉnh pH đất, hạn chế hóa chất."
+      ],
+      "preventions": [
+        "Không bón vôi sống trực tiếp ngay trước vụ trồng khoai tây."
+      ],
+      "accentHex": "#B45309",
+      "tintHex": "#FEF3C7",
+      "sourceRef": "EPPO (STRESC) & CABI",
+      "visualPattern": "scab",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Potato_common_scab.jpg?width=480"
+    },
+    {
+      "id": "brown_spot_passion",
+      "slug": "dom-nau-chanh-day",
+      "eppoCode": "ALTEPA",
+      "nameVi": "Bệnh đốm nâu (Chanh dây & Rau màu)",
+      "scientificName": "Alternaria passiflorae",
+      "agentType": "Nấm hại",
+      "severity": "Cao",
+      "affectedCrops": [
+        "passion_fruit",
+        "carrot",
+        "cabbage"
+      ],
+      "affectedParts": [
+        "Lá",
+        "Quả",
+        "Thân"
+      ],
+      "symptomTags": [
+        "Đốm nâu đen",
+        "Rụng lá",
+        "Vết lõm nâu trên quả"
+      ],
+      "shortSymptom": "Đốm nâu tròn lớn trên lá và vết lõm màu nâu sẫm trên vỏ quả làm rụng trái.",
+      "symptoms": [
+        "Trên lá có chấm nâu đỏ lan thành mảng nâu tròn khiến lá rụng hàng loạt.",
+        "Trên quả chanh dây xuất hiện vết nâu nhăn hơi lõm làm giảm phẩm chất."
+      ],
+      "bioTreatments": [
+        "Tỉa cành thông thoáng giàn sau mỗi đợt thu trái.",
+        "Phun phòng gốc Đồng sinh học định kỳ vào mùa mưa."
+      ],
+      "chemTreatments": [
+        "Luân phiên hoạt chất Mancozeb, Propineb hoặc Azoxystrobin."
+      ],
+      "preventions": [
+        "Thu dọn lá và quả rụng dưới gốc để giảm nguồn bào tử nấm."
+      ],
+      "accentHex": "#9333EA",
+      "tintHex": "#FAF5FF",
+      "sourceRef": "EPPO (ALTEPA) & Khuyến nông Tây Nguyên",
+      "visualPattern": "spots_halo",
+      "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Alternaria_leaf_spot.jpg?width=480"
+    }
+  ]
+}
