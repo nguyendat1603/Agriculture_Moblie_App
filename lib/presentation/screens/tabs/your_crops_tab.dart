@@ -5,6 +5,8 @@ import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_nutrition_controller.dart';
 import '../details/crop_detail_screen.dart';
+import '../tools/dosage_sprayer_calculator_screen.dart';
+import '../tools/farm_economics_calculator_screen.dart';
 import '../tools/nutrition_calculator_screen.dart';
 import '../tools/symptom_checker_screen.dart';
 
@@ -58,7 +60,7 @@ class YourCropsTab extends StatelessWidget {
             children: [
               // 1. Dải tròn chọn cây của bạn
               SizedBox(
-                height: 88,
+                height: 100,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: [
@@ -91,23 +93,28 @@ class YourCropsTab extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     const Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _StepIcon(
-                          icon: Icons.troubleshoot_outlined,
-                          label: 'Chọn dấu hiệu',
+                        Expanded(
+                          child: _StepIcon(
+                            icon: Icons.troubleshoot_outlined,
+                            label: 'Chọn dấu hiệu',
+                          ),
                         ),
                         Icon(Icons.arrow_forward_ios_rounded,
                             size: 14, color: PlantixTheme.textMuted),
-                        _StepIcon(
-                          icon: Icons.fact_check_outlined,
-                          label: 'Chẩn đoán',
+                        Expanded(
+                          child: _StepIcon(
+                            icon: Icons.fact_check_outlined,
+                            label: 'Chẩn đoán',
+                          ),
                         ),
                         Icon(Icons.arrow_forward_ios_rounded,
                             size: 14, color: PlantixTheme.textMuted),
-                        _StepIcon(
-                          icon: Icons.healing_outlined,
-                          label: 'Cách xử lý',
+                        Expanded(
+                          child: _StepIcon(
+                            icon: Icons.healing_outlined,
+                            label: 'Cách xử lý',
+                          ),
                         ),
                       ],
                     ),
@@ -215,7 +222,49 @@ class YourCropsTab extends StatelessWidget {
 
               const SizedBox(height: 14),
 
-              // 4. Lưới công cụ nhanh 2x1
+              // 4. Lưới công cụ nhanh 2x2: Kinh tế, Liều lượng phun, Sâu bệnh, Mẹo
+              Row(
+                children: [
+                  Expanded(
+                    child: _quickToolTile(
+                      icon: Icons.payments_outlined,
+                      iconColor: PlantixTheme.primary,
+                      tint: PlantixTheme.primaryTint,
+                      title: 'Tính kinh tế',
+                      subtitle: '4 công cụ · Lưu ${library.recentCalculations.length}/20',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                FarmEconomicsCalculatorScreen(library: library),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _quickToolTile(
+                      icon: Icons.opacity_outlined,
+                      iconColor: PlantixTheme.amber,
+                      tint: PlantixTheme.amberTint,
+                      title: 'Tính liều lượng',
+                      subtitle: 'ml/ha · g/ac · Bình phun',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                DosageSprayerCalculatorScreen(library: library),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 12),
+
               Row(
                 children: [
                   Expanded(
@@ -224,7 +273,7 @@ class YourCropsTab extends StatelessWidget {
                       iconColor: PlantixTheme.coral,
                       tint: PlantixTheme.coralTint,
                       title: 'Sâu bệnh hại',
-                      subtitle: '${library.diseases.length} bệnh mở (EPPO)',
+                      subtitle: '${library.diseases.length} bệnh ảnh thực tế',
                       onTap: onOpenLibraryTab,
                     ),
                   ),
@@ -409,6 +458,9 @@ class YourCropsTab extends StatelessWidget {
             const SizedBox(height: 6),
             const Text(
               'Thêm cây',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
@@ -728,6 +780,9 @@ class _StepIcon extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,

@@ -4,6 +4,8 @@ import '../../../core/theme/plantix_theme.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_nutrition_controller.dart';
 import '../details/crop_detail_screen.dart';
+import '../tools/dosage_sprayer_calculator_screen.dart';
+import '../tools/farm_economics_calculator_screen.dart';
 import '../tools/nutrition_calculator_screen.dart';
 import '../tools/symptom_checker_screen.dart';
 
@@ -108,11 +110,12 @@ class ProfileTab extends StatelessWidget {
               const SizedBox(height: 16),
 
               // Dữ liệu cá nhân đã lưu
-              Container(
-                decoration: BoxDecoration(
-                  color: PlantixTheme.surface,
+              Material(
+                color: PlantixTheme.surface,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: PlantixTheme.border),
+                  side: const BorderSide(color: PlantixTheme.border),
                 ),
                 child: Column(
                   children: [
@@ -131,6 +134,21 @@ class ProfileTab extends StatelessWidget {
                     ),
                     const Divider(indent: 56),
                     _menuTile(
+                      icon: Icons.receipt_long_outlined,
+                      title: 'Tính toán gần đây',
+                      subtitle:
+                          '${library.recentCalculations.length}/20 kết quả kinh tế & liều lượng',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                FarmEconomicsCalculatorScreen(library: library),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(indent: 56),
+                    _menuTile(
                       icon: Icons.bookmark_outline_rounded,
                       title: 'Bệnh hại đã đánh dấu',
                       subtitle:
@@ -144,14 +162,43 @@ class ProfileTab extends StatelessWidget {
               const SizedBox(height: 14),
 
               // Công cụ nhanh & Thông tin nguồn dữ liệu mở
-              Container(
-                decoration: BoxDecoration(
-                  color: PlantixTheme.surface,
+              Material(
+                color: PlantixTheme.surface,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: PlantixTheme.border),
+                  side: const BorderSide(color: PlantixTheme.border),
                 ),
                 child: Column(
                   children: [
+                    _menuTile(
+                      icon: Icons.payments_outlined,
+                      title: 'Tính kinh tế & lợi nhuận',
+                      subtitle: 'Sản lượng cần đạt · Ngân sách · Giá hòa vốn',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                FarmEconomicsCalculatorScreen(library: library),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(indent: 56),
+                    _menuTile(
+                      icon: Icons.opacity_outlined,
+                      title: 'Tính liều lượng & bình phun',
+                      subtitle: 'Tổng sản phẩm · Liều mỗi bình · Số lần đổ',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                DosageSprayerCalculatorScreen(library: library),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(indent: 56),
                     _menuTile(
                       icon: Icons.calculate_outlined,
                       title: 'Mở công cụ tính pH & EC chung',

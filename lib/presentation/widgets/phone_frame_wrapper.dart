@@ -35,21 +35,28 @@ class PhoneFrameWrapper extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Row(
-                      children: [
-                        Icon(Icons.eco_rounded,
-                            color: Color(0xFF22C55E), size: 20),
-                        SizedBox(width: 8),
-                        Text(
-                          'Plantix • Thư viện Cây trồng (Mobile Preview)',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13.5,
+                    const Expanded(
+                      child: Row(
+                        children: [
+                          Icon(Icons.eco_rounded,
+                              color: Color(0xFF22C55E), size: 20),
+                          SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              'AgroLib • Thư viện Cây trồng (Mobile Preview)',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13.5,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
