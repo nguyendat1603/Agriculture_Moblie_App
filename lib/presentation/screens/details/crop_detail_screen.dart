@@ -4,6 +4,7 @@ import '../../../core/theme/plantix_theme.dart';
 import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 import '../../widgets/disease_visual_banner.dart';
+import '../tools/dosage_sprayer_calculator_screen.dart';
 import '../tools/symptom_checker_screen.dart';
 
 /// Màn hình chi tiết 1 loại cây trồng:
@@ -756,9 +757,39 @@ void showDiseaseDetailSheet(
                       color: PlantixTheme.amber,
                       items: disease.preventions,
                     ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: PlantixTheme.primaryDark,
+                          side: const BorderSide(color: PlantixTheme.primary),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: () {
+                          Navigator.of(ctx).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => DosageSprayerCalculatorScreen(
+                                library: library,
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.opacity_outlined, size: 18),
+                        label: const Text(
+                          'Tính liều lượng pha bình phun',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     Text(
-                      'Nguồn tham khảo: ${disease.sourceRef}',
+                      'Nguồn tham khảo: ${disease.sourceRef}'
+                      '${disease.imageAttribution.isNotEmpty ? ' · Ảnh: ${disease.imageAttribution}' : ''}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 11,
