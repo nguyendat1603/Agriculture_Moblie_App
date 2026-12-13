@@ -1,0 +1,202 @@
+{
+  "bacterial_spot": {
+    "localAsset": "assets/images/diseases/bacterial_spot.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Bacterial_leaf_spot_on_pepper.jpg/500px-Bacterial_leaf_spot_on_pepper.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC0) - Netty4299"
+  },
+  "late_blight": {
+    "localAsset": "assets/images/diseases/late_blight.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Tomato_late_blight_leaf_curl_2_%285816171413%29.jpg/500px-Tomato_late_blight_leaf_curl_2_%285816171413%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 2.0) - Scot Nelson from Honolulu, Hawaii, USA"
+  },
+  "early_blight": {
+    "localAsset": "assets/images/diseases/early_blight.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Alternaria_solani_-_leaf_lesions.jpg/500px-Alternaria_solani_-_leaf_lesions.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY 3.0 us) - Clemson University - USDA Cooperative Extension Slide Series"
+  },
+  "bacterial_wilt": {
+    "localAsset": "assets/images/diseases/bacterial_wilt.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Ralstonia_solanacearum_symptoms.jpg/500px-Ralstonia_solanacearum_symptoms.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (Public domain) - Clemson University - USDA Cooperative Extension Slide Series"
+  },
+  "tipburn": {
+    "localAsset": "assets/images/diseases/tipburn.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Salat-Lollo-Lactuca_sativa-rechts-Salatmosaikvirus-Befall-Roswitha_Ulrich.jpg/500px-Salat-Lollo-Lactuca_sativa-rechts-Salatmosaikvirus-Befall-Roswitha_Ulrich.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Roswitha Ulrich, Pflanzenschutzdienst Hessen."
+  },
+  "blossom_end_rot": {
+    "localAsset": "assets/images/diseases/blossom_end_rot.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Blossom_end_rot_tomato_2017_A.jpg/500px-Blossom_end_rot_tomato_2017_A.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC0) - Fructibus"
+  },
+  "powdery_mildew": {
+    "localAsset": "assets/images/diseases/powdery_mildew.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Powdery_mildew_9.jpg/500px-Powdery_mildew_9.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Dmitry Brant"
+  },
+  "downy_mildew": {
+    "localAsset": "assets/images/diseases/downy_mildew.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Downy_and_Powdery_mildew_on_grape_leaf.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "imageAttribution": "Wikimedia Commons (Public domain)"
+  },
+  "whitefly": {
+    "localAsset": "assets/images/diseases/whitefly.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Bemisia_tabaci_under_leaf_of_eggplant.jpg/500px-Bemisia_tabaci_under_leaf_of_eggplant.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Wee Hong"
+  },
+  "thrips": {
+    "localAsset": "assets/images/diseases/thrips.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Frankliniella_occidentalis_5364132-LGPT.jpg/500px-Frankliniella_occidentalis_5364132-LGPT.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY 3.0) - Frank Peairs, Colorado State University, Bugwood.org"
+  },
+  "aphids": {
+    "localAsset": "assets/images/diseases/aphids.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Green_peach_aphid_%28Myzus_persicae%29_on_a_leaf%2C_Lisbon%2C_Portugal_%28approx._GPS_location%29_julesvernex2.jpg/500px-Green_peach_aphid_%28Myzus_persicae%29_on_a_leaf%2C_Lisbon%2C_Portugal_%28approx._GPS_location%29_julesvernex2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Jules Verne Times Two"
+  },
+  "spider_mites": {
+    "localAsset": "assets/images/diseases/spider_mites.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Tetranychus_urticae_on_beans_leaf.jpg/500px-Tetranychus_urticae_on_beans_leaf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY 4.0) - Claudio Labita"
+  },
+  "root_rot_pythium": {
+    "localAsset": "assets/images/diseases/root_rot_pythium.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Pythium_sulcatum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 3.0)"
+  },
+  "soft_rot": {
+    "localAsset": "assets/images/diseases/soft_rot.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Napa_Cabbage_%28Won_Bok%2C_Chinese_Cabbage%2C_Celery_Cabbage%29_Bacterial_soft_rot_%2834795134544%29.jpg/500px-Napa_Cabbage_%28Won_Bok%2C_Chinese_Cabbage%2C_Celery_Cabbage%29_Bacterial_soft_rot_%2834795134544%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC0)"
+  },
+  "anthracnose": {
+    "localAsset": "assets/images/diseases/anthracnose.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Colletotrichum_lindemuthianum.jpg/500px-Colletotrichum_lindemuthianum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY 3.0) - David B. Langston, University of Georgia, Bugwood.org"
+  },
+  "fusarium_wilt": {
+    "localAsset": "assets/images/diseases/fusarium_wilt.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Ipomoea_batatas_Fusarium_wilt_%28stem_rot%29_%28Fusarium_oxysporum_f.sp._batatas%29_1234227-PPT-Clemson_University.jpg/500px-Ipomoea_batatas_Fusarium_wilt_%28stem_rot%29_%28Fusarium_oxysporum_f.sp._batatas%29_1234227-PPT-Clemson_University.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY 3.0) - Clemson University - USDA Cooperative Extension Slide Series"
+  },
+  "diamondback_moth": {
+    "localAsset": "assets/images/diseases/diamondback_moth.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Plutella_xylostella_caterpillar_on_cabbage_%2820%29.jpg/500px-Plutella_xylostella_caterpillar_on_cabbage_%2820%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY 3.0 us) - Merle Shepard, Gerald R.Carner, and P.A.C Ooi, Insects and t"
+  },
+  "flea_beetle": {
+    "localAsset": "assets/images/diseases/flea_beetle.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Phyllotreta_striolata_01.JPG/500px-Phyllotreta_striolata_01.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Sanja565658"
+  },
+  "fruit_fly": {
+    "localAsset": "assets/images/diseases/fruit_fly.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Melon_fly_%28Bactrocera_cucurbitae%29_03.jpg/500px-Melon_fly_%28Bactrocera_cucurbitae%29_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY 3.0 us) - Florida Division of Plant Industry Archive, Florida Departme"
+  },
+  "leaf_miner": {
+    "localAsset": "assets/images/diseases/leaf_miner.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Liriomyza_eupatorii_leaf_mine.jpg/500px-Liriomyza_eupatorii_leaf_mine.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Jowaninpensans"
+  },
+  "fall_armyworm": {
+    "localAsset": "assets/images/diseases/fall_armyworm.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Spodoptera_frugiperda_in_stalk_of_Zea_mays.jpg/500px-Spodoptera_frugiperda_in_stalk_of_Zea_mays.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Wee Hong"
+  },
+  "tomato_yellow_leaf_curl": {
+    "localAsset": "assets/images/diseases/tomato_yellow_leaf_curl.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Tomato_leaf_curl_Taiwan_virus.jpg/500px-Tomato_leaf_curl_Taiwan_virus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 4.0)"
+  },
+  "mosaic_virus": {
+    "localAsset": "assets/images/diseases/mosaic_virus.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Bohnenkraut-Saturea_mit_einem_Gurkenmosaikvirus_Befall-Jan_Hinrichs-Berger.jpg/500px-Bohnenkraut-Saturea_mit_einem_Gurkenmosaikvirus_Befall-Jan_Hinrichs-Berger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Dr. Jan Hinrichs-Berger, Landwirtschaftliches Technologiezen"
+  },
+  "gray_mold": {
+    "localAsset": "assets/images/diseases/gray_mold.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Botrytis_on_strawberries.png/500px-Botrytis_on_strawberries.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Ninjatacoshell"
+  },
+  "damping_off": {
+    "localAsset": "assets/images/diseases/damping_off.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Pinus_taeda_seedling_damping_off_%28cropped%29.jpg/500px-Pinus_taeda_seedling_damping_off_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 3.0) - INAKAvillage211"
+  },
+  "rust_disease": {
+    "localAsset": "assets/images/diseases/rust_disease.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Roest_op_stoksperzieboon_%28Uromyces_appendiculatus_var._appendiculatus%29.jpg/500px-Roest_op_stoksperzieboon_%28Uromyces_appendiculatus_var._appendiculatus%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 3.0)"
+  },
+  "white_rust": {
+    "localAsset": "assets/images/diseases/white_rust.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Eruca_sativa_mit_Albugo_candida_Befall--Roswitha_Ulrich.jpg/500px-Eruca_sativa_mit_Albugo_candida_Befall--Roswitha_Ulrich.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Roswitha Ulrich"
+  },
+  "black_rot": {
+    "localAsset": "assets/images/diseases/black_rot.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Black_rot_of_cabbage_%2823730859041%29.jpg/500px-Black_rot_of_cabbage_%2823730859041%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC0) - Scot Nelson"
+  },
+  "root_knot_nematode": {
+    "localAsset": "assets/images/diseases/root_knot_nematode.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Root-knot_nematode_%28Meloidogyne_enterolobii%29_5384315.jpg/500px-Root-knot_nematode_%28Meloidogyne_enterolobii%29_5384315.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY 3.0 us)"
+  },
+  "iron_chlorosis": {
+    "localAsset": "assets/images/diseases/iron_chlorosis.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Chlorose_ferrique_sur_Citrus_aurantium.jpg/500px-Chlorose_ferrique_sur_Citrus_aurantium.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Eiku en exil"
+  },
+  "nitrogen_deficiency": {
+    "localAsset": "assets/images/diseases/nitrogen_deficiency.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Yellowing_Hibiscus_leaf_showing_chlorosis_in_Lucknow.jpg/500px-Yellowing_Hibiscus_leaf_showing_chlorosis_in_Lucknow.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC0)"
+  },
+  "potassium_deficiency": {
+    "localAsset": "assets/images/diseases/potassium_deficiency.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Tomate_Blatt_Kalimangel.jpg/500px-Tomate_Blatt_Kalimangel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Goldlocki"
+  },
+  "magnesium_deficiency": {
+    "localAsset": "assets/images/diseases/magnesium_deficiency.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Citrus_limon_leaf_-_unidentified_deficiency.jpg/500px-Citrus_limon_leaf_-_unidentified_deficiency.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Eiku en exil"
+  },
+  "salt_burn_high_ec": {
+    "localAsset": "assets/images/diseases/salt_burn_high_ec.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/365_-_Bacterial_Leaf_Scorch_-_Xylella_fastidiosa%2C_Rock_Creek_Park%2C_Washington%2C_D.C.%2C_November_18%2C_2026.jpg/500px-365_-_Bacterial_Leaf_Scorch_-_Xylella_fastidiosa%2C_Rock_Creek_Park%2C_Washington%2C_D.C.%2C_November_18%2C_2026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY 4.0)"
+  },
+  "beet_armyworm": {
+    "localAsset": "assets/images/diseases/beet_armyworm.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Spodoptera_exigua.png/500px-Spodoptera_exigua.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY 2.5) - Unknown authorUnknown author"
+  },
+  "fruit_borer": {
+    "localAsset": "assets/images/diseases/fruit_borer.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Ssecond_instar_larva_of_Helicoverpa_armigera_2-bmp.jpg/500px-Ssecond_instar_larva_of_Helicoverpa_armigera_2-bmp.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Aneel Mohite, Rashtrasant Tukdoji Maharaj Nagpur University,"
+  },
+  "cercospora_leaf_spot": {
+    "localAsset": "assets/images/diseases/cercospora_leaf_spot.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Cercospora_Leaf_Spot_on_Eggplant.jpg/500px-Cercospora_Leaf_Spot_on_Eggplant.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC0) - Scot Nelson"
+  },
+  "gummy_stem_blight": {
+    "localAsset": "assets/images/diseases/gummy_stem_blight.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Didymella_bryoniae.jpg/500px-Didymella_bryoniae.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY 3.0 us) - David B. Langston"
+  },
+  "common_scab": {
+    "localAsset": "assets/images/diseases/common_scab.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Aardappelschurft_%28Streptomyces_scabies_on_potato%29.jpg/500px-Aardappelschurft_%28Streptomyces_scabies_on_potato%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
+  },
+  "brown_spot_passion": {
+    "localAsset": "assets/images/diseases/brown_spot_passion.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Rucola_Alternaria_Befall.jpg/500px-Rucola_Alternaria_Befall.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "imageAttribution": "Wikimedia Commons (CC BY-SA 4.0)"
+  }
+}

@@ -2519,10 +2519,21 @@ def enrich_crops_and_diseases() -> None:
             st["organicGramPerPlant"] = round(org_g * scale, 1)
             st["recommendedFertilizerIds"] = fert_ids
 
+    manifest_path = Path(__file__).resolve().parent / "disease_images_manifest.json"
+    manifest = (
+        json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest_path.exists()
+        else {}
+    )
     for d in DISEASES:
         vis, url = DISEASE_VISUALS.get(d["id"], ("spots_halo", ""))
         d["visualPattern"] = vis
-        d["imageUrl"] = url
+        m = manifest.get(d["id"], {})
+        d["imageUrl"] = m.get("imageUrl") or url
+        if m.get("localAsset"):
+            d["localAsset"] = m["localAsset"]
+        if m.get("imageAttribution"):
+            d["imageAttribution"] = m["imageAttribution"]
 
 
 def build_seed_sql() -> str:
