@@ -249,6 +249,8 @@ class AgriDisease {
   final List<String> preventions;
   final String visualPattern;
   final String imageUrl;
+  final String localAsset;
+  final String imageAttribution;
   final Color accentColor;
   final Color tintColor;
   final String sourceRef;
@@ -271,6 +273,8 @@ class AgriDisease {
     required this.preventions,
     this.visualPattern = 'spots_halo',
     this.imageUrl = '',
+    this.localAsset = '',
+    this.imageAttribution = '',
     required this.accentColor,
     required this.tintColor,
     required this.sourceRef,
@@ -326,6 +330,8 @@ class AgriDisease {
           .toList(),
       visualPattern: (json['visualPattern'] ?? 'spots_halo').toString(),
       imageUrl: (json['imageUrl'] ?? '').toString(),
+      localAsset: (json['localAsset'] ?? '').toString(),
+      imageAttribution: (json['imageAttribution'] ?? '').toString(),
       accentColor:
           parseHexColor(json['accentHex']?.toString(), const Color(0xFFD32F2F)),
       tintColor:
@@ -603,6 +609,51 @@ class DiagnosisHistoryRecord {
           .whereType<Map<String, dynamic>>()
           .map(DiagnosisPrediction.fromJson)
           .toList(),
+      createdAt:
+          DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
+              DateTime.now(),
+    );
+  }
+}
+
+/// Bản ghi "Tính toán gần đây" (Lưu tối đa 20 kết quả gần nhất cho 4 công cụ kinh tế & công cụ liều lượng).
+class RecentCalculationRecord {
+  final String id;
+  final String toolType; // 'break_even_yield' | 'max_budget' | 'profit' | 'break_even_price' | 'dosage'
+  final String toolTitle;
+  final String inputSummary;
+  final String primaryResult;
+  final String secondaryDetail;
+  final DateTime createdAt;
+
+  const RecentCalculationRecord({
+    required this.id,
+    required this.toolType,
+    required this.toolTitle,
+    required this.inputSummary,
+    required this.primaryResult,
+    this.secondaryDetail = '',
+    required this.createdAt,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'toolType': toolType,
+        'toolTitle': toolTitle,
+        'inputSummary': inputSummary,
+        'primaryResult': primaryResult,
+        'secondaryDetail': secondaryDetail,
+        'createdAt': createdAt.toIso8601String(),
+      };
+
+  factory RecentCalculationRecord.fromJson(Map<String, dynamic> json) {
+    return RecentCalculationRecord(
+      id: (json['id'] ?? '').toString(),
+      toolType: (json['toolType'] ?? 'profit').toString(),
+      toolTitle: (json['toolTitle'] ?? 'Tính toán').toString(),
+      inputSummary: (json['inputSummary'] ?? '').toString(),
+      primaryResult: (json['primaryResult'] ?? '').toString(),
+      secondaryDetail: (json['secondaryDetail'] ?? '').toString(),
       createdAt:
           DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
               DateTime.now(),

@@ -1,5 +1,6 @@
 /// Cơ sở dữ liệu giả lập (Dummy Database) chứa toàn bộ dữ liệu mẫu
 /// theo đúng thiết kế trong `design1.txt` để hiển thị và tương tác trên Frontend.
+library;
 
 class DummyMonitoredCrop {
   final String bedCode;

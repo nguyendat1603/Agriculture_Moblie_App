@@ -123,7 +123,7 @@ class WassersteinKMeansSolver {
       );
     });
 
-    var assignments = List<int>.filled(sortedBeds.length, 0);
+    final assignments = List<int>.filled(sortedBeds.length, 0);
 
     for (var iter = 0; iter < maxIterations; iter++) {
       var changed = false;
