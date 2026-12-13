@@ -21,6 +21,7 @@ class AgriLibraryController extends ChangeNotifier {
   Set<String> _bookmarkedDiseaseIds = {};
   List<DiagnosisHistoryRecord> _diagnosisHistory = const [];
   List<SavedNutritionRecipe> _savedRecipes = const [];
+  List<RecentCalculationRecord> _recentCalculations = const [];
   List<CommunityPostModel> _communityPosts = const [];
 
   WeatherCity _selectedCity = WeatherCity.presets.first;
@@ -48,6 +49,8 @@ class AgriLibraryController extends ChangeNotifier {
       List.unmodifiable(_diagnosisHistory);
   List<SavedNutritionRecipe> get savedRecipes =>
       List.unmodifiable(_savedRecipes);
+  List<RecentCalculationRecord> get recentCalculations =>
+      List.unmodifiable(_recentCalculations);
   List<CommunityPostModel> get communityPosts =>
       List.unmodifiable(_communityPosts);
 
@@ -69,6 +72,7 @@ class AgriLibraryController extends ChangeNotifier {
       _bookmarkedDiseaseIds = await _repo.loadBookmarkedDiseases();
       _diagnosisHistory = await _repo.loadDiagnosisHistory();
       _savedRecipes = await _repo.loadSavedRecipes();
+      _recentCalculations = await _repo.loadRecentCalculations();
       final cityKey = await _repo.loadSelectedCityKey();
       _selectedCity = WeatherCity.presets.firstWhere(
         (c) => c.key == cityKey,
@@ -352,6 +356,27 @@ class AgriLibraryController extends ChangeNotifier {
     _savedRecipes = _savedRecipes.where((r) => r.id != id).toList();
     notifyListeners();
     await _repo.saveRecipes(_savedRecipes);
+  }
+
+  // ---- Nghiệp vụ Tính toán Kinh tế & Liều lượng (Lưu đúng tối đa 20 kết quả gần nhất) ----
+
+  Future<void> addRecentCalculation(RecentCalculationRecord record) async {
+    _recentCalculations = [record, ..._recentCalculations].take(20).toList();
+    notifyListeners();
+    await _repo.saveRecentCalculations(_recentCalculations);
+  }
+
+  Future<void> deleteRecentCalculation(String id) async {
+    _recentCalculations =
+        _recentCalculations.where((r) => r.id != id).toList();
+    notifyListeners();
+    await _repo.saveRecentCalculations(_recentCalculations);
+  }
+
+  Future<void> clearRecentCalculations() async {
+    _recentCalculations = const [];
+    notifyListeners();
+    await _repo.saveRecentCalculations(_recentCalculations);
   }
 
   // ---- Nghiệp vụ 6: Cộng đồng hỏi đáp ----

@@ -15,6 +15,7 @@ class AgriLibraryRepository {
   static const _kBookmarksKey = 'agro_bookmarked_diseases_v1';
   static const _kDiagnosisHistoryKey = 'agro_diagnosis_history_v1';
   static const _kSavedRecipesKey = 'agro_saved_recipes_v1';
+  static const _kRecentCalcsKey = 'agro_recent_calculations_v1';
   static const _kCommunityPostsKey = 'agro_community_posts_v1';
   static const _kSelectedCityKey = 'agro_selected_city_v1';
 
@@ -161,6 +162,29 @@ class AgriLibraryRepository {
     await prefs.setString(
       _kSavedRecipesKey,
       jsonEncode(items.take(30).map((e) => e.toJson()).toList()),
+    );
+  }
+
+  /// Tải danh sách "Tính toán gần đây" (giới hạn đúng tối đa 20 kết quả gần nhất).
+  Future<List<RecentCalculationRecord>> loadRecentCalculations() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kRecentCalcsKey);
+    if (raw == null || raw.isEmpty) return [];
+    final list = jsonDecode(raw) as List<dynamic>;
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(RecentCalculationRecord.fromJson)
+        .take(20)
+        .toList();
+  }
+
+  /// Lưu danh sách "Tính toán gần đây" (tự động cắt giữ đúng 20 kết quả mới nhất).
+  Future<void> saveRecentCalculations(
+      List<RecentCalculationRecord> items) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _kRecentCalcsKey,
+      jsonEncode(items.take(20).map((e) => e.toJson()).toList()),
     );
   }
 
