@@ -114,6 +114,147 @@ class AgriCropStage {
   }
 }
 
+class CultivationConditions {
+  final String tempRangeC;
+  final String sunExposure;
+  final String rainfallMm;
+  final String humidityPct;
+  final String wateringLevel; // Thấp / Trung bình / Cao
+
+  const CultivationConditions({
+    this.tempRangeC = '18 – 28°C',
+    this.sunExposure = 'Nắng toàn phần (6–8 giờ/ngày)',
+    this.rainfallMm = '600 – 1.000 mm/vụ',
+    this.humidityPct = '60 – 75%',
+    this.wateringLevel = 'Trung bình',
+  });
+
+  factory CultivationConditions.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const CultivationConditions();
+    return CultivationConditions(
+      tempRangeC: (json['tempRangeC'] ?? '18 – 28°C').toString(),
+      sunExposure:
+          (json['sunExposure'] ?? 'Nắng toàn phần (6–8 giờ/ngày)').toString(),
+      rainfallMm: (json['rainfallMm'] ?? '600 – 1.000 mm/vụ').toString(),
+      humidityPct: (json['humidityPct'] ?? '60 – 75%').toString(),
+      wateringLevel: (json['wateringLevel'] ?? 'Trung bình').toString(),
+    );
+  }
+}
+
+class PlantingGuide {
+  final String rowSpacingM;
+  final String plantSpacingCm;
+  final String sowingDepthCm;
+  final String seedTreatment;
+
+  const PlantingGuide({
+    this.rowSpacingM = '0.6 – 0.8 m',
+    this.plantSpacingCm = '30 – 40 cm',
+    this.sowingDepthCm = '0.5 – 1.0 cm',
+    this.seedTreatment = 'Ngâm nước ấm 45–50°C trong 3–4 giờ rồi ủ ẩm.',
+  });
+
+  factory PlantingGuide.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const PlantingGuide();
+    return PlantingGuide(
+      rowSpacingM: (json['rowSpacingM'] ?? '0.6 – 0.8 m').toString(),
+      plantSpacingCm: (json['plantSpacingCm'] ?? '30 – 40 cm').toString(),
+      sowingDepthCm: (json['sowingDepthCm'] ?? '0.5 – 1.0 cm').toString(),
+      seedTreatment: (json['seedTreatment'] ?? '').toString(),
+    );
+  }
+}
+
+class CropPairList {
+  final List<String> good;
+  final List<String> bad;
+
+  const CropPairList({
+    this.good = const [],
+    this.bad = const [],
+  });
+
+  factory CropPairList.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const CropPairList();
+    return CropPairList(
+      good: (json['good'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList(),
+      bad: (json['bad'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList(),
+    );
+  }
+}
+
+class CropTopicTips {
+  final String seedSelection;
+  final String sowingGuide;
+  final String monitoring;
+  final String siteSelection;
+  final String trainingAndPruning;
+  final String weeding;
+  final String irrigation;
+  final String harvesting;
+  final String postHarvest;
+
+  const CropTopicTips({
+    this.seedSelection = '',
+    this.sowingGuide = '',
+    this.monitoring = '',
+    this.siteSelection = '',
+    this.trainingAndPruning = '',
+    this.weeding = '',
+    this.irrigation = '',
+    this.harvesting = '',
+    this.postHarvest = '',
+  });
+
+  factory CropTopicTips.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const CropTopicTips();
+    return CropTopicTips(
+      seedSelection: (json['seedSelection'] ?? '').toString(),
+      sowingGuide: (json['sowingGuide'] ?? '').toString(),
+      monitoring: (json['monitoring'] ?? '').toString(),
+      siteSelection: (json['siteSelection'] ?? '').toString(),
+      trainingAndPruning: (json['trainingAndPruning'] ?? '').toString(),
+      weeding: (json['weeding'] ?? '').toString(),
+      irrigation: (json['irrigation'] ?? '').toString(),
+      harvesting: (json['harvesting'] ?? '').toString(),
+      postHarvest: (json['postHarvest'] ?? '').toString(),
+    );
+  }
+}
+
+class CropWeeklyStageGuide {
+  final String weekLabel;
+  final String stageTitle;
+  final String advice;
+  final String fertilizing;
+  final List<String> diseaseIds;
+
+  const CropWeeklyStageGuide({
+    required this.weekLabel,
+    required this.stageTitle,
+    required this.advice,
+    required this.fertilizing,
+    this.diseaseIds = const [],
+  });
+
+  factory CropWeeklyStageGuide.fromJson(Map<String, dynamic> json) {
+    return CropWeeklyStageGuide(
+      weekLabel: (json['weekLabel'] ?? '').toString(),
+      stageTitle: (json['stageTitle'] ?? '').toString(),
+      advice: (json['advice'] ?? '').toString(),
+      fertilizing: (json['fertilizing'] ?? '').toString(),
+      diseaseIds: (json['diseaseIds'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList(),
+    );
+  }
+}
+
 class AgriCrop {
   final String id;
   final String slug;
@@ -137,6 +278,12 @@ class AgriCrop {
   final Color tintColor;
   final String sourceRef;
   final List<AgriCropStage> stages;
+  final CultivationConditions cultivationConditions;
+  final PlantingGuide plantingGuide;
+  final CropPairList companionCrops;
+  final CropPairList cropRotation;
+  final CropTopicTips topicTips;
+  final List<CropWeeklyStageGuide> weeklyTimeline;
 
   const AgriCrop({
     required this.id,
@@ -161,6 +308,12 @@ class AgriCrop {
     required this.tintColor,
     required this.sourceRef,
     required this.stages,
+    this.cultivationConditions = const CultivationConditions(),
+    this.plantingGuide = const PlantingGuide(),
+    this.companionCrops = const CropPairList(),
+    this.cropRotation = const CropPairList(),
+    this.topicTips = const CropTopicTips(),
+    this.weeklyTimeline = const [],
   });
 
   String get cycleText => '$cycleDaysMin – $cycleDaysMax ngày';
@@ -226,6 +379,25 @@ class AgriCrop {
       stages: (json['stages'] as List<dynamic>? ?? const [])
           .whereType<Map<String, dynamic>>()
           .map(AgriCropStage.fromJson)
+          .toList(),
+      cultivationConditions: CultivationConditions.fromJson(
+        json['cultivationConditions'] as Map<String, dynamic>?,
+      ),
+      plantingGuide: PlantingGuide.fromJson(
+        json['plantingGuide'] as Map<String, dynamic>?,
+      ),
+      companionCrops: CropPairList.fromJson(
+        json['companionCrops'] as Map<String, dynamic>?,
+      ),
+      cropRotation: CropPairList.fromJson(
+        json['cropRotation'] as Map<String, dynamic>?,
+      ),
+      topicTips: CropTopicTips.fromJson(
+        json['topicTips'] as Map<String, dynamic>?,
+      ),
+      weeklyTimeline: (json['weeklyTimeline'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(CropWeeklyStageGuide.fromJson)
           .toList(),
     );
   }
