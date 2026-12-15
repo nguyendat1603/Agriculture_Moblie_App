@@ -5,6 +5,7 @@ import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_nutrition_controller.dart';
 import '../details/crop_detail_screen.dart';
+import '../tools/cultivation_tips_screen.dart';
 import '../tools/dosage_sprayer_calculator_screen.dart';
 import '../tools/farm_economics_calculator_screen.dart';
 import '../tools/nutrition_calculator_screen.dart';
@@ -284,8 +285,15 @@ class YourCropsTab extends StatelessWidget {
                       iconColor: PlantixTheme.skyBlue,
                       tint: PlantixTheme.skyTint,
                       title: 'Mẹo canh tác',
-                      subtitle: '${library.tips.length} hướng dẫn nhanh',
-                      onTap: () => _showCareTipsSheet(context),
+                      subtitle: '9 chủ đề & lộ trình tuần',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                CultivationTipsScreen(library: library),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -655,103 +663,6 @@ class YourCropsTab extends StatelessWidget {
               );
             }),
           ],
-        );
-      },
-    );
-  }
-
-  void _showCareTipsSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: PlantixTheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        return DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: 0.7,
-          maxChildSize: 0.9,
-          builder: (_, sc) {
-            return ListView(
-              controller: sc,
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-              children: [
-                Center(
-                  child: Container(
-                    width: 38,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: PlantixTheme.border,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  'Mẹo canh tác nhanh (${library.tips.length})',
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: PlantixTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ...library.tips.map(
-                  (tip) => Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: PlantixTheme.background,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: tip.tint,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(tip.icon, color: tip.color, size: 20),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                tip.title,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: PlantixTheme.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                tip.details.isNotEmpty
-                                    ? tip.details.first
-                                    : tip.subtitle,
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  color: PlantixTheme.textSecondary,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
         );
       },
     );
