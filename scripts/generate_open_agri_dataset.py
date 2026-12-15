@@ -2636,6 +2636,8 @@ def build_seed_sql() -> str:
     return "\n".join(lines)
 
 
+from crop_agronomy_profiles import attach_rich_agronomy_profiles
+
 def main() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     MIGRATIONS_DIR.mkdir(parents=True, exist_ok=True)
@@ -2645,6 +2647,8 @@ def main() -> None:
     valid_crop_ids = {c["id"] for c in CROPS}
     for d in DISEASES:
         d["affectedCrops"] = [cid for cid in d["affectedCrops"] if cid in valid_crop_ids]
+
+    attach_rich_agronomy_profiles(CROPS, DISEASES)
 
     assert len(CROPS) == 25, f"Expected 25 crops, got {len(CROPS)}"
     assert len(DISEASES) == 40, f"Expected 40 diseases, got {len(DISEASES)}"
