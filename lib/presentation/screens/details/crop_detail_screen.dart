@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/plantix_theme.dart';
 import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
+import '../../widgets/crop_agronomy_sections.dart';
 import '../../widgets/disease_visual_banner.dart';
 import '../tools/dosage_sprayer_calculator_screen.dart';
 import '../tools/symptom_checker_screen.dart';
@@ -219,6 +220,11 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                   ),
                 ),
               ],
+
+              const SizedBox(height: 18),
+
+              // Điều kiện canh tác, Cách trồng (sơ đồ), Đồng hành & Luân canh
+              CropAgronomySections(crop: crop, library: lib),
 
               const SizedBox(height: 20),
 
