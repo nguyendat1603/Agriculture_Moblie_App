@@ -4,7 +4,7 @@ import '../../../core/theme/plantix_theme.dart';
 import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 
-/// Tab 3: Cộng đồng hỏi đáp nông dân & chuyên gia (kết nối Offline-First + REST API).
+/// Tab 3: Cộng đồng hỏi đáp nông dân & chuyên gia.
 class CommunityTab extends StatefulWidget {
   final AgriLibraryController library;
 
@@ -51,17 +51,21 @@ class _CommunityTabState extends State<CommunityTab> {
             foregroundColor: Colors.white,
             onPressed: () => _showAskQuestionDialog(context),
             icon: const Icon(Icons.edit_outlined, size: 18),
-            label: const Text('Đặt câu hỏi',
-                style: TextStyle(fontWeight: FontWeight.w700)),
+            label: const Text(
+              'Đặt câu hỏi',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
           body: Column(
             children: [
               SizedBox(
-                height: 50,
+                height: 48,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
                   children: _filters.map((f) {
                     final active = f == _selectedFilter;
                     return Padding(
@@ -69,22 +73,22 @@ class _CommunityTabState extends State<CommunityTab> {
                       child: ChoiceChip(
                         label: Text(f),
                         selected: active,
+                        showCheckmark: false,
                         onSelected: (_) =>
                             setState(() => _selectedFilter = f),
-                        selectedColor: PlantixTheme.primary,
+                        selectedColor: PlantixTheme.primaryTint,
                         backgroundColor: PlantixTheme.surface,
                         labelStyle: TextStyle(
                           fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
+                          fontWeight:
+                              active ? FontWeight.w700 : FontWeight.w500,
                           color: active
-                              ? Colors.white
+                              ? PlantixTheme.primaryDark
                               : PlantixTheme.textPrimary,
                         ),
-                        side: BorderSide(
-                          color: active
-                              ? PlantixTheme.primary
-                              : PlantixTheme.border,
-                        ),
+                        side: active
+                            ? BorderSide.none
+                            : const BorderSide(color: PlantixTheme.border),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
@@ -117,146 +121,186 @@ class _CommunityTabState extends State<CommunityTab> {
   }
 
   Widget _buildPostCard(CommunityPostModel post) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: () => _showPostDetailSheet(post.id),
-      child: Container(
-        padding: const EdgeInsets.all(16),
+    return Material(
+      color: PlantixTheme.surface,
+      borderRadius: BorderRadius.circular(22),
+      child: Ink(
         decoration: BoxDecoration(
           color: PlantixTheme.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: PlantixTheme.border),
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: PlantixTheme.cardShadow,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: () => _showPostDetailSheet(post.id),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: PlantixTheme.primaryTint,
-                  child: Text(post.cropEmoji,
-                      style: const TextStyle(fontSize: 18)),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        post.author,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: PlantixTheme.textPrimary,
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 19,
+                      backgroundColor: PlantixTheme.surfaceSubtle,
+                      child: Text(
+                        post.cropEmoji,
+                        style: const TextStyle(fontSize: 18),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            post.author,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: PlantixTheme.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            '${post.location} · ${_relativeTime(post.createdAt)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: PlantixTheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      flex: 0,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: PlantixTheme.surfaceSubtle,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          post.cropTag,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: PlantixTheme.textSecondary,
+                          ),
                         ),
                       ),
-                      Text(
-                        '${post.location} · ${_relativeTime(post.createdAt)}',
-                        style: const TextStyle(
-                          fontSize: 11.5,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  post.content,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: PlantixTheme.textPrimary,
+                    height: 1.45,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => widget.library.toggleLikePost(post.id),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              post.likedByMe
+                                  ? Icons.thumb_up_rounded
+                                  : Icons.thumb_up_outlined,
+                              size: 16,
+                              color: post.likedByMe
+                                  ? PlantixTheme.primary
+                                  : PlantixTheme.textSecondary,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              '${post.likesCount}',
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: PlantixTheme.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          size: 16,
                           color: PlantixTheme.textSecondary,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: PlantixTheme.primaryTint,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    post.cropTag,
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: PlantixTheme.primaryDark,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              post.content,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 14,
-                color: PlantixTheme.textPrimary,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: () => widget.library.toggleLikePost(post.id),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                    child: Row(
-                      children: [
-                        Icon(
-                          post.likedByMe
-                              ? Icons.thumb_up_rounded
-                              : Icons.thumb_up_outlined,
-                          size: 16,
-                          color: post.likedByMe
-                              ? PlantixTheme.primary
-                              : PlantixTheme.textSecondary,
-                        ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 5),
                         Text(
-                          '${post.likesCount}',
+                          '${post.comments.length}',
                           style: const TextStyle(
                             fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
                             color: PlantixTheme.textSecondary,
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Row(
-                  children: [
-                    const Icon(Icons.chat_bubble_outline_rounded,
-                        size: 16, color: PlantixTheme.textSecondary),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${post.comments.length}',
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: PlantixTheme.textSecondary,
-                      ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: post.hasExpertReply
+                          ? const Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                Icon(
+                                  Icons.verified_rounded,
+                                  size: 15,
+                                  color: PlantixTheme.primary,
+                                ),
+                                SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    'Chuyên gia đã trả lời',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: PlantixTheme.primary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : const SizedBox.shrink(),
                     ),
                   ],
                 ),
-                const Spacer(),
-                if (post.hasExpertReply)
-                  const Row(
-                    children: [
-                      Icon(Icons.verified_rounded,
-                          size: 15, color: PlantixTheme.primary),
-                      SizedBox(width: 4),
-                      Text(
-                        'Chuyên gia đã trả lời',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: PlantixTheme.primary,
-                        ),
-                      ),
-                    ],
-                  ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -267,155 +311,167 @@ class _CommunityTabState extends State<CommunityTab> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: PlantixTheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) {
-        return AnimatedBuilder(
-          animation: widget.library,
-          builder: (_, __) {
-            final matches = widget.library.communityPosts
-                .where((p) => p.id == postId)
-                .toList();
-            if (matches.isEmpty) return const SizedBox.shrink();
-            final post = matches.first;
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                14,
-                20,
-                MediaQuery.of(ctx).viewInsets.bottom + 20,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 38,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: PlantixTheme.border,
-                        borderRadius: BorderRadius.circular(4),
+        return SafeArea(
+          top: false,
+          child: AnimatedBuilder(
+            animation: widget.library,
+            builder: (_, __) {
+              final matches = widget.library.communityPosts
+                  .where((p) => p.id == postId)
+                  .toList();
+              if (matches.isEmpty) return const SizedBox.shrink();
+              final post = matches.first;
+              return Padding(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  14,
+                  20,
+                  MediaQuery.of(ctx).viewInsets.bottom + 20,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: PlantixTheme.border,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    '${post.author} · ${post.location}',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: PlantixTheme.textSecondary,
+                    const SizedBox(height: 16),
+                    Text(
+                      '${post.author} · ${post.location}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: PlantixTheme.textSecondary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    post.content,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: PlantixTheme.textPrimary,
-                      height: 1.45,
+                    const SizedBox(height: 8),
+                    Text(
+                      post.content,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: PlantixTheme.textPrimary,
+                        height: 1.45,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 240),
-                    child: ListView(
-                      shrinkWrap: true,
-                      children: post.comments.map((cm) {
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: cm.isExpertAnswer
-                                ? PlantixTheme.primaryTint
-                                : PlantixTheme.background,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  if (cm.isExpertAnswer) ...[
-                                    const Icon(Icons.verified_rounded,
-                                        size: 15, color: PlantixTheme.primary),
-                                    const SizedBox(width: 5),
-                                  ],
-                                  Text(
-                                    cm.author,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: cm.isExpertAnswer
-                                          ? PlantixTheme.primaryDark
-                                          : PlantixTheme.textPrimary,
+                    const SizedBox(height: 14),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 240),
+                      child: ListView(
+                        shrinkWrap: true,
+                        children: post.comments.map((cm) {
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: cm.isExpertAnswer
+                                  ? PlantixTheme.primaryTint
+                                  : PlantixTheme.surfaceSubtle,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    if (cm.isExpertAnswer) ...[
+                                      const Icon(
+                                        Icons.verified_rounded,
+                                        size: 15,
+                                        color: PlantixTheme.primary,
+                                      ),
+                                      const SizedBox(width: 5),
+                                    ],
+                                    Expanded(
+                                      child: Text(
+                                        cm.author,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: cm.isExpertAnswer
+                                              ? PlantixTheme.primaryDark
+                                              : PlantixTheme.textPrimary,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                cm.content,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: PlantixTheme.textPrimary,
-                                  height: 1.4,
+                                  ],
                                 ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
+                                const SizedBox(height: 4),
+                                Text(
+                                  cm.content,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: PlantixTheme.textPrimary,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: commentCtrl,
-                          decoration: InputDecoration(
-                            hintText: 'Viết bình luận chia sẻ kinh nghiệm...',
-                            hintStyle: const TextStyle(fontSize: 13),
-                            filled: true,
-                            fillColor: PlantixTheme.background,
-                            contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 10),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(24),
-                              borderSide: BorderSide.none,
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: commentCtrl,
+                            decoration: InputDecoration(
+                              hintText: 'Viết bình luận...',
+                              hintStyle: const TextStyle(fontSize: 13.5),
+                              filled: true,
+                              fillColor: PlantixTheme.surfaceSubtle,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(24),
+                                borderSide: BorderSide.none,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(24),
+                                borderSide: BorderSide.none,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton.filled(
-                        style: IconButton.styleFrom(
-                          backgroundColor: PlantixTheme.primary,
-                          foregroundColor: Colors.white,
+                        const SizedBox(width: 8),
+                        IconButton.filled(
+                          style: IconButton.styleFrom(
+                            backgroundColor: PlantixTheme.primary,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () {
+                            final txt = commentCtrl.text.trim();
+                            if (txt.isNotEmpty) {
+                              widget.library.addCommentToPost(
+                                postId: post.id,
+                                content: txt,
+                              );
+                              commentCtrl.clear();
+                            }
+                          },
+                          icon: const Icon(Icons.send_rounded, size: 18),
                         ),
-                        onPressed: () {
-                          final txt = commentCtrl.text.trim();
-                          if (txt.isNotEmpty) {
-                            widget.library.addCommentToPost(
-                              postId: post.id,
-                              content: txt,
-                            );
-                            commentCtrl.clear();
-                          }
-                        },
-                        icon: const Icon(Icons.send_rounded, size: 18),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         );
       },
     );
@@ -430,22 +486,32 @@ class _CommunityTabState extends State<CommunityTab> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('Đặt câu hỏi mới',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+          backgroundColor: PlantixTheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: const Text(
+            'Đặt câu hỏi mới',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
                 initialValue: selectedCropId,
+                isExpanded: true,
                 decoration: const InputDecoration(
-                  labelText: 'Loại cây liên quan',
-                  border: OutlineInputBorder(),
+                  labelText: 'Cây trồng',
                 ),
                 items: widget.library.crops
                     .map(
                       (c) => DropdownMenuItem(
                         value: c.id,
-                        child: Text('${c.emoji} ${c.nameVi}'),
+                        child: Text(
+                          '${c.emoji} ${c.nameVi}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     )
                     .toList(),
@@ -456,8 +522,7 @@ class _CommunityTabState extends State<CommunityTab> {
                 controller: textCtrl,
                 maxLines: 3,
                 decoration: const InputDecoration(
-                  hintText: 'Mô tả ngắn tình trạng cây của bạn...',
-                  border: OutlineInputBorder(),
+                  hintText: 'Mô tả tình trạng cây trồng...',
                 ),
               ),
             ],
@@ -468,8 +533,6 @@ class _CommunityTabState extends State<CommunityTab> {
               child: const Text('Hủy'),
             ),
             FilledButton(
-              style:
-                  FilledButton.styleFrom(backgroundColor: PlantixTheme.primary),
               onPressed: () {
                 final txt = textCtrl.text.trim();
                 if (txt.isEmpty) return;
