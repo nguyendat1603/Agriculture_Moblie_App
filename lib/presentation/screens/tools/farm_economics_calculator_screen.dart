@@ -19,10 +19,10 @@ enum YieldUnit {
 }
 
 /// 4 công cụ tính toán kinh tế mùa vụ:
-/// 1. Sản lượng cần đạt (để bù đắp chi phí)
-/// 2. Ngân sách đầu vào tối đa (= sản lượng thu hoạch × giá bán)
-/// 3. Lợi nhuận ước tính (= sản lượng × giá bán − chi phí)
-/// 4. Giá hòa vốn (= chi phí / sản lượng thu hoạch)
+/// - Sản lượng cần đạt (để bù đắp chi phí)
+/// - Ngân sách đầu vào tối đa (= sản lượng thu hoạch × giá bán)
+/// - Lợi nhuận ước tính (= sản lượng × giá bán − chi phí)
+/// - Giá hòa vốn (= chi phí / sản lượng thu hoạch)
 /// Tất cả đều lưu vào "Tính toán gần đây" (tối đa 20 kết quả gần nhất).
 enum EconomicsToolType {
   breakEvenYield('Sản lượng cần đạt', 'break_even_yield'),
@@ -123,7 +123,8 @@ class _FarmEconomicsCalculatorScreenState
     switch (_activeTool) {
       case EconomicsToolType.breakEvenYield:
         if (cost == null || cost <= 0) {
-          setState(() => _errorMessage = 'Vui lòng nhập Chi phí đầu vào (> 0 đ).');
+          setState(
+              () => _errorMessage = 'Vui lòng nhập Chi phí đầu vào (> 0 đ).');
           return;
         }
         if (price == null || price <= 0) {
@@ -134,15 +135,15 @@ class _FarmEconomicsCalculatorScreenState
         final reqYield = cost / price;
         primary = '${_formatQty(reqYield)} $u';
         secondary =
-            'Sản lượng tối thiểu cần đạt để bù đắp ${_formatVnd(cost)} chi phí ở mức giá ${_formatVnd(price)}/$u.';
+            'Mức tối thiểu cần thu để bù ${_formatVnd(cost)} chi phí với giá ${_formatVnd(price)}/$u.';
         inputSummary =
             'Chi phí: ${_formatVnd(cost)} · Giá bán: ${_formatVnd(price)}/$u';
         break;
 
       case EconomicsToolType.maxInputBudget:
         if (yieldQty == null || yieldQty <= 0) {
-          setState(
-              () => _errorMessage = 'Vui lòng nhập Sản lượng thu hoạch (> 0 $u).');
+          setState(() =>
+              _errorMessage = 'Vui lòng nhập Sản lượng thu hoạch (> 0 $u).');
           return;
         }
         if (price == null || price <= 0) {
@@ -153,15 +154,15 @@ class _FarmEconomicsCalculatorScreenState
         final maxBudget = yieldQty * price;
         primary = _formatVnd(maxBudget);
         secondary =
-            'Ngân sách tối đa chi cho đầu vào (= ${_formatQty(yieldQty)} $u × ${_formatVnd(price)}/$u) để không bị lỗ.';
+            'Ngân sách tối đa (${_formatQty(yieldQty)} $u × ${_formatVnd(price)}/$u) để đạt điểm hòa vốn.';
         inputSummary =
             'Sản lượng: ${_formatQty(yieldQty)} $u · Giá bán: ${_formatVnd(price)}/$u';
         break;
 
       case EconomicsToolType.estimatedProfit:
         if (yieldQty == null || yieldQty <= 0) {
-          setState(
-              () => _errorMessage = 'Vui lòng nhập Sản lượng thu hoạch (> 0 $u).');
+          setState(() =>
+              _errorMessage = 'Vui lòng nhập Sản lượng thu hoạch (> 0 $u).');
           return;
         }
         if (price == null || price <= 0) {
@@ -194,14 +195,14 @@ class _FarmEconomicsCalculatorScreenState
           return;
         }
         if (yieldQty == null || yieldQty <= 0) {
-          setState(
-              () => _errorMessage = 'Vui lòng nhập Sản lượng thu hoạch (> 0 $u).');
+          setState(() =>
+              _errorMessage = 'Vui lòng nhập Sản lượng thu hoạch (> 0 $u).');
           return;
         }
         final bePrice = cost / yieldQty;
         primary = '${_formatVnd(bePrice)} / $u';
         secondary =
-            'Giá bán tối thiểu trên mỗi $u để thu hồi đủ ${_formatVnd(cost)} chi phí.';
+            'Giá bán tối thiểu mỗi $u để thu hồi đủ ${_formatVnd(cost)} chi phí.';
         inputSummary =
             'Chi phí: ${_formatVnd(cost)} · Sản lượng: ${_formatQty(yieldQty)} $u';
         break;
@@ -253,9 +254,9 @@ class _FarmEconomicsCalculatorScreenState
             title: const Text('Tính kinh tế & lợi nhuận'),
           ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 36),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
             children: [
-              // 1. Chọn 1 trong 4 công cụ kinh tế
+              // Bộ chọn 4 chỉ số kinh tế kiểu M3 Tonal Chips
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -264,15 +265,14 @@ class _FarmEconomicsCalculatorScreenState
                   return ChoiceChip(
                     label: Text(tool.title),
                     selected: active,
+                    showCheckmark: false,
                     selectedColor: PlantixTheme.primary,
-                    backgroundColor: PlantixTheme.surface,
+                    backgroundColor: PlantixTheme.surfaceSubtle,
+                    side: BorderSide.none,
                     labelStyle: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
                       color: active ? Colors.white : PlantixTheme.textPrimary,
-                    ),
-                    side: BorderSide(
-                      color: active ? PlantixTheme.primary : PlantixTheme.border,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
@@ -291,41 +291,42 @@ class _FarmEconomicsCalculatorScreenState
 
               const SizedBox(height: 16),
 
-              // 2. Khung nhập liệu bắt buộc theo từng công cụ
+              // Thẻ nhập liệu chính (M3 Elevated Surface)
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: PlantixTheme.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: PlantixTheme.border),
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: PlantixTheme.cardShadow,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
                           child: Text(
                             _activeTool.title,
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: 17,
                               fontWeight: FontWeight.w800,
                               color: PlantixTheme.textPrimary,
+                              letterSpacing: -0.2,
                             ),
                           ),
                         ),
-                        // Chọn đơn vị sản lượng: kg, dz, q, bl, t
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 2),
                           decoration: BoxDecoration(
                             color: PlantixTheme.primaryTint,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(20),
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<YieldUnit>(
                               value: _unit,
                               isDense: true,
+                              iconEnabledColor: PlantixTheme.primaryDark,
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
@@ -349,12 +350,22 @@ class _FarmEconomicsCalculatorScreenState
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _formulaDescription(_activeTool),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: PlantixTheme.textSecondary,
+                    const SizedBox(height: 10),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: PlantixTheme.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        _formulaDescription(_activeTool),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: PlantixTheme.textSecondary,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -392,7 +403,8 @@ class _FarmEconomicsCalculatorScreenState
                     if (_errorMessage != null) ...[
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
                           color: PlantixTheme.coralTint,
                           borderRadius: BorderRadius.circular(12),
@@ -414,9 +426,11 @@ class _FarmEconomicsCalculatorScreenState
                       child: FilledButton.icon(
                         style: FilledButton.styleFrom(
                           backgroundColor: PlantixTheme.primary,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(28),
                           ),
                         ),
                         onPressed: _calculateAndSave,
@@ -434,55 +448,55 @@ class _FarmEconomicsCalculatorScreenState
                 ),
               ),
 
-              // 3. Kết quả vừa tính
+              // Kết quả tính toán nổi bật
               if (_resultHeadline != null) ...[
                 const SizedBox(height: 16),
                 Container(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: _isNegativeProfit
-                        ? PlantixTheme.coralTint
-                        : PlantixTheme.primaryTint,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: _isNegativeProfit
-                          ? PlantixTheme.coral
-                          : PlantixTheme.primary,
-                      width: 1.4,
-                    ),
+                    color: _isNegativeProfit ? PlantixTheme.coralTint : null,
+                    gradient:
+                        _isNegativeProfit ? null : PlantixTheme.heroGradient,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: PlantixTheme.cardShadow,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _activeTool.title,
+                        _activeTool.title.toUpperCase(),
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 11.5,
                           fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
                           color: _isNegativeProfit
                               ? PlantixTheme.coral
-                              : PlantixTheme.primaryDark,
+                              : PlantixTheme.primaryTint,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       Text(
                         _resultHeadline!,
                         style: TextStyle(
-                          fontSize: 28,
+                          fontSize: 30,
                           fontWeight: FontWeight.w800,
+                          letterSpacing: -0.6,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                           color: _isNegativeProfit
                               ? PlantixTheme.coral
-                              : PlantixTheme.primaryDark,
+                              : Colors.white,
                         ),
                       ),
                       if (_resultSubline != null) ...[
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 8),
                         Text(
                           _resultSubline!,
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: PlantixTheme.textPrimary,
+                          style: TextStyle(
+                            fontSize: 13,
                             height: 1.4,
+                            color: _isNegativeProfit
+                                ? PlantixTheme.textPrimary
+                                : Colors.white.withValues(alpha: 0.9),
                           ),
                         ),
                       ],
@@ -493,7 +507,7 @@ class _FarmEconomicsCalculatorScreenState
 
               const SizedBox(height: 24),
 
-              // 4. Danh sách "Tính toán gần đây" (Lưu đến 20 kết quả gần nhất)
+              // Lịch sử tính toán gần đây (tối đa 20 mục)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -503,6 +517,7 @@ class _FarmEconomicsCalculatorScreenState
                       fontSize: 15.5,
                       fontWeight: FontWeight.w800,
                       color: PlantixTheme.textPrimary,
+                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
                   if (history.isNotEmpty)
@@ -518,12 +533,11 @@ class _FarmEconomicsCalculatorScreenState
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: PlantixTheme.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: PlantixTheme.border),
+                    color: PlantixTheme.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
-                    'Chưa có lịch sử tính toán. Hệ thống tự động lưu tối đa 20 kết quả gần nhất.',
+                    'Chưa có lịch sử. Hệ thống tự động lưu 20 lần tính gần nhất.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13,
@@ -532,75 +546,94 @@ class _FarmEconomicsCalculatorScreenState
                   ),
                 )
               else
-                ...history.map((rec) {
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: PlantixTheme.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: PlantixTheme.border),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: PlantixTheme.primaryTint,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      rec.toolTitle,
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: PlantixTheme.primaryDark,
+                Container(
+                  decoration: BoxDecoration(
+                    color: PlantixTheme.surface,
+                    borderRadius: BorderRadius.circular(22),
+                    boxShadow: PlantixTheme.cardShadow,
+                  ),
+                  child: Column(
+                    children: history.asMap().entries.map((entry) {
+                      final idx = entry.key;
+                      final rec = entry.value;
+                      return Column(
+                        children: [
+                          if (idx > 0)
+                            const Divider(height: 1, indent: 16, endIndent: 16),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 8, vertical: 3),
+                                            decoration: BoxDecoration(
+                                              color: PlantixTheme.surfaceSubtle,
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              rec.toolTitle,
+                                              style: const TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w700,
+                                                color: PlantixTheme.primaryDark,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              rec.primaryResult,
+                                              style: const TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w800,
+                                                color: PlantixTheme.textPrimary,
+                                                fontFeatures: [
+                                                  FontFeature.tabularFigures()
+                                                ],
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      rec.primaryResult,
-                                      style: const TextStyle(
-                                        fontSize: 14.5,
-                                        fontWeight: FontWeight.w800,
-                                        color: PlantixTheme.textPrimary,
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        rec.inputSummary,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: PlantixTheme.textSecondary,
+                                          fontFeatures: [
+                                            FontFeature.tabularFigures()
+                                          ],
+                                        ),
                                       ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                              const SizedBox(height: 5),
-                              Text(
-                                rec.inputSummary,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: PlantixTheme.textSecondary,
                                 ),
-                              ),
-                            ],
+                                IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  onPressed: () => widget.library
+                                      .deleteRecentCalculation(rec.id),
+                                  icon: const Icon(Icons.close_rounded,
+                                      size: 18, color: PlantixTheme.textMuted),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () =>
-                              widget.library.deleteRecentCalculation(rec.id),
-                          icon: const Icon(Icons.close_rounded,
-                              size: 18, color: PlantixTheme.textMuted),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
+                        ],
+                      );
+                    }).toList(),
+                  ),
+                ),
             ],
           ),
         );
@@ -611,13 +644,13 @@ class _FarmEconomicsCalculatorScreenState
   String _formulaDescription(EconomicsToolType tool) {
     switch (tool) {
       case EconomicsToolType.breakEvenYield:
-        return 'Sản lượng yêu cầu để bù đắp chi phí = Chi phí đầu vào ÷ Giá bán đầu ra';
+        return 'Công thức: Chi phí đầu vào ÷ Giá bán đầu ra';
       case EconomicsToolType.maxInputBudget:
-        return 'Ngân sách đầu vào tối đa = Sản lượng thu hoạch × Giá bán đầu ra';
+        return 'Công thức: Sản lượng thu hoạch × Giá bán đầu ra';
       case EconomicsToolType.estimatedProfit:
-        return 'Lợi nhuận ước tính = (Sản lượng thu hoạch × Giá bán) − Chi phí';
+        return 'Công thức: (Sản lượng × Giá bán) − Chi phí đầu vào';
       case EconomicsToolType.breakEvenPrice:
-        return 'Giá hòa vốn = Chi phí đầu vào ÷ Sản lượng thu hoạch';
+        return 'Công thức: Chi phí đầu vào ÷ Sản lượng thu hoạch';
     }
   }
 
@@ -633,6 +666,10 @@ class _FarmEconomicsCalculatorScreenState
       inputFormatters: [
         FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
       ],
+      style: const TextStyle(
+        fontWeight: FontWeight.w700,
+        fontFeatures: [FontFeature.tabularFigures()],
+      ),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
@@ -642,10 +679,18 @@ class _FarmEconomicsCalculatorScreenState
           color: PlantixTheme.primaryDark,
         ),
         filled: true,
-        fillColor: PlantixTheme.background,
+        fillColor: PlantixTheme.surfaceSubtle,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: PlantixTheme.primary, width: 1.5),
         ),
       ),
     );
