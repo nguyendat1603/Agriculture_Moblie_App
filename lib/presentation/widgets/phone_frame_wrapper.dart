@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/plantix_theme.dart';
 import '../state/farm_nutrition_controller.dart';
 
-/// Khung xem trước màn hình điện thoại tối giản trên Laptop.
+/// Khung xem trước màn hình điện thoại trên màn hình rộng.
 class PhoneFrameWrapper extends StatelessWidget {
   final FarmNutritionController controller;
   final Widget child;
@@ -23,27 +24,32 @@ class PhoneFrameWrapper extends StatelessWidget {
         }
 
         return Scaffold(
-          backgroundColor: const Color(0xFF161F1A),
+          backgroundColor: const Color(0xFF141E18),
           body: Column(
             children: [
-              // Thanh điều khiển gọn nhẹ trên Laptop
+              // Thanh điều khiển gọn nhẹ trên màn hình rộng
               Container(
                 width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                color: const Color(0xFF0E1511),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                color: const Color(0xFF0C130F),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Expanded(
                       child: Row(
                         children: [
-                          Icon(Icons.eco_rounded,
-                              color: Color(0xFF22C55E), size: 20),
+                          Icon(
+                            Icons.eco_rounded,
+                            color: Color(0xFF4ADE80),
+                            size: 20,
+                          ),
                           SizedBox(width: 8),
                           Flexible(
                             child: Text(
-                              'AgroLib • Thư viện Cây trồng (Mobile Preview)',
+                              'AgroLib · Xem trước di động',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -62,9 +68,11 @@ class PhoneFrameWrapper extends StatelessWidget {
                         foregroundColor: Colors.white,
                         side: const BorderSide(color: Colors.white24),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                       ),
                       onPressed: controller.toggleLaptopPhoneFrame,
@@ -89,70 +97,79 @@ class PhoneFrameWrapper extends StatelessWidget {
                     ? Center(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 16),
-                          child: Container(
-                            width: 396,
-                            height: 844,
-                            decoration: BoxDecoration(
-                              color: Colors.black,
-                              borderRadius: BorderRadius.circular(44),
-                              border: Border.all(
-                                color: const Color(0xFF2D3B32),
-                                width: 8,
-                              ),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Colors.black54,
-                                  blurRadius: 32,
-                                  offset: Offset(0, 14),
-                                ),
-                              ],
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: 396,
+                              maxHeight: 844,
                             ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(36),
-                              child: Column(
-                                children: [
-                                  Container(
-                                    height: 28,
-                                    color: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 22),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        const Text(
-                                          '09:41',
-                                          style: TextStyle(
-                                            color: Color(0xFF14241B),
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                        Container(
-                                          width: 82,
-                                          height: 15,
-                                          decoration: BoxDecoration(
-                                            color: Colors.black,
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                          ),
-                                        ),
-                                        const Row(
-                                          children: [
-                                            Icon(Icons.wifi,
-                                                color: Color(0xFF14241B),
-                                                size: 13),
-                                            SizedBox(width: 4),
-                                            Icon(Icons.battery_full,
-                                                color: Color(0xFF14241B),
-                                                size: 13),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.black,
+                                borderRadius: BorderRadius.circular(44),
+                                border: Border.all(
+                                  color: const Color(0xFF2D3B32),
+                                  width: 8,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Colors.black54,
+                                    blurRadius: 32,
+                                    offset: Offset(0, 14),
                                   ),
-                                  Expanded(child: child),
                                 ],
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(36),
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      height: 28,
+                                      color: PlantixTheme.background,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 22,
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          const Text(
+                                            '09:41',
+                                            style: TextStyle(
+                                              color: PlantixTheme.textPrimary,
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          Container(
+                                            width: 82,
+                                            height: 15,
+                                            decoration: BoxDecoration(
+                                              color: Colors.black,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                          ),
+                                          const Row(
+                                            children: [
+                                              Icon(
+                                                Icons.wifi,
+                                                color: PlantixTheme.textPrimary,
+                                                size: 13,
+                                              ),
+                                              SizedBox(width: 4),
+                                              Icon(
+                                                Icons.battery_full,
+                                                color: PlantixTheme.textPrimary,
+                                                size: 13,
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(child: child),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

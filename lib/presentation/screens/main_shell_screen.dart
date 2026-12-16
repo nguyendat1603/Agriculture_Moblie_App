@@ -8,7 +8,7 @@ import 'tabs/library_tab.dart';
 import 'tabs/profile_tab.dart';
 import 'tabs/your_crops_tab.dart';
 
-/// Khung điều hướng 4 Tab tối giản chuẩn nguyên mẫu Plantix:
+/// Khung điều hướng 4 Tab chuẩn Material Design 3:
 /// 1. Cây trồng | 2. Thư viện | 3. Cộng đồng | 4. Cá nhân
 class MainShellScreen extends StatefulWidget {
   final FarmNutritionController controller;
@@ -49,42 +49,43 @@ class _MainShellScreenState extends State<MainShellScreen> {
         index: _currentIndex,
         children: pages,
       ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
           color: PlantixTheme.surface,
-          border: Border(
-            top: BorderSide(color: PlantixTheme.border, width: 1),
+          border: const Border(
+            top: BorderSide(color: PlantixTheme.border, width: 0.7),
           ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0E3B20).withValues(alpha: 0.05),
+              blurRadius: 14,
+              offset: const Offset(0, -3),
+            ),
+          ],
         ),
         child: NavigationBar(
-          height: 64,
-          backgroundColor: PlantixTheme.surface,
-          indicatorColor: PlantixTheme.primaryTint,
           selectedIndex: _currentIndex,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.eco_outlined),
-              selectedIcon: Icon(Icons.eco_rounded, color: PlantixTheme.primary),
+              selectedIcon: Icon(Icons.eco_rounded),
               label: 'Cây trồng',
             ),
             NavigationDestination(
               icon: Icon(Icons.menu_book_outlined),
-              selectedIcon:
-                  Icon(Icons.menu_book_rounded, color: PlantixTheme.primary),
+              selectedIcon: Icon(Icons.menu_book_rounded),
               label: 'Thư viện',
             ),
             NavigationDestination(
               icon: Icon(Icons.forum_outlined),
-              selectedIcon:
-                  Icon(Icons.forum_rounded, color: PlantixTheme.primary),
+              selectedIcon: Icon(Icons.forum_rounded),
               label: 'Cộng đồng',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline_rounded),
-              selectedIcon:
-                  Icon(Icons.person_rounded, color: PlantixTheme.primary),
+              selectedIcon: Icon(Icons.person_rounded),
               label: 'Cá nhân',
             ),
           ],
