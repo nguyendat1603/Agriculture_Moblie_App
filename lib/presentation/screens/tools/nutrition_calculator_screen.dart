@@ -49,20 +49,20 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
             title: const Text('Tính phân bón NPK & pH/EC'),
           ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 36),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
             children: [
-              // Bước 1: Chọn loại cây trồng (từ đủ 25 cây trong thư viện mở)
+              // Chọn loại cây trồng (từ đủ 25 cây trong thư viện mở)
               const Text(
-                '1. Chọn loại cây trồng',
+                'Chọn loại cây trồng',
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 14.5,
                   fontWeight: FontWeight.w800,
                   color: PlantixTheme.textPrimary,
                 ),
               ),
               const SizedBox(height: 10),
               SizedBox(
-                height: 44,
+                height: 42,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: (widget.library != null &&
@@ -80,12 +80,7 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                               showCheckmark: false,
                               selectedColor: PlantixTheme.primaryTint,
                               backgroundColor: PlantixTheme.surface,
-                              side: BorderSide(
-                                color: isSelected
-                                    ? PlantixTheme.primary
-                                    : PlantixTheme.border,
-                                width: isSelected ? 1.5 : 1,
-                              ),
+                              side: BorderSide.none,
                               labelStyle: TextStyle(
                                 fontSize: 13,
                                 fontWeight: isSelected
@@ -96,7 +91,7 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                                     : PlantixTheme.textPrimary,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(24),
+                                borderRadius: BorderRadius.circular(22),
                               ),
                               onSelected: (checked) {
                                 if (checked) {
@@ -131,6 +126,10 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                               showCheckmark: false,
                               selectedColor: PlantixTheme.primaryTint,
                               backgroundColor: PlantixTheme.surface,
+                              side: BorderSide.none,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(22),
+                              ),
                               onSelected: (checked) {
                                 if (checked) {
                                   ctrl.addCropBedFromPreset(
@@ -157,14 +156,14 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
 
               const SizedBox(height: 18),
 
-              // Bước 2: Nhập số lượng từng loại cây (±1 hoặc gõ trực tiếp)
+              // Số lượng cây & Giai đoạn
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    '2. Số lượng cây & Giai đoạn',
+                    'Số lượng cây & giai đoạn',
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w800,
                       color: PlantixTheme.textPrimary,
                     ),
@@ -174,7 +173,7 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: PlantixTheme.primaryTint,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(
                       'Tổng: ${ctrl.totalPlantCount} cây',
@@ -182,6 +181,7 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: PlantixTheme.primaryDark,
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
@@ -189,61 +189,85 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
               ),
               const SizedBox(height: 10),
 
-              ...ctrl.beds.asMap().entries.map((entry) {
-                final idx = entry.key;
-                final bed = entry.value;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _PlantCountInputCard(
-                    key: ValueKey(bed.id),
-                    index: idx + 1,
-                    bed: bed,
-                    totalPlantCount: ctrl.totalPlantCount,
-                    canDelete: ctrl.beds.length > 1,
-                    onCountChanged: (newCount) {
-                      ctrl.updateBedTargets(
-                        bedId: bed.id,
-                        plantCount: newCount,
+              // Nhóm các cây trồng vào 1 elevated surface card sạch sẽ với divider mảnh
+              Container(
+                decoration: BoxDecoration(
+                  color: PlantixTheme.surface,
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: PlantixTheme.cardShadow,
+                ),
+                child: Column(
+                  children: [
+                    ...ctrl.beds.asMap().entries.map((entry) {
+                      final idx = entry.key;
+                      final bed = entry.value;
+                      return Column(
+                        children: [
+                          if (idx > 0)
+                            const Divider(
+                                height: 1, indent: 16, endIndent: 16),
+                          _PlantCountInputRow(
+                            key: ValueKey(bed.id),
+                            bed: bed,
+                            totalPlantCount: ctrl.totalPlantCount,
+                            canDelete: ctrl.beds.length > 1,
+                            onCountChanged: (newCount) {
+                              ctrl.updateBedTargets(
+                                bedId: bed.id,
+                                plantCount: newCount,
+                              );
+                              if (ctrl.weightingMode !=
+                                  WeightingMode.areaAndSensitivity) {
+                                ctrl.setWeightingMode(
+                                    WeightingMode.areaAndSensitivity);
+                              }
+                            },
+                            onStageChanged: (stage) {
+                              ctrl.updateBedGrowthStage(bed.id, stage);
+                            },
+                            onDelete: () => ctrl.removeCropBed(bed.id),
+                          ),
+                        ],
                       );
-                      if (ctrl.weightingMode !=
-                          WeightingMode.areaAndSensitivity) {
-                        ctrl.setWeightingMode(WeightingMode.areaAndSensitivity);
-                      }
-                    },
-                    onStageChanged: (stage) {
-                      ctrl.updateBedGrowthStage(bed.id, stage);
-                    },
-                    onDelete: () => ctrl.removeCropBed(bed.id),
-                  ),
-                );
-              }),
-
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: PlantixTheme.primary,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  ),
-                  onPressed: () => _showAddGroupSheet(context, ctrl),
-                  icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
-                  label: const Text(
-                    'Thêm nhóm cây',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                  ),
+                    }),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    InkWell(
+                      borderRadius: const BorderRadius.vertical(
+                        bottom: Radius.circular(22),
+                      ),
+                      onTap: () => _showAddGroupSheet(context, ctrl),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.add_circle_outline_rounded,
+                                size: 18, color: PlantixTheme.primary),
+                            SizedBox(width: 6),
+                            Text(
+                              'Thêm nhóm cây',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13.5,
+                                color: PlantixTheme.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
 
-              // Chuyển nhanh 2 chế độ kết quả: Phân bón NPK (Plantix) | Pha tưới pH & EC
+              // Bộ chuyển 2 chế độ kết quả kiểu M3 Tonal Segmented Pill
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: PlantixTheme.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: PlantixTheme.border),
+                  color: PlantixTheme.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(24),
                 ),
                 child: Row(
                   children: [
@@ -253,7 +277,7 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                 ),
               ),
 
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
 
               if (_resultTab == 0)
                 _buildNpkAndMarketFertilizerSection(ctrl)
@@ -270,21 +294,25 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
     final active = _resultTab == index;
     return Expanded(
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(20),
         onTap: () => setState(() => _resultTab = index),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
           decoration: BoxDecoration(
-            color: active ? PlantixTheme.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+            color: active ? PlantixTheme.surface : Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: active ? PlantixTheme.cardShadow : null,
           ),
           alignment: Alignment.center,
           child: Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: active ? Colors.white : PlantixTheme.textSecondary,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+              color:
+                  active ? PlantixTheme.primaryDark : PlantixTheme.textSecondary,
             ),
           ),
         ),
@@ -329,20 +357,19 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
         ? widget.library!.fertilizersForIds(recFertIds.toList())
         : const <MarketFertilizer>[];
 
-    // Sắp xếp đưa phân NPK bón gốc + phân bón lá + hữu cơ rõ ràng
     final suggestedList = marketFerts.take(4).toList();
     final totalPureNpk = totalN + totalP + totalK;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Thẻ Tổng lượng dinh dưỡng NPK nguyên chất cần bón (giống Plantix Fertilizer Calculator)
+        // Thẻ Tổng lượng dinh dưỡng NPK nguyên chất cần bón
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             color: PlantixTheme.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: PlantixTheme.primary, width: 1.4),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: PlantixTheme.cardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -350,27 +377,30 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Công thức NPK khuyến nghị',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: PlantixTheme.textPrimary,
+                  const Expanded(
+                    child: Text(
+                      'Công thức NPK khuyến nghị',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: PlantixTheme.textPrimary,
+                      ),
                     ),
                   ),
                   Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: PlantixTheme.primaryTint,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
-                      'Cho ${ctrl.totalPlantCount} cây',
+                      '${ctrl.totalPlantCount} cây',
                       style: const TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: PlantixTheme.primaryDark,
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
@@ -394,8 +424,8 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: PlantixTheme.background,
-                  borderRadius: BorderRadius.circular(12),
+                  color: PlantixTheme.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
                   children: [
@@ -404,11 +434,12 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Phân hữu cơ bón lót / bổ sung: ${_fmtWeight(totalOrganic)} (chia đều quanh gốc).',
+                        'Hữu cơ bổ sung: ${_fmtWeight(totalOrganic)} (bón đều quanh gốc)',
                         style: const TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                           color: PlantixTheme.textPrimary,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
@@ -419,124 +450,138 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
           ),
         ),
 
-        const SizedBox(height: 18),
-
-        // Gợi ý Phân bón thật trên thị trường Việt Nam kèm lượng quy đổi thực tế
-        const Text(
-          'Gợi ý phân bón trên thị trường Việt Nam',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
-            color: PlantixTheme.textPrimary,
+        if (suggestedList.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          const Text(
+            'Gợi ý phân bón thị trường Việt Nam',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: PlantixTheme.textPrimary,
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          'Khối lượng quy đổi thực tế theo tổng số cây và giai đoạn bạn đã chọn:',
-          style: TextStyle(fontSize: 12, color: PlantixTheme.textSecondary),
-        ),
-        const SizedBox(height: 10),
-
-        ...suggestedList.map((f) {
-          final doseText = _estimateProductDose(
-            f,
-            totalN: totalN,
-            totalP: totalP,
-            totalK: totalK,
-            totalOrganic: totalOrganic,
-            totalPureNpk: totalPureNpk,
-            totalPlants: ctrl.totalPlantCount,
-          );
-          return Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(14),
+          const SizedBox(height: 10),
+          Container(
             decoration: BoxDecoration(
               color: PlantixTheme.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: PlantixTheme.border),
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: PlantixTheme.cardShadow,
             ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              children: suggestedList.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final f = entry.value;
+                final doseText = _estimateProductDose(
+                  f,
+                  totalN: totalN,
+                  totalP: totalP,
+                  totalK: totalK,
+                  totalOrganic: totalOrganic,
+                  totalPureNpk: totalPureNpk,
+                  totalPlants: ctrl.totalPlantCount,
+                );
+                return Column(
                   children: [
-                    Expanded(
+                    if (idx > 0)
+                      const Divider(height: 1, indent: 16, endIndent: 16),
+                    Padding(
+                      padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      f.name,
+                                      style: const TextStyle(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: PlantixTheme.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${f.brand} · ${f.fertilizerType}',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: PlantixTheme.textSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: PlantixTheme.primaryTint,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  doseText,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: PlantixTheme.primaryDark,
+                                    fontFeatures: [
+                                      FontFeature.tabularFigures()
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
                           Text(
-                            f.name,
+                            f.usageGuide,
                             style: const TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 12.5,
                               color: PlantixTheme.textPrimary,
+                              height: 1.4,
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${f.brand} · ${f.fertilizerType}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: PlantixTheme.textSecondary,
-                            ),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  'Thành phần: ${f.npkLabel}',
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: PlantixTheme.primary,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Giá TK: ${f.priceRangeVnd}',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: PlantixTheme.textSecondary,
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 9, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: PlantixTheme.primaryTint,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        doseText,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: PlantixTheme.primaryDark,
-                        ),
-                      ),
-                    ),
                   ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  f.usageGuide,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: PlantixTheme.textPrimary,
-                    height: 1.38,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Thành phần: ${f.npkLabel}',
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: PlantixTheme.primary,
-                      ),
-                    ),
-                    Text(
-                      'Giá TK: ${f.priceRangeVnd}',
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: PlantixTheme.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                );
+              }).toList(),
             ),
-          );
-        }),
+          ),
+        ],
       ],
     );
   }
@@ -581,20 +626,29 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           children: [
             Text(
               label,
               style: TextStyle(
-                  fontSize: 11.5, fontWeight: FontWeight.w600, color: fg),
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: fg,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 4),
             Text(
               value,
               style: TextStyle(
-                  fontSize: 17, fontWeight: FontWeight.w800, color: fg),
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: fg,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ],
         ),
@@ -613,44 +667,49 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
         const Text(
           'Thời điểm tưới & thời tiết',
           style: TextStyle(
-            fontSize: 14,
+            fontSize: 14.5,
             fontWeight: FontWeight.w800,
             color: PlantixTheme.textPrimary,
           ),
         ),
         const SizedBox(height: 10),
-        Row(
-          children: [
-            _timeOption(
-              label: 'Sáng mát',
-              icon: Icons.wb_twilight_rounded,
-              selected: ctrl.selectedBlockIndex == 1,
-              onTap: () {
-                ctrl.selectTimeBlock(1);
-                ctrl.selectWeatherScenario(WeatherScenario.mild);
-              },
-            ),
-            const SizedBox(width: 8),
-            _timeOption(
-              label: 'Trưa nắng',
-              icon: Icons.wb_sunny_rounded,
-              selected: ctrl.selectedBlockIndex == 2,
-              onTap: () {
-                ctrl.selectTimeBlock(2);
-                ctrl.selectWeatherScenario(WeatherScenario.extremeSunny);
-              },
-            ),
-            const SizedBox(width: 8),
-            _timeOption(
-              label: 'Chiều dịu',
-              icon: Icons.wb_cloudy_rounded,
-              selected: ctrl.selectedBlockIndex == 3,
-              onTap: () {
-                ctrl.selectTimeBlock(3);
-                ctrl.selectWeatherScenario(WeatherScenario.mild);
-              },
-            ),
-          ],
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: PlantixTheme.surfaceSubtle,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            children: [
+              _timeOption(
+                label: 'Sáng mát',
+                icon: Icons.wb_twilight_rounded,
+                selected: ctrl.selectedBlockIndex == 1,
+                onTap: () {
+                  ctrl.selectTimeBlock(1);
+                  ctrl.selectWeatherScenario(WeatherScenario.mild);
+                },
+              ),
+              _timeOption(
+                label: 'Trưa nắng',
+                icon: Icons.wb_sunny_rounded,
+                selected: ctrl.selectedBlockIndex == 2,
+                onTap: () {
+                  ctrl.selectTimeBlock(2);
+                  ctrl.selectWeatherScenario(WeatherScenario.extremeSunny);
+                },
+              ),
+              _timeOption(
+                label: 'Chiều dịu',
+                icon: Icons.wb_cloudy_rounded,
+                selected: ctrl.selectedBlockIndex == 3,
+                onTap: () {
+                  ctrl.selectTimeBlock(3);
+                  ctrl.selectWeatherScenario(WeatherScenario.mild);
+                },
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         _buildResultCard(result, ctrl, isPlantCountWeighted),
@@ -661,10 +720,11 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: PlantixTheme.primaryDark,
-                side: const BorderSide(color: PlantixTheme.primary),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                backgroundColor: PlantixTheme.surface,
+                side: const BorderSide(color: PlantixTheme.border, width: 1.2),
+                padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(24),
                 ),
               ),
               onPressed: () {
@@ -706,92 +766,113 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
           ),
         ],
         const SizedBox(height: 12),
-        InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () => setState(() => _showChart = !_showChart),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: PlantixTheme.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: PlantixTheme.border),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Row(
-                  children: [
-                    Icon(Icons.analytics_outlined,
-                        size: 18, color: PlantixTheme.primary),
-                    SizedBox(width: 8),
-                    Text(
-                      'Xem biểu đồ & đối chiếu từng loại cây',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: PlantixTheme.textPrimary,
+        Container(
+          decoration: BoxDecoration(
+            color: PlantixTheme.surface,
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: PlantixTheme.cardShadow,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              InkWell(
+                onTap: () => setState(() => _showChart = !_showChart),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Expanded(
+                        child: Row(
+                          children: [
+                            Icon(Icons.analytics_outlined,
+                                size: 19, color: PlantixTheme.primary),
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Biểu đồ & đối chiếu từng loại cây',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: PlantixTheme.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                      Icon(
+                        _showChart
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        color: PlantixTheme.textSecondary,
+                      ),
+                    ],
+                  ),
                 ),
-                Icon(
-                  _showChart
-                      ? Icons.keyboard_arrow_up_rounded
-                      : Icons.keyboard_arrow_down_rounded,
-                  color: PlantixTheme.textSecondary,
+              ),
+              if (_showChart) ...[
+                const Divider(height: 1),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Nutrition2DChart(beds: ctrl.beds, result: result),
+                      const SizedBox(height: 14),
+                      ...result.bedEvaluations.asMap().entries.map((entry) {
+                        final idx = entry.key;
+                        final ev = entry.value;
+                        final weightPct =
+                            (ev.normalizedWeight * 100).toStringAsFixed(0);
+                        return Column(
+                          children: [
+                            if (idx > 0) const Divider(height: 1),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 9),
+                              child: Row(
+                                children: [
+                                  Text(ev.bed.icon,
+                                      style: const TextStyle(fontSize: 18)),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      '${ev.bed.cropType} (${ev.bed.plantCount} cây · $weightPct%)',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: PlantixTheme.textPrimary,
+                                        fontFeatures: [
+                                          FontFeature.tabularFigures()
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    'pH ${ev.bed.targetPh.toStringAsFixed(1)} · EC ${ev.bed.targetEc.toStringAsFixed(1)}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: PlantixTheme.textSecondary,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures()
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      }),
+                    ],
+                  ),
                 ),
               ],
-            ),
+            ],
           ),
         ),
-        if (_showChart) ...[
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: PlantixTheme.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: PlantixTheme.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Nutrition2DChart(beds: ctrl.beds, result: result),
-                const SizedBox(height: 14),
-                ...result.bedEvaluations.map((ev) {
-                  final weightPct =
-                      (ev.normalizedWeight * 100).toStringAsFixed(0);
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      children: [
-                        Text(ev.bed.icon, style: const TextStyle(fontSize: 18)),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            '${ev.bed.cropType} (${ev.bed.plantCount} cây · $weightPct%)',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: PlantixTheme.textPrimary,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          'pH ${ev.bed.targetPh.toStringAsFixed(1)} · EC ${ev.bed.targetEc.toStringAsFixed(1)}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: PlantixTheme.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-              ],
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -807,19 +888,16 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? PlantixTheme.primary : PlantixTheme.surface,
+            color: selected ? PlantixTheme.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: selected ? PlantixTheme.primary : PlantixTheme.border,
-            ),
           ),
           child: Column(
             children: [
               Icon(
                 icon,
-                size: 20,
+                size: 19,
                 color: selected ? Colors.white : PlantixTheme.textSecondary,
               ),
               const SizedBox(height: 4),
@@ -850,21 +928,17 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: PlantixTheme.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: isMulti ? PlantixTheme.amber : PlantixTheme.primary,
-          width: 1.5,
-        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: PlantixTheme.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: isMulti
                       ? PlantixTheme.amberTint
@@ -883,8 +957,9 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                   ),
                 ),
               ),
+              const Spacer(),
               InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
                 onTap: () {
                   ctrl.setWeightingMode(
                     isPlantCountWeighted
@@ -894,19 +969,26 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                 },
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: PlantixTheme.background,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: PlantixTheme.border),
+                    color: PlantixTheme.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Text(
-                    isPlantCountWeighted ? '⚖️ Theo số cây' : '⚖️ Chia đều',
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: PlantixTheme.textSecondary,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.balance_rounded,
+                          size: 14, color: PlantixTheme.textSecondary),
+                      const SizedBox(width: 5),
+                      Text(
+                        isPlantCountWeighted ? 'Theo số cây' : 'Chia đều',
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: PlantixTheme.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -935,16 +1017,17 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              'Áp dụng cho tổng ${ctrl.totalPlantCount} cây (${ctrl.beds.length} nhóm), đã ưu tiên bảo vệ các giống cây rễ nhạy cảm.',
+              'Áp dụng cho ${ctrl.totalPlantCount} cây (${ctrl.beds.length} nhóm), ưu tiên bảo vệ rễ cây nhạy cảm.',
               style: const TextStyle(
                 fontSize: 13,
                 color: PlantixTheme.textSecondary,
-                height: 1.45,
+                height: 1.4,
+                fontFeatures: [FontFeature.tabularFigures()],
               ),
             ),
           ] else ...[
             const Text(
-              'Nhu cầu dinh dưỡng giữa các loại cây đang chênh lệch cao dưới thời tiết này. Nên pha riêng:',
+              'Nhu cầu giữa các cây đang chênh lệch cao dưới thời tiết này, nên pha riêng theo nhóm:',
               style: TextStyle(
                 fontSize: 13,
                 color: PlantixTheme.textSecondary,
@@ -962,8 +1045,8 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: PlantixTheme.background,
-                  borderRadius: BorderRadius.circular(14),
+                  color: PlantixTheme.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Row(
                   children: [
@@ -977,6 +1060,7 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
                               color: PlantixTheme.textPrimary,
+                              fontFeatures: [FontFeature.tabularFigures()],
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -992,6 +1076,7 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(width: 10),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
@@ -1001,6 +1086,7 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
                             color: PlantixTheme.primary,
+                            fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
                         Text(
@@ -1009,6 +1095,7 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: PlantixTheme.skyBlue,
+                            fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
                       ],
@@ -1035,7 +1122,7 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
         decoration: BoxDecoration(
           color: tint,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1044,7 +1131,7 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
               label,
               style: TextStyle(
                 fontSize: 12,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
                 color: color,
               ),
             ),
@@ -1060,6 +1147,7 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                     fontWeight: FontWeight.w800,
                     color: color,
                     letterSpacing: -0.5,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -1091,7 +1179,7 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
       isScrollControlled: true,
       backgroundColor: PlantixTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) {
         return StatefulBuilder(
@@ -1140,6 +1228,9 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                                   avatar: Text(c.emoji),
                                   label: Text(c.nameVi),
                                   selected: active,
+                                  showCheckmark: false,
+                                  side: BorderSide.none,
+                                  backgroundColor: PlantixTheme.surfaceSubtle,
                                   selectedColor: PlantixTheme.primaryTint,
                                   onSelected: (_) => setModalState(
                                       () => selectedOpenCrop = c),
@@ -1152,6 +1243,9 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                                   avatar: Text(p.icon),
                                   label: Text(p.cropType),
                                   selected: active,
+                                  showCheckmark: false,
+                                  side: BorderSide.none,
+                                  backgroundColor: PlantixTheme.surfaceSubtle,
                                   selectedColor: PlantixTheme.primaryTint,
                                   onSelected: (_) =>
                                       setModalState(() => selectedPreset = p),
@@ -1170,13 +1264,17 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
                           ],
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
                           decoration: InputDecoration(
                             labelText: 'Số lượng',
                             suffixText: 'cây',
                             filled: true,
-                            fillColor: PlantixTheme.background,
+                            fillColor: PlantixTheme.surfaceSubtle,
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(16),
                               borderSide: BorderSide.none,
                             ),
                           ),
@@ -1189,9 +1287,9 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                           decoration: InputDecoration(
                             labelText: 'Giai đoạn',
                             filled: true,
-                            fillColor: PlantixTheme.background,
+                            fillColor: PlantixTheme.surfaceSubtle,
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(16),
                               borderSide: BorderSide.none,
                             ),
                           ),
@@ -1221,9 +1319,11 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                     child: FilledButton(
                       style: FilledButton.styleFrom(
                         backgroundColor: PlantixTheme.primary,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(28),
                         ),
                       ),
                       onPressed: () {
@@ -1245,7 +1345,10 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                         }
                         Navigator.of(ctx).pop();
                       },
-                      child: const Text('Thêm vào danh sách tính'),
+                      child: const Text(
+                        'Thêm vào danh sách tính',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
                 ],
@@ -1258,9 +1361,8 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
   }
 }
 
-/// Thẻ nhập số lượng cây (±1 hoặc gõ số trực tiếp) & giai đoạn sinh trưởng.
-class _PlantCountInputCard extends StatefulWidget {
-  final int index;
+/// Dòng nhập số lượng cây (±1 hoặc gõ số trực tiếp) & giai đoạn sinh trưởng.
+class _PlantCountInputRow extends StatefulWidget {
   final CropBed bed;
   final int totalPlantCount;
   final bool canDelete;
@@ -1268,9 +1370,8 @@ class _PlantCountInputCard extends StatefulWidget {
   final ValueChanged<GrowthStage> onStageChanged;
   final VoidCallback onDelete;
 
-  const _PlantCountInputCard({
+  const _PlantCountInputRow({
     super.key,
-    required this.index,
     required this.bed,
     required this.totalPlantCount,
     required this.canDelete,
@@ -1280,10 +1381,10 @@ class _PlantCountInputCard extends StatefulWidget {
   });
 
   @override
-  State<_PlantCountInputCard> createState() => _PlantCountInputCardState();
+  State<_PlantCountInputRow> createState() => _PlantCountInputRowState();
 }
 
-class _PlantCountInputCardState extends State<_PlantCountInputCard> {
+class _PlantCountInputRowState extends State<_PlantCountInputRow> {
   late final TextEditingController _countCtrl;
 
   @override
@@ -1295,7 +1396,7 @@ class _PlantCountInputCardState extends State<_PlantCountInputCard> {
   }
 
   @override
-  void didUpdateWidget(covariant _PlantCountInputCard oldWidget) {
+  void didUpdateWidget(covariant _PlantCountInputRow oldWidget) {
     super.didUpdateWidget(oldWidget);
     final currentParsed = int.tryParse(_countCtrl.text.trim());
     if (currentParsed != widget.bed.plantCount) {
@@ -1322,13 +1423,8 @@ class _PlantCountInputCardState extends State<_PlantCountInputCard> {
         ? (bed.plantCount / widget.totalPlantCount * 100).round()
         : 0;
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: PlantixTheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: PlantixTheme.border),
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
       child: Column(
         children: [
           Row(
@@ -1348,10 +1444,11 @@ class _PlantCountInputCardState extends State<_PlantCountInputCard> {
                       ),
                     ),
                     Text(
-                      'Chiếm $pct% · pH ${bed.targetPh.toStringAsFixed(1)} · EC ${bed.targetEc.toStringAsFixed(1)}',
+                      'Tỷ trọng $pct% · pH ${bed.targetPh.toStringAsFixed(1)} · EC ${bed.targetEc.toStringAsFixed(1)}',
                       style: const TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: PlantixTheme.textSecondary,
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
@@ -1373,9 +1470,8 @@ class _PlantCountInputCardState extends State<_PlantCountInputCard> {
               // Tăng/giảm từng ±1 cây hoặc gõ số trực tiếp
               Container(
                 decoration: BoxDecoration(
-                  color: PlantixTheme.background,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: PlantixTheme.border),
+                  color: PlantixTheme.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(18),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -1387,7 +1483,7 @@ class _PlantCountInputCardState extends State<_PlantCountInputCard> {
                       icon: const Icon(Icons.remove_rounded, size: 17),
                     ),
                     SizedBox(
-                      width: 58,
+                      width: 54,
                       child: TextField(
                         controller: _countCtrl,
                         textAlign: TextAlign.center,
@@ -1399,6 +1495,7 @@ class _PlantCountInputCardState extends State<_PlantCountInputCard> {
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                           color: PlantixTheme.textPrimary,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                         decoration: const InputDecoration(
                           isDense: true,
@@ -1437,11 +1534,11 @@ class _PlantCountInputCardState extends State<_PlantCountInputCard> {
               // Chọn giai đoạn sinh trưởng gọn
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: PlantixTheme.background,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: PlantixTheme.border),
+                    color: PlantixTheme.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<GrowthStage>(
