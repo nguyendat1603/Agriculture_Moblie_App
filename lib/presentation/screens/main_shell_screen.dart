@@ -8,7 +8,7 @@ import 'tabs/library_tab.dart';
 import 'tabs/profile_tab.dart';
 import 'tabs/your_crops_tab.dart';
 
-/// Khung điều hướng 4 Tab chuẩn Material Design 3:
+/// Khung điều hướng 4 Tab chuẩn Enfarm × AgroLib Fusion (Material Design 3):
 /// 1. Cây trồng | 2. Thư viện | 3. Cộng đồng | 4. Cá nhân
 class MainShellScreen extends StatefulWidget {
   final FarmNutritionController controller;
@@ -45,6 +45,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     ];
 
     return Scaffold(
+      backgroundColor: PlantixTheme.background,
       body: IndexedStack(
         index: _currentIndex,
         children: pages,
@@ -53,17 +54,24 @@ class _MainShellScreenState extends State<MainShellScreen> {
         decoration: BoxDecoration(
           color: PlantixTheme.surface,
           border: const Border(
-            top: BorderSide(color: PlantixTheme.border, width: 0.7),
+            top: BorderSide(color: PlantixTheme.border, width: 1),
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0E3B20).withValues(alpha: 0.05),
-              blurRadius: 14,
-              offset: const Offset(0, -3),
+              color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+              blurRadius: 16,
+              offset: const Offset(0, -4),
             ),
           ],
         ),
         child: NavigationBar(
+          height: 68,
+          backgroundColor: PlantixTheme.surface,
+          surfaceTintColor: Colors.transparent,
+          indicatorColor: PlantixTheme.emeraldTint,
+          indicatorShape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
           selectedIndex: _currentIndex,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
