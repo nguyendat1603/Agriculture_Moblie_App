@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/plantix_theme.dart';
 import '../state/farm_nutrition_controller.dart';
 
-/// Khung xem trước màn hình điện thoại trên màn hình rộng.
+/// Khung xem trước màn hình điện thoại trên màn hình rộng (Enfarm × AgroLib Fusion).
 class PhoneFrameWrapper extends StatelessWidget {
   final FarmNutritionController controller;
   final Widget child;
@@ -24,7 +24,7 @@ class PhoneFrameWrapper extends StatelessWidget {
         }
 
         return Scaffold(
-          backgroundColor: const Color(0xFF141E18),
+          backgroundColor: const Color(0xFF101914),
           body: Column(
             children: [
               // Thanh điều khiển gọn nhẹ trên màn hình rộng
@@ -34,28 +34,45 @@ class PhoneFrameWrapper extends StatelessWidget {
                   horizontal: 20,
                   vertical: 10,
                 ),
-                color: const Color(0xFF0C130F),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0A110D),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      width: 1,
+                    ),
+                  ),
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.eco_rounded,
-                            color: Color(0xFF4ADE80),
-                            size: 20,
+                          Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              gradient: PlantixTheme.emeraldHeroGradient,
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: const Icon(
+                              Icons.eco_rounded,
+                              color: Colors.white,
+                              size: 16,
+                            ),
                           ),
-                          SizedBox(width: 8),
-                          Flexible(
+                          const SizedBox(width: 10),
+                          const Flexible(
                             child: Text(
                               'AgroLib · Xem trước di động',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: Colors.white,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
                                 fontSize: 13.5,
+                                letterSpacing: -0.2,
                               ),
                             ),
                           ),
@@ -66,13 +83,17 @@ class PhoneFrameWrapper extends StatelessWidget {
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white24),
+                        backgroundColor: Colors.white.withValues(alpha: 0.08),
+                        side: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.22),
+                          width: 1,
+                        ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 8,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(999),
                         ),
                       ),
                       onPressed: controller.toggleLaptopPhoneFrame,
@@ -86,7 +107,10 @@ class PhoneFrameWrapper extends StatelessWidget {
                         controller.showLaptopPhoneFrame
                             ? 'Toàn màn hình'
                             : 'Khung điện thoại',
-                        style: const TextStyle(fontSize: 12),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -104,17 +128,17 @@ class PhoneFrameWrapper extends StatelessWidget {
                             ),
                             child: Container(
                               decoration: BoxDecoration(
-                                color: Colors.black,
+                                color: const Color(0xFF0A0F0C),
                                 borderRadius: BorderRadius.circular(44),
                                 border: Border.all(
-                                  color: const Color(0xFF2D3B32),
+                                  color: const Color(0xFF233329),
                                   width: 8,
                                 ),
-                                boxShadow: const [
+                                boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black54,
-                                    blurRadius: 32,
-                                    offset: Offset(0, 14),
+                                    color: Colors.black.withValues(alpha: 0.48),
+                                    blurRadius: 36,
+                                    offset: const Offset(0, 16),
                                   ),
                                 ],
                               ),
@@ -144,7 +168,7 @@ class PhoneFrameWrapper extends StatelessWidget {
                                             width: 82,
                                             height: 15,
                                             decoration: BoxDecoration(
-                                              color: Colors.black,
+                                              color: const Color(0xFF0F172A),
                                               borderRadius:
                                                   BorderRadius.circular(10),
                                             ),
