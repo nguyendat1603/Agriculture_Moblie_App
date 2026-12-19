@@ -166,6 +166,23 @@ class AgroRestApiTests(unittest.TestCase):
         status, _ = self._request("DELETE", f"/api/v1/me/crops/{cid}")
         self.assertEqual(status, 200)
 
+    def test_05_news_endpoint_filtering_and_search(self) -> None:
+        status, all_news = self._request("GET", "/api/v1/news")
+        self.assertEqual(status, 200)
+        self.assertEqual(all_news["count"], 12)
+        self.assertEqual(len(all_news["items"]), 12)
+
+        status, search_news = self._request("GET", "/api/v1/news?q=moc+suong")
+        self.assertEqual(status, 200)
+        self.assertGreaterEqual(search_news["count"], 1)
+        self.assertTrue(any(n["id"] == "news_02" for n in search_news["items"]))
+
+        cat_q = "C%E1%BA%A3nh+b%C3%A1o+d%E1%BB%8Bch+h%E1%BA%A1i"
+        status, cat_news = self._request("GET", f"/api/v1/news?category={cat_q}")
+        self.assertEqual(status, 200)
+        self.assertEqual(cat_news["count"], 3)
+        self.assertTrue(all(n["category"] == "Cảnh báo dịch hại" for n in cat_news["items"]))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

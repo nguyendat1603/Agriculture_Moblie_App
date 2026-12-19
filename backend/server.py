@@ -229,6 +229,39 @@ def make_handler(db: Database, *, allow_weather_network: bool = True) -> type[Ba
                         }
                     )
 
+                if path == "/api/v1/news":
+                    q = strip_vn_accents((qs.get("q") or [""])[0]).strip()
+                    category = (qs.get("category") or [""])[0].strip()
+                    news_path = BACKEND_DIR.parent / "assets" / "presets" / "news_library.json"
+                    raw_items: list[dict[str, Any]] = []
+                    if news_path.exists():
+                        data = json.loads(news_path.read_text(encoding="utf-8"))
+                        raw_items = data.get("items", [])
+                    items = []
+                    for item in raw_items:
+                        if category and category != "Tất cả":
+                            if item.get("category", "") != category and strip_vn_accents(
+                                item.get("category", "")
+                            ) != strip_vn_accents(category):
+                                continue
+                        if q:
+                            hay = strip_vn_accents(
+                                " ".join(
+                                    [
+                                        str(item.get("title", "")),
+                                        str(item.get("summary", "")),
+                                        str(item.get("content", "")),
+                                        str(item.get("category", "")),
+                                        str(item.get("source", "")),
+                                        " ".join(str(t) for t in item.get("tags", [])),
+                                    ]
+                                )
+                            )
+                            if q not in hay:
+                                continue
+                        items.append(item)
+                    return self._send_json({"count": len(items), "items": items})
+
                 if path == "/api/v1/crops":
                     q = strip_vn_accents((qs.get("q") or [""])[0])
                     category = (qs.get("category") or [""])[0].strip()
