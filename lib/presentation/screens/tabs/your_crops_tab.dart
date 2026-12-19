@@ -12,7 +12,7 @@ import '../tools/nutrition_calculator_screen.dart';
 import '../tools/symptom_checker_screen.dart';
 
 /// Tab 1: Cây trồng (Home) — Thời tiết nông vụ, Vườn cây theo dõi,
-/// Chẩn đoán nhanh và bộ công cụ canh tác Material Design 3.
+/// Chẩn đoán nhanh và bộ công cụ canh tác theo ngôn ngữ Enfarm × AgroLib Fusion.
 class YourCropsTab extends StatelessWidget {
   final FarmNutritionController nutritionController;
   final AgriLibraryController library;
@@ -42,42 +42,61 @@ class YourCropsTab extends StatelessWidget {
             backgroundColor: PlantixTheme.background,
             appBar: AppBar(
               backgroundColor: PlantixTheme.background,
-              title: const Row(
+              title: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.eco_rounded,
-                    color: PlantixTheme.primary,
-                    size: 24,
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: PlantixTheme.iconBadgeDecoration(
+                      fill: PlantixTheme.primaryTint,
+                      borderColor: PlantixTheme.primaryBorder,
+                      radius: 10,
+                    ),
+                    child: const Icon(
+                      Icons.eco_rounded,
+                      color: PlantixTheme.primary,
+                      size: 18,
+                    ),
                   ),
-                  SizedBox(width: 8),
-                  Text('AgroLib'),
+                  const SizedBox(width: 9),
+                  const Text('AgroLib'),
                 ],
               ),
               actions: [
-                IconButton.filledTonal(
-                  tooltip: 'Chọn cây trồng',
-                  style: IconButton.styleFrom(
-                    backgroundColor: PlantixTheme.primaryTint,
-                    foregroundColor: PlantixTheme.primaryDark,
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: IconButton(
+                    tooltip: 'Chọn cây trồng',
+                    style: IconButton.styleFrom(
+                      backgroundColor: PlantixTheme.surface,
+                      foregroundColor: PlantixTheme.primary,
+                      side: const BorderSide(color: PlantixTheme.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: () => _showPickCropsSheet(context),
+                    icon: const Icon(Icons.tune_rounded, size: 20),
                   ),
-                  onPressed: () => _showPickCropsSheet(context),
-                  icon: const Icon(Icons.tune_rounded, size: 20),
                 ),
-                const SizedBox(width: 12),
               ],
             ),
             body: ListView(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
               children: [
-                // 1. Hero Thời tiết & Khuyến nghị phun thuốc
+                // 1. Compact Weather & Spray Banner
                 _buildWeatherHero(context, weather),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
 
-                // 2. Vườn cây của bạn
+                // 2. Borderless Quick Action Bar (4 squircle icon buttons)
+                _buildQuickActionBar(context),
+
+                const SizedBox(height: 22),
+
+                // 3. Vườn cây của bạn (Horizontal Carousel)
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Expanded(
                       child: Text(
@@ -85,13 +104,23 @@ class YourCropsTab extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 17,
                           fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
                           color: PlantixTheme.textPrimary,
                         ),
                       ),
                     ),
                     TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: PlantixTheme.emerald,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                       onPressed: () => _showPickCropsSheet(context),
                       child: const Text(
                         'Tùy chỉnh',
@@ -103,9 +132,9 @@ class YourCropsTab extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 10),
                 SizedBox(
-                  height: 92,
+                  height: 88,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     children: [
@@ -115,239 +144,84 @@ class YourCropsTab extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
 
-                // 3. Thẻ Chẩn đoán cây trồng M3 Elevated Surface
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: PlantixTheme.surface,
-                    borderRadius: BorderRadius.circular(22),
-                    boxShadow: PlantixTheme.cardShadow,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Chẩn đoán cây trồng',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: PlantixTheme.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      const Row(
-                        children: [
-                          Expanded(
-                            child: _StepIcon(
-                              icon: Icons.troubleshoot_outlined,
-                              label: 'Chọn dấu hiệu',
-                            ),
-                          ),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            size: 18,
-                            color: PlantixTheme.textMuted,
-                          ),
-                          Expanded(
-                            child: _StepIcon(
-                              icon: Icons.fact_check_outlined,
-                              label: 'Chẩn đoán',
-                            ),
-                          ),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            size: 18,
-                            color: PlantixTheme.textMuted,
-                          ),
-                          Expanded(
-                            child: _StepIcon(
-                              icon: Icons.healing_outlined,
-                              label: 'Xử lý bệnh',
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    SymptomCheckerScreen(library: library),
-                              ),
-                            );
-                          },
-                          icon: const Icon(
-                            Icons.medical_services_outlined,
-                            size: 19,
-                          ),
-                          label: const Text('Kiểm tra bệnh ngay'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 22),
-
-                const Text(
-                  'Công cụ nông nghiệp',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: PlantixTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // 4. Thẻ nổi bật M3 Tonal Container: Tính phân bón NPK & pH/EC
+                // 4. Focused Tonal Highlight Card: Tính phân bón NPK & pH/EC
                 Material(
-                  color: PlantixTheme.primaryTint,
-                  borderRadius: BorderRadius.circular(22),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(22),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => NutritionCalculatorScreen(
-                            controller: nutritionController,
-                            library: library,
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(18),
+                  child: Ink(
+                    decoration: PlantixTheme.sageCardDecoration(radius: 18),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => NutritionCalculatorScreen(
+                              controller: nutritionController,
+                              library: library,
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          const CircleAvatar(
-                            radius: 23,
-                            backgroundColor: PlantixTheme.primary,
-                            child: Icon(
-                              Icons.science_rounded,
-                              color: Colors.white,
+                        );
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 46,
+                              height: 46,
+                              decoration: PlantixTheme.iconBadgeDecoration(
+                                fill: PlantixTheme.emeraldTint,
+                                borderColor: PlantixTheme.emeraldBorder,
+                                radius: 14,
+                              ),
+                              child: const Icon(
+                                Icons.science_rounded,
+                                color: PlantixTheme.emerald,
+                                size: 23,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Tính phân bón NPK & pH/EC',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 15.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: PlantixTheme.primaryDark,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    '${nutritionController.beds.length} loại cây · ${nutritionController.totalPlantCount} cây · Tối ưu dinh dưỡng',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: PlantixTheme.tabularValueStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: PlantixTheme.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.chevron_right_rounded,
                               size: 22,
+                              color: PlantixTheme.primary,
                             ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Tính phân bón NPK & pH/EC',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w800,
-                                    color: PlantixTheme.onPrimaryContainer,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${nutritionController.beds.length} loại cây · ${nutritionController.totalPlantCount} cây',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    color: PlantixTheme.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(
-                            Icons.chevron_right_rounded,
-                            size: 22,
-                            color: PlantixTheme.primaryDark,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-
-                const SizedBox(height: 12),
-
-                // 5. Lưới công cụ nhanh 2x2 chuẩn M3 Surface Cards
-                Row(
-                  children: [
-                    Expanded(
-                      child: _quickToolTile(
-                        icon: Icons.payments_outlined,
-                        iconColor: PlantixTheme.primary,
-                        title: 'Tính kinh tế',
-                        subtitle:
-                            '4 công cụ · ${library.recentCalculations.length}/20 đã lưu',
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => FarmEconomicsCalculatorScreen(
-                                library: library,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _quickToolTile(
-                        icon: Icons.opacity_outlined,
-                        iconColor: PlantixTheme.amber,
-                        title: 'Tính liều lượng',
-                        subtitle: 'Bình phun & diện tích',
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => DosageSprayerCalculatorScreen(
-                                library: library,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 12),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: _quickToolTile(
-                        icon: Icons.bug_report_outlined,
-                        iconColor: PlantixTheme.coral,
-                        title: 'Sâu bệnh hại',
-                        subtitle: '${library.diseases.length} bệnh có ảnh',
-                        onTap: onOpenLibraryTab,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _quickToolTile(
-                        icon: Icons.menu_book_outlined,
-                        iconColor: PlantixTheme.skyBlue,
-                        title: 'Mẹo canh tác',
-                        subtitle: '9 chủ đề & theo tuần',
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  CultivationTipsScreen(library: library),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
@@ -358,177 +232,183 @@ class YourCropsTab extends StatelessWidget {
   }
 
   Widget _buildWeatherHero(BuildContext context, WeatherAdvisory weather) {
-    Color sprayDot = const Color(0xFF4ADE80);
+    Color sprayDot = PlantixTheme.healthy;
     if (weather.sprayLevel == 'caution') {
-      sprayDot = const Color(0xFFFBBF24);
+      sprayDot = PlantixTheme.amberAccent;
     } else if (weather.sprayLevel == 'bad') {
-      sprayDot = const Color(0xFFF87171);
+      sprayDot = const Color(0xFFFF6B6B);
     }
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(22),
-      onTap: () => _showCityPickerSheet(context),
-      child: Container(
-        padding: const EdgeInsets.all(18),
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(20),
+      child: Ink(
         decoration: BoxDecoration(
           gradient: PlantixTheme.heroGradient,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: PlantixTheme.primary.withValues(alpha: 0.22),
-              blurRadius: 16,
+              color: PlantixTheme.primaryDark.withValues(alpha: 0.22),
+              blurRadius: 18,
               offset: const Offset(0, 6),
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => _showCityPickerSheet(context),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.location_on_rounded,
-                          color: Colors.white,
-                          size: 14,
+                Row(
+                  children: [
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
                         ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            weather.locationName,
+                        decoration: PlantixTheme.glassPillDecoration(),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.location_on_rounded,
+                              color: Colors.white,
+                              size: 14,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                weather.locationName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: PlantixTheme.pillTextStyle(
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: Colors.white70,
+                              size: 16,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: PlantixTheme.glassPillDecoration(),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: sprayDot,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                weather.sprayStatus,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: PlantixTheme.pillTextStyle(
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      '${weather.temperatureC.toStringAsFixed(0)}°C',
+                      style: PlantixTheme.tabularValueStyle(
+                        fontSize: 38,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ).copyWith(height: 1.0, letterSpacing: -1),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            weather.conditionVi,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 12,
+                              fontSize: 14.5,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 2),
-                        const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: Colors.white70,
-                          size: 16,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: sprayDot,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          weather.sprayStatus,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white.withValues(alpha: 0.95),
+                          const SizedBox(height: 3),
+                          Text(
+                            'Độ ẩm ${weather.humidityPct}% · Gió ${weather.windSpeedKmh.toStringAsFixed(0)} km/h',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.88),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      weather.rainProbabilityPct >= 55
+                          ? Icons.cloudy_snowing
+                          : Icons.wb_sunny_rounded,
+                      color: weather.rainProbabilityPct >= 55
+                          ? const Color(0xFFBAE6FD)
+                          : PlantixTheme.amberAccent,
+                      size: 34,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
+                const SizedBox(height: 14),
+                Container(
+                  height: 1,
+                  color: Colors.white.withValues(alpha: 0.18),
+                ),
+                const SizedBox(height: 10),
                 Text(
-                  '${weather.temperatureC.toStringAsFixed(0)}°C',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 36,
-                    fontWeight: FontWeight.w800,
-                    height: 1.0,
-                    letterSpacing: -1,
+                  weather.sprayAdvice,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white.withValues(alpha: 0.94),
+                    height: 1.38,
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        weather.conditionVi,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Độ ẩm ${weather.humidityPct}% · Gió ${weather.windSpeedKmh.toStringAsFixed(0)} km/h',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  weather.rainProbabilityPct >= 55
-                      ? Icons.cloudy_snowing
-                      : Icons.wb_sunny_rounded,
-                  color: weather.rainProbabilityPct >= 55
-                      ? const Color(0xFFBAE6FD)
-                      : const Color(0xFFFDE68A),
-                  size: 34,
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-            Container(
-              height: 1,
-              color: Colors.white.withValues(alpha: 0.16),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              weather.sprayAdvice,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12.5,
-                color: Colors.white.withValues(alpha: 0.94),
-                height: 1.35,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -536,7 +416,7 @@ class YourCropsTab extends StatelessWidget {
 
   Widget _cropAvatar(BuildContext context, AgriCrop crop) {
     return Padding(
-      padding: const EdgeInsets.only(right: 14),
+      padding: const EdgeInsets.only(right: 12),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
@@ -556,10 +436,11 @@ class YourCropsTab extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: PlantixTheme.surface,
                   shape: BoxShape.circle,
+                  border: Border.all(color: PlantixTheme.border, width: 1),
                   boxShadow: PlantixTheme.cardShadow,
                 ),
                 alignment: Alignment.center,
-                child: Text(crop.emoji, style: const TextStyle(fontSize: 27)),
+                child: Text(crop.emoji, style: const TextStyle(fontSize: 26)),
               ),
               const SizedBox(height: 6),
               Text(
@@ -569,7 +450,7 @@ class YourCropsTab extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                   color: PlantixTheme.textPrimary,
                 ),
               ),
@@ -591,14 +472,15 @@ class YourCropsTab extends StatelessWidget {
             Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(
-                color: PlantixTheme.primaryTint,
+              decoration: BoxDecoration(
+                color: PlantixTheme.sageBg,
                 shape: BoxShape.circle,
+                border: Border.all(color: PlantixTheme.sageBorder, width: 1),
               ),
               child: const Icon(
                 Icons.add_rounded,
                 color: PlantixTheme.primary,
-                size: 26,
+                size: 25,
               ),
             ),
             const SizedBox(height: 6),
@@ -609,7 +491,7 @@ class YourCropsTab extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 11.5,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
                 color: PlantixTheme.primary,
               ),
             ),
@@ -619,65 +501,119 @@ class YourCropsTab extends StatelessWidget {
     );
   }
 
-  Widget _quickToolTile({
+  Widget _buildQuickActionBar(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: _quickActionItem(
+            icon: Icons.medical_services_outlined,
+            iconColor: PlantixTheme.coral,
+            fillColor: PlantixTheme.coralTint,
+            label: 'Kiểm tra\nbệnh',
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SymptomCheckerScreen(library: library),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _quickActionItem(
+            icon: Icons.payments_outlined,
+            iconColor: PlantixTheme.soilOlive,
+            fillColor: PlantixTheme.soilOliveTint,
+            label: 'Tính\nkinh tế',
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => FarmEconomicsCalculatorScreen(
+                    library: library,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _quickActionItem(
+            icon: Icons.opacity_outlined,
+            iconColor: PlantixTheme.amber,
+            fillColor: PlantixTheme.amberTint,
+            label: 'Tính liều\nlượng',
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => DosageSprayerCalculatorScreen(
+                    library: library,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _quickActionItem(
+            icon: Icons.menu_book_outlined,
+            iconColor: PlantixTheme.emerald,
+            fillColor: PlantixTheme.emeraldTint,
+            label: 'Mẹo\ncanh tác',
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CultivationTipsScreen(library: library),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _quickActionItem({
     required IconData icon,
     required Color iconColor,
-    required String title,
-    required String subtitle,
+    required Color fillColor,
+    required String label,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: PlantixTheme.surface,
-      borderRadius: BorderRadius.circular(22),
-      child: Ink(
-        decoration: BoxDecoration(
-          color: PlantixTheme.surface,
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: PlantixTheme.cardShadow,
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Icon(icon, color: iconColor, size: 24),
-                    const Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 16,
-                      color: PlantixTheme.textMuted,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
-                    color: PlantixTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: PlantixTheme.textSecondary,
-                  ),
-                ),
-              ],
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: fillColor,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(icon, color: iconColor, size: 24),
             ),
-          ),
+            const SizedBox(height: 7),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                height: 1.22,
+                color: PlantixTheme.textPrimary,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -707,7 +643,7 @@ class YourCropsTab extends StatelessWidget {
                           width: 36,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: PlantixTheme.border,
+                            color: PlantixTheme.inputBorder,
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -716,8 +652,9 @@ class YourCropsTab extends StatelessWidget {
                       Text(
                         'Chọn cây trồng (${library.crops.length})',
                         style: const TextStyle(
-                          fontSize: 17,
+                          fontSize: 18,
                           fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
                           color: PlantixTheme.textPrimary,
                         ),
                       ),
@@ -731,11 +668,22 @@ class YourCropsTab extends StatelessWidget {
                             avatar: Text(crop.emoji),
                             label: Text(crop.nameVi),
                             selected: selected,
-                            selectedColor: PlantixTheme.primaryTint,
+                            selectedColor: PlantixTheme.emeraldTint,
+                            backgroundColor: PlantixTheme.surfaceSubtle,
                             checkmarkColor: PlantixTheme.primaryDark,
-                            side: selected
-                                ? BorderSide.none
-                                : const BorderSide(color: PlantixTheme.border),
+                            labelStyle: TextStyle(
+                              fontSize: 13,
+                              fontWeight:
+                                  selected ? FontWeight.w700 : FontWeight.w600,
+                              color: selected
+                                  ? PlantixTheme.primaryDark
+                                  : PlantixTheme.textSecondary,
+                            ),
+                            side: BorderSide(
+                              color: selected
+                                  ? PlantixTheme.emeraldBorder
+                                  : PlantixTheme.inputBorder,
+                            ),
                             onSelected: (_) =>
                                 library.toggleTrackCrop(crop.id),
                           );
@@ -767,7 +715,7 @@ class YourCropsTab extends StatelessWidget {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: PlantixTheme.border,
+                    color: PlantixTheme.inputBorder,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -776,8 +724,9 @@ class YourCropsTab extends StatelessWidget {
               const Text(
                 'Chọn khu vực thời tiết',
                 style: TextStyle(
-                  fontSize: 17,
+                  fontSize: 18,
                   fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
                   color: PlantixTheme.textPrimary,
                 ),
               ),
@@ -789,14 +738,12 @@ class YourCropsTab extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   selected: active,
-                  selectedTileColor: PlantixTheme.primaryTint.withValues(
-                    alpha: 0.45,
-                  ),
+                  selectedTileColor: PlantixTheme.sageBg,
                   leading: Icon(
                     Icons.location_on_outlined,
                     color: active
-                        ? PlantixTheme.primaryDark
-                        : PlantixTheme.textSecondary,
+                        ? PlantixTheme.primary
+                        : PlantixTheme.textMuted,
                   ),
                   title: Text(
                     city.name,
@@ -810,7 +757,7 @@ class YourCropsTab extends StatelessWidget {
                   trailing: active
                       ? const Icon(
                           Icons.check_rounded,
-                          color: PlantixTheme.primary,
+                          color: PlantixTheme.emerald,
                         )
                       : null,
                   onTap: () {
@@ -823,42 +770,6 @@ class YourCropsTab extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _StepIcon extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  const _StepIcon({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 46,
-          height: 46,
-          decoration: const BoxDecoration(
-            color: PlantixTheme.surfaceSubtle,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: PlantixTheme.primary, size: 21),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: PlantixTheme.textSecondary,
-          ),
-        ),
-      ],
     );
   }
 }
