@@ -145,21 +145,21 @@ class _DosageSprayerCalculatorScreenState
       suffixText: suffixText,
       suffixStyle: const TextStyle(
         fontWeight: FontWeight.w700,
-        color: PlantixTheme.primaryDark,
+        color: PlantixTheme.emerald,
       ),
       filled: true,
       fillColor: PlantixTheme.surfaceSubtle,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: PlantixTheme.inputBorder),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: PlantixTheme.inputBorder),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: PlantixTheme.primary, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: PlantixTheme.emerald, width: 1.5),
       ),
     );
   }
@@ -289,116 +289,151 @@ class _DosageSprayerCalculatorScreenState
           appBar: AppBar(
             title: const Text('Tính liều lượng & bình phun'),
           ),
+          bottomNavigationBar: Container(
+            decoration: const BoxDecoration(
+              color: PlantixTheme.surface,
+              border: Border(
+                top: BorderSide(color: PlantixTheme.border, width: 1),
+              ),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _calculate,
+                    icon: const Icon(Icons.opacity_outlined, size: 19),
+                    label: const Text('Tính liều lượng & số bình'),
+                  ),
+                ),
+              ),
+            ),
+          ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
+            padding: const EdgeInsets.only(bottom: 28),
             children: [
-              // Chọn cây trồng (1 hoặc nhiều cây)
-              const Text(
-                'Cây trồng áp dụng',
-                style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w800,
-                  color: PlantixTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 42,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: crops.map((crop) {
-                    final selected = _selectedCropIds.contains(crop.id);
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: FilterChip(
-                        avatar: Text(crop.emoji,
-                            style: const TextStyle(fontSize: 15)),
-                        label: Text(crop.nameVi),
-                        selected: selected,
-                        showCheckmark: false,
-                        selectedColor: PlantixTheme.primaryTint,
-                        backgroundColor: PlantixTheme.surface,
-                        side: BorderSide.none,
-                        labelStyle: TextStyle(
-                          fontSize: 13,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w500,
-                          color: selected
-                              ? PlantixTheme.primaryDark
-                              : PlantixTheme.textPrimary,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(22),
-                        ),
-                        onSelected: (v) {
-                          setState(() {
-                            if (v) {
-                              _selectedCropIds.add(crop.id);
-                            } else if (_selectedCropIds.length > 1) {
-                              _selectedCropIds.remove(crop.id);
-                            }
-                            _m2PerPlantCtrl.text =
-                                _defaultM2PerPlantForSelected().toString();
-                          });
-                        },
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-
-              const SizedBox(height: 18),
-
-              // Quy mô canh tác
-              const Text(
-                'Quy mô canh tác',
-                style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w800,
-                  color: PlantixTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 10),
+              // 1. Dải chọn cây trồng phẳng edge-to-edge
               Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: PlantixTheme.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Row(
+                color: PlantixTheme.surface,
+                padding: const EdgeInsets.fromLTRB(16, 12, 0, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _modeTab(
-                      active: !_byPlantCount,
-                      label: 'Theo Mẫu / ha / ac',
-                      onTap: () => setState(() {
-                        _byPlantCount = false;
-                        _waterPerPlant = false;
-                        _waterRateCtrl.text = '400';
-                      }),
+                    const Text(
+                      'Cây trồng áp dụng',
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        color: PlantixTheme.textPrimary,
+                      ),
                     ),
-                    _modeTab(
-                      active: _byPlantCount,
-                      label: 'Theo Số lượng cây',
-                      onTap: () => setState(() {
-                        _byPlantCount = true;
-                        _waterPerPlant = true;
-                        _waterRateCtrl.text = '0.2';
-                      }),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 40,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.only(right: 16),
+                        children: crops.map((crop) {
+                          final selected = _selectedCropIds.contains(crop.id);
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FilterChip(
+                              avatar: Text(crop.emoji,
+                                  style: const TextStyle(fontSize: 15)),
+                              label: Text(crop.nameVi),
+                              selected: selected,
+                              showCheckmark: false,
+                              selectedColor: PlantixTheme.emerald,
+                              backgroundColor: PlantixTheme.surfaceSubtle,
+                              side: selected
+                                  ? BorderSide.none
+                                  : const BorderSide(
+                                      color: PlantixTheme.inputBorder,
+                                    ),
+                              labelStyle: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: selected
+                                    ? Colors.white
+                                    : PlantixTheme.textSecondary,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              onSelected: (v) {
+                                setState(() {
+                                  if (v) {
+                                    _selectedCropIds.add(crop.id);
+                                  } else if (_selectedCropIds.length > 1) {
+                                    _selectedCropIds.remove(crop.id);
+                                  }
+                                  _m2PerPlantCtrl.text =
+                                      _defaultM2PerPlantForSelected()
+                                          .toString();
+                                });
+                              },
+                            ),
+                          );
+                        }).toList(),
+                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const Divider(height: 1),
 
+              // 2. Quy mô canh tác (chuyển đổi + nhập liệu phẳng)
               Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: PlantixTheme.surface,
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: PlantixTheme.cardShadow,
-                ),
-                child: _byPlantCount
-                    ? Column(
+                color: PlantixTheme.surface,
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Quy mô canh tác',
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        color: PlantixTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: PlantixTheme.surfaceMuted,
+                        borderRadius: BorderRadius.circular(999),
+                        border:
+                            Border.all(color: PlantixTheme.border, width: 1),
+                      ),
+                      child: Row(
+                        children: [
+                          _modeTab(
+                            active: !_byPlantCount,
+                            label: 'Theo Mẫu / ha / ac',
+                            onTap: () => setState(() {
+                              _byPlantCount = false;
+                              _waterPerPlant = false;
+                              _waterRateCtrl.text = '400';
+                            }),
+                          ),
+                          _modeTab(
+                            active: _byPlantCount,
+                            label: 'Theo Số lượng cây',
+                            onTap: () => setState(() {
+                              _byPlantCount = true;
+                              _waterPerPlant = true;
+                              _waterRateCtrl.text = '0.2';
+                            }),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    if (_byPlantCount)
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
@@ -416,7 +451,11 @@ class _DosageSprayerCalculatorScreenState
                               Container(
                                 decoration: BoxDecoration(
                                   color: PlantixTheme.surfaceSubtle,
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: PlantixTheme.inputBorder,
+                                    width: 1,
+                                  ),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -428,7 +467,7 @@ class _DosageSprayerCalculatorScreenState
                                           size: 18),
                                     ),
                                     SizedBox(
-                                      width: 64,
+                                      width: 56,
                                       child: TextField(
                                         controller: _plantCountCtrl,
                                         textAlign: TextAlign.center,
@@ -446,7 +485,10 @@ class _DosageSprayerCalculatorScreenState
                                         ),
                                         decoration: const InputDecoration(
                                           isDense: true,
+                                          filled: false,
                                           border: InputBorder.none,
+                                          enabledBorder: InputBorder.none,
+                                          focusedBorder: InputBorder.none,
                                           contentPadding:
                                               EdgeInsets.symmetric(vertical: 6),
                                         ),
@@ -493,7 +535,8 @@ class _DosageSprayerCalculatorScreenState
                           ),
                         ],
                       )
-                    : Row(
+                    else
+                      Row(
                         children: [
                           Expanded(
                             flex: 4,
@@ -537,25 +580,22 @@ class _DosageSprayerCalculatorScreenState
                           ),
                         ],
                       ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Thông số pha phun
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: PlantixTheme.surface,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: PlantixTheme.cardShadow,
+                  ],
                 ),
+              ),
+              const Divider(height: 1),
+
+              // 3. Thông số pha phun phẳng edge-to-edge
+              Container(
+                color: PlantixTheme.surface,
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
                       'Thông số pha phun',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: PlantixTheme.textPrimary,
                       ),
@@ -584,6 +624,7 @@ class _DosageSprayerCalculatorScreenState
                           flex: 4,
                           child: DropdownButtonFormField<ProductDoseUnit>(
                             initialValue: _doseUnit,
+                            isExpanded: true,
                             decoration:
                                 _tonalFieldDecoration(label: 'Đơn vị liều'),
                             items: ProductDoseUnit.values
@@ -594,6 +635,7 @@ class _DosageSprayerCalculatorScreenState
                                       u.label,
                                       style: const TextStyle(
                                           fontWeight: FontWeight.w700),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 )
@@ -678,19 +720,24 @@ class _DosageSprayerCalculatorScreenState
                           label: Text('${liters}L'),
                           selected: active,
                           showCheckmark: false,
-                          side: BorderSide.none,
-                          selectedColor: PlantixTheme.primaryTint,
+                          side: BorderSide(
+                            color: active
+                                ? PlantixTheme.emeraldBorder
+                                : PlantixTheme.inputBorder,
+                            width: 1,
+                          ),
+                          selectedColor: PlantixTheme.emeraldTint,
                           backgroundColor: PlantixTheme.surfaceSubtle,
                           labelStyle: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             fontFeatures: const [FontFeature.tabularFigures()],
                             color: active
-                                ? PlantixTheme.primaryDark
+                                ? PlantixTheme.emerald
                                 : PlantixTheme.textSecondary,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
+                            borderRadius: BorderRadius.circular(999),
                           ),
                           onSelected: (_) =>
                               setState(() => _tankLitersCtrl.text = '$liters'),
@@ -707,114 +754,100 @@ class _DosageSprayerCalculatorScreenState
                         decoration: BoxDecoration(
                           color: PlantixTheme.coralTint,
                           borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: PlantixTheme.coral.withValues(alpha: 0.25),
+                            width: 1,
+                          ),
                         ),
                         child: Text(
                           _errorMessage!,
                           style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
-                            color: PlantixTheme.coral,
+                            color: PlantixTheme.coralText,
                           ),
                         ),
                       ),
                     ],
-
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: PlantixTheme.primary,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                        ),
-                        onPressed: _calculate,
-                        icon: const Icon(Icons.opacity_outlined, size: 19),
-                        label: const Text(
-                          'Tính liều lượng & số bình',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),
+              const Divider(height: 1),
 
-              // Kết quả pha phun
+              // 4. Kết quả pha phun
               if (_result != null) ...[
-                const SizedBox(height: 18),
-                _buildResultCard(_result!),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: _buildResultCard(_result!),
+                ),
               ],
 
+              // 5. Lịch sử tính toán gần đây dạng danh sách phẳng edge-to-edge
               if (history.isNotEmpty) ...[
-                const SizedBox(height: 24),
-                Text(
-                  'Tính toán gần đây (${history.length}/20)',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: PlantixTheme.textPrimary,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
-                ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 Container(
-                  decoration: BoxDecoration(
-                    color: PlantixTheme.surface,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: PlantixTheme.cardShadow,
-                  ),
+                  color: PlantixTheme.surface,
                   child: Column(
-                    children:
-                        history.take(5).toList().asMap().entries.map((entry) {
-                      final idx = entry.key;
-                      final rec = entry.value;
-                      return Column(
-                        children: [
-                          if (idx > 0)
-                            const Divider(
-                                height: 1, indent: 16, endIndent: 16),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${rec.toolTitle}: ${rec.primaryResult}',
-                                  style: const TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: PlantixTheme.textPrimary,
-                                    fontFeatures: [
-                                      FontFeature.tabularFigures()
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  rec.inputSummary,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: PlantixTheme.textSecondary,
-                                    fontFeatures: [
-                                      FontFeature.tabularFigures()
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Divider(height: 1),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                        child: Text(
+                          'Tính toán gần đây (${history.length}/20)',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.2,
+                            color: PlantixTheme.textPrimary,
+                            fontFeatures: [FontFeature.tabularFigures()],
                           ),
-                        ],
-                      );
-                    }).toList(),
+                        ),
+                      ),
+                      ...history.take(5).toList().asMap().entries.map((entry) {
+                        final idx = entry.key;
+                        final rec = entry.value;
+                        return Column(
+                          children: [
+                            if (idx > 0)
+                              const Divider(
+                                  height: 1, indent: 16, endIndent: 16),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${rec.toolTitle}: ${rec.primaryResult}',
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: PlantixTheme.textPrimary,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures()
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    rec.inputSummary,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: PlantixTheme.textSecondary,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures()
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      }),
+                      const Divider(height: 1),
+                    ],
                   ),
                 ),
               ],
@@ -870,31 +903,27 @@ class _DosageSprayerCalculatorScreenState
         : 'Đổ đầy bình ${r.tankCapacityLiters.toStringAsFixed(0)}L đúng ${r.totalFillings} lần';
 
     return Container(
-      decoration: BoxDecoration(
-        color: PlantixTheme.surface,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: PlantixTheme.cardShadow,
-      ),
+      decoration: PlantixTheme.cardDecoration(radius: 20),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Enfarm M3 Hero Header cho kết quả chính mỗi bình
+          // Enfarm × AgroLib Emerald Hero Header cho kết quả chính mỗi bình
           Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
             decoration: const BoxDecoration(
-              gradient: PlantixTheme.heroGradient,
+              gradient: PlantixTheme.emeraldHeroGradient,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   '${r.cropsLabel} · ${r.scaleDesc}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: PlantixTheme.primaryTint,
+                    color: Colors.white.withValues(alpha: 0.88),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -905,29 +934,21 @@ class _DosageSprayerCalculatorScreenState
                     Expanded(
                       child: Text(
                         _fmtAmount(r.dosePerFullTank, r.productUnit),
-                        style: const TextStyle(
+                        style: PlantixTheme.tabularValueStyle(
                           fontSize: 28,
-                          fontWeight: FontWeight.w800,
                           color: Colors.white,
-                          letterSpacing: -0.5,
-                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
+                      decoration: PlantixTheme.glassPillDecoration(),
                       child: Text(
                         '${r.totalFillings} lần',
-                        style: const TextStyle(
+                        style: PlantixTheme.tabularValueStyle(
                           fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
                           color: Colors.white,
-                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
@@ -957,7 +978,7 @@ class _DosageSprayerCalculatorScreenState
           const Divider(height: 1, indent: 18, endIndent: 18),
           _metricRow(
             icon: Icons.science_outlined,
-            accentColor: PlantixTheme.skyBlue,
+            accentColor: PlantixTheme.emerald,
             label: tankDoseLabel,
             value: _fmtAmount(r.dosePerFullTank, r.productUnit),
             sub: tankDoseSub,
@@ -965,7 +986,7 @@ class _DosageSprayerCalculatorScreenState
           const Divider(height: 1, indent: 18, endIndent: 18),
           _metricRow(
             icon: Icons.format_color_fill_rounded,
-            accentColor: PlantixTheme.amber,
+            accentColor: PlantixTheme.amberText,
             label: 'Số lần đổ bình phun',
             value:
                 '${r.totalFillings} lần (${r.exactTanks.toStringAsFixed(2)} bình)',

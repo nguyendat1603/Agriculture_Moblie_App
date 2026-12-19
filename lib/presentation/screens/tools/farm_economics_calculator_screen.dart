@@ -253,52 +253,76 @@ class _FarmEconomicsCalculatorScreenState
           appBar: AppBar(
             title: const Text('Tính kinh tế & lợi nhuận'),
           ),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
-            children: [
-              // Bộ chọn 4 chỉ số kinh tế kiểu M3 Tonal Chips
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: EconomicsToolType.values.map((tool) {
-                  final active = _activeTool == tool;
-                  return ChoiceChip(
-                    label: Text(tool.title),
-                    selected: active,
-                    showCheckmark: false,
-                    selectedColor: PlantixTheme.primary,
-                    backgroundColor: PlantixTheme.surfaceSubtle,
-                    side: BorderSide.none,
-                    labelStyle: TextStyle(
-                      fontSize: 13,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
-                      color: active ? Colors.white : PlantixTheme.textPrimary,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    onSelected: (_) {
-                      setState(() {
-                        _activeTool = tool;
-                        _errorMessage = null;
-                        _resultHeadline = null;
-                        _resultSubline = null;
-                      });
-                    },
-                  );
-                }).toList(),
+          bottomNavigationBar: Container(
+            decoration: const BoxDecoration(
+              color: PlantixTheme.surface,
+              border: Border(
+                top: BorderSide(color: PlantixTheme.border, width: 1),
               ),
-
-              const SizedBox(height: 16),
-
-              // Thẻ nhập liệu chính (M3 Elevated Surface)
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: PlantixTheme.surface,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: PlantixTheme.cardShadow,
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _calculateAndSave,
+                    icon: const Icon(Icons.calculate_outlined, size: 20),
+                    label: const Text('Tính toán'),
+                  ),
                 ),
+              ),
+            ),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.only(bottom: 28),
+            children: [
+              // Bộ chọn 4 chỉ số kinh tế trên nền trắng phẳng edge-to-edge
+              Container(
+                color: PlantixTheme.surface,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: EconomicsToolType.values.map((tool) {
+                    final active = _activeTool == tool;
+                    return ChoiceChip(
+                      label: Text(tool.title),
+                      selected: active,
+                      showCheckmark: false,
+                      selectedColor: PlantixTheme.primary,
+                      backgroundColor: PlantixTheme.surfaceSubtle,
+                      side: active
+                          ? BorderSide.none
+                          : const BorderSide(color: PlantixTheme.inputBorder),
+                      labelStyle: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color:
+                            active ? Colors.white : PlantixTheme.textSecondary,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      onSelected: (_) {
+                        setState(() {
+                          _activeTool = tool;
+                          _errorMessage = null;
+                          _resultHeadline = null;
+                          _resultSubline = null;
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+              ),
+              const Divider(height: 1),
+
+              // Khu vực nhập liệu phẳng edge-to-edge
+              Container(
+                color: PlantixTheme.surface,
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -315,22 +339,27 @@ class _FarmEconomicsCalculatorScreenState
                             ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 2),
                           decoration: BoxDecoration(
-                            color: PlantixTheme.primaryTint,
-                            borderRadius: BorderRadius.circular(20),
+                            color: PlantixTheme.emeraldTint,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: PlantixTheme.emeraldBorder,
+                              width: 1,
+                            ),
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<YieldUnit>(
                               value: _unit,
                               isDense: true,
-                              iconEnabledColor: PlantixTheme.primaryDark,
+                              iconEnabledColor: PlantixTheme.emerald,
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
-                                color: PlantixTheme.primaryDark,
+                                color: PlantixTheme.emerald,
                               ),
                               items: YieldUnit.values
                                   .map(
@@ -355,16 +384,13 @@ class _FarmEconomicsCalculatorScreenState
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: PlantixTheme.surfaceSubtle,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                      decoration: PlantixTheme.sageCardDecoration(radius: 12),
                       child: Text(
                         _formulaDescription(_activeTool),
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: PlantixTheme.textSecondary,
+                          color: PlantixTheme.primaryDark,
                         ),
                       ),
                     ),
@@ -397,10 +423,10 @@ class _FarmEconomicsCalculatorScreenState
                         hint: 'Ví dụ: 4500000',
                         suffix: 'đ',
                       ),
-                      const SizedBox(height: 12),
                     ],
 
                     if (_errorMessage != null) ...[
+                      const SizedBox(height: 12),
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
@@ -408,232 +434,235 @@ class _FarmEconomicsCalculatorScreenState
                         decoration: BoxDecoration(
                           color: PlantixTheme.coralTint,
                           borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: PlantixTheme.coral.withValues(alpha: 0.25),
+                            width: 1,
+                          ),
                         ),
                         child: Text(
                           _errorMessage!,
                           style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
-                            color: PlantixTheme.coral,
+                            color: PlantixTheme.coralText,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 12),
                     ],
-
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: PlantixTheme.primary,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                        ),
-                        onPressed: _calculateAndSave,
-                        icon: const Icon(Icons.calculate_outlined, size: 20),
-                        label: const Text(
-                          'Tính toán',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),
+              const Divider(height: 1),
 
               // Kết quả tính toán nổi bật
               if (_resultHeadline != null) ...[
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: _isNegativeProfit ? PlantixTheme.coralTint : null,
-                    gradient:
-                        _isNegativeProfit ? null : PlantixTheme.heroGradient,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: PlantixTheme.cardShadow,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _activeTool.title.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.6,
-                          color: _isNegativeProfit
-                              ? PlantixTheme.coral
-                              : PlantixTheme.primaryTint,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        _resultHeadline!,
-                        style: TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.6,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          color: _isNegativeProfit
-                              ? PlantixTheme.coral
-                              : Colors.white,
-                        ),
-                      ),
-                      if (_resultSubline != null) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          _resultSubline!,
-                          style: TextStyle(
-                            fontSize: 13,
-                            height: 1.4,
-                            color: _isNegativeProfit
-                                ? PlantixTheme.textPrimary
-                                : Colors.white.withValues(alpha: 0.9),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: _isNegativeProfit ? PlantixTheme.coralTint : null,
+                      gradient:
+                          _isNegativeProfit ? null : PlantixTheme.heroGradient,
+                      borderRadius: BorderRadius.circular(18),
+                      border: _isNegativeProfit
+                          ? Border.all(
+                              color: PlantixTheme.coral.withValues(alpha: 0.35),
+                              width: 1,
+                            )
+                          : null,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: _isNegativeProfit
+                              ? BoxDecoration(
+                                  color: PlantixTheme.coral
+                                      .withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(999),
+                                )
+                              : PlantixTheme.glassPillDecoration(),
+                          child: Text(
+                            _activeTool.title.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.5,
+                              color: _isNegativeProfit
+                                  ? PlantixTheme.coralText
+                                  : Colors.white,
+                            ),
                           ),
                         ),
+                        const SizedBox(height: 10),
+                        Text(
+                          _resultHeadline!,
+                          style: PlantixTheme.tabularValueStyle(
+                            fontSize: 30,
+                            color: _isNegativeProfit
+                                ? PlantixTheme.coralText
+                                : Colors.white,
+                          ),
+                        ),
+                        if (_resultSubline != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            _resultSubline!,
+                            style: TextStyle(
+                              fontSize: 13,
+                              height: 1.42,
+                              color: _isNegativeProfit
+                                  ? PlantixTheme.textPrimary
+                                  : Colors.white.withValues(alpha: 0.9),
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ],
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
 
-              // Lịch sử tính toán gần đây (tối đa 20 mục)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Tính toán gần đây (${history.length}/20)',
-                    style: const TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w800,
-                      color: PlantixTheme.textPrimary,
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  if (history.isNotEmpty)
-                    TextButton(
-                      onPressed: widget.library.clearRecentCalculations,
-                      child: const Text('Xóa hết'),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-
-              if (history.isEmpty)
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: PlantixTheme.surfaceSubtle,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    'Chưa có lịch sử. Hệ thống tự động lưu 20 lần tính gần nhất.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: PlantixTheme.textSecondary,
-                    ),
-                  ),
-                )
-              else
-                Container(
-                  decoration: BoxDecoration(
-                    color: PlantixTheme.surface,
-                    borderRadius: BorderRadius.circular(22),
-                    boxShadow: PlantixTheme.cardShadow,
-                  ),
-                  child: Column(
-                    children: history.asMap().entries.map((entry) {
-                      final idx = entry.key;
-                      final rec = entry.value;
-                      return Column(
+              // Lịch sử tính toán gần đây (tối đa 20 mục) dạng danh sách phẳng edge-to-edge
+              Container(
+                color: PlantixTheme.surface,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          if (idx > 0)
-                            const Divider(height: 1, indent: 16, endIndent: 16),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 8, vertical: 3),
-                                            decoration: BoxDecoration(
-                                              color: PlantixTheme.surfaceSubtle,
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                            ),
-                                            child: Text(
-                                              rec.toolTitle,
-                                              style: const TextStyle(
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w700,
-                                                color: PlantixTheme.primaryDark,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: Text(
-                                              rec.primaryResult,
-                                              style: const TextStyle(
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.w800,
-                                                color: PlantixTheme.textPrimary,
-                                                fontFeatures: [
-                                                  FontFeature.tabularFigures()
-                                                ],
-                                              ),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        rec.inputSummary,
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: PlantixTheme.textSecondary,
-                                          fontFeatures: [
-                                            FontFeature.tabularFigures()
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                IconButton(
-                                  visualDensity: VisualDensity.compact,
-                                  onPressed: () => widget.library
-                                      .deleteRecentCalculation(rec.id),
-                                  icon: const Icon(Icons.close_rounded,
-                                      size: 18, color: PlantixTheme.textMuted),
-                                ),
-                              ],
+                          Expanded(
+                            child: Text(
+                              'Tính toán gần đây (${history.length}/20)',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.2,
+                                color: PlantixTheme.textPrimary,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
                             ),
                           ),
+                          if (history.isNotEmpty)
+                            TextButton(
+                              onPressed: widget.library.clearRecentCalculations,
+                              child: const Text('Xóa hết'),
+                            ),
                         ],
-                      );
-                    }).toList(),
-                  ),
+                      ),
+                    ),
+                    if (history.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(16, 8, 16, 20),
+                        child: Text(
+                          'Chưa có lịch sử. Hệ thống tự động lưu 20 lần tính gần nhất.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: PlantixTheme.textMuted,
+                          ),
+                        ),
+                      )
+                    else
+                      ...history.asMap().entries.map((entry) {
+                        final idx = entry.key;
+                        final rec = entry.value;
+                        return Column(
+                          children: [
+                            if (idx > 0)
+                              const Divider(
+                                  height: 1, indent: 16, endIndent: 16),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 3),
+                                              decoration: BoxDecoration(
+                                                color:
+                                                    PlantixTheme.emeraldSurface,
+                                                borderRadius:
+                                                    BorderRadius.circular(999),
+                                                border: Border.all(
+                                                  color: PlantixTheme
+                                                      .emeraldBorder,
+                                                  width: 1,
+                                                ),
+                                              ),
+                                              child: Text(
+                                                rec.toolTitle,
+                                                style: const TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: PlantixTheme.emerald,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                rec.primaryResult,
+                                                style: PlantixTheme
+                                                    .tabularValueStyle(
+                                                  fontSize: 15,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          rec.inputSummary,
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: PlantixTheme.textMuted,
+                                            fontFeatures: [
+                                              FontFeature.tabularFigures()
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: () => widget.library
+                                        .deleteRecentCalculation(rec.id),
+                                    icon: const Icon(Icons.close_rounded,
+                                        size: 18,
+                                        color: PlantixTheme.textMuted),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      }),
+                    const Divider(height: 1),
+                  ],
                 ),
+              ),
             ],
           ),
         );
@@ -676,21 +705,21 @@ class _FarmEconomicsCalculatorScreenState
         suffixText: suffix,
         suffixStyle: const TextStyle(
           fontWeight: FontWeight.w700,
-          color: PlantixTheme.primaryDark,
+          color: PlantixTheme.emerald,
         ),
         filled: true,
         fillColor: PlantixTheme.surfaceSubtle,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: PlantixTheme.inputBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: PlantixTheme.inputBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: PlantixTheme.primary, width: 1.5),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: PlantixTheme.emerald, width: 1.5),
         ),
       ),
     );
