@@ -4,6 +4,7 @@ import '../../../core/theme/plantix_theme.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_nutrition_controller.dart';
 import '../details/crop_detail_screen.dart';
+import '../../widgets/mam_xanh_logo.dart';
 import '../tools/dosage_sprayer_calculator_screen.dart';
 import '../tools/farm_economics_calculator_screen.dart';
 import '../tools/nutrition_calculator_screen.dart';
@@ -325,11 +326,13 @@ class ProfileTab extends StatelessWidget {
                       onTap: () {
                         showAboutDialog(
                           context: context,
-                          applicationName: 'AgroLib',
+                          applicationName: 'Mầm Xanh',
                           applicationVersion: '1.0.0',
+                          applicationIcon:
+                              const MamXanhLogo(size: 48, borderRadius: 12),
                           children: const [
                             Text(
-                              'AgroLib tổng hợp dữ liệu 25 cây trồng và 40 sâu bệnh hại từ các nguồn mở FAO EcoCrop, EPPO, CABI PlantwisePlus và Open-Meteo, kèm công cụ tính phân bón NPK, pH/EC, liều lượng phun và kinh tế nông hộ.',
+                              'Mầm Xanh tổng hợp dữ liệu 25 cây trồng và 40 sâu bệnh hại từ các nguồn mở FAO EcoCrop, EPPO, CABI PlantwisePlus và Open-Meteo, kèm công cụ tính phân bón NPK, pH/EC, liều lượng phun và kinh tế nông hộ.',
                             ),
                           ],
                         );

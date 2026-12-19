@@ -1,11 +1,35 @@
 {
-  "name": "Plantix - Thư viện Cây trồng",
-  "short_name": "Plantix",
+  "name": "Mầm Xanh - Thư viện Cây trồng",
+  "short_name": "Mầm Xanh",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#F6F8F7",
-  "theme_color": "#008744",
-  "description": "Thư viện tra cứu cây trồng, sâu bệnh, mẹo chăm sóc và công cụ tính pH/EC tối ưu.",
+  "theme_color": "#306B1B",
+  "description": "Thư viện tra cứu cây trồng, sâu bệnh, mẹo canh tác và công cụ tính dinh dưỡng NPK, pH/EC tối ưu.",
   "orientation": "portrait-primary",
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/Icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/Icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }

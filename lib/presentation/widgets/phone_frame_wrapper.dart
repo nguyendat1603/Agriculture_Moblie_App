@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/plantix_theme.dart';
 import '../state/farm_nutrition_controller.dart';
+import 'mam_xanh_logo.dart';
 
 /// Khung xem trước màn hình điện thoại trên màn hình rộng (Enfarm × AgroLib Fusion).
 class PhoneFrameWrapper extends StatelessWidget {
@@ -46,26 +47,14 @@ class PhoneFrameWrapper extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
+                    const Expanded(
                       child: Row(
                         children: [
-                          Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              gradient: PlantixTheme.emeraldHeroGradient,
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                            child: const Icon(
-                              Icons.eco_rounded,
-                              color: Colors.white,
-                              size: 16,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          const Flexible(
+                          MamXanhLogo(size: 28, borderRadius: 8),
+                          SizedBox(width: 10),
+                          Flexible(
                             child: Text(
-                              'AgroLib · Xem trước di động',
+                              'Mầm Xanh · Xem trước di động',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
