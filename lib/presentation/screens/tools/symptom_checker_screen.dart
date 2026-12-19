@@ -73,24 +73,81 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
       appBar: AppBar(
         title: const Text('Chẩn đoán sâu bệnh'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
-        children: [
-          // Khối 1: Chọn cây trồng & Bộ phận bị hại
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: PlantixTheme.surface,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: PlantixTheme.cardShadow,
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: PlantixTheme.surface,
+          border: Border(
+            top: BorderSide(color: PlantixTheme.border, width: 1),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _isRunning ? null : _runDiagnosis,
+                icon: _isRunning
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.fact_check_outlined, size: 20),
+                label: Text(
+                  _isRunning ? 'Đang phân tích...' : 'Chẩn đoán ngay',
+                ),
+              ),
             ),
+          ),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 28),
+        children: [
+          // Dải hướng dẫn 3 bước gọn gàng nền sage
+          Container(
+            width: double.infinity,
+            color: PlantixTheme.sageBg,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: const Row(
+              children: [
+                Icon(
+                  Icons.biotech_rounded,
+                  size: 18,
+                  color: PlantixTheme.emerald,
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '1. Chọn cây  ·  2. Bộ phận bị hại  ·  3. Dấu hiệu thực tế',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: PlantixTheme.primaryDark,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Dải 1: Chọn cây trồng & Bộ phận bị hại
+          Container(
+            width: double.infinity,
+            color: PlantixTheme.surface,
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
                   'Loại cây trồng',
                   style: TextStyle(
-                    fontSize: 14.5,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w800,
                     color: PlantixTheme.textPrimary,
                   ),
@@ -109,16 +166,20 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                           showCheckmark: false,
                           selectedColor: PlantixTheme.primary,
                           backgroundColor: PlantixTheme.surfaceSubtle,
-                          side: BorderSide.none,
+                          side: _selectedCropId == null
+                              ? BorderSide.none
+                              : const BorderSide(
+                                  color: PlantixTheme.inputBorder,
+                                ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(999),
                           ),
                           labelStyle: TextStyle(
                             fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                             color: _selectedCropId == null
                                 ? Colors.white
-                                : PlantixTheme.textPrimary,
+                                : PlantixTheme.textSecondary,
                           ),
                           onSelected: (_) => setState(() {
                             _selectedCropId = null;
@@ -140,16 +201,20 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                             showCheckmark: false,
                             selectedColor: PlantixTheme.primary,
                             backgroundColor: PlantixTheme.surfaceSubtle,
-                            side: BorderSide.none,
+                            side: active
+                                ? BorderSide.none
+                                : const BorderSide(
+                                    color: PlantixTheme.inputBorder,
+                                  ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(999),
                             ),
                             labelStyle: TextStyle(
                               fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                               color: active
                                   ? Colors.white
-                                  : PlantixTheme.textPrimary,
+                                  : PlantixTheme.textSecondary,
                             ),
                             onSelected: (_) => setState(() {
                               _selectedCropId = crop.id;
@@ -168,7 +233,7 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                 const Text(
                   'Bộ phận có dấu hiệu bất thường',
                   style: TextStyle(
-                    fontSize: 14.5,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w800,
                     color: PlantixTheme.textPrimary,
                   ),
@@ -185,14 +250,17 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                       showCheckmark: false,
                       selectedColor: PlantixTheme.primary,
                       backgroundColor: PlantixTheme.surfaceSubtle,
-                      side: BorderSide.none,
+                      side: active
+                          ? BorderSide.none
+                          : const BorderSide(color: PlantixTheme.inputBorder),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       labelStyle: TextStyle(
                         fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: active ? Colors.white : PlantixTheme.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        color:
+                            active ? Colors.white : PlantixTheme.textSecondary,
                       ),
                       onSelected: (_) => setState(() {
                         _selectedPart = part;
@@ -205,23 +273,20 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
             ),
           ),
 
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
 
-          // Khối 2: Triệu chứng & mô tả bổ sung
+          // Dải 2: Triệu chứng & mô tả bổ sung
           Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: PlantixTheme.surface,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: PlantixTheme.cardShadow,
-            ),
+            width: double.infinity,
+            color: PlantixTheme.surface,
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
                   'Dấu hiệu quan sát thấy',
                   style: TextStyle(
-                    fontSize: 14.5,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w800,
                     color: PlantixTheme.textPrimary,
                   ),
@@ -247,20 +312,24 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                       return FilterChip(
                         label: Text(tag),
                         selected: selected,
-                        selectedColor: PlantixTheme.primaryTint,
-                        checkmarkColor: PlantixTheme.primaryDark,
+                        selectedColor: PlantixTheme.emeraldTint,
+                        checkmarkColor: PlantixTheme.emerald,
                         backgroundColor: PlantixTheme.surfaceSubtle,
-                        side: BorderSide.none,
+                        side: BorderSide(
+                          color: selected
+                              ? PlantixTheme.emeraldBorder
+                              : PlantixTheme.inputBorder,
+                          width: 1,
+                        ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         labelStyle: TextStyle(
                           fontSize: 12.5,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: FontWeight.w700,
                           color: selected
-                              ? PlantixTheme.primaryDark
-                              : PlantixTheme.textPrimary,
+                              ? PlantixTheme.emerald
+                              : PlantixTheme.textSecondary,
                         ),
                         onSelected: (v) {
                           setState(() {
@@ -280,118 +349,83 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                   decoration: const InputDecoration(
                     hintText:
                         'Mô tả thêm (tùy chọn, vd: có mùi hôi, mốc trắng...)',
-                    hintStyle: TextStyle(
-                      fontSize: 13,
-                      color: PlantixTheme.textMuted,
-                    ),
                   ),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 18),
-
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: _isRunning ? null : _runDiagnosis,
-              icon: _isRunning
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
+          // Dải 3: Kết quả chẩn đoán Top-3
+          if (_latestResult != null) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              color: PlantixTheme.surface,
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Kết quả nghi ngờ cao nhất',
+                          style: TextStyle(
+                            fontSize: 16.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.2,
+                            color: PlantixTheme.textPrimary,
+                          ),
+                        ),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.check_circle_outline_rounded,
+                            size: 14,
+                            color: PlantixTheme.emerald,
+                          ),
+                          SizedBox(width: 4),
+                          Text(
+                            'Đã lưu lịch sử',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: PlantixTheme.emerald,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (_latestResult!.predictions.isEmpty)
+                    const Text(
+                      'Chưa khớp rõ bệnh nào. Hãy thử chọn thêm 1–2 dấu hiệu phía trên.',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: PlantixTheme.textSecondary,
                       ),
                     )
-                  : const Icon(Icons.fact_check_outlined, size: 20),
-              label: Text(_isRunning ? 'Đang phân tích...' : 'Chẩn đoán ngay'),
-            ),
-          ),
-
-          // Kết quả chẩn đoán Top-3
-          if (_latestResult != null) ...[
-            const SizedBox(height: 24),
-            const Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Kết quả nghi ngờ cao nhất',
-                    style: TextStyle(
-                      fontSize: 16.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2,
-                      color: PlantixTheme.textPrimary,
+                  else ...[
+                    // Kết quả khả năng cao nhất (#1)
+                    _buildPredictionCard(
+                      context: context,
+                      lib: lib,
+                      pred: _latestResult!.predictions.first,
+                      isTopMatch: true,
                     ),
-                  ),
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.check_circle_outline_rounded,
-                      size: 14,
-                      color: PlantixTheme.primary,
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      'Đã lưu lịch sử',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: PlantixTheme.primary,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            if (_latestResult!.predictions.isEmpty)
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: PlantixTheme.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: PlantixTheme.cardShadow,
-                ),
-                child: const Text(
-                  'Chưa khớp rõ bệnh nào. Hãy thử chọn thêm 1–2 dấu hiệu phía trên.',
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    color: PlantixTheme.textSecondary,
-                  ),
-                ),
-              )
-            else ...[
-              // Thẻ kết quả khả năng cao nhất (#1)
-              _buildPredictionCard(
-                context: context,
-                lib: lib,
-                pred: _latestResult!.predictions.first,
-                isTopMatch: true,
-              ),
-              // Các kết quả tham khảo tiếp theo (#2, #3) nhóm sạch
-              if (_latestResult!.predictions.length > 1) ...[
-                const SizedBox(height: 12),
-                Container(
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    color: PlantixTheme.surface,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: PlantixTheme.cardShadow,
-                  ),
-                  child: Column(
-                    children: [
+                    // Các kết quả tham khảo tiếp theo (#2, #3) phẳng
+                    if (_latestResult!.predictions.length > 1) ...[
+                      const SizedBox(height: 8),
                       for (var i = 1;
                           i < _latestResult!.predictions.length;
                           i++) ...[
                         if (i > 1)
                           const Divider(
                             height: 1,
-                            indent: 78,
-                            endIndent: 16,
+                            indent: 68,
                           ),
                         _buildPredictionRow(
                           context: context,
@@ -401,10 +435,10 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                         ),
                       ],
                     ],
-                  ),
-                ),
-              ],
-            ],
+                  ],
+                ],
+              ),
+            ),
           ],
         ],
       ),
@@ -422,7 +456,7 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
       decoration: BoxDecoration(
         color: PlantixTheme.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: PlantixTheme.primary, width: 1.5),
+        border: Border.all(color: PlantixTheme.emerald, width: 1.5),
         boxShadow: PlantixTheme.cardShadow,
       ),
       child: _buildPredictionRow(
@@ -441,6 +475,27 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
     required bool isTopMatch,
   }) {
     final disease = lib.findDiseaseById(pred.diseaseId);
+    final Color pillBg;
+    final Color pillFg;
+    final Color pillBorder;
+    if (isTopMatch && pred.confidence >= 65) {
+      pillBg = PlantixTheme.emerald;
+      pillFg = Colors.white;
+      pillBorder = PlantixTheme.emerald;
+    } else if (pred.confidence >= 65) {
+      pillBg = PlantixTheme.emeraldTint;
+      pillFg = PlantixTheme.emerald;
+      pillBorder = PlantixTheme.emeraldBorder;
+    } else if (pred.confidence >= 45) {
+      pillBg = PlantixTheme.amberTint;
+      pillFg = PlantixTheme.amberText;
+      pillBorder = PlantixTheme.amber.withValues(alpha: 0.3);
+    } else {
+      pillBg = PlantixTheme.coralTint;
+      pillFg = PlantixTheme.coralText;
+      pillBorder = PlantixTheme.coral.withValues(alpha: 0.25);
+    }
+
     return InkWell(
       onTap: disease != null
           ? () => showDiseaseDetailSheet(
@@ -456,17 +511,17 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
             if (disease != null)
               DiseaseVisualCard(
                 disease: disease,
-                width: 54,
-                height: 54,
-                borderRadius: 12,
+                width: 56,
+                height: 56,
+                borderRadius: 14,
               )
             else
               Container(
-                width: 54,
-                height: 54,
+                width: 56,
+                height: 56,
                 decoration: BoxDecoration(
                   color: PlantixTheme.coralTint,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
                   Icons.healing_outlined,
@@ -484,7 +539,7 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                         child: Text(
                           pred.nameVi,
                           style: const TextStyle(
-                            fontSize: 14.5,
+                            fontSize: 15,
                             fontWeight: FontWeight.w800,
                             color: PlantixTheme.textPrimary,
                           ),
@@ -495,20 +550,15 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 9, vertical: 3),
                         decoration: BoxDecoration(
-                          color: isTopMatch
-                              ? PlantixTheme.primary
-                              : PlantixTheme.surfaceSubtle,
-                          borderRadius: BorderRadius.circular(20),
+                          color: pillBg,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: pillBorder, width: 1),
                         ),
                         child: Text(
                           '${pred.confidence.toStringAsFixed(0)}%',
-                          style: TextStyle(
+                          style: PlantixTheme.tabularValueStyle(
                             fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: isTopMatch
-                                ? Colors.white
-                                : PlantixTheme.primaryDark,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                            color: pillFg,
                           ),
                         ),
                       ),
@@ -523,7 +573,7 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 12.5,
-                      color: PlantixTheme.textSecondary,
+                      color: PlantixTheme.textMuted,
                       height: 1.35,
                     ),
                   ),
