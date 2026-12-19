@@ -5,9 +5,11 @@ import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_nutrition_controller.dart';
 import '../details/crop_detail_screen.dart';
+import '../../widgets/mam_xanh_logo.dart';
 import '../tools/cultivation_tips_screen.dart';
 import '../tools/dosage_sprayer_calculator_screen.dart';
 import '../tools/farm_economics_calculator_screen.dart';
+import '../tools/news_screen.dart';
 import '../tools/nutrition_calculator_screen.dart';
 import '../tools/symptom_checker_screen.dart';
 
@@ -42,25 +44,12 @@ class YourCropsTab extends StatelessWidget {
             backgroundColor: PlantixTheme.background,
             appBar: AppBar(
               backgroundColor: PlantixTheme.background,
-              title: Row(
+              title: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: PlantixTheme.iconBadgeDecoration(
-                      fill: PlantixTheme.primaryTint,
-                      borderColor: PlantixTheme.primaryBorder,
-                      radius: 10,
-                    ),
-                    child: const Icon(
-                      Icons.eco_rounded,
-                      color: PlantixTheme.primary,
-                      size: 18,
-                    ),
-                  ),
-                  const SizedBox(width: 9),
-                  const Text('AgroLib'),
+                  MamXanhLogo(size: 32, borderRadius: 9),
+                  SizedBox(width: 9),
+                  Text('Mầm Xanh'),
                 ],
               ),
               actions: [
@@ -223,10 +212,174 @@ class YourCropsTab extends StatelessWidget {
                     ),
                   ),
                 ),
+
+                if (library.newsArticles.isNotEmpty) ...[
+                  const SizedBox(height: 22),
+                  _buildNewsSection(context),
+                ],
               ],
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildNewsSection(BuildContext context) {
+    final previewArticles = library.newsArticles.take(3).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Tin tức nông vụ',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                  color: PlantixTheme.textPrimary,
+                ),
+              ),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: PlantixTheme.emerald,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => NewsScreen(library: library),
+                  ),
+                );
+              },
+              child: const Text(
+                'Xem tất cả',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        ...List.generate(previewArticles.length, (index) {
+          final article = previewArticles[index];
+          return Column(
+            children: [
+              _buildCompactNewsRow(context, article),
+              if (index < previewArticles.length - 1)
+                const Divider(height: 1, color: PlantixTheme.border),
+            ],
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _buildCompactNewsRow(BuildContext context, AgriNewsArticle article) {
+    Color categoryColor = PlantixTheme.primary;
+    if (article.category == 'Giá nông sản') {
+      categoryColor = PlantixTheme.emerald;
+    } else if (article.category == 'Cảnh báo dịch hại') {
+      categoryColor = PlantixTheme.coral;
+    } else if (article.category == 'Thời tiết mùa vụ') {
+      categoryColor = PlantixTheme.skyBlue;
+    }
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => NewsDetailScreen(
+              article: article,
+              library: library,
+            ),
+          ),
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    article.category.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.3,
+                      color: categoryColor,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    article.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                      height: 1.3,
+                      letterSpacing: -0.15,
+                      color: PlantixTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${article.source} · ${article.readMinutes} phút đọc',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: PlantixTheme.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: SizedBox(
+                width: 76,
+                height: 76,
+                child: Image.asset(
+                  article.localImageAsset,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    color: PlantixTheme.sageBg,
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.article_outlined,
+                      color: PlantixTheme.primary,
+                      size: 24,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
