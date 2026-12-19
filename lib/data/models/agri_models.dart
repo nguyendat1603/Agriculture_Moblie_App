@@ -985,8 +985,10 @@ class CommunityCommentModel {
   final String content;
   final bool isExpertAnswer;
   final DateTime createdAt;
+  final String? imageBase64;
 
   const CommunityCommentModel({
+    this.imageBase64,
     required this.id,
     required this.author,
     required this.content,
@@ -999,6 +1001,7 @@ class CommunityCommentModel {
         'author': author,
         'content': content,
         'isExpertAnswer': isExpertAnswer,
+        if (imageBase64 != null) 'imageBase64': imageBase64,
         'createdAt': createdAt.toIso8601String(),
       };
 
@@ -1008,6 +1011,10 @@ class CommunityCommentModel {
       author: (json['author'] ?? 'Thành viên').toString(),
       content: (json['content'] ?? '').toString(),
       isExpertAnswer: json['isExpertAnswer'] == true,
+      imageBase64: json['imageBase64'] is String &&
+              (json['imageBase64'] as String).isNotEmpty
+          ? json['imageBase64'] as String
+          : null,
       createdAt:
           DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
               DateTime.now(),
@@ -1028,8 +1035,10 @@ class CommunityPostModel {
   final bool hasExpertReply;
   final List<CommunityCommentModel> comments;
   final DateTime createdAt;
+  final List<String> imagesBase64; // max 3
 
   const CommunityPostModel({
+    this.imagesBase64 = const [],
     required this.id,
     required this.author,
     required this.location,
@@ -1063,6 +1072,7 @@ class CommunityPostModel {
       hasExpertReply: hasExpertReply ?? this.hasExpertReply,
       comments: comments ?? this.comments,
       createdAt: createdAt,
+      imagesBase64: imagesBase64,
     );
   }
 
@@ -1078,6 +1088,7 @@ class CommunityPostModel {
         'likedByMe': likedByMe,
         'hasExpertReply': hasExpertReply,
         'comments': comments.map((c) => c.toJson()).toList(),
+        'imagesBase64': imagesBase64,
         'createdAt': createdAt.toIso8601String(),
       };
 
@@ -1096,6 +1107,11 @@ class CommunityPostModel {
       comments: (json['comments'] as List<dynamic>? ?? const [])
           .whereType<Map<String, dynamic>>()
           .map(CommunityCommentModel.fromJson)
+          .toList(),
+      imagesBase64: (json['imagesBase64'] as List<dynamic>? ?? const [])
+          .whereType<String>()
+          .where((s) => s.isNotEmpty)
+          .take(3)
           .toList(),
       createdAt:
           DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
