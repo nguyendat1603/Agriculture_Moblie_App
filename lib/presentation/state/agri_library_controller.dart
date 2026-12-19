@@ -384,7 +384,9 @@ class AgriLibraryController extends ChangeNotifier {
   Future<void> createCommunityPost({
     required String content,
     String? cropId,
+    List<String> imagesBase64 = const [],
   }) async {
+    if (content.trim().isEmpty && imagesBase64.isEmpty) return;
     final crop = cropId != null ? findCropById(cropId) : null;
     final newPost = CommunityPostModel(
       id: 'post_${DateTime.now().millisecondsSinceEpoch}',
@@ -399,6 +401,7 @@ class AgriLibraryController extends ChangeNotifier {
       hasExpertReply: false,
       comments: const [],
       createdAt: DateTime.now(),
+      imagesBase64: imagesBase64.take(3).toList(),
     );
     _communityPosts = [newPost, ..._communityPosts];
     notifyListeners();
@@ -432,15 +435,17 @@ class AgriLibraryController extends ChangeNotifier {
   Future<void> addCommentToPost({
     required String postId,
     required String content,
+    String? imageBase64,
   }) async {
     final trimmed = content.trim();
-    if (trimmed.isEmpty) return;
+    if (trimmed.isEmpty && imageBase64 == null) return;
     final comment = CommunityCommentModel(
       id: 'cmt_${DateTime.now().millisecondsSinceEpoch}',
       author: 'Người làm vườn',
       content: trimmed,
       isExpertAnswer: false,
       createdAt: DateTime.now(),
+      imageBase64: imageBase64,
     );
     _communityPosts = _communityPosts.map((p) {
       if (p.id != postId) return p;
