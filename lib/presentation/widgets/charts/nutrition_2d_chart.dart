@@ -26,6 +26,7 @@ class Nutrition2DChart extends StatelessWidget {
           decoration: BoxDecoration(
             color: PlantixTheme.surfaceSubtle,
             borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: PlantixTheme.border, width: 1),
           ),
           padding: const EdgeInsets.fromLTRB(6, 8, 8, 6),
           child: SizedBox(
@@ -49,7 +50,7 @@ class Nutrition2DChart extends StatelessWidget {
               label: 'Luống cây (xᵢ, yᵢ)',
             ),
             _LegendChip(
-              color: PlantixTheme.primaryDark,
+              color: PlantixTheme.emerald,
               label: 'Tâm tối ưu (x*, y*)',
               outlined: true,
             ),
@@ -274,7 +275,7 @@ class _Nutrition2DPainter extends CustomPainter {
         size,
         '${bed.code} (${bed.targetPh}; ${bed.targetEc})',
         pos,
-        const Color(0xFF122118),
+        PlantixTheme.textPrimary,
         9.8,
         yOffset: -13,
       );
@@ -298,13 +299,13 @@ class _Nutrition2DPainter extends CustomPainter {
       );
 
       // Các tâm cụm hoặc Đơn tâm Vận tải tối ưu (x*, y*)
-      final otPaint = Paint()..color = PlantixTheme.primaryDark;
+      final otPaint = Paint()..color = PlantixTheme.emerald;
       for (final cluster in result.clusters) {
         final starPos = toCanvas(cluster.phStar, cluster.ecStar);
         canvas.drawCircle(
           starPos,
           12.0,
-          Paint()..color = PlantixTheme.primary.withValues(alpha: 0.16),
+          Paint()..color = PlantixTheme.emerald.withValues(alpha: 0.18),
         );
         canvas.drawCircle(starPos, 7.5, otPaint);
         canvas.drawCircle(starPos, 7.5, bedRingPaint);
@@ -317,11 +318,11 @@ class _Nutrition2DPainter extends CustomPainter {
           size,
           label,
           starPos,
-          PlantixTheme.primaryDark,
+          PlantixTheme.emerald,
           10.5,
           bold: true,
           yOffset: 10,
-          pillBg: PlantixTheme.primaryTint.withValues(alpha: 0.92),
+          pillBg: PlantixTheme.emeraldTint.withValues(alpha: 0.94),
         );
       }
     }
