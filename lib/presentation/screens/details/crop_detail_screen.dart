@@ -79,66 +79,84 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
             ],
           ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
+            padding: const EdgeInsets.only(bottom: 36),
             children: [
-              // Thẻ tổng quan cây trồng (M3 Elevated Card + Tonal Metrics Strip)
+              // Dải tiêu đề biên tập full-bleed nền trắng + dải chỉ số ngang gọn
               Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: PlantixTheme.surface,
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: PlantixTheme.cardShadow,
-                ),
+                width: double.infinity,
+                color: PlantixTheme.surface,
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 68,
-                      height: 68,
-                      decoration: BoxDecoration(
-                        color: crop.tintColor,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(crop.emoji, style: const TextStyle(fontSize: 34)),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: PlantixTheme.iconBadgeDecoration(
+                            fill: PlantixTheme.primaryTint,
+                            borderColor: PlantixTheme.primaryBorder,
+                            radius: 16,
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            crop.emoji,
+                            style: const TextStyle(fontSize: 30),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                crop.nameVi,
+                                style: const TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.4,
+                                  color: PlantixTheme.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                '${crop.scientificName} · ${crop.category}',
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontStyle: FontStyle.italic,
+                                  fontWeight: FontWeight.w500,
+                                  color: PlantixTheme.textMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      crop.nameVi,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                        color: PlantixTheme.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${crop.scientificName} · ${crop.category}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontStyle: FontStyle.italic,
-                        color: PlantixTheme.textMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
                       crop.shortSummary,
-                      textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 13.5,
                         color: PlantixTheme.textSecondary,
-                        height: 1.45,
+                        height: 1.48,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          vertical: 12, horizontal: 8),
+                        vertical: 11,
+                        horizontal: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: PlantixTheme.surfaceSubtle,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: PlantixTheme.border,
+                          width: 1,
+                        ),
                       ),
                       child: IntrinsicHeight(
                         child: Row(
@@ -152,179 +170,186 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                         ),
                       ),
                     ),
-                  ],
-                ),
-              ),
-
-              // Nếu đang theo dõi: tuổi cây + chỉnh nhanh ±1 cây
-              if (tracked != null) ...[
-                const SizedBox(height: 12),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: PlantixTheme.primaryTint,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.calendar_today_rounded,
-                        size: 18,
-                        color: PlantixTheme.primaryDark,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Ngày tuổi ${tracked.ageDays} · ${crop.stageForAgeDays(tracked.ageDays).title}',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: PlantixTheme.primaryDark,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Đang trồng ${tracked.plantCount} cây',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: PlantixTheme.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
+                    // Nếu đang theo dõi: tuổi cây + chỉnh nhanh ±1 cây
+                    if (tracked != null) ...[
+                      const SizedBox(height: 12),
                       Container(
-                        decoration: BoxDecoration(
-                          color: PlantixTheme.surface,
-                          borderRadius: BorderRadius.circular(24),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
                         ),
+                        decoration: PlantixTheme.sageCardDecoration(radius: 14),
                         child: Row(
-                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            IconButton(
-                              constraints: const BoxConstraints(
-                                minWidth: 34,
-                                minHeight: 34,
-                              ),
-                              padding: EdgeInsets.zero,
-                              onPressed: () => lib.updateTrackedCrop(
-                                cropId: crop.id,
-                                plantCount:
-                                    (tracked.plantCount - 1).clamp(1, 100000),
-                              ),
-                              icon: const Icon(Icons.remove_rounded, size: 17),
+                            const Icon(
+                              Icons.calendar_today_rounded,
+                              size: 16,
+                              color: PlantixTheme.emerald,
                             ),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 4),
-                              child: Text(
-                                '${tracked.plantCount}',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13.5,
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Ngày tuổi ${tracked.ageDays} · ${crop.stageForAgeDays(tracked.ageDays).title}',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: PlantixTheme.primaryDark,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Đang trồng ${tracked.plantCount} cây',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: PlantixTheme.textSecondary,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures()
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: PlantixTheme.surface,
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: PlantixTheme.sageBorder,
+                                  width: 1,
                                 ),
                               ),
-                            ),
-                            IconButton(
-                              constraints: const BoxConstraints(
-                                minWidth: 34,
-                                minHeight: 34,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    constraints: const BoxConstraints(
+                                      minWidth: 32,
+                                      minHeight: 32,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    onPressed: () => lib.updateTrackedCrop(
+                                      cropId: crop.id,
+                                      plantCount: (tracked.plantCount - 1)
+                                          .clamp(1, 100000),
+                                    ),
+                                    icon: const Icon(
+                                      Icons.remove_rounded,
+                                      size: 16,
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                    ),
+                                    child: Text(
+                                      '${tracked.plantCount}',
+                                      style: PlantixTheme.tabularValueStyle(
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    constraints: const BoxConstraints(
+                                      minWidth: 32,
+                                      minHeight: 32,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    onPressed: () => lib.updateTrackedCrop(
+                                      cropId: crop.id,
+                                      plantCount: (tracked.plantCount + 1)
+                                          .clamp(1, 100000),
+                                    ),
+                                    icon: const Icon(
+                                      Icons.add_rounded,
+                                      size: 16,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              padding: EdgeInsets.zero,
-                              onPressed: () => lib.updateTrackedCrop(
-                                cropId: crop.id,
-                                plantCount:
-                                    (tracked.plantCount + 1).clamp(1, 100000),
-                              ),
-                              icon: const Icon(Icons.add_rounded, size: 17),
                             ),
                           ],
                         ),
                       ),
                     ],
-                  ),
+                  ],
                 ),
-              ],
+              ),
 
-              const SizedBox(height: 22),
+              const SizedBox(height: 8),
 
               // Điều kiện canh tác, Cách trồng (sơ đồ), Đồng hành & Luân canh
               CropAgronomySections(crop: crop, library: lib),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 8),
 
-              // Hướng dẫn & Công thức NPK theo 4 giai đoạn
-              const Text(
-                'Chăm sóc & Bón phân NPK theo giai đoạn',
-                style: TextStyle(
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
-                  color: PlantixTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 10),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: List.generate(crop.stages.length, (i) {
-                    final stage = crop.stages[i];
-                    final isSelected = i == _selectedStageIndex;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(stage.title),
-                        selected: isSelected,
-                        showCheckmark: false,
-                        onSelected: (_) =>
-                            setState(() => _selectedStageIndex = i),
-                        selectedColor: PlantixTheme.primary,
-                        backgroundColor: PlantixTheme.surface,
-                        labelStyle: TextStyle(
-                          color: isSelected
-                              ? Colors.white
-                              : PlantixTheme.textPrimary,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
-                          fontSize: 13,
-                        ),
-                        side: isSelected
-                            ? BorderSide.none
-                            : const BorderSide(color: PlantixTheme.border),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
-                        ),
+              // Dải chăm sóc & Công thức NPK theo 4 giai đoạn
+              Container(
+                width: double.infinity,
+                color: PlantixTheme.surface,
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Chăm sóc & Bón phân NPK theo giai đoạn',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                        color: PlantixTheme.textPrimary,
                       ),
-                    );
-                  }),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              if (activeStage != null)
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: PlantixTheme.surface,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: PlantixTheme.cardShadow,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    ),
+                    const SizedBox(height: 10),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: List.generate(crop.stages.length, (i) {
+                          final stage = crop.stages[i];
+                          final isSelected = i == _selectedStageIndex;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              label: Text(stage.title),
+                              selected: isSelected,
+                              showCheckmark: false,
+                              onSelected: (_) =>
+                                  setState(() => _selectedStageIndex = i),
+                              selectedColor: PlantixTheme.primary,
+                              backgroundColor: PlantixTheme.surfaceSubtle,
+                              labelStyle: TextStyle(
+                                color: isSelected
+                                    ? Colors.white
+                                    : PlantixTheme.textSecondary,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12.5,
+                              ),
+                              side: isSelected
+                                  ? BorderSide.none
+                                  : const BorderSide(
+                                      color: PlantixTheme.inputBorder,
+                                    ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                    ),
+                    if (activeStage != null) ...[
+                      const SizedBox(height: 14),
                       Row(
                         children: [
                           Expanded(
                             child: Text(
                               '${activeStage.title} · ${activeStage.duration}',
                               style: const TextStyle(
-                                fontSize: 14.5,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w800,
                                 color: PlantixTheme.textPrimary,
                               ),
@@ -333,29 +358,36 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                           const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
-                              color: PlantixTheme.primaryTint,
-                              borderRadius: BorderRadius.circular(20),
+                              color: PlantixTheme.emeraldTint,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: PlantixTheme.emeraldBorder,
+                                width: 1,
+                              ),
                             ),
                             child: Text(
                               'NPK ${activeStage.npkRatio}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: PlantixTheme.primaryDark,
+                              style: PlantixTheme.pillTextStyle(
+                                color: PlantixTheme.emerald,
                               ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 12),
-                      // Định mức NPK / cây dạng bảng tonal sạch
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: PlantixTheme.surfaceSubtle,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: PlantixTheme.border,
+                            width: 1,
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -363,9 +395,10 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                             Text(
                               'Định mức / cây · pH ${activeStage.idealPh.toStringAsFixed(1)} · EC ${activeStage.idealEc.toStringAsFixed(1)}',
                               style: const TextStyle(
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: PlantixTheme.textSecondary,
+                                fontFeatures: [FontFeature.tabularFigures()],
                               ),
                             ),
                             const SizedBox(height: 10),
@@ -393,7 +426,7 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                                   _npkCell(
                                     'Hữu cơ',
                                     '${activeStage.organicGramPerPlant.toStringAsFixed(0)} g',
-                                    PlantixTheme.primaryDark,
+                                    PlantixTheme.soilOlive,
                                   ),
                                 ],
                               ),
@@ -413,7 +446,7 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                                 child: Icon(
                                   Icons.check_circle_rounded,
                                   size: 16,
-                                  color: PlantixTheme.primary,
+                                  color: PlantixTheme.emerald,
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -422,7 +455,7 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                                   tip,
                                   style: const TextStyle(
                                     fontSize: 13.5,
-                                    color: PlantixTheme.textPrimary,
+                                    color: PlantixTheme.textSecondary,
                                     height: 1.45,
                                   ),
                                 ),
@@ -432,138 +465,128 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                         ),
                       ),
                       if (stageFerts.isNotEmpty) ...[
-                        const SizedBox(height: 6),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 10),
+                          child: Divider(height: 1),
+                        ),
                         const Text(
                           'Phân bón khuyên dùng',
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: PlantixTheme.textSecondary,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: PlantixTheme.surfaceSubtle,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Column(
-                            children: [
-                              for (var i = 0; i < stageFerts.length; i++) ...[
-                                if (i > 0)
-                                  const Divider(
-                                    height: 1,
-                                    indent: 14,
-                                    endIndent: 14,
-                                  ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 10),
-                                  child: Row(
+                        const SizedBox(height: 6),
+                        for (var i = 0; i < stageFerts.length; i++) ...[
+                          if (i > 0) const Divider(height: 1),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              stageFerts[i].name,
-                                              style: const TextStyle(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w700,
-                                                color: PlantixTheme.textPrimary,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 2),
-                                            Text(
-                                              '${stageFerts[i].brand} · ${stageFerts[i].priceRangeVnd}',
-                                              style: const TextStyle(
-                                                fontSize: 11.5,
-                                                color:
-                                                    PlantixTheme.textSecondary,
-                                              ),
-                                            ),
-                                          ],
+                                      Text(
+                                        stageFerts[i].name,
+                                        style: const TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: PlantixTheme.textPrimary,
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 9, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: PlantixTheme.surface,
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                        ),
-                                        child: Text(
-                                          stageFerts[i].fertilizerType,
-                                          style: const TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700,
-                                            color: PlantixTheme.primaryDark,
-                                          ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${stageFerts[i].brand} · ${stageFerts[i].priceRangeVnd}',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: PlantixTheme.textMuted,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: PlantixTheme.emeraldSurface,
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: PlantixTheme.emeraldBorder,
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    stageFerts[i].fertilizerType,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: PlantixTheme.emerald,
+                                    ),
+                                  ),
+                                ),
                               ],
-                            ],
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ],
-                  ),
+                  ],
                 ),
+              ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 8),
 
-              // Sâu bệnh thường gặp (Nhóm danh sách M3 sạch)
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Sâu bệnh thường gặp (${relatedDiseases.length})',
-                      style: const TextStyle(
-                        fontSize: 16.5,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.2,
-                        color: PlantixTheme.textPrimary,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => SymptomCheckerScreen(
-                            library: lib,
-                            initialCropId: crop.id,
+              // Dải Sâu bệnh thường gặp (phẳng, phân tách bằng đường kẻ mảnh)
+              Container(
+                width: double.infinity,
+                color: PlantixTheme.surface,
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Sâu bệnh thường gặp (${relatedDiseases.length})',
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.2,
+                              color: PlantixTheme.textPrimary,
+                            ),
                           ),
                         ),
-                      );
-                    },
-                    child: const Text('Chẩn đoán'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              if (relatedDiseases.isNotEmpty)
-                Container(
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    color: PlantixTheme.surface,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: PlantixTheme.cardShadow,
-                  ),
-                  child: Column(
-                    children: [
+                        TextButton.icon(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => SymptomCheckerScreen(
+                                  library: lib,
+                                  initialCropId: crop.id,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.biotech_rounded, size: 17),
+                          label: const Text('Chẩn đoán'),
+                        ),
+                      ],
+                    ),
+                    if (relatedDiseases.isNotEmpty) ...[
+                      const SizedBox(height: 4),
                       for (var i = 0; i < relatedDiseases.length; i++) ...[
                         if (i > 0)
                           const Divider(
                             height: 1,
-                            indent: 78,
-                            endIndent: 16,
+                            indent: 66,
                           ),
                         InkWell(
                           onTap: () => showDiseaseDetailSheet(
@@ -572,14 +595,13 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                             library: lib,
                           ),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 12),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
                             child: Row(
                               children: [
                                 DiseaseVisualCard(
                                   disease: relatedDiseases[i],
-                                  width: 52,
-                                  height: 52,
+                                  width: 54,
+                                  height: 54,
                                   borderRadius: 12,
                                 ),
                                 const SizedBox(width: 12),
@@ -603,7 +625,7 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontSize: 12.5,
-                                          color: PlantixTheme.textSecondary,
+                                          color: PlantixTheme.textMuted,
                                         ),
                                       ),
                                     ],
@@ -619,16 +641,19 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                         ),
                       ],
                     ],
-                  ),
+                  ],
                 ),
+              ),
 
-              const SizedBox(height: 16),
-              Text(
-                'Nguồn dữ liệu mở: ${crop.sourceRef}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  color: PlantixTheme.textMuted,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: Text(
+                  'Nguồn dữ liệu mở: ${crop.sourceRef}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: PlantixTheme.textMuted,
+                  ),
                 ),
               ),
             ],
@@ -831,10 +856,7 @@ void showDiseaseDetailSheet(
                     const SizedBox(height: 18),
                     Container(
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: PlantixTheme.surfaceSubtle,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
+                      decoration: PlantixTheme.sageCardDecoration(radius: 18),
                       child: _editorialSection(
                         title: 'Xử lý sinh học (Ưu tiên)',
                         icon: Icons.eco_outlined,
@@ -856,7 +878,7 @@ void showDiseaseDetailSheet(
                     _editorialSection(
                       title: 'Cách phòng ngừa',
                       icon: Icons.shield_outlined,
-                      color: PlantixTheme.amber,
+                      color: PlantixTheme.amberText,
                       items: disease.preventions,
                     ),
                     const SizedBox(height: 20),
