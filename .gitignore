@@ -48,3 +48,6 @@ app.*.map.json
 /backend/data/
 /backend/uploads/
 **/__pycache__/
+
+# Local reference APK binaries
+/enfarm_apks/
