@@ -16,9 +16,11 @@ class AgriLibraryController extends ChangeNotifier {
   List<AgriDisease> _diseases = const [];
   List<AgriTip> _tips = const [];
   List<MarketFertilizer> _fertilizers = const [];
+  List<AgriNewsArticle> _newsArticles = const [];
 
   List<UserTrackedCrop> _trackedCrops = const [];
   Set<String> _bookmarkedDiseaseIds = {};
+  Set<String> _bookmarkedNewsIds = {};
   List<DiagnosisHistoryRecord> _diagnosisHistory = const [];
   List<SavedNutritionRecipe> _savedRecipes = const [];
   List<RecentCalculationRecord> _recentCalculations = const [];
@@ -41,10 +43,12 @@ class AgriLibraryController extends ChangeNotifier {
   List<AgriDisease> get diseases => List.unmodifiable(_diseases);
   List<AgriTip> get tips => List.unmodifiable(_tips);
   List<MarketFertilizer> get fertilizers => List.unmodifiable(_fertilizers);
+  List<AgriNewsArticle> get newsArticles => List.unmodifiable(_newsArticles);
 
   List<UserTrackedCrop> get trackedCrops => List.unmodifiable(_trackedCrops);
   Set<String> get bookmarkedDiseaseIds =>
       Set.unmodifiable(_bookmarkedDiseaseIds);
+  Set<String> get bookmarkedNewsIds => Set.unmodifiable(_bookmarkedNewsIds);
   List<DiagnosisHistoryRecord> get diagnosisHistory =>
       List.unmodifiable(_diagnosisHistory);
   List<SavedNutritionRecipe> get savedRecipes =>
@@ -70,6 +74,8 @@ class AgriLibraryController extends ChangeNotifier {
 
       _trackedCrops = await _repo.loadTrackedCrops();
       _bookmarkedDiseaseIds = await _repo.loadBookmarkedDiseases();
+      _newsArticles = await _repo.loadNewsArticles();
+      _bookmarkedNewsIds = await _repo.loadBookmarkedNewsIds();
       _diagnosisHistory = await _repo.loadDiagnosisHistory();
       _savedRecipes = await _repo.loadSavedRecipes();
       _recentCalculations = await _repo.loadRecentCalculations();
@@ -322,6 +328,20 @@ class AgriLibraryController extends ChangeNotifier {
     _bookmarkedDiseaseIds = next;
     notifyListeners();
     await _repo.saveBookmarkedDiseases(_bookmarkedDiseaseIds);
+  }
+
+  bool isNewsBookmarked(String id) => _bookmarkedNewsIds.contains(id);
+
+  Future<void> toggleNewsBookmark(String id) async {
+    final next = {..._bookmarkedNewsIds};
+    if (next.contains(id)) {
+      next.remove(id);
+    } else {
+      next.add(id);
+    }
+    _bookmarkedNewsIds = next;
+    notifyListeners();
+    await _repo.saveBookmarkedNewsIds(_bookmarkedNewsIds);
   }
 
   // ---- Nghiệp vụ 4: Thời tiết nông nghiệp Open-Meteo ----

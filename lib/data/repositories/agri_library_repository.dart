@@ -18,6 +18,7 @@ class AgriLibraryRepository {
   static const _kRecentCalcsKey = 'agro_recent_calculations_v1';
   static const _kCommunityPostsKey = 'agro_community_posts_v1';
   static const _kSelectedCityKey = 'agro_selected_city_v1';
+  static const _kBookmarkedNewsKey = 'agro_bookmarked_news_v1';
 
   final AgroApiClient apiClient;
 
@@ -299,5 +300,26 @@ class AgriLibraryRepository {
       _kCommunityPostsKey,
       jsonEncode(items.take(50).map((e) => e.toJson()).toList()),
     );
+  }
+
+  Future<List<AgriNewsArticle>> loadNewsArticles() async {
+    final raw =
+        await rootBundle.loadString('assets/presets/news_library.json');
+    final list =
+        (jsonDecode(raw) as Map<String, dynamic>)['items'] as List<dynamic>;
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(AgriNewsArticle.fromJson)
+        .toList();
+  }
+
+  Future<Set<String>> loadBookmarkedNewsIds() async {
+    final prefs = await SharedPreferences.getInstance();
+    return (prefs.getStringList(_kBookmarkedNewsKey) ?? const []).toSet();
+  }
+
+  Future<void> saveBookmarkedNewsIds(Set<String> ids) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_kBookmarkedNewsKey, ids.toList());
   }
 }

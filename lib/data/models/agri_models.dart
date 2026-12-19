@@ -1119,3 +1119,49 @@ class CommunityPostModel {
     );
   }
 }
+
+class AgriNewsArticle {
+  final String id;
+  final String title;
+  final String summary;
+  final String content;
+  final String category;
+  final String source;
+  final String publishedAt;
+  final int readMinutes;
+  final String localImageAsset;
+  final List<String> tags;
+  final bool isFeatured;
+
+  const AgriNewsArticle({
+    required this.id,
+    required this.title,
+    required this.summary,
+    required this.content,
+    required this.category,
+    required this.source,
+    required this.publishedAt,
+    this.readMinutes = 3,
+    this.localImageAsset = '',
+    this.tags = const [],
+    this.isFeatured = false,
+  });
+
+  factory AgriNewsArticle.fromJson(Map<String, dynamic> json) {
+    return AgriNewsArticle(
+      id: (json['id'] ?? '').toString(),
+      title: (json['title'] ?? '').toString(),
+      summary: (json['summary'] ?? '').toString(),
+      content: (json['content'] ?? '').toString(),
+      category: (json['category'] ?? 'Kỹ thuật mới').toString(),
+      source: (json['source'] ?? 'Bản tin Nông nghiệp').toString(),
+      publishedAt: (json['publishedAt'] ?? '').toString(),
+      readMinutes: (json['readMinutes'] as num?)?.toInt() ?? 3,
+      localImageAsset: (json['localImageAsset'] ?? '').toString(),
+      tags: (json['tags'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList(),
+      isFeatured: json['isFeatured'] == true,
+    );
+  }
+}
