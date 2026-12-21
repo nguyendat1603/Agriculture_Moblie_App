@@ -1,40 +1,39 @@
 import 'package:flutter/material.dart';
 
-/// Hệ thống thiết kế Enfarm × AgroLib Fusion (Material Design 3):
-/// - Primary: Deep Forest Green (#306B1B) & Enfarm Leaf (#498532)
-/// - Secondary Accent: Emerald-Teal (#0F8F6A) + Soft Mint Tint (#D8F3E9)
-/// - Canvas & Surface: Cool Organic Off-White (#F6F8F7) -> Card (#FFFFFF) -> Subtle (#F7FAFD)
-/// - Typography: Deep Botanical Slate (#15233B / #2B3C56 / #74829B)
+/// Hệ thống thiết kế Organic Editorial — Mầm Xanh (Material Design 3):
+/// - Primary: Deep Organic Green (#1F5E3B) & Leaf (#2E7D52)
+/// - Canvas & Surface: Warm Crisp Off-White (#FAFBF9) -> Card (#FFFFFF) -> Subtle (#F2F5F2)
+/// - Hairline Borders: Whisper-thin (#E6EBE7) & Input (#DCE3DE)
+/// - Typography: Crisp Charcoal Ink (#18221D / #4D5B53 / #7D8B83)
 class PlantixTheme {
   PlantixTheme._();
 
-  // Brand Greens (Enfarm Organic Leaf + Forest)
-  static const Color primary = Color(0xFF306B1B);
-  static const Color primaryDark = Color(0xFF1E4612);
-  static const Color primaryLeaf = Color(0xFF498532);
+  // Brand Greens (Organic Editorial — restrained, timeless)
+  static const Color primary = Color(0xFF1F5E3B);
+  static const Color primaryDark = Color(0xFF133E26);
+  static const Color primaryLeaf = Color(0xFF2E7D52);
   static const Color primaryLight = primaryLeaf;
-  static const Color primaryTint = Color(0xFFEAF3E7);
-  static const Color primaryBorder = Color(0xFFC8DBBC);
-  static const Color onPrimaryContainer = Color(0xFF1E4612);
+  static const Color primaryTint = Color(0xFFECF4EF);
+  static const Color primaryBorder = Color(0xFFCFE2D6);
+  static const Color onPrimaryContainer = Color(0xFF0F2D1C);
 
   // Highlighted Agronomy Sage Surface
-  static const Color sageBg = Color(0xFFF2F6EE);
-  static const Color sageBorder = Color(0xFFC8DBBC);
+  static const Color sageBg = Color(0xFFECF4EF);
+  static const Color sageBorder = Color(0xFFCFE2D6);
 
-  // Secondary Emerald-Teal Accent (Badges, Community, Optimal Transport, Chips)
-  static const Color emerald = Color(0xFF0F8F6A);
-  static const Color emeraldTint = Color(0xFFD8F3E9);
-  static const Color emeraldSurface = Color(0xFFEAF7F3);
-  static const Color emeraldBorder = Color(0xFFBEE7D9);
+  // Unified Botanical Accent (no clashing neon teal)
+  static const Color emerald = Color(0xFF1F5E3B);
+  static const Color emeraldTint = Color(0xFFECF4EF);
+  static const Color emeraldSurface = Color(0xFFF3F8F5);
+  static const Color emeraldBorder = Color(0xFFCFE2D6);
 
-  // Hero Gradients
+  // Hero Gradients (restrained, elegant forest tones)
   static const LinearGradient heroGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFF1E4612),
-      Color(0xFF306B1B),
-      Color(0xFF498532),
+      Color(0xFF17472C),
+      Color(0xFF1F5E3B),
     ],
   );
 
@@ -42,52 +41,51 @@ class PlantixTheme {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFF0C5E46),
-      Color(0xFF0F8F6A),
-      Color(0xFF22B46B),
+      Color(0xFF17472C),
+      Color(0xFF1F5E3B),
     ],
   );
 
   // Material 3 Surface Hierarchy
-  static const Color background = Color(0xFFF6F8F7);
+  static const Color background = Color(0xFFFAFBF9);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceSubtle = Color(0xFFF7FAFD);
-  static const Color surfaceMuted = Color(0xFFEFF3F8);
-  static const Color surfaceContainer = surfaceMuted;
-  static const Color border = Color(0xFFE6ECF5);
-  static const Color inputBorder = Color(0xFFE2E8F0);
+  static const Color surfaceSubtle = Color(0xFFF2F5F2);
+  static const Color surfaceMuted = Color(0xFFEBF0EC);
+  static const Color surfaceContainer = Color(0xFFE6ECE7);
+  static const Color border = Color(0xFFE6EBE7);
+  static const Color inputBorder = Color(0xFFDCE3DE);
 
-  // Text Hierarchy (Deep Botanical Slate)
-  static const Color textPrimary = Color(0xFF15233B);
-  static const Color textSecondary = Color(0xFF2B3C56);
-  static const Color textMuted = Color(0xFF74829B);
+  // Text Hierarchy (Crisp Charcoal Ink)
+  static const Color textPrimary = Color(0xFF18221D);
+  static const Color textSecondary = Color(0xFF4D5B53);
+  static const Color textMuted = Color(0xFF7D8B83);
 
   // Semantic & Earthy Status Pairs
-  static const Color healthy = Color(0xFF22C55E);
-  static const Color healthyText = Color(0xFF166534);
-  static const Color healthyTint = Color(0xFFDCFCE7);
+  static const Color healthy = Color(0xFF1F7A47);
+  static const Color healthyText = Color(0xFF134E2E);
+  static const Color healthyTint = Color(0xFFECF4EF);
 
-  static const Color skyBlue = Color(0xFF1565C0);
-  static const Color skyTint = Color(0xFFE6F2FF);
+  static const Color skyBlue = Color(0xFF1D4ED8);
+  static const Color skyTint = Color(0xFFEFF6FF);
 
-  static const Color amber = Color(0xFFD97706);
+  static const Color amber = Color(0xFFB45309);
   static const Color amberText = Color(0xFF78350F);
-  static const Color amberTint = Color(0xFFFFF3DF);
-  static const Color amberAccent = Color(0xFFFFD85C);
+  static const Color amberTint = Color(0xFFFEF6E7);
+  static const Color amberAccent = Color(0xFFF5C869);
 
-  static const Color coral = Color(0xFFDC2626);
-  static const Color coralText = Color(0xFF8F1D1D);
-  static const Color coralTint = Color(0xFFFDECEC);
+  static const Color coral = Color(0xFFB91C1C);
+  static const Color coralText = Color(0xFF7F1D1D);
+  static const Color coralTint = Color(0xFFFEF2F2);
 
-  static const Color soilOlive = Color(0xFF6A702F);
-  static const Color soilOliveTint = Color(0xFFF4F5EC);
+  static const Color soilOlive = Color(0xFF556134);
+  static const Color soilOliveTint = Color(0xFFF3F5EC);
 
-  /// Bóng đổ mềm chuẩn Enfarm × M3 cho thẻ nổi
+  /// Bóng đổ mềm chuẩn Organic Editorial cho thẻ nổi
   static List<BoxShadow> get cardShadow => [
         BoxShadow(
-          color: const Color(0xFF0F172A).withValues(alpha: 0.06),
-          blurRadius: 16,
-          offset: const Offset(0, 4),
+          color: const Color(0xFF122118).withValues(alpha: 0.035),
+          blurRadius: 12,
+          offset: const Offset(0, 2),
         ),
       ];
 
@@ -106,7 +104,7 @@ class PlantixTheme {
     );
   }
 
-  /// Thẻ nông học nổi bật nền sage (#F2F6EE) + viền #C8DBBC
+  /// Thẻ nông học nổi bật nền sage (#ECF4EF) + viền #CFE2D6
   static BoxDecoration sageCardDecoration({double radius = 18}) {
     return BoxDecoration(
       color: sageBg,
@@ -173,7 +171,7 @@ class PlantixTheme {
       secondary: emerald,
       onSecondary: Colors.white,
       secondaryContainer: emeraldTint,
-      onSecondaryContainer: Color(0xFF073B2B),
+      onSecondaryContainer: onPrimaryContainer,
       tertiary: amber,
       onTertiary: Colors.white,
       tertiaryContainer: amberTint,
@@ -183,7 +181,7 @@ class PlantixTheme {
       onSurfaceVariant: textSecondary,
       surfaceContainerLowest: surface,
       surfaceContainerLow: surfaceSubtle,
-      surfaceContainer: surfaceMuted,
+      surfaceContainer: surfaceContainer,
       outline: textMuted,
       outlineVariant: border,
       error: coral,
@@ -268,25 +266,27 @@ class PlantixTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 68,
+        height: 64,
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: emeraldTint,
+        indicatorColor: primaryTint,
         indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
-            fontSize: 12,
-            fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+            fontSize: 11,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            letterSpacing: -0.1,
             color: selected ? primary : textMuted,
+            overflow: TextOverflow.ellipsis,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            size: 23,
+            size: 22,
             color: selected ? primary : textMuted,
           );
         }),
