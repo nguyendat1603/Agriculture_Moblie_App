@@ -6,9 +6,11 @@ import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 import '../../widgets/disease_visual_banner.dart';
 import '../details/crop_detail_screen.dart';
+import '../tools/cultivation_tips_screen.dart';
+import '../tools/news_screen.dart';
 
-/// Tab 2: Thư viện tra cứu Sâu bệnh & Cây trồng
-/// hỗ trợ tìm kiếm tiếng Việt không dấu và lọc mục đã lưu.
+/// Tab 3: Thư viện tra cứu Sâu bệnh & Cây trồng
+/// hỗ trợ tìm kiếm tiếng Việt không dấu, lọc mục đã lưu và lối tắt nhanh.
 class LibraryTab extends StatefulWidget {
   final AgriLibraryController library;
 
@@ -157,6 +159,44 @@ class _LibraryTabState extends State<LibraryTab> {
                           ),
                         ),
                       ),
+                    ),
+                    const SizedBox(height: 10),
+                    // Lối tắt nhanh: Mẹo canh tác & Tin tức nông vụ
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _QuickAccessPill(
+                            icon: Icons.tips_and_updates_rounded,
+                            iconColor: PlantixTheme.emerald,
+                            tintColor: PlantixTheme.emeraldTint,
+                            label: 'Mẹo canh tác',
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      CultivationTipsScreen(library: lib),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _QuickAccessPill(
+                            icon: Icons.newspaper_rounded,
+                            iconColor: const Color(0xFF0284C7),
+                            tintColor: const Color(0xFFE0F2FE),
+                            label: 'Tin tức nông vụ',
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => NewsScreen(library: lib),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 12),
                     // M3 SegmentedButton (Sâu bệnh / Cây trồng)
@@ -495,6 +535,73 @@ class _LibraryTabState extends State<LibraryTab> {
           ),
         );
       },
+    );
+  }
+}
+
+class _QuickAccessPill extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final Color tintColor;
+  final String label;
+  final VoidCallback onTap;
+
+  const _QuickAccessPill({
+    required this.icon,
+    required this.iconColor,
+    required this.tintColor,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: PlantixTheme.surface,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: PlantixTheme.border),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: tintColor,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, size: 17, color: iconColor),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: PlantixTheme.textPrimary,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 16,
+                color: PlantixTheme.textMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
