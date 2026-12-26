@@ -13,6 +13,7 @@ class FarmNutritionController extends ChangeNotifier {
   final CalculateFarmNutritionUseCase _useCase;
 
   List<CropBed> _beds = CropBed.patentScenarioBeds();
+  final Map<String, AgriCrop> _bedAgriCrops = {};
   int _selectedBlockIndex = 1; // Mặc định Khối 1 (Sáng sớm 06:00 - 08:00)
   ClimateCondition _climate = ClimateCondition.mild;
   WeightingMode _weightingMode = WeightingMode.areaAndSensitivity;
@@ -51,6 +52,7 @@ class FarmNutritionController extends ChangeNotifier {
 
   /// Nạp nhanh Kịch bản 1 trong Tài liệu sáng chế (N=2, Khối 1 Sáng sớm ôn hòa -> Đơn tâm 6.1 pH, 1.2 mS/cm).
   void loadPatentScenario1() {
+    _bedAgriCrops.clear();
     _beds = CropBed.patentScenarioBeds();
     _selectedBlockIndex = 1;
     _climate = ClimateCondition.mild;
@@ -61,6 +63,7 @@ class FarmNutritionController extends ChangeNotifier {
 
   /// Nạp nhanh Kịch bản 2 trong Tài liệu sáng chế (N=2, Khối 2 Trưa nắng gắt -> Đa tâm 2 cụm & Bơm bù vi phân).
   void loadPatentScenario2() {
+    _bedAgriCrops.clear();
     _beds = CropBed.patentScenarioBeds();
     _selectedBlockIndex = 2;
     _climate = ClimateCondition.extremeSunny;
@@ -71,6 +74,7 @@ class FarmNutritionController extends ChangeNotifier {
 
   /// Nạp nhanh Kịch bản Trang trại Đa canh N = 6 loại cây trồng.
   void loadMultiCropFarmScenario() {
+    _bedAgriCrops.clear();
     _beds = CropBed.multiCropFarmBeds();
     _recalculate();
   }
@@ -125,13 +129,25 @@ class FarmNutritionController extends ChangeNotifier {
       if (bed.id != bedId) {
         return bed;
       }
-      final preset = PlantixCropLibrary.findByType(bed.cropType);
-      final targets = preset.targetForStage(newStage);
-      return bed.copyWith(
-        growthStage: newStage,
-        targetPh: targets.$1,
-        targetEc: targets.$2,
-      );
+      final agriCrop = _bedAgriCrops[bed.id];
+      if (agriCrop != null) {
+        final targets = agriCrop.targetForStage(newStage);
+        return bed.copyWith(
+          growthStage: newStage,
+          targetPh: targets.$1,
+          targetEc: targets.$2,
+        );
+      }
+      final preset = PlantixCropLibrary.tryFindByType(bed.cropType);
+      if (preset != null) {
+        final targets = preset.targetForStage(newStage);
+        return bed.copyWith(
+          growthStage: newStage,
+          targetPh: targets.$1,
+          targetEc: targets.$2,
+        );
+      }
+      return bed.copyWith(growthStage: newStage);
     }).toList();
     _recalculate();
   }
@@ -208,6 +224,7 @@ class FarmNutritionController extends ChangeNotifier {
       expertPhHighPenalty: crop.expertPhHighPenalty,
       agronomicNote: crop.shortSummary,
     );
+    _bedAgriCrops[newBed.id] = crop;
     _beds = [..._beds, newBed];
     _recalculate();
   }
@@ -216,6 +233,7 @@ class FarmNutritionController extends ChangeNotifier {
     if (_beds.length <= 1) {
       return;
     }
+    _bedAgriCrops.remove(bedId);
     _beds = _beds.where((b) => b.id != bedId).toList();
     _recalculate();
   }

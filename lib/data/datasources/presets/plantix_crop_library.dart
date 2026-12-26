@@ -142,10 +142,14 @@ class PlantixCropLibrary {
     ),
   ];
 
+  static CropPresetTemplate? tryFindByType(String cropType) {
+    for (final p in presets) {
+      if (p.cropType == cropType) return p;
+    }
+    return null;
+  }
+
   static CropPresetTemplate findByType(String cropType) {
-    return presets.firstWhere(
-      (p) => p.cropType == cropType,
-      orElse: () => presets.first,
-    );
+    return tryFindByType(cropType) ?? presets.first;
   }
 }
