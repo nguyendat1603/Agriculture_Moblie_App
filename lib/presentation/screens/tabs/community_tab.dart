@@ -1,14 +1,15 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/theme/plantix_theme.dart';
 import '../../../core/utils/image_attachment.dart';
 import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
+import '../../widgets/tactile_3d/tactile_3d.dart';
 
-/// Tab 3: Cộng đồng hỏi đáp nông dân & chuyên gia (Enfarm × AgroLib Fusion).
+/// Tab 4: Cộng đồng hỏi đáp nông dân & chuyên gia (Soft 3D Clay).
 class CommunityTab extends StatefulWidget {
   final AgriLibraryController library;
 
@@ -48,58 +49,32 @@ class _CommunityTabState extends State<CommunityTab> {
         return Scaffold(
           backgroundColor: PlantixTheme.background,
           appBar: AppBar(title: const Text('Cộng đồng')),
-          floatingActionButton: FloatingActionButton.extended(
-            backgroundColor: PlantixTheme.primary,
-            foregroundColor: Colors.white,
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
+          floatingActionButton: Tactile3DButton(
+            label: 'Đăng bài',
+            icon: Icons.edit_rounded,
+            borderRadius: 18,
             onPressed: _showComposer,
-            icon: const Icon(Icons.edit_outlined, size: 20),
-            label: const Text(
-              'Đăng bài',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
-            ),
           ),
           body: Column(
             children: [
-              Container(
-                height: 52,
-                decoration: const BoxDecoration(
-                  color: PlantixTheme.surface,
-                  border: Border(
-                    bottom: BorderSide(color: PlantixTheme.border, width: 1),
-                  ),
-                ),
+              SizedBox(
+                height: 46,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  clipBehavior: Clip.none,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
                   children: _filters.map((f) {
                     final active = f == _selectedFilter;
                     return Padding(
                       padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(f),
+                      child: Tactile3DPillChip(
+                        label: f,
                         selected: active,
-                        showCheckmark: false,
-                        onSelected: (_) => setState(() => _selectedFilter = f),
-                        selectedColor: PlantixTheme.emerald,
-                        backgroundColor: PlantixTheme.surfaceSubtle,
-                        labelStyle: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: active
-                              ? Colors.white
-                              : PlantixTheme.textSecondary,
-                        ),
-                        side: active
-                            ? BorderSide.none
-                            : const BorderSide(color: PlantixTheme.inputBorder),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(999),
-                        ),
+                        compact: true,
+                        onTap: () => setState(() => _selectedFilter = f),
                       ),
                     );
                   }).toList(),
@@ -122,63 +97,73 @@ class _CommunityTabState extends State<CommunityTab> {
     if (posts.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: PlantixTheme.iconBadgeDecoration(
-                  fill: PlantixTheme.emeraldSurface,
-                  borderColor: PlantixTheme.emeraldBorder,
-                  radius: 20,
+          padding: const EdgeInsets.all(24),
+          child: Clay3DCard(
+            borderRadius: 24,
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 26),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: PlantixTheme.iconBadgeDecoration(
+                    fill: PlantixTheme.emeraldSurface,
+                    borderColor: PlantixTheme.emeraldBorder,
+                    radius: 18,
+                  ),
+                  child: const Icon(
+                    Icons.forum_outlined,
+                    size: 30,
+                    color: PlantixTheme.emerald,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.forum_outlined,
-                  size: 32,
-                  color: PlantixTheme.emerald,
+                const SizedBox(height: 14),
+                const Text(
+                  'Chưa có bài viết trong mục này',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: PlantixTheme.textPrimary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'Chưa có bài viết nào trong mục này',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: PlantixTheme.textSecondary,
+                const SizedBox(height: 16),
+                Tactile3DButton(
+                  label: 'Đăng bài đầu tiên',
+                  icon: Icons.edit_rounded,
+                  compact: true,
+                  onPressed: _showComposer,
                 ),
-              ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: _showComposer,
-                icon: const Icon(Icons.edit_outlined, size: 18),
-                label: const Text('Đăng bài đầu tiên'),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.only(top: 8, bottom: 96),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
       itemCount: posts.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
-      itemBuilder: (context, i) => _buildPostCard(posts[i]),
+      separatorBuilder: (_, __) => const SizedBox(height: 14),
+      itemBuilder: (context, i) => StaggeredFadeSlide(
+        index: i,
+        child: _buildPostCard(posts[i]),
+      ),
     );
   }
 
   Widget _buildPostCard(CommunityPostModel post) {
-    return Material(
-      color: PlantixTheme.surface,
+    return Clay3DCard(
+      padding: EdgeInsets.zero,
+      borderRadius: 22,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InkWell(
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: () => _showPostDetailSheet(post.id),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+              padding: const EdgeInsets.fromLTRB(15, 14, 15, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -194,6 +179,14 @@ class _CommunityTabState extends State<CommunityTab> {
                             color: PlantixTheme.emeraldBorder,
                             width: 1,
                           ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF12261A)
+                                  .withValues(alpha: 0.05),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
                         alignment: Alignment.center,
                         child: Text(
@@ -211,8 +204,8 @@ class _CommunityTabState extends State<CommunityTab> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w800,
                                 color: PlantixTheme.textPrimary,
                               ),
                             ),
@@ -243,16 +236,16 @@ class _CommunityTabState extends State<CommunityTab> {
                     ],
                   ),
                   if (post.content.isNotEmpty) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 11),
                     Text(
                       post.content,
                       maxLines: 5,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 14.5,
+                        fontSize: 14,
                         fontWeight: FontWeight.w500,
                         color: PlantixTheme.textSecondary,
-                        height: 1.45,
+                        height: 1.44,
                       ),
                     ),
                   ],
@@ -262,21 +255,21 @@ class _CommunityTabState extends State<CommunityTab> {
           ),
           if (post.imagesBase64.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+              padding: const EdgeInsets.fromLTRB(14, 2, 14, 8),
               child: _PhotoGrid(images: post.imagesBase64),
             ),
           if (post.hasExpertReply)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+              padding: const EdgeInsets.fromLTRB(15, 2, 15, 6),
               child: _pill(
-                '✓ Chuyên gia đã trả lời',
+                '✓ Chuyên gia trả lời',
                 PlantixTheme.emeraldTint,
                 PlantixTheme.primaryDark,
                 borderColor: PlantixTheme.emeraldBorder,
               ),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            padding: const EdgeInsets.fromLTRB(15, 4, 15, 10),
             child: Row(
               children: [
                 const Icon(
@@ -285,16 +278,16 @@ class _CommunityTabState extends State<CommunityTab> {
                   color: PlantixTheme.emerald,
                 ),
                 const SizedBox(width: 5),
-                Text(
+                SmoothMetricText(
                   '${post.likesCount}',
                   style: PlantixTheme.tabularValueStyle(
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     color: PlantixTheme.textMuted,
                   ),
                 ),
                 const Spacer(),
-                Text(
+                SmoothMetricText(
                   '${post.comments.length} bình luận',
                   style: PlantixTheme.tabularValueStyle(
                     fontSize: 12.5,
@@ -305,41 +298,19 @@ class _CommunityTabState extends State<CommunityTab> {
               ],
             ),
           ),
-          const Divider(height: 1, indent: 16, endIndent: 16),
+          const Divider(height: 1, indent: 14, endIndent: 14),
           SizedBox(
-            height: 44,
+            height: 46,
             child: Row(
               children: [
                 Expanded(
-                  child: InkWell(
+                  child: _TactileFeedAction(
+                    icon: post.likedByMe
+                        ? Icons.thumb_up_rounded
+                        : Icons.thumb_up_outlined,
+                    label: 'Thích',
+                    active: post.likedByMe,
                     onTap: () => widget.library.toggleLikePost(post.id),
-                    child: Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            post.likedByMe
-                                ? Icons.thumb_up_rounded
-                                : Icons.thumb_up_outlined,
-                            size: 18,
-                            color: post.likedByMe
-                                ? PlantixTheme.emerald
-                                : PlantixTheme.textSecondary,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Thích',
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: post.likedByMe
-                                  ? PlantixTheme.emerald
-                                  : PlantixTheme.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
                 ),
                 Container(
@@ -348,29 +319,11 @@ class _CommunityTabState extends State<CommunityTab> {
                   color: PlantixTheme.border,
                 ),
                 Expanded(
-                  child: InkWell(
+                  child: _TactileFeedAction(
+                    icon: Icons.chat_bubble_outline_rounded,
+                    label: 'Bình luận',
+                    active: false,
                     onTap: () => _showPostDetailSheet(post.id),
-                    child: const Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.chat_bubble_outline_rounded,
-                            size: 18,
-                            color: PlantixTheme.textSecondary,
-                          ),
-                          SizedBox(width: 6),
-                          Text(
-                            'Bình luận',
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: PlantixTheme.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
                 ),
               ],
@@ -469,7 +422,7 @@ class _CommunityTabState extends State<CommunityTab> {
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontSize: 14,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w800,
                                       color: PlantixTheme.textPrimary,
                                     ),
                                   ),
@@ -481,7 +434,7 @@ class _CommunityTabState extends State<CommunityTab> {
                               Text(
                                 post.content,
                                 style: const TextStyle(
-                                  fontSize: 15,
+                                  fontSize: 14.5,
                                   fontWeight: FontWeight.w500,
                                   color: PlantixTheme.textSecondary,
                                   height: 1.45,
@@ -491,13 +444,13 @@ class _CommunityTabState extends State<CommunityTab> {
                               const SizedBox(height: 12),
                               _PhotoGrid(images: post.imagesBase64),
                             ],
-                            const Divider(height: 28),
+                            const Divider(height: 26),
                             if (post.comments.isEmpty)
                               const Padding(
                                 padding: EdgeInsets.symmetric(vertical: 24),
                                 child: Center(
                                   child: Text(
-                                    'Chưa có bình luận. Hãy là người đầu tiên!',
+                                    'Chưa có bình luận nào',
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: PlantixTheme.textMuted,
@@ -528,37 +481,43 @@ class _CommunityTabState extends State<CommunityTab> {
                             top: BorderSide(color: PlantixTheme.border),
                           ),
                         ),
-                        padding: const EdgeInsets.fromLTRB(8, 8, 10, 10),
+                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
                         child: Row(
                           children: [
-                            IconButton(
+                            Tactile3DIconButton(
                               tooltip: 'Chụp ảnh',
-                              color: PlantixTheme.textSecondary,
+                              size: 38,
+                              iconSize: 19,
+                              lipHeight: 2.5,
+                              icon: Icons.photo_camera_outlined,
                               onPressed: () async {
                                 final b = await pickImageBase64(
                                   ImageSource.camera,
                                 );
                                 if (b != null) setSheet(() => pendingImage = b);
                               },
-                              icon: const Icon(Icons.photo_camera_outlined),
                             ),
-                            IconButton(
+                            const SizedBox(width: 6),
+                            Tactile3DIconButton(
                               tooltip: 'Chọn từ thư viện',
-                              color: PlantixTheme.textSecondary,
+                              size: 38,
+                              iconSize: 19,
+                              lipHeight: 2.5,
+                              icon: Icons.photo_library_outlined,
                               onPressed: () async {
                                 final b = await pickImageBase64(
                                   ImageSource.gallery,
                                 );
                                 if (b != null) setSheet(() => pendingImage = b);
                               },
-                              icon: const Icon(Icons.photo_library_outlined),
                             ),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: TextField(
                                 controller: commentCtrl,
                                 minLines: 1,
                                 maxLines: 3,
-                                style: const TextStyle(fontSize: 14.5),
+                                style: const TextStyle(fontSize: 14),
                                 decoration: InputDecoration(
                                   hintText: 'Viết bình luận...',
                                   filled: true,
@@ -568,33 +527,35 @@ class _CommunityTabState extends State<CommunityTab> {
                                     vertical: 10,
                                   ),
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(20),
+                                    borderRadius: BorderRadius.circular(18),
                                     borderSide: const BorderSide(
                                       color: PlantixTheme.inputBorder,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(20),
+                                    borderRadius: BorderRadius.circular(18),
                                     borderSide: const BorderSide(
                                       color: PlantixTheme.inputBorder,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(20),
+                                    borderRadius: BorderRadius.circular(18),
                                     borderSide: const BorderSide(
-                                      color: PlantixTheme.emerald,
+                                      color: PlantixTheme.emeraldGlow,
                                       width: 1.5,
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            IconButton.filled(
-                              style: IconButton.styleFrom(
-                                backgroundColor: PlantixTheme.primary,
-                                foregroundColor: Colors.white,
-                              ),
+                            const SizedBox(width: 8),
+                            Tactile3DIconButton(
+                              tooltip: 'Gửi bình luận',
+                              size: 40,
+                              iconSize: 19,
+                              lipHeight: 3.0,
+                              variant: TactileButtonVariant.primary,
+                              icon: Icons.send_rounded,
                               onPressed: () {
                                 final txt = commentCtrl.text.trim();
                                 if (txt.isEmpty && pendingImage == null) {
@@ -608,7 +569,6 @@ class _CommunityTabState extends State<CommunityTab> {
                                 commentCtrl.clear();
                                 setSheet(() => pendingImage = null);
                               },
-                              icon: const Icon(Icons.send_rounded, size: 19),
                             ),
                           ],
                         ),
@@ -629,13 +589,14 @@ class _CommunityTabState extends State<CommunityTab> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        color: expert ? PlantixTheme.emeraldSurface : PlantixTheme.surfaceSubtle,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: expert ? PlantixTheme.emeraldBorder : PlantixTheme.border,
-        ),
-      ),
+      decoration: expert
+          ? PlantixTheme.sageCardDecoration(radius: 16)
+          : PlantixTheme.soft3DDecoration(
+              radius: 16,
+              color: PlantixTheme.surfaceSubtle,
+              borderColor: PlantixTheme.border,
+              shadows: const [],
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -656,7 +617,7 @@ class _CommunityTabState extends State<CommunityTab> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                     color: expert
                         ? PlantixTheme.primaryDark
                         : PlantixTheme.textPrimary,
@@ -766,47 +727,38 @@ class _CommunityTabState extends State<CommunityTab> {
                   Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 46),
-                          ),
+                        child: Tactile3DButton(
+                          label: 'Chụp ảnh',
+                          icon: Icons.photo_camera_outlined,
+                          variant: TactileButtonVariant.surface,
+                          compact: true,
+                          fullWidth: true,
+                          enabled: !full,
                           onPressed:
                               full ? null : () => pick(ImageSource.camera),
-                          icon: const Icon(
-                            Icons.photo_camera_outlined,
-                            size: 19,
-                          ),
-                          label: const Text(
-                            'Chụp ảnh',
-                            overflow: TextOverflow.ellipsis,
-                          ),
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 46),
-                          ),
+                        child: Tactile3DButton(
+                          label: 'Thư viện',
+                          icon: Icons.photo_library_outlined,
+                          variant: TactileButtonVariant.surface,
+                          compact: true,
+                          fullWidth: true,
+                          enabled: !full,
                           onPressed:
                               full ? null : () => pick(ImageSource.gallery),
-                          icon: const Icon(
-                            Icons.photo_library_outlined,
-                            size: 19,
-                          ),
-                          label: const Text(
-                            'Thư viện',
-                            overflow: TextOverflow.ellipsis,
-                          ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
-                    'Chọn từ thư viện · tối đa 3 ảnh (${images.length}/3)',
+                    'Tối đa 3 ảnh (${images.length}/3)',
                     style: const TextStyle(
                       fontSize: 12,
+                      fontWeight: FontWeight.w600,
                       color: PlantixTheme.textMuted,
                     ),
                   ),
@@ -825,30 +777,20 @@ class _CommunityTabState extends State<CommunityTab> {
                     ),
                   ],
                   const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 50),
-                      ),
-                      onPressed: () {
-                        final txt = textCtrl.text.trim();
-                        if (txt.isEmpty && images.isEmpty) return;
-                        widget.library.createCommunityPost(
-                          content: txt,
-                          cropId: cropId,
-                          imagesBase64: List<String>.of(images),
-                        );
-                        Navigator.of(ctx).pop();
-                      },
-                      child: const Text(
-                        'Đăng',
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
+                  Tactile3DButton(
+                    label: 'Đăng bài',
+                    fullWidth: true,
+                    variant: TactileButtonVariant.primary,
+                    onPressed: () {
+                      final txt = textCtrl.text.trim();
+                      if (txt.isEmpty && images.isEmpty) return;
+                      widget.library.createCommunityPost(
+                        content: txt,
+                        cropId: cropId,
+                        imagesBase64: List<String>.of(images),
+                      );
+                      Navigator.of(ctx).pop();
+                    },
                   ),
                 ],
               ),
@@ -865,6 +807,74 @@ class _CommunityTabState extends State<CommunityTab> {
     if (diff.inMinutes < 60) return '${diff.inMinutes} phút trước';
     if (diff.inHours < 24) return '${diff.inHours} giờ trước';
     return '${diff.inDays} ngày trước';
+  }
+}
+
+class _TactileFeedAction extends StatefulWidget {
+  final IconData icon;
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  const _TactileFeedAction({
+    required this.icon,
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  @override
+  State<_TactileFeedAction> createState() => _TactileFeedActionState();
+}
+
+class _TactileFeedActionState extends State<_TactileFeedAction> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final color =
+        widget.active ? PlantixTheme.primary : PlantixTheme.textSecondary;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) {
+          HapticFeedback.selectionClick();
+          setState(() => _pressed = true);
+        },
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _pressed ? 0.92 : 1.0,
+          duration: PlantixTheme.pressDuration,
+          curve: PlantixTheme.smoothCurve,
+          child: Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedScale(
+                  scale: widget.active ? 1.12 : 1.0,
+                  duration: PlantixTheme.fastSpringDuration,
+                  curve: PlantixTheme.springCurve,
+                  child: Icon(widget.icon, size: 18, color: color),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  widget.label,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -903,14 +913,14 @@ class _Thumb extends StatelessWidget {
         children: [
           Positioned.fill(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               child: _memImage(base64),
             ),
           ),
           Positioned(
-            top: 2,
-            right: 2,
-            child: InkWell(
+            top: 3,
+            right: 3,
+            child: GestureDetector(
               onTap: onRemove,
               child: Container(
                 padding: const EdgeInsets.all(4),
@@ -918,7 +928,7 @@ class _Thumb extends StatelessWidget {
                   color: Colors.black54,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.close, size: 16, color: Colors.white),
+                child: const Icon(Icons.close, size: 15, color: Colors.white),
               ),
             ),
           ),
@@ -934,8 +944,7 @@ class _PhotoGrid extends StatelessWidget {
 
   void _open(BuildContext context, int index) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
+      SmoothPageRoute<void>(
         builder: (_) => _PhotoViewer(images: images, initial: index),
       ),
     );

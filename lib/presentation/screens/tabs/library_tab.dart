@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/theme/plantix_theme.dart';
 import '../../../core/utils/vietnamese_text.dart';
 import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 import '../../widgets/disease_visual_banner.dart';
+import '../../widgets/tactile_3d/tactile_3d.dart';
 import '../details/crop_detail_screen.dart';
 import '../tools/cultivation_tips_screen.dart';
 import '../tools/news_screen.dart';
 
-/// Tab 3: Thư viện tra cứu Sâu bệnh & Cây trồng
+/// Tab 3: Thư viện tra cứu Sâu bệnh & Cây trồng (Soft 3D Clay)
 /// hỗ trợ tìm kiếm tiếng Việt không dấu, lọc mục đã lưu và lối tắt nhanh.
 class LibraryTab extends StatefulWidget {
   final AgriLibraryController library;
@@ -97,29 +99,29 @@ class _LibraryTabState extends State<LibraryTab> {
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
                 child: Column(
                   children: [
-                    // Ô tìm kiếm Enfarm radius 16 + viền hairline #E2E8F0
-                    Container(
-                      decoration: PlantixTheme.cardDecoration(
-                        radius: 16,
-                        borderColor: PlantixTheme.inputBorder,
-                      ),
+                    // 1. Clean 3D search pill
+                    Clay3DCard(
+                      borderRadius: 18,
+                      padding: EdgeInsets.zero,
+                      borderColor: PlantixTheme.inputBorder,
                       child: TextField(
                         controller: _searchCtrl,
                         onChanged: (v) => setState(() => _searchQuery = v),
                         style: const TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                           color: PlantixTheme.textPrimary,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Tìm cây trồng hoặc sâu bệnh...',
+                          hintText: 'Tìm cây trồng, sâu bệnh...',
                           hintStyle: const TextStyle(
                             fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
                             color: PlantixTheme.textMuted,
                           ),
                           prefixIcon: const Icon(
                             Icons.search_rounded,
-                            color: PlantixTheme.emerald,
+                            color: PlantixTheme.primary,
                             size: 21,
                           ),
                           suffixIcon: _searchQuery.isNotEmpty
@@ -137,42 +139,29 @@ class _LibraryTabState extends State<LibraryTab> {
                                 )
                               : null,
                           filled: true,
-                          fillColor: PlantixTheme.surface,
+                          fillColor: Colors.transparent,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 12,
                           ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide.none,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide.none,
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: const BorderSide(
-                              color: PlantixTheme.emerald,
-                              width: 1.5,
-                            ),
-                          ),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
                         ),
                       ),
                     ),
                     const SizedBox(height: 10),
-                    // Lối tắt nhanh: Mẹo canh tác & Tin tức nông vụ
+
+                    // 2. Quick-access 3D tactile shortcut pair
                     Row(
                       children: [
                         Expanded(
-                          child: _QuickAccessPill(
-                            icon: Icons.tips_and_updates_rounded,
-                            iconColor: PlantixTheme.emerald,
-                            tintColor: PlantixTheme.emeraldTint,
+                          child: _QuickAccessClayCard(
+                            assetName: 'care_book_3d.png',
                             label: 'Mẹo canh tác',
                             onTap: () {
                               Navigator.of(context).push(
-                                MaterialPageRoute<void>(
+                                SmoothPageRoute<void>(
                                   builder: (_) =>
                                       CultivationTipsScreen(library: lib),
                                 ),
@@ -182,14 +171,12 @@ class _LibraryTabState extends State<LibraryTab> {
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: _QuickAccessPill(
-                            icon: Icons.newspaper_rounded,
-                            iconColor: const Color(0xFF0284C7),
-                            tintColor: const Color(0xFFE0F2FE),
+                          child: _QuickAccessClayCard(
+                            assetName: 'farm_plot_3d.png',
                             label: 'Tin tức nông vụ',
                             onTap: () {
                               Navigator.of(context).push(
-                                MaterialPageRoute<void>(
+                                SmoothPageRoute<void>(
                                   builder: (_) => NewsScreen(library: lib),
                                 ),
                               );
@@ -199,42 +186,24 @@ class _LibraryTabState extends State<LibraryTab> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    // M3 SegmentedButton (Sâu bệnh / Cây trồng)
-                    SizedBox(
-                      width: double.infinity,
-                      child: SegmentedButton<int>(
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment<int>(
-                            value: 0,
-                            label: Text(
-                              'Sâu bệnh (${lib.diseases.length})',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          ButtonSegment<int>(
-                            value: 1,
-                            label: Text(
-                              'Cây trồng (${lib.crops.length})',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                        selected: {_segmentIndex},
-                        onSelectionChanged: (selection) {
-                          setState(() => _segmentIndex = selection.first);
-                        },
-                      ),
+
+                    // 3. Soft 3D Clay Segmented Toggle
+                    _ClaySegmentSwitch(
+                      selectedIndex: _segmentIndex,
+                      leftLabel: 'Sâu bệnh (${lib.diseases.length})',
+                      rightLabel: 'Cây trồng (${lib.crops.length})',
+                      onChanged: (idx) => setState(() => _segmentIndex = idx),
                     ),
                   ],
                 ),
               ),
+
+              // 4. Tactile 3D Pill Chip filters
               SizedBox(
                 height: 44,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 3,
@@ -248,41 +217,40 @@ class _LibraryTabState extends State<LibraryTab> {
                         : cat == _selectedCropCategory;
                     return Padding(
                       padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(cat),
+                      child: Tactile3DPillChip(
+                        label: cat,
                         selected: active,
-                        showCheckmark: false,
-                        onSelected: (_) => setState(() {
+                        compact: true,
+                        onTap: () => setState(() {
                           if (_segmentIndex == 0) {
                             _selectedCategory = cat;
                           } else {
                             _selectedCropCategory = cat;
                           }
                         }),
-                        selectedColor: PlantixTheme.emerald,
-                        backgroundColor: PlantixTheme.surfaceSubtle,
-                        labelStyle: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color:
-                              active ? Colors.white : PlantixTheme.textSecondary,
-                        ),
-                        side: active
-                            ? BorderSide.none
-                            : const BorderSide(color: PlantixTheme.inputBorder),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(999),
-                        ),
                       ),
                     );
                   }).toList(),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
+
+              // 5. Content view
               Expanded(
-                child: _segmentIndex == 0
-                    ? _buildDiseaseList(filteredDiseases, lib)
-                    : _buildCropGrid(filteredCrops, lib),
+                child: AnimatedSwitcher(
+                  duration: PlantixTheme.smoothDuration,
+                  switchInCurve: PlantixTheme.smoothCurve,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: _segmentIndex == 0
+                      ? KeyedSubtree(
+                          key: const ValueKey<String>('diseases_view'),
+                          child: _buildDiseaseList(filteredDiseases, lib),
+                        )
+                      : KeyedSubtree(
+                          key: const ValueKey<String>('crops_view'),
+                          child: _buildCropGrid(filteredCrops, lib),
+                        ),
+                ),
               ),
             ],
           ),
@@ -299,7 +267,11 @@ class _LibraryTabState extends State<LibraryTab> {
       return const Center(
         child: Text(
           'Không tìm thấy bệnh phù hợp',
-          style: TextStyle(color: PlantixTheme.textMuted),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: PlantixTheme.textMuted,
+          ),
         ),
       );
     }
@@ -307,21 +279,23 @@ class _LibraryTabState extends State<LibraryTab> {
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
       itemCount: diseases.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 16),
+      separatorBuilder: (_, __) => const SizedBox(height: 14),
       itemBuilder: (context, index) {
         final d = diseases[index];
         final bookmarked = lib.isDiseaseBookmarked(d.id);
-        return Material(
-          color: PlantixTheme.surface,
-          borderRadius: BorderRadius.circular(18),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
+
+        return StaggeredFadeSlide(
+          index: index,
+          child: Clay3DCard(
             onTap: () =>
                 showDiseaseDetailSheet(context, disease: d, library: lib),
+            padding: EdgeInsets.zero,
+            borderRadius: 22,
+            showTopBevel: false,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Full-width editorial image
+                // Crisp unobstructed full-width field photo
                 Stack(
                   children: [
                     DiseaseVisualCard(
@@ -336,11 +310,21 @@ class _LibraryTabState extends State<LibraryTab> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
-                          vertical: 4,
+                          vertical: 4.5,
                         ),
                         decoration: BoxDecoration(
                           color: PlantixTheme.surface.withValues(alpha: 0.94),
                           borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: d.accentColor.withValues(alpha: 0.2),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.08),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
                         child: Text(
                           d.agentType,
@@ -355,23 +339,26 @@ class _LibraryTabState extends State<LibraryTab> {
                       ),
                     ),
                     Positioned(
-                      top: 6,
-                      right: 6,
-                      child: Material(
-                        color: Colors.black.withValues(alpha: 0.36),
-                        shape: const CircleBorder(),
-                        child: IconButton(
-                          tooltip: bookmarked ? 'Bỏ lưu' : 'Lưu bệnh',
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () => lib.toggleBookmarkDisease(d.id),
-                          icon: Icon(
-                            bookmarked
-                                ? Icons.bookmark_rounded
-                                : Icons.bookmark_border_rounded,
-                            size: 20,
-                            color: Colors.white,
-                          ),
-                        ),
+                      top: 8,
+                      right: 8,
+                      child: Tactile3DIconButton(
+                        tooltip: bookmarked ? 'Bỏ lưu' : 'Lưu bệnh',
+                        circular: true,
+                        size: 34,
+                        iconSize: 17,
+                        lipHeight: 2.5,
+                        icon: bookmarked
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        customFaceColor: bookmarked
+                            ? PlantixTheme.primary
+                            : Colors.white.withValues(alpha: 0.94),
+                        customLipColor: bookmarked
+                            ? PlantixTheme.primaryLip
+                            : const Color(0xFFD2DDD5),
+                        customIconColor:
+                            bookmarked ? Colors.white : PlantixTheme.textPrimary,
+                        onPressed: () => lib.toggleBookmarkDisease(d.id),
                       ),
                     ),
                   ],
@@ -388,7 +375,7 @@ class _LibraryTabState extends State<LibraryTab> {
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: -0.2,
+                          letterSpacing: -0.25,
                           color: PlantixTheme.textPrimary,
                         ),
                       ),
@@ -399,27 +386,52 @@ class _LibraryTabState extends State<LibraryTab> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 13,
-                          height: 1.4,
+                          height: 1.38,
                           color: PlantixTheme.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 9),
                       Row(
                         children: [
-                          Icon(
-                            Icons.warning_amber_rounded,
-                            size: 14,
-                            color: d.accentColor,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: d.tintColor,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.warning_amber_rounded,
+                                  size: 13,
+                                  color: d.accentColor,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  d.severity,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: d.accentColor,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Mức độ: ${d.severity} · ${d.scientificName}',
+                              d.scientificName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 11.5,
+                                fontStyle: FontStyle.italic,
+                                fontWeight: FontWeight.w500,
                                 color: PlantixTheme.textMuted,
                               ),
                             ),
@@ -442,95 +454,108 @@ class _LibraryTabState extends State<LibraryTab> {
       return const Center(
         child: Text(
           'Không tìm thấy loại cây phù hợp',
-          style: TextStyle(color: PlantixTheme.textMuted),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: PlantixTheme.textMuted,
+          ),
         ),
       );
     }
 
     return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 1.02,
+        childAspectRatio: 0.96,
       ),
       itemCount: crops.length,
       itemBuilder: (context, index) {
         final crop = crops[index];
-        return Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-          child: Ink(
-            decoration: PlantixTheme.cardDecoration(radius: 20),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => CropDetailScreen(crop: crop, library: lib),
-                  ),
-                );
-              },
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: crop.tintColor,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: PlantixTheme.border,
-                          width: 1,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        crop.emoji,
-                        style: const TextStyle(fontSize: 26),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      crop.nameVi,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w800,
-                        color: PlantixTheme.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: PlantixTheme.surfaceSubtle,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: PlantixTheme.border),
-                      ),
-                      child: Text(
-                        'pH ${crop.phRange} · EC ${crop.ecRange}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: PlantixTheme.tabularValueStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: PlantixTheme.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
+        return StaggeredFadeSlide(
+          index: index,
+          child: Clay3DCard(
+            borderRadius: 22,
+            padding: const EdgeInsets.all(12),
+            onTap: () {
+              Navigator.of(context).push(
+                SmoothPageRoute<void>(
+                  builder: (_) => CropDetailScreen(crop: crop, library: lib),
                 ),
-              ),
+              );
+            },
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 54,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: crop.tintColor,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: PlantixTheme.border,
+                      width: 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF12261A).withValues(alpha: 0.055),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                      BoxShadow(
+                        color: const Color(0xFFD5E0D8).withValues(alpha: 0.5),
+                        blurRadius: 0,
+                        offset: const Offset(0, 1.5),
+                      ),
+                    ],
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    crop.emoji,
+                    style: const TextStyle(fontSize: 27),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  crop.nameVi,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
+                    color: PlantixTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: PlantixTheme.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: PlantixTheme.border),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'pH ${crop.phMin.toStringAsFixed(1)}–${crop.phMax.toStringAsFixed(1)} · EC ${crop.ecMin.toStringAsFixed(1)}–${crop.ecMax.toStringAsFixed(1)}',
+                      maxLines: 1,
+                      style: PlantixTheme.tabularValueStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: PlantixTheme.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         );
@@ -539,66 +564,153 @@ class _LibraryTabState extends State<LibraryTab> {
   }
 }
 
-class _QuickAccessPill extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor;
-  final Color tintColor;
+class _QuickAccessClayCard extends StatelessWidget {
+  final String assetName;
   final String label;
   final VoidCallback onTap;
 
-  const _QuickAccessPill({
-    required this.icon,
-    required this.iconColor,
-    required this.tintColor,
+  const _QuickAccessClayCard({
+    required this.assetName,
     required this.label,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: PlantixTheme.surface,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: PlantixTheme.border),
+    return Clay3DCard(
+      onTap: onTap,
+      borderRadius: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      child: Row(
+        children: [
+          Clay3DIcon(
+            assetName,
+            size: 36,
+            borderRadius: 11,
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: tintColor,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: Icon(icon, size: 17, color: iconColor),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.15,
+                color: PlantixTheme.textPrimary,
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: PlantixTheme.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ClaySegmentSwitch extends StatelessWidget {
+  final int selectedIndex;
+  final String leftLabel;
+  final String rightLabel;
+  final ValueChanged<int> onChanged;
+
+  const _ClaySegmentSwitch({
+    required this.selectedIndex,
+    required this.leftLabel,
+    required this.rightLabel,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.all(3.5),
+      decoration: BoxDecoration(
+        color: PlantixTheme.surfaceSubtle,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: PlantixTheme.border, width: 1),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final slotWidth = constraints.maxWidth / 2;
+          return Stack(
+            children: [
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 220),
+                curve: PlantixTheme.smoothCurve,
+                left: selectedIndex * slotWidth,
+                top: 0,
+                bottom: 0,
+                width: slotWidth,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: PlantixTheme.primaryLip,
+                    borderRadius: BorderRadius.circular(12.5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: PlantixTheme.primary.withValues(alpha: 0.16),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFF267247), PlantixTheme.primary],
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                   ),
                 ),
               ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                size: 16,
-                color: PlantixTheme.textMuted,
+              Row(
+                children: [
+                  _segmentSlot(label: leftLabel, index: 0),
+                  _segmentSlot(label: rightLabel, index: 1),
+                ],
               ),
             ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _segmentSlot({required String label, required int index}) {
+    final active = selectedIndex == index;
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          if (active) return;
+          HapticFeedback.selectionClick();
+          onChanged(index);
+        },
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: AnimatedDefaultTextStyle(
+              duration: PlantixTheme.fastSpringDuration,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.1,
+                color: active ? Colors.white : PlantixTheme.textSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ),
         ),
       ),
