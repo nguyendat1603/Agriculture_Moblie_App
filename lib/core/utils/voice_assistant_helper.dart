@@ -48,6 +48,49 @@ class VoiceAssistantHelper extends ChangeNotifier {
     }
   }
 
+  /// Chuẩn hóa và sửa các lỗi nhận diện giọng nói tiếng Việt phổ biến trong nông nghiệp
+  /// (ví dụ: "tươi rồi" -> "tưới rồi", "bóng phân" -> "bón phân", "xem canh" -> "xen canh").
+  static String normalizeVietnameseSpeech(String raw) {
+    var text = raw.trim();
+    if (text.isEmpty) return '';
+
+    const replacements = <List<String>>[
+      [r'(?:tươi|cưới|cười|tới)\s+rồi', 'tưới rồi'],
+      [r'(?:tươi|cưới|cười)\s+xong', 'tưới xong'],
+      [r'đã\s+(?:tươi|cưới)', 'đã tưới'],
+      [r'vừa\s+(?:tươi|cưới)', 'vừa tưới'],
+      [r'mới\s+(?:tươi|cưới)', 'mới tưới'],
+      [r'(?:tươi|cưới)\s+nước', 'tưới nước'],
+      [
+        r'(?:bóng\s+phân|bón\s+phần|bóng\s+phần|bốn\s+phân|bồn\s+phân|bọn\s+phân)',
+        'bón phân',
+      ],
+      [r'(?:xem|sen|xanh)\s+canh', 'xen canh'],
+      [r'(?:luận|lăn)\s+canh', 'luân canh'],
+      [r'(?:đơn\s+cảnh|đồn\s+canh)', 'đơn canh'],
+      [r'(?:đó|đỏ|độ)\s*ph', 'đo pH'],
+      [r'đo\s+(?:phê\s*hát|p\s+h)', 'đo pH'],
+      [r'(?:đó|đỏ)\s*ec', 'đo EC'],
+      [r'đo\s+(?:e\s+c|e\s+xe)', 'đo EC'],
+      [r'(?:xịt\s+thúc|xịch\s+thuốc|sịt\s+thuốc)', 'xịt thuốc'],
+      [r'(?:phun\s+thúc|phun\s+thước)', 'phun thuốc'],
+      [r'(?:cả|cá)\s+chua', 'cà chua'],
+      [r'(?:xả|sà)\s+lách', 'xà lách'],
+      [r'râu\s+tây', 'dâu tây'],
+    ];
+
+    for (final pair in replacements) {
+      final regex = RegExp(
+        '(^|[\\s,.;:!?()"\'-])(${pair[0]})(?=\$|[\\s,.;:!?()"\'-])',
+        caseSensitive: false,
+        unicode: true,
+      );
+      text = text.replaceAllMapped(regex, (m) => '${m.group(1) ?? ''}${pair[1]}');
+    }
+
+    return text.replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
   /// Bắt đầu lắng nghe giọng nói tiếng Việt (`vi_VN`). Trả về `true` nếu mở micro thành công.
   Future<bool> startListening({
     required ValueChanged<String> onResult,
@@ -90,12 +133,15 @@ class VoiceAssistantHelper extends ChangeNotifier {
 
       await _speechToText.listen(
         localeId: 'vi_VN',
+        pauseFor: const Duration(seconds: 4),
+        listenFor: const Duration(seconds: 30),
         listenOptions: SpeechListenOptions(
-          listenMode: ListenMode.confirmation,
+          listenMode: ListenMode.dictation,
           partialResults: true,
+          cancelOnError: false,
         ),
         onResult: (result) {
-          final text = result.recognizedWords.trim();
+          final text = normalizeVietnameseSpeech(result.recognizedWords);
           if (text.isNotEmpty) {
             onResult(text);
           }
