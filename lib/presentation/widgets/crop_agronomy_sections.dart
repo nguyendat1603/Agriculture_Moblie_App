@@ -4,12 +4,12 @@ import '../../core/theme/plantix_theme.dart';
 import '../../data/models/agri_models.dart';
 import '../screens/tools/cultivation_tips_screen.dart';
 import '../state/agri_library_controller.dart';
+import 'tactile_3d/tactile_3d.dart';
 
-/// Khối thông tin nông học chi tiết trong trang Chi tiết cây trồng:
-/// - Điều kiện canh tác (Nhiệt độ, Ánh sáng, Lượng mưa, Độ ẩm, Tưới nước)
+/// Khối thông tin nông học chi tiết trong trang Chi tiết cây trồng (Soft 3D Clay):
+/// - Điều kiện canh tác (°C, mm, %, ánh sáng, tưới nước)
 /// - Khoảng cách trồng & sơ đồ minh họa
-/// - Cây trồng đồng hành & Luân canh cây trồng
-/// - Lối tắt mở nhanh Mẹo canh tác & Lộ trình tuần
+/// - Cây đồng hành & Luân canh + nút 3D mở Mẹo canh tác
 class CropAgronomySections extends StatelessWidget {
   final AgriCrop crop;
   final AgriLibraryController? library;
@@ -30,163 +30,172 @@ class CropAgronomySections extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Band 1: Điều kiện canh tác (phẳng, dễ quét theo hàng key-value)
-        _editorialBand(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _sectionTitle('Điều kiện canh tác'),
-              const SizedBox(height: 6),
-              _infoRow(
-                icon: Icons.thermostat_rounded,
-                label: 'Nhiệt độ thích hợp',
-                value: cond.tempRangeC,
-              ),
-              const Divider(height: 1),
-              _infoRow(
-                icon: Icons.wb_sunny_outlined,
-                label: 'Hướng phơi sáng',
-                value: cond.sunExposure,
-              ),
-              const Divider(height: 1),
-              _infoRow(
-                icon: Icons.water_rounded,
-                label: 'Lượng mưa yêu cầu',
-                value: cond.rainfallMm,
-              ),
-              const Divider(height: 1),
-              _infoRow(
-                icon: Icons.water_drop_outlined,
-                label: 'Độ ẩm tương đối',
-                value: cond.humidityPct,
-              ),
-              const Divider(height: 1),
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Row(
+        // Card 1: Điều kiện canh tác (°C, mm, %, ánh sáng + mức tưới)
+        StaggeredFadeSlide(
+          index: 1,
+          child: Clay3DCard(
+            borderRadius: 22,
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    const Icon(
-                      Icons.opacity_rounded,
-                      size: 18,
-                      color: PlantixTheme.primary,
-                    ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        'Mức tưới nước',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          color: PlantixTheme.textSecondary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
+                    Expanded(child: _sectionTitle('Điều kiện canh tác')),
+                    const SizedBox(width: 8),
                     _wateringLevelBadge(cond.wateringLevel),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _conditionTile(
+                        icon: Icons.thermostat_rounded,
+                        iconColor: PlantixTheme.amber,
+                        tint: PlantixTheme.amberTint,
+                        label: 'Nhiệt độ',
+                        value: cond.tempRangeC,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _conditionTile(
+                        icon: Icons.water_drop_outlined,
+                        iconColor: PlantixTheme.emerald,
+                        tint: PlantixTheme.emeraldTint,
+                        label: 'Độ ẩm',
+                        value: cond.humidityPct,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                _conditionTile(
+                  icon: Icons.water_rounded,
+                  iconColor: PlantixTheme.skyBlue,
+                  tint: PlantixTheme.skyTint,
+                  label: 'Lượng mưa',
+                  value: cond.rainfallMm,
+                  maxLines: 2,
+                ),
+                const SizedBox(height: 10),
+                _conditionTile(
+                  icon: Icons.wb_sunny_outlined,
+                  iconColor: PlantixTheme.soilOlive,
+                  tint: PlantixTheme.soilOliveTint,
+                  label: 'Ánh sáng',
+                  value: cond.sunExposure,
+                  maxLines: 2,
+                ),
+              ],
+            ),
           ),
         ),
 
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
 
-        // Band 2: Cách trồng & Khoảng cách (sơ đồ + dải chỉ số phẳng)
-        _editorialBand(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _sectionTitle('Cách trồng & Khoảng cách'),
-              const SizedBox(height: 12),
-              Container(
-                height: 136,
-                width: double.infinity,
-                clipBehavior: Clip.antiAlias,
-                decoration: PlantixTheme.sageCardDecoration(radius: 14),
-                child: CustomPaint(
-                  painter: _PlantingSpacingDiagramPainter(
-                    rowLabel: guide.rowSpacingM,
-                    plantLabel: guide.plantSpacingCm,
+        // Card 2: Khoảng cách trồng & sơ đồ minh họa
+        StaggeredFadeSlide(
+          index: 2,
+          child: Clay3DCard(
+            borderRadius: 22,
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _sectionTitle('Khoảng cách trồng'),
+                const SizedBox(height: 12),
+                Container(
+                  height: 136,
+                  width: double.infinity,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: PlantixTheme.sageCardDecoration(radius: 16),
+                  child: CustomPaint(
+                    painter: _PlantingSpacingDiagramPainter(
+                      rowLabel: guide.rowSpacingM,
+                      plantLabel: guide.plantSpacingCm,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 11, horizontal: 8),
-                decoration: BoxDecoration(
-                  color: PlantixTheme.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: PlantixTheme.border, width: 1),
-                ),
-                child: IntrinsicHeight(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _spacingMetric(
-                          'Hàng cách hàng',
-                          guide.rowSpacingM,
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 11,
+                    horizontal: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: PlantixTheme.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: PlantixTheme.border, width: 1),
+                  ),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _spacingMetric('Hàng', guide.rowSpacingM),
                         ),
-                      ),
-                      const VerticalDivider(width: 1),
-                      Expanded(
-                        child: _spacingMetric(
-                          'Cây sang cây',
-                          guide.plantSpacingCm,
-                        ),
-                      ),
-                      if (guide.sowingDepthCm.isNotEmpty) ...[
                         const VerticalDivider(width: 1),
                         Expanded(
-                          child: _spacingMetric(
-                            'Độ sâu gieo',
-                            guide.sowingDepthCm,
-                          ),
+                          child: _spacingMetric('Cây', guide.plantSpacingCm),
                         ),
+                        if (guide.sowingDepthCm.isNotEmpty) ...[
+                          const VerticalDivider(width: 1),
+                          Expanded(
+                            child: _spacingMetric(
+                              'Độ sâu',
+                              guide.sowingDepthCm,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
 
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
 
-        // Band 3: Cây trồng đồng hành & Luân canh (inline chips phẳng)
-        _editorialBand(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _sectionTitle('Cây trồng đồng hành'),
-              const SizedBox(height: 10),
-              _pairChipGroup(
-                goodLabel: 'Đồng hành tốt (Hỗ trợ nhau)',
-                goodItems: comp.good,
-                badLabel: 'Đồng hành xấu / Kỵ nhau',
-                badItems: comp.bad,
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Divider(height: 1),
-              ),
-              _sectionTitle('Luân canh cây trồng'),
-              const SizedBox(height: 10),
-              _pairChipGroup(
-                goodLabel: 'Luân canh tốt (Nên trồng vụ sau)',
-                goodItems: rot.good,
-                badLabel: 'Luân canh xấu (Tránh trồng nối tiếp)',
-                badItems: rot.bad,
-              ),
-              if (library != null) ...[
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
+        // Card 3: Đồng hành & Luân canh + nút 3D mở Mẹo canh tác
+        StaggeredFadeSlide(
+          index: 3,
+          child: Clay3DCard(
+            borderRadius: 22,
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _sectionTitle('Đồng hành & Luân canh'),
+                const SizedBox(height: 12),
+                _pairChipGroup(
+                  goodLabel: 'Trồng cùng tốt',
+                  goodItems: comp.good,
+                  badLabel: 'Kỵ nhau',
+                  badItems: comp.bad,
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  child: Divider(height: 1),
+                ),
+                _pairChipGroup(
+                  goodLabel: 'Luân canh tốt',
+                  goodItems: rot.good,
+                  badLabel: 'Tránh nối tiếp',
+                  badItems: rot.bad,
+                ),
+                if (library != null) ...[
+                  const SizedBox(height: 16),
+                  Tactile3DButton(
+                    label: 'Mẹo canh tác (${crop.nameVi})',
+                    icon: Icons.menu_book_rounded,
+                    variant: TactileButtonVariant.tonal,
+                    fullWidth: true,
                     onPressed: () {
                       Navigator.of(context).push(
-                        MaterialPageRoute<void>(
+                        SmoothPageRoute<void>(
                           builder: (_) => CultivationTipsScreen(
                             library: library!,
                             initialCropId: crop.id,
@@ -194,35 +203,23 @@ class CropAgronomySections extends StatelessWidget {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.menu_book_rounded, size: 18),
-                    label: Text(
-                      'Mẹo canh tác & Lộ trình tuần (${crop.nameVi})',
-                      overflow: TextOverflow.ellipsis,
-                    ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _editorialBand({required Widget child}) {
-    return Container(
-      width: double.infinity,
-      color: PlantixTheme.surface,
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
-      child: child,
-    );
-  }
-
   Widget _sectionTitle(String title) {
     return Text(
       title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: const TextStyle(
-        fontSize: 17,
+        fontSize: 16.5,
         fontWeight: FontWeight.w800,
         letterSpacing: -0.2,
         color: PlantixTheme.textPrimary,
@@ -230,44 +227,61 @@ class CropAgronomySections extends StatelessWidget {
     );
   }
 
-  Widget _infoRow({
+  Widget _conditionTile({
     required IconData icon,
+    required Color iconColor,
+    required Color tint,
     required String label,
     required String value,
+    int maxLines = 1,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+      decoration: BoxDecoration(
+        color: PlantixTheme.surfaceSubtle,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: PlantixTheme.border, width: 1),
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 1),
-            child: Icon(icon, size: 18, color: PlantixTheme.primary),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            flex: 5,
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 13.5,
-                color: PlantixTheme.textSecondary,
-                fontWeight: FontWeight.w500,
-              ),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: tint,
+              borderRadius: BorderRadius.circular(10),
             ),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 17, color: iconColor),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 9),
           Expanded(
-            flex: 6,
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: const TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-                color: PlantixTheme.textPrimary,
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: PlantixTheme.textMuted,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  value,
+                  maxLines: maxLines,
+                  overflow: TextOverflow.ellipsis,
+                  style: PlantixTheme.tabularValueStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: PlantixTheme.textPrimary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -289,43 +303,51 @@ class CropAgronomySections extends StatelessWidget {
       bd = PlantixTheme.amber.withValues(alpha: 0.28);
     }
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: bd, width: 1),
       ),
-      child: Text(
-        level,
-        style: PlantixTheme.pillTextStyle(color: fg),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.opacity_rounded, size: 13, color: fg),
+          const SizedBox(width: 4),
+          Text(
+            'Tưới: $level',
+            style: PlantixTheme.pillTextStyle(color: fg),
+          ),
+        ],
       ),
     );
   }
 
   Widget _spacingMetric(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             label,
             textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 11.5,
-              color: PlantixTheme.textSecondary,
-              fontWeight: FontWeight.w500,
+              fontSize: 11,
+              color: PlantixTheme.textMuted,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 3),
-          Text(
+          SmoothMetricText(
             value,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 13.5,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
               color: PlantixTheme.textPrimary,
-              fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -346,7 +368,7 @@ class CropAgronomySections extends StatelessWidget {
           children: [
             const Icon(
               Icons.check_circle_outline_rounded,
-              size: 16,
+              size: 15,
               color: PlantixTheme.primary,
             ),
             const SizedBox(width: 6),
@@ -354,8 +376,8 @@ class CropAgronomySections extends StatelessWidget {
               child: Text(
                 goodLabel,
                 style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
                   color: PlantixTheme.primaryDark,
                 ),
               ),
@@ -364,8 +386,8 @@ class CropAgronomySections extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: 7,
+          runSpacing: 7,
           children: goodItems
               .map((e) => _tagChip(
                     e,
@@ -374,12 +396,12 @@ class CropAgronomySections extends StatelessWidget {
                   ))
               .toList(),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 11),
         Row(
           children: [
             const Icon(
               Icons.cancel_outlined,
-              size: 16,
+              size: 15,
               color: PlantixTheme.coral,
             ),
             const SizedBox(width: 6),
@@ -387,8 +409,8 @@ class CropAgronomySections extends StatelessWidget {
               child: Text(
                 badLabel,
                 style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
                   color: PlantixTheme.coral,
                 ),
               ),
@@ -397,8 +419,8 @@ class CropAgronomySections extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: 7,
+          runSpacing: 7,
           children: badItems
               .map((e) => _tagChip(
                     e,
@@ -413,7 +435,7 @@ class CropAgronomySections extends StatelessWidget {
 
   Widget _tagChip(String label, Color bg, Color fg) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5.5),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(999),
@@ -421,7 +443,7 @@ class CropAgronomySections extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: fg),
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg),
       ),
     );
   }
@@ -439,12 +461,12 @@ class _PlantingSpacingDiagramPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final bedPaint = Paint()..color = PlantixTheme.primaryTint;
+    final bedPaint = Paint()..color = PlantixTheme.primaryBorder.withValues(alpha: 0.6);
     final linePaint = Paint()
       ..color = PlantixTheme.primary
       ..strokeWidth = 1.5;
     final stemPaint = Paint()..color = PlantixTheme.primaryDark;
-    final leafPaint = Paint()..color = PlantixTheme.primaryLight;
+    final leafPaint = Paint()..color = PlantixTheme.emeraldGlow;
 
     final row1Y = size.height * 0.34;
     final row2Y = size.height * 0.76;
