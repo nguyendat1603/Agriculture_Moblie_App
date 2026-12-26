@@ -1,9 +1,47 @@
 import '../../models/agri_models.dart';
 import 'http_transport.dart';
 
-/// Client gọi REST API nội bộ (`/api/v1`) và fallback trực tiếp sang Open-Meteo API
-/// khi chạy thuần client không bật backend local.
+/// Kết quả tìm kiếm địa điểm (đường phố / phường xã / vùng trồng) từ Google Maps,
+/// Photon hoặc OpenStreetMap Nominatim.
+class PlaceSearchResult {
+  final String name;
+  final String formattedAddress;
+  final double lat;
+  final double lng;
+  final String placeType;
+  final String provider;
+
+  const PlaceSearchResult({
+    required this.name,
+    required this.formattedAddress,
+    required this.lat,
+    required this.lng,
+    this.placeType = '',
+    this.provider = '',
+  });
+
+  factory PlaceSearchResult.fromJson(
+    Map<String, dynamic> json, {
+    String defaultProvider = '',
+  }) {
+    final rawProvider = (json['provider'] as String?)?.trim() ?? '';
+    return PlaceSearchResult(
+      name: (json['name'] as String?)?.trim() ?? '',
+      formattedAddress: (json['formattedAddress'] as String?)?.trim() ?? '',
+      lat: (json['lat'] as num?)?.toDouble() ?? 0.0,
+      lng: (json['lng'] as num?)?.toDouble() ?? 0.0,
+      placeType: (json['placeType'] as String?)?.trim() ?? '',
+      provider: rawProvider.isNotEmpty ? rawProvider : defaultProvider,
+    );
+  }
+}
+
+/// Client gọi REST API nội bộ (`/api/v1`) và fallback trực tiếp sang Open-Meteo /
+/// Photon / Nominatim khi chạy thuần client không bật backend local.
 class AgroApiClient {
+  static const String _googleMapsApiKey =
+      String.fromEnvironment('GOOGLE_MAPS_API_KEY');
+
   final String baseUrl;
 
   const AgroApiClient({
@@ -154,6 +192,394 @@ class AgroApiClient {
       url: '$baseUrl/api/v1/community/posts/$postId/like',
       body: const {},
     );
+  }
+
+  /// Gọi Trợ lý AI Gemini qua backend (`POST /api/v1/ai/chat`).
+  /// Trả về `null` nếu backend cục bộ chưa chạy hoặc mất kết nối.
+  Future<Map<String, dynamic>?> postAiChat({
+    required String message,
+    required List<Map<String, String>> history,
+    required Map<String, dynamic> appContext,
+  }) {
+    return httpRequestJson(
+      method: 'POST',
+      url: '$baseUrl/api/v1/ai/chat',
+      body: {
+        'message': message,
+        'history': history,
+        'appContext': appContext,
+      },
+      timeout: const Duration(seconds: 18),
+    );
+  }
+
+  /// Tìm kiếm địa điểm chính xác đến tên đường/phường Việt Nam:
+  /// 1) Backend proxy `/api/v1/maps/search` (Google Maps Places -> Nominatim -> Photon)
+  /// 2) Google Maps Places trực tiếp nếu có `--dart-define=GOOGLE_MAPS_API_KEY`
+  /// 3) Photon (`photon.komoot.io`, hỗ trợ CORS trên Web) + OpenStreetMap Nominatim.
+  Future<List<PlaceSearchResult>> searchPlaces(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return const [];
+
+    // 1. Ưu tiên backend proxy (tránh CORS, ưu tiên Google Maps API khi có key)
+    final encoded = Uri.encodeQueryComponent(trimmed);
+    final backendRes = await httpRequestJson(
+      method: 'GET',
+      url: '$baseUrl/api/v1/maps/search?q=$encoded',
+      timeout: const Duration(milliseconds: 2800),
+    );
+    if (backendRes != null && backendRes['items'] is List) {
+      final provider = (backendRes['provider'] as String?)?.trim() ?? '';
+      final items = (backendRes['items'] as List<dynamic>)
+          .whereType<Map<String, dynamic>>()
+          .map((item) => PlaceSearchResult.fromJson(item, defaultProvider: provider))
+          .where((item) => item.name.isNotEmpty)
+          .toList();
+      if (items.isNotEmpty) {
+        return items;
+      }
+    }
+
+    // 2. Gọi trực tiếp Google Maps Places API nếu đã truyền GOOGLE_MAPS_API_KEY
+    if (_googleMapsApiKey.isNotEmpty) {
+      final googleItems = await _searchGooglePlacesDirect(trimmed);
+      if (googleItems.isNotEmpty) {
+        return googleItems;
+      }
+    }
+
+    // 3. Fallback trực tiếp sang Photon (CORS sạch trên Chrome Web + địa chỉ đường VN chuẩn)
+    final photonItems = await _searchPhotonDirect(trimmed);
+    if (photonItems.length >= 3) {
+      return photonItems.take(6).toList();
+    }
+
+    // 4. Bổ sung / fallback OpenStreetMap Nominatim (countrycodes=vn&addressdetails=1)
+    final nominatimItems = await _searchNominatimDirect(trimmed);
+    if (photonItems.isEmpty) {
+      return nominatimItems.take(6).toList();
+    }
+    final merged = <PlaceSearchResult>[...photonItems];
+    for (final item in nominatimItems) {
+      final isDup = merged.any(
+        (existing) =>
+            (existing.lat - item.lat).abs() < 0.0012 &&
+            (existing.lng - item.lng).abs() < 0.0012,
+      );
+      if (!isDup) {
+        merged.add(item);
+      }
+    }
+    return merged.take(6).toList();
+  }
+
+  /// Chuyển tọa độ (lat, lng) thành tên đường / phường / quận / tỉnh dễ đọc.
+  Future<String?> reverseGeocode(double lat, double lng) async {
+    // 1. Ưu tiên backend proxy `/api/v1/maps/reverse`
+    final backendRes = await httpRequestJson(
+      method: 'GET',
+      url: '$baseUrl/api/v1/maps/reverse?lat=$lat&lng=$lng',
+      timeout: const Duration(milliseconds: 2400),
+    );
+    if (backendRes != null) {
+      final addr = (backendRes['formattedAddress'] as String?)?.trim() ?? '';
+      final name = (backendRes['name'] as String?)?.trim() ?? '';
+      if (addr.isNotEmpty) return addr;
+      if (name.isNotEmpty) return name;
+    }
+
+    // 2. Fallback trực tiếp Photon reverse (hỗ trợ CORS trên Web)
+    final photonUri = Uri.https('photon.komoot.io', '/reverse', {
+      'lat': lat.toString(),
+      'lon': lng.toString(),
+    });
+    final photonRes = await httpRequestJson(
+      method: 'GET',
+      url: photonUri.toString(),
+      timeout: const Duration(milliseconds: 3500),
+    );
+    final photonFeatures = photonRes?['features'];
+    if (photonFeatures is List && photonFeatures.isNotEmpty) {
+      final first = photonFeatures.first;
+      if (first is Map<String, dynamic> &&
+          first['properties'] is Map<String, dynamic>) {
+        final props = first['properties'] as Map<String, dynamic>;
+        final label = _formatPhotonAddress(props, includeName: true);
+        if (label.isNotEmpty) return label;
+      }
+    }
+
+    // 3. Fallback Nominatim reverse
+    final nomUri = Uri.https('nominatim.openstreetmap.org', '/reverse', {
+      'format': 'jsonv2',
+      'lat': lat.toString(),
+      'lon': lng.toString(),
+      'addressdetails': '1',
+    });
+    final nomRes = await httpRequestJson(
+      method: 'GET',
+      url: nomUri.toString(),
+      timeout: const Duration(milliseconds: 3500),
+    );
+    if (nomRes != null) {
+      final addrMap = nomRes['address'];
+      if (addrMap is Map<String, dynamic>) {
+        final parts = _dedupeParts([
+          addrMap['road'] as String?,
+          addrMap['suburb'] as String? ??
+              addrMap['quarter'] as String? ??
+              addrMap['village'] as String?,
+          addrMap['city_district'] as String? ??
+              addrMap['county'] as String? ??
+              addrMap['town'] as String?,
+          addrMap['city'] as String? ?? addrMap['state'] as String?,
+        ]);
+        if (parts.isNotEmpty) {
+          return parts.join(', ');
+        }
+      }
+      final displayName = (nomRes['display_name'] as String?)?.trim() ?? '';
+      if (displayName.isNotEmpty) {
+        final parts = displayName
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .take(3)
+            .toList();
+        if (parts.isNotEmpty) return parts.join(', ');
+      }
+    }
+
+    return null;
+  }
+
+  Future<List<PlaceSearchResult>> _searchGooglePlacesDirect(String query) async {
+    final uri = Uri.https(
+      'maps.googleapis.com',
+      '/maps/api/place/textsearch/json',
+      {
+        'query': query,
+        'region': 'vn',
+        'language': 'vi',
+        'key': _googleMapsApiKey,
+      },
+    );
+    final res = await httpRequestJson(
+      method: 'GET',
+      url: uri.toString(),
+      timeout: const Duration(milliseconds: 4000),
+    );
+    final rawResults = res?['results'];
+    if (rawResults is! List) return const [];
+
+    final items = <PlaceSearchResult>[];
+    for (final entry in rawResults.take(6)) {
+      if (entry is! Map<String, dynamic>) continue;
+      final geom = entry['geometry'];
+      final loc = geom is Map<String, dynamic> ? geom['location'] : null;
+      if (loc is! Map<String, dynamic>) continue;
+      final lat = (loc['lat'] as num?)?.toDouble();
+      final lng = (loc['lng'] as num?)?.toDouble();
+      if (lat == null || lng == null) continue;
+
+      final name = (entry['name'] as String?)?.trim() ?? '';
+      final formatted = (entry['formatted_address'] as String?)?.trim() ?? '';
+      final types = entry['types'];
+      final placeType = (types is List && types.isNotEmpty)
+          ? (types.first?.toString() ?? '')
+          : '';
+      if (name.isEmpty && formatted.isEmpty) continue;
+      items.add(
+        PlaceSearchResult(
+          name: name.isNotEmpty ? name : formatted.split(',').first.trim(),
+          formattedAddress: formatted.isNotEmpty ? formatted : name,
+          lat: lat,
+          lng: lng,
+          placeType: placeType,
+          provider: 'google_maps',
+        ),
+      );
+    }
+    return items;
+  }
+
+  Future<List<PlaceSearchResult>> _searchPhotonDirect(String query) async {
+    final uri = Uri.https('photon.komoot.io', '/api/', {
+      'q': query,
+      'lat': '16.0',
+      'lon': '106.0',
+      'limit': '6',
+    });
+    final res = await httpRequestJson(
+      method: 'GET',
+      url: uri.toString(),
+      timeout: const Duration(milliseconds: 4000),
+    );
+    final features = res?['features'];
+    if (features is! List) return const [];
+
+    final vnItems = <PlaceSearchResult>[];
+    final otherItems = <PlaceSearchResult>[];
+
+    for (final feat in features) {
+      if (feat is! Map<String, dynamic>) continue;
+      final geom = feat['geometry'];
+      final props = feat['properties'];
+      if (geom is! Map<String, dynamic> || props is! Map<String, dynamic>) {
+        continue;
+      }
+      final coords = geom['coordinates'];
+      if (coords is! List || coords.length < 2) continue;
+      final lng = (coords[0] as num?)?.toDouble();
+      final lat = (coords[1] as num?)?.toDouble();
+      if (lat == null || lng == null) continue;
+
+      final rawName = (props['name'] as String?)?.trim() ?? '';
+      final street = (props['street'] as String?)?.trim() ?? '';
+      final name = rawName.isNotEmpty
+          ? rawName
+          : (street.isNotEmpty ? street : query);
+      final formatted = _formatPhotonAddress(props, includeName: true);
+      final placeType =
+          (props['osm_value'] as String?)?.trim() ??
+          (props['type'] as String?)?.trim() ??
+          '';
+
+      final item = PlaceSearchResult(
+        name: name,
+        formattedAddress: formatted.isNotEmpty ? formatted : name,
+        lat: lat,
+        lng: lng,
+        placeType: placeType,
+        provider: 'photon',
+      );
+
+      final countryCode =
+          (props['countrycode'] as String?)?.trim().toUpperCase() ?? '';
+      if (countryCode == 'VN' ||
+          (lat >= 8.0 && lat <= 23.6 && lng >= 102.0 && lng <= 110.5)) {
+        vnItems.add(item);
+      } else {
+        otherItems.add(item);
+      }
+    }
+
+    return vnItems.isNotEmpty ? vnItems : otherItems;
+  }
+
+  Future<List<PlaceSearchResult>> _searchNominatimDirect(String query) async {
+    final uri = Uri.https('nominatim.openstreetmap.org', '/search', {
+      'format': 'geojson',
+      'countrycodes': 'vn',
+      'addressdetails': '1',
+      'limit': '6',
+      'q': query,
+    });
+    final res = await httpRequestJson(
+      method: 'GET',
+      url: uri.toString(),
+      timeout: const Duration(milliseconds: 4000),
+    );
+    final features = res?['features'];
+    if (features is! List) return const [];
+
+    final items = <PlaceSearchResult>[];
+    for (final feat in features) {
+      if (feat is! Map<String, dynamic>) continue;
+      final geom = feat['geometry'];
+      final props = feat['properties'];
+      if (geom is! Map<String, dynamic> || props is! Map<String, dynamic>) {
+        continue;
+      }
+      final coords = geom['coordinates'];
+      if (coords is! List || coords.length < 2) continue;
+      final lng = (coords[0] as num?)?.toDouble();
+      final lat = (coords[1] as num?)?.toDouble();
+      if (lat == null || lng == null) continue;
+
+      final displayName = (props['display_name'] as String?)?.trim() ?? '';
+      final rawName = (props['name'] as String?)?.trim() ?? '';
+      final addrMap = props['address'];
+
+      String formatted = displayName;
+      if (addrMap is Map<String, dynamic>) {
+        final structured = _dedupeParts([
+          rawName.isNotEmpty ? rawName : addrMap['road'] as String?,
+          addrMap['road'] as String?,
+          addrMap['suburb'] as String? ??
+              addrMap['quarter'] as String? ??
+              addrMap['village'] as String?,
+          addrMap['city_district'] as String? ??
+              addrMap['county'] as String? ??
+              addrMap['town'] as String?,
+          addrMap['city'] as String? ?? addrMap['state'] as String?,
+        ]);
+        if (structured.isNotEmpty) {
+          formatted = structured.join(', ');
+        }
+      }
+
+      final displayParts = displayName
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      final name = rawName.isNotEmpty
+          ? rawName
+          : (displayParts.isNotEmpty ? displayParts.first : query);
+      final placeType =
+          (props['type'] as String?)?.trim() ??
+          (props['category'] as String?)?.trim() ??
+          '';
+
+      items.add(
+        PlaceSearchResult(
+          name: name,
+          formattedAddress: formatted.isNotEmpty ? formatted : name,
+          lat: lat,
+          lng: lng,
+          placeType: placeType,
+          provider: 'nominatim',
+        ),
+      );
+    }
+    return items;
+  }
+
+  String _formatPhotonAddress(
+    Map<String, dynamic> props, {
+    required bool includeName,
+  }) {
+    final houseNumber = (props['housenumber'] as String?)?.trim() ?? '';
+    final street = (props['street'] as String?)?.trim() ?? '';
+    final streetLine = houseNumber.isNotEmpty && street.isNotEmpty
+        ? '$houseNumber $street'
+        : street;
+
+    final parts = _dedupeParts([
+      if (includeName) props['name'] as String?,
+      streetLine.isNotEmpty ? streetLine : null,
+      props['locality'] as String?,
+      props['district'] as String? ?? props['suburb'] as String?,
+      props['county'] as String?,
+      props['city'] as String?,
+      props['state'] as String?,
+    ]);
+    return parts.join(', ');
+  }
+
+  List<String> _dedupeParts(List<String?> rawParts) {
+    final out = <String>[];
+    final seen = <String>{};
+    for (final raw in rawParts) {
+      final trimmed = raw?.trim() ?? '';
+      if (trimmed.isEmpty) continue;
+      final key = trimmed.toLowerCase();
+      if (seen.add(key)) {
+        out.add(trimmed);
+      }
+    }
+    return out;
   }
 
   WeatherAdvisory _buildAdvisoryFromRaw({
