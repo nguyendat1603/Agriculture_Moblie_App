@@ -4,8 +4,9 @@ import '../../../core/theme/plantix_theme.dart';
 import '../../../core/utils/vietnamese_text.dart';
 import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
+import '../../widgets/tactile_3d/tactile_3d.dart';
 
-/// Màn hình Tin tức nông vụ theo phong cách biên tập Enfarm Editorial.
+/// Màn hình Tin tức nông vụ (Soft 3D Clay Editorial).
 class NewsScreen extends StatefulWidget {
   final AgriLibraryController library;
 
@@ -59,7 +60,7 @@ class _NewsScreenState extends State<NewsScreen> {
 
   void _openDetail(AgriNewsArticle article) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      SmoothPageRoute<void>(
         builder: (_) => NewsDetailScreen(
           article: article,
           library: widget.library,
@@ -88,128 +89,135 @@ class _NewsScreenState extends State<NewsScreen> {
           backgroundColor: PlantixTheme.background,
           appBar: AppBar(
             backgroundColor: PlantixTheme.background,
-            title: const Text('Tin tức nông vụ'),
+            title: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Clay3DIcon('farm_plot_3d.png', size: 30, borderRadius: 9),
+                SizedBox(width: 9),
+                Flexible(
+                  child: Text(
+                    'Tin tức nông vụ',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
             children: [
-              // 1. Clean Search Bar
-              TextField(
-                controller: _searchController,
-                onChanged: (value) => setState(() => _query = value),
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: 'Tìm tin nông vụ, giá nông sản, kỹ thuật...',
-                  prefixIcon: const Icon(
-                    Icons.search_rounded,
-                    color: PlantixTheme.textMuted,
-                    size: 21,
+              // 1. Soft 3D Search Pill
+              Clay3DCard(
+                borderRadius: 18,
+                padding: EdgeInsets.zero,
+                borderColor: PlantixTheme.inputBorder,
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _query = value),
+                  textInputAction: TextInputAction.search,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: PlantixTheme.textPrimary,
                   ),
-                  suffixIcon: _query.isNotEmpty
-                      ? IconButton(
-                          tooltip: 'Xóa tìm kiếm',
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() => _query = '');
-                          },
-                          icon: const Icon(
-                            Icons.close_rounded,
-                            color: PlantixTheme.textMuted,
-                            size: 19,
-                          ),
-                        )
-                      : null,
-                  fillColor: PlantixTheme.surface,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
+                  decoration: InputDecoration(
+                    hintText: 'Tìm tin tức, giá nông sản...',
+                    hintStyle: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                      color: PlantixTheme.textMuted,
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      color: PlantixTheme.primary,
+                      size: 21,
+                    ),
+                    suffixIcon: _query.isNotEmpty
+                        ? IconButton(
+                            tooltip: 'Xóa tìm kiếm',
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            },
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              color: PlantixTheme.textMuted,
+                              size: 19,
+                            ),
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: Colors.transparent,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
                   ),
                 ),
               ),
 
               const SizedBox(height: 12),
 
-              // 2. Horizontal Category Pills
+              // 2. Tactile 3D Category Pills
               SizedBox(
-                height: 36,
+                height: 44,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  padding: const EdgeInsets.symmetric(vertical: 3),
                   itemCount: _categories.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     final category = _categories[index];
-                    final selected = _selectedCategory == category;
-                    return InkWell(
-                      borderRadius: BorderRadius.circular(999),
+                    return Tactile3DPillChip(
+                      label: category,
+                      selected: _selectedCategory == category,
+                      compact: true,
                       onTap: () => setState(() => _selectedCategory = category),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? PlantixTheme.primary
-                              : PlantixTheme.surface,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: selected
-                                ? PlantixTheme.primary
-                                : PlantixTheme.border,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          category,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: selected
-                                ? Colors.white
-                                : PlantixTheme.textSecondary,
-                          ),
-                        ),
-                      ),
                     );
                   },
                 ),
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
 
               if (heroArticle == null)
                 _buildEmptyState()
               else ...[
-                // 3. Featured Hero News Card
-                _buildHeroCard(heroArticle),
+                // 3. Featured Hero News Clay3DCard
+                StaggeredFadeSlide(
+                  index: 0,
+                  child: _buildHeroCard(heroArticle),
+                ),
 
                 if (remainingArticles.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Tin mới cập nhật',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2,
-                      color: PlantixTheme.textPrimary,
+                  const SizedBox(height: 18),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 2, bottom: 10),
+                    child: Text(
+                      'Mới cập nhật',
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                        color: PlantixTheme.textPrimary,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  // 4. Flat Editorial List separated by hairline dividers
-                  ...List.generate(remainingArticles.length, (index) {
-                    final article = remainingArticles[index];
-                    return Column(
-                      children: [
-                        _buildEditorialRow(article),
-                        if (index < remainingArticles.length - 1)
-                          const Divider(
-                            height: 1,
-                            color: PlantixTheme.border,
-                          ),
-                      ],
-                    );
-                  }),
+                  // 4. Staggered Clay3DCard article list
+                  for (var index = 0;
+                      index < remainingArticles.length;
+                      index++) ...[
+                    if (index > 0) const SizedBox(height: 12),
+                    StaggeredFadeSlide(
+                      index: index + 1,
+                      child: _buildEditorialCard(remainingArticles[index]),
+                    ),
+                  ],
                 ],
               ],
             ],
@@ -223,225 +231,19 @@ class _NewsScreenState extends State<NewsScreen> {
     final bookmarked = widget.library.isNewsBookmarked(article.id);
     final colors = _categoryColors(article.category);
 
-    return Material(
-      color: PlantixTheme.surface,
-      borderRadius: BorderRadius.circular(20),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _openDetail(article),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: PlantixTheme.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(
-                children: [
-                  AspectRatio(
-                    aspectRatio: 16 / 9,
-                    child: Image.asset(
-                      article.localImageAsset,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: PlantixTheme.sageBg,
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.agriculture_rounded,
-                          size: 40,
-                          color: PlantixTheme.primary,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 12,
-                    left: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.bg,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        article.category,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                          color: colors.fg,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      article.title,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 17.5,
-                        fontWeight: FontWeight.w800,
-                        height: 1.3,
-                        letterSpacing: -0.25,
-                        color: PlantixTheme.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      article.summary,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        height: 1.45,
-                        color: PlantixTheme.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${article.source} · ${article.readMinutes} phút đọc',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: PlantixTheme.textMuted,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: bookmarked ? 'Bỏ lưu' : 'Lưu bài viết',
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () =>
-                              widget.library.toggleNewsBookmark(article.id),
-                          icon: Icon(
-                            bookmarked
-                                ? Icons.bookmark_rounded
-                                : Icons.bookmark_border_rounded,
-                            size: 21,
-                            color: bookmarked
-                                ? PlantixTheme.primary
-                                : PlantixTheme.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEditorialRow(AgriNewsArticle article) {
-    final bookmarked = widget.library.isNewsBookmarked(article.id);
-    final colors = _categoryColors(article.category);
-
-    return InkWell(
+    return Clay3DCard(
       onTap: () => _openDetail(article),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    article.category.toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.3,
-                      color: colors.fg,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    article.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      height: 1.3,
-                      letterSpacing: -0.15,
-                      color: PlantixTheme.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    article.summary,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
-                      color: PlantixTheme.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${_formatNewsDate(article.publishedAt)} · ${article.readMinutes} phút đọc',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: PlantixTheme.textMuted,
-                          ),
-                        ),
-                      ),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(999),
-                        onTap: () =>
-                            widget.library.toggleNewsBookmark(article.id),
-                        child: Padding(
-                          padding: const EdgeInsets.all(4),
-                          child: Icon(
-                            bookmarked
-                                ? Icons.bookmark_rounded
-                                : Icons.bookmark_border_rounded,
-                            size: 19,
-                            color: bookmarked
-                                ? PlantixTheme.primary
-                                : PlantixTheme.textMuted,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: SizedBox(
-                width: 92,
-                height: 92,
+      padding: EdgeInsets.zero,
+      borderRadius: 22,
+      elevated: true,
+      showTopBevel: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            children: [
+              AspectRatio(
+                aspectRatio: 16 / 9,
                 child: Image.asset(
                   article.localImageAsset,
                   fit: BoxFit.cover,
@@ -449,16 +251,216 @@ class _NewsScreenState extends State<NewsScreen> {
                     color: PlantixTheme.sageBg,
                     alignment: Alignment.center,
                     child: const Icon(
-                      Icons.article_outlined,
+                      Icons.agriculture_rounded,
+                      size: 40,
                       color: PlantixTheme.primary,
-                      size: 26,
                     ),
                   ),
                 ),
               ),
+              Positioned(
+                top: 10,
+                left: 10,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.bg,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    article.category,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      color: colors.fg,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Tactile3DIconButton(
+                  tooltip: bookmarked ? 'Bỏ lưu' : 'Lưu bài viết',
+                  circular: true,
+                  size: 34,
+                  iconSize: 17,
+                  lipHeight: 2.5,
+                  icon: bookmarked
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  customFaceColor: bookmarked
+                      ? PlantixTheme.primary
+                      : Colors.white.withValues(alpha: 0.94),
+                  customLipColor: bookmarked
+                      ? PlantixTheme.primaryLip
+                      : const Color(0xFFD2DDD5),
+                  customIconColor:
+                      bookmarked ? Colors.white : PlantixTheme.textPrimary,
+                  onPressed: () =>
+                      widget.library.toggleNewsBookmark(article.id),
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15, 13, 15, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  article.title,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    height: 1.3,
+                    letterSpacing: -0.25,
+                    color: PlantixTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  article.summary,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    height: 1.42,
+                    color: PlantixTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 9),
+                Text(
+                  '${article.source} · ${article.readMinutes} phút đọc',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: PlantixTheme.textMuted,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEditorialCard(AgriNewsArticle article) {
+    final bookmarked = widget.library.isNewsBookmarked(article.id);
+    final colors = _categoryColors(article.category);
+
+    return Clay3DCard(
+      onTap: () => _openDetail(article),
+      borderRadius: 20,
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  article.category.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.3,
+                    color: colors.fg,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  article.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                    height: 1.3,
+                    letterSpacing: -0.15,
+                    color: PlantixTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  article.summary,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    height: 1.38,
+                    color: PlantixTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${_formatNewsDate(article.publishedAt)} · ${article.readMinutes} phút',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: PlantixTheme.textMuted,
+                        ),
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () =>
+                          widget.library.toggleNewsBookmark(article.id),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: Icon(
+                          bookmarked
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_border_rounded,
+                          size: 19,
+                          color: bookmarked
+                              ? PlantixTheme.primary
+                              : PlantixTheme.textMuted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: SizedBox(
+              width: 88,
+              height: 88,
+              child: Image.asset(
+                article.localImageAsset,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  color: PlantixTheme.sageBg,
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.article_outlined,
+                    color: PlantixTheme.primary,
+                    size: 26,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -466,63 +468,69 @@ class _NewsScreenState extends State<NewsScreen> {
   Widget _buildEmptyState() {
     final isSavedTab = _selectedCategory == 'Đã lưu';
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 20),
-      child: Column(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: PlantixTheme.iconBadgeDecoration(
-              fill: PlantixTheme.sageBg,
-              borderColor: PlantixTheme.sageBorder,
-              radius: 16,
+      padding: const EdgeInsets.symmetric(vertical: 28),
+      child: Clay3DCard(
+        borderRadius: 24,
+        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+        child: Column(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: PlantixTheme.iconBadgeDecoration(
+                fill: PlantixTheme.sageBg,
+                borderColor: PlantixTheme.sageBorder,
+                radius: 16,
+              ),
+              child: Icon(
+                isSavedTab
+                    ? Icons.bookmark_border_rounded
+                    : Icons.article_outlined,
+                color: PlantixTheme.primary,
+                size: 28,
+              ),
             ),
-            child: Icon(
+            const SizedBox(height: 14),
+            Text(
               isSavedTab
-                  ? Icons.bookmark_border_rounded
-                  : Icons.article_outlined,
-              color: PlantixTheme.primary,
-              size: 28,
+                  ? 'Chưa có bài viết đã lưu'
+                  : 'Không tìm thấy bài viết phù hợp',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+                color: PlantixTheme.textPrimary,
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            isSavedTab
-                ? 'Chưa có bài viết đã lưu'
-                : 'Không tìm thấy bài viết phù hợp',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: PlantixTheme.textPrimary,
+            const SizedBox(height: 6),
+            Text(
+              isSavedTab
+                  ? 'Nhấn biểu tượng lưu ở bài viết để đọc lại sau.'
+                  : 'Thử từ khóa hoặc danh mục khác.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.4,
+                color: PlantixTheme.textMuted,
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            isSavedTab
-                ? 'Nhấn biểu tượng đánh dấu ở bài viết để đọc lại khi cần.'
-                : 'Thử đổi từ khóa hoặc chọn danh mục khác để xem thêm tin nông vụ.',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 13.5,
-              height: 1.45,
-              color: PlantixTheme.textMuted,
-            ),
-          ),
-          if (_query.isNotEmpty || _selectedCategory != 'Tất cả') ...[
-            const SizedBox(height: 16),
-            OutlinedButton(
-              onPressed: () {
-                _searchController.clear();
-                setState(() {
-                  _query = '';
-                  _selectedCategory = 'Tất cả';
-                });
-              },
-              child: const Text('Xem tất cả tin tức'),
-            ),
+            if (_query.isNotEmpty || _selectedCategory != 'Tất cả') ...[
+              const SizedBox(height: 16),
+              Tactile3DButton(
+                label: 'Xem tất cả tin tức',
+                variant: TactileButtonVariant.tonal,
+                compact: true,
+                onPressed: () {
+                  _searchController.clear();
+                  setState(() {
+                    _query = '';
+                    _selectedCategory = 'Tất cả';
+                  });
+                },
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -562,17 +570,18 @@ class NewsDetailScreen extends StatelessWidget {
             ),
             actions: [
               Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: IconButton(
-                  tooltip: bookmarked ? 'Bỏ lưu' : 'Lưu bài viết',
-                  onPressed: () => library.toggleNewsBookmark(article.id),
-                  icon: Icon(
-                    bookmarked
+                padding: const EdgeInsets.only(right: 12),
+                child: Center(
+                  child: Tactile3DIconButton(
+                    tooltip: bookmarked ? 'Bỏ lưu' : 'Lưu bài viết',
+                    size: 38,
+                    iconSize: 19,
+                    lipHeight: 2.5,
+                    isActive: bookmarked,
+                    icon: bookmarked
                         ? Icons.bookmark_rounded
                         : Icons.bookmark_border_rounded,
-                    color: bookmarked
-                        ? PlantixTheme.primary
-                        : PlantixTheme.textSecondary,
+                    onPressed: () => library.toggleNewsBookmark(article.id),
                   ),
                 ),
               ),
@@ -624,7 +633,7 @@ class NewsDetailScreen extends StatelessWidget {
                     Text(
                       article.title,
                       style: const TextStyle(
-                        fontSize: 22,
+                        fontSize: 21,
                         fontWeight: FontWeight.w800,
                         height: 1.3,
                         letterSpacing: -0.35,
@@ -723,7 +732,7 @@ class NewsDetailScreen extends StatelessWidget {
                                   '#$tag',
                                   style: const TextStyle(
                                     fontSize: 12,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w700,
                                     color: PlantixTheme.textSecondary,
                                   ),
                                 ),

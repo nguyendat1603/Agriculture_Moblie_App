@@ -4,11 +4,11 @@ import '../../../core/theme/plantix_theme.dart';
 import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 import '../../widgets/disease_visual_banner.dart';
+import '../../widgets/tactile_3d/tactile_3d.dart';
 import '../details/crop_detail_screen.dart';
 
-/// Nghiệp vụ Chẩn đoán Sâu bệnh (Heal Your Crop):
-/// Chẩn đoán trực quan theo Triệu chứng (Cây -> Bộ phận -> Dấu hiệu)
-/// và tự động lưu vào Lịch sử chẩn đoán.
+/// Nghiệp vụ Chẩn đoán Sâu bệnh (Heal Your Crop) theo phong cách Soft 3D Clay:
+/// Chọn Cây -> Bộ phận -> Triệu chứng thực tế -> Kết quả kèm ảnh bệnh thật & thanh độ tin cậy.
 class SymptomCheckerScreen extends StatefulWidget {
   final AgriLibraryController library;
   final String? initialCropId;
@@ -74,371 +74,373 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
         title: const Text('Chẩn đoán sâu bệnh'),
       ),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: PlantixTheme.surface,
-          border: Border(
+          border: const Border(
             top: BorderSide(color: PlantixTheme.border, width: 1),
           ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF12261A).withValues(alpha: 0.05),
+              blurRadius: 16,
+              offset: const Offset(0, -4),
+            ),
+          ],
         ),
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: _isRunning ? null : _runDiagnosis,
-                icon: _isRunning
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.fact_check_outlined, size: 20),
-                label: Text(
-                  _isRunning ? 'Đang phân tích...' : 'Chẩn đoán ngay',
-                ),
-              ),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            child: Tactile3DButton(
+              label: _isRunning ? 'Đang phân tích...' : 'Chẩn đoán ngay',
+              icon: Icons.fact_check_rounded,
+              isLoading: _isRunning,
+              enabled: !_isRunning,
+              fullWidth: true,
+              onPressed: _runDiagnosis,
             ),
           ),
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 28),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
         children: [
-          // Dải hướng dẫn 3 bước gọn gàng nền sage
-          Container(
-            width: double.infinity,
-            color: PlantixTheme.sageBg,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: const Row(
-              children: [
-                Icon(
-                  Icons.biotech_rounded,
-                  size: 18,
-                  color: PlantixTheme.emerald,
-                ),
-                SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    '1. Chọn cây  ·  2. Bộ phận bị hại  ·  3. Dấu hiệu thực tế',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: PlantixTheme.primaryDark,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Dải 1: Chọn cây trồng & Bộ phận bị hại
-          Container(
-            width: double.infinity,
-            color: PlantixTheme.surface,
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Loại cây trồng',
-                  style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
-                    color: PlantixTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  height: 40,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: const Text('Tất cả cây'),
-                          selected: _selectedCropId == null,
-                          showCheckmark: false,
-                          selectedColor: PlantixTheme.primary,
-                          backgroundColor: PlantixTheme.surfaceSubtle,
-                          side: _selectedCropId == null
-                              ? BorderSide.none
-                              : const BorderSide(
-                                  color: PlantixTheme.inputBorder,
-                                ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          labelStyle: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: _selectedCropId == null
-                                ? Colors.white
-                                : PlantixTheme.textSecondary,
-                          ),
-                          onSelected: (_) => setState(() {
-                            _selectedCropId = null;
-                            _selectedTags.clear();
-                          }),
-                        ),
-                      ),
-                      ...lib.crops.map((crop) {
-                        final active = _selectedCropId == crop.id;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            avatar: Text(
-                              crop.emoji,
-                              style: const TextStyle(fontSize: 14),
-                            ),
-                            label: Text(crop.nameVi),
-                            selected: active,
-                            showCheckmark: false,
-                            selectedColor: PlantixTheme.primary,
-                            backgroundColor: PlantixTheme.surfaceSubtle,
-                            side: active
-                                ? BorderSide.none
-                                : const BorderSide(
-                                    color: PlantixTheme.inputBorder,
-                                  ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            labelStyle: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: active
-                                  ? Colors.white
-                                  : PlantixTheme.textSecondary,
-                            ),
-                            onSelected: (_) => setState(() {
-                              _selectedCropId = crop.id;
-                              _selectedTags.clear();
-                            }),
-                          ),
-                        );
-                      }),
-                    ],
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Divider(height: 1),
-                ),
-                const Text(
-                  'Bộ phận có dấu hiệu bất thường',
-                  style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
-                    color: PlantixTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: _parts.map((part) {
-                    final active = _selectedPart == part;
-                    return ChoiceChip(
-                      label: Text(part),
-                      selected: active,
-                      showCheckmark: false,
-                      selectedColor: PlantixTheme.primary,
-                      backgroundColor: PlantixTheme.surfaceSubtle,
-                      side: active
-                          ? BorderSide.none
-                          : const BorderSide(color: PlantixTheme.inputBorder),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      labelStyle: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color:
-                            active ? Colors.white : PlantixTheme.textSecondary,
-                      ),
-                      onSelected: (_) => setState(() {
-                        _selectedPart = part;
-                        _selectedTags.clear();
-                      }),
-                    );
-                  }).toList(),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          // Dải 2: Triệu chứng & mô tả bổ sung
-          Container(
-            width: double.infinity,
-            color: PlantixTheme.surface,
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Dấu hiệu quan sát thấy',
-                  style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
-                    color: PlantixTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                if (availableTags.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 10),
-                    child: Text(
-                      'Chưa có thẻ triệu chứng riêng cho bộ phận này, bạn có thể nhập mô tả bên dưới.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: PlantixTheme.textSecondary,
-                      ),
-                    ),
-                  )
-                else
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: availableTags.map((tag) {
-                      final selected = _selectedTags.contains(tag);
-                      return FilterChip(
-                        label: Text(tag),
-                        selected: selected,
-                        selectedColor: PlantixTheme.emeraldTint,
-                        checkmarkColor: PlantixTheme.emerald,
-                        backgroundColor: PlantixTheme.surfaceSubtle,
-                        side: BorderSide(
-                          color: selected
-                              ? PlantixTheme.emeraldBorder
-                              : PlantixTheme.inputBorder,
-                          width: 1,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        labelStyle: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: selected
-                              ? PlantixTheme.emerald
-                              : PlantixTheme.textSecondary,
-                        ),
-                        onSelected: (v) {
-                          setState(() {
-                            if (v) {
-                              _selectedTags.add(tag);
-                            } else {
-                              _selectedTags.remove(tag);
-                            }
-                          });
-                        },
-                      );
-                    }).toList(),
-                  ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: _noteCtrl,
-                  decoration: const InputDecoration(
-                    hintText:
-                        'Mô tả thêm (tùy chọn, vd: có mùi hôi, mốc trắng...)',
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Dải 3: Kết quả chẩn đoán Top-3
-          if (_latestResult != null) ...[
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              color: PlantixTheme.surface,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          // 1. Header Soft 3D Clay với leaf_scan_3d.png
+          StaggeredFadeSlide(
+            index: 0,
+            child: Clay3DCard(
+              padding: const EdgeInsets.all(14),
+              child: Row(
                 children: [
-                  const Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Kết quả nghi ngờ cao nhất',
+                  const Clay3DIcon(
+                    'leaf_scan_3d.png',
+                    size: 48,
+                    fallbackIcon: Icons.document_scanner_rounded,
+                    fallbackColor: PlantixTheme.coral,
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Kiểm tra triệu chứng',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 16.5,
+                            fontSize: 16,
                             fontWeight: FontWeight.w800,
-                            letterSpacing: -0.2,
+                            letterSpacing: -0.25,
                             color: PlantixTheme.textPrimary,
                           ),
                         ),
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.check_circle_outline_rounded,
-                            size: 14,
-                            color: PlantixTheme.emerald,
+                        SizedBox(height: 2),
+                        Text(
+                          '1. Cây  ·  2. Bộ phận  ·  3. Dấu hiệu',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: PlantixTheme.textMuted,
                           ),
-                          SizedBox(width: 4),
-                          Text(
-                            'Đã lưu lịch sử',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: PlantixTheme.emerald,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  if (_latestResult!.predictions.isEmpty)
-                    const Text(
-                      'Chưa khớp rõ bệnh nào. Hãy thử chọn thêm 1–2 dấu hiệu phía trên.',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        color: PlantixTheme.textSecondary,
-                      ),
-                    )
-                  else ...[
-                    // Kết quả khả năng cao nhất (#1)
-                    _buildPredictionCard(
-                      context: context,
-                      lib: lib,
-                      pred: _latestResult!.predictions.first,
-                      isTopMatch: true,
-                    ),
-                    // Các kết quả tham khảo tiếp theo (#2, #3) phẳng
-                    if (_latestResult!.predictions.length > 1) ...[
-                      const SizedBox(height: 8),
-                      for (var i = 1;
-                          i < _latestResult!.predictions.length;
-                          i++) ...[
-                        if (i > 1)
-                          const Divider(
-                            height: 1,
-                            indent: 68,
-                          ),
-                        _buildPredictionRow(
-                          context: context,
-                          lib: lib,
-                          pred: _latestResult!.predictions[i],
-                          isTopMatch: false,
                         ),
                       ],
-                    ],
+                    ),
+                  ),
+                  if (_selectedTags.isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 9, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: PlantixTheme.emeraldTint,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: PlantixTheme.emeraldBorder,
+                          width: 1,
+                        ),
+                      ),
+                      child: SmoothMetricText(
+                        '${_selectedTags.length} thẻ',
+                        style: PlantixTheme.tabularValueStyle(
+                          fontSize: 11.5,
+                          color: PlantixTheme.emerald,
+                        ),
+                      ),
+                    ),
                   ],
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 12),
+
+          // 2. Chọn cây trồng & bộ phận bị hại
+          StaggeredFadeSlide(
+            index: 1,
+            child: Clay3DCard(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Loại cây trồng',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: PlantixTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 44,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      clipBehavior: Clip.none,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Tactile3DPillChip(
+                            label: 'Tất cả cây',
+                            selected: _selectedCropId == null,
+                            compact: true,
+                            onTap: () => setState(() {
+                              _selectedCropId = null;
+                              _selectedTags.clear();
+                            }),
+                          ),
+                        ),
+                        ...lib.crops.map((crop) {
+                          final active = _selectedCropId == crop.id;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: Tactile3DPillChip(
+                              emoji: crop.emoji,
+                              label: crop.nameVi,
+                              selected: active,
+                              compact: true,
+                              onTap: () => setState(() {
+                                _selectedCropId = crop.id;
+                                _selectedTags.clear();
+                              }),
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 14),
+                    child: Divider(height: 1),
+                  ),
+                  const Text(
+                    'Bộ phận bị hại',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: PlantixTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: _parts.map((part) {
+                      final active = _selectedPart == part;
+                      return Tactile3DPillChip(
+                        label: part,
+                        selected: active,
+                        compact: true,
+                        onTap: () => setState(() {
+                          _selectedPart = part;
+                          _selectedTags.clear();
+                        }),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // 3. Dấu hiệu quan sát thấy
+          StaggeredFadeSlide(
+            index: 2,
+            child: Clay3DCard(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Dấu hiệu quan sát',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: PlantixTheme.textPrimary,
+                          ),
+                        ),
+                      ),
+                      if (_selectedTags.isNotEmpty)
+                        GestureDetector(
+                          onTap: () => setState(_selectedTags.clear),
+                          child: const Text(
+                            'Bỏ chọn',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: PlantixTheme.coral,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  if (availableTags.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        'Chưa có thẻ sẵn — nhập mô tả bên dưới.',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: PlantixTheme.textMuted,
+                        ),
+                      ),
+                    )
+                  else
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: availableTags.map((tag) {
+                        final selected = _selectedTags.contains(tag);
+                        return Tactile3DPillChip(
+                          label: tag,
+                          selected: selected,
+                          compact: true,
+                          selectedColor: PlantixTheme.emeraldGlow,
+                          onTap: () {
+                            setState(() {
+                              if (selected) {
+                                _selectedTags.remove(tag);
+                              } else {
+                                _selectedTags.add(tag);
+                              }
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _noteCtrl,
+                    decoration: InputDecoration(
+                      hintText: 'Ghi chú thêm (vd: mùi hôi, mốc trắng...)',
+                      filled: true,
+                      fillColor: PlantixTheme.surfaceSubtle,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide:
+                            const BorderSide(color: PlantixTheme.inputBorder),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide:
+                            const BorderSide(color: PlantixTheme.inputBorder),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(
+                            color: PlantixTheme.emeraldGlow, width: 1.6),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // 4. Kết quả chẩn đoán Top-3 bằng Clay3DCard với ảnh thật & thanh độ tin cậy
+          if (_latestResult != null) ...[
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Kết quả nghi ngờ',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                      color: PlantixTheme.textPrimary,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: PlantixTheme.emeraldTint,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: PlantixTheme.emeraldBorder,
+                      width: 1,
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.check_circle_rounded,
+                        size: 13,
+                        color: PlantixTheme.emerald,
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        'Đã lưu',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: PlantixTheme.emerald,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (_latestResult!.predictions.isEmpty)
+              const Clay3DCard(
+                padding: EdgeInsets.all(16),
+                child: Text(
+                  'Chưa khớp rõ bệnh nào. Chọn thêm 1–2 dấu hiệu phía trên.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: PlantixTheme.textSecondary,
+                  ),
+                ),
+              )
+            else
+              ..._latestResult!.predictions.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final pred = entry.value;
+                return Padding(
+                  padding: EdgeInsets.only(bottom: idx == 0 ? 12 : 10),
+                  child: StaggeredFadeSlide(
+                    index: idx,
+                    child: _buildPredictionCard(
+                      context: context,
+                      lib: lib,
+                      pred: pred,
+                      isTopMatch: idx == 0,
+                    ),
+                  ),
+                );
+              }),
           ],
         ],
       ),
@@ -451,52 +453,37 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
     required DiagnosisPrediction pred,
     required bool isTopMatch,
   }) {
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: PlantixTheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: PlantixTheme.emerald, width: 1.5),
-        boxShadow: PlantixTheme.cardShadow,
-      ),
-      child: _buildPredictionRow(
-        context: context,
-        lib: lib,
-        pred: pred,
-        isTopMatch: isTopMatch,
-      ),
-    );
-  }
-
-  Widget _buildPredictionRow({
-    required BuildContext context,
-    required AgriLibraryController lib,
-    required DiagnosisPrediction pred,
-    required bool isTopMatch,
-  }) {
     final disease = lib.findDiseaseById(pred.diseaseId);
+    final Color barColor;
     final Color pillBg;
     final Color pillFg;
     final Color pillBorder;
-    if (isTopMatch && pred.confidence >= 65) {
-      pillBg = PlantixTheme.emerald;
-      pillFg = Colors.white;
-      pillBorder = PlantixTheme.emerald;
-    } else if (pred.confidence >= 65) {
-      pillBg = PlantixTheme.emeraldTint;
-      pillFg = PlantixTheme.emerald;
-      pillBorder = PlantixTheme.emeraldBorder;
+
+    if (pred.confidence >= 65) {
+      barColor = PlantixTheme.emeraldGlow;
+      pillBg = isTopMatch ? PlantixTheme.primary : PlantixTheme.emeraldTint;
+      pillFg = isTopMatch ? Colors.white : PlantixTheme.emerald;
+      pillBorder =
+          isTopMatch ? PlantixTheme.primary : PlantixTheme.emeraldBorder;
     } else if (pred.confidence >= 45) {
+      barColor = PlantixTheme.amber;
       pillBg = PlantixTheme.amberTint;
       pillFg = PlantixTheme.amberText;
       pillBorder = PlantixTheme.amber.withValues(alpha: 0.3);
     } else {
+      barColor = PlantixTheme.coral;
       pillBg = PlantixTheme.coralTint;
       pillFg = PlantixTheme.coralText;
       pillBorder = PlantixTheme.coral.withValues(alpha: 0.25);
     }
 
-    return InkWell(
+    final confidenceRatio = (pred.confidence / 100.0).clamp(0.06, 1.0);
+
+    return Clay3DCard(
+      elevated: isTopMatch,
+      borderRadius: 20,
+      borderColor: isTopMatch ? PlantixTheme.emeraldGlow : PlantixTheme.border,
+      padding: const EdgeInsets.all(14),
       onTap: disease != null
           ? () => showDiseaseDetailSheet(
                 context,
@@ -504,89 +491,117 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                 library: lib,
               )
           : null,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        child: Row(
-          children: [
-            if (disease != null)
-              DiseaseVisualCard(
-                disease: disease,
-                width: 56,
-                height: 56,
-                borderRadius: 14,
-              )
-            else
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: PlantixTheme.coralTint,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.healing_outlined,
-                  color: PlantixTheme.coral,
-                ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (disease != null)
+            DiseaseVisualCard(
+              disease: disease,
+              width: isTopMatch ? 64 : 56,
+              height: isTopMatch ? 64 : 56,
+              borderRadius: 15,
+            )
+          else
+            Container(
+              width: isTopMatch ? 64 : 56,
+              height: isTopMatch ? 64 : 56,
+              decoration: BoxDecoration(
+                color: PlantixTheme.coralTint,
+                borderRadius: BorderRadius.circular(15),
               ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          pred.nameVi,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: PlantixTheme.textPrimary,
-                          ),
+              child: const Icon(
+                Icons.healing_outlined,
+                color: PlantixTheme.coral,
+              ),
+            ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        pred.nameVi,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: isTopMatch ? 15.5 : 14.5,
+                          fontWeight: FontWeight.w800,
+                          color: PlantixTheme.textPrimary,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 9, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: pillBg,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: pillBorder, width: 1),
-                        ),
-                        child: Text(
-                          '${pred.confidence.toStringAsFixed(0)}%',
-                          style: PlantixTheme.tabularValueStyle(
-                            fontSize: 12,
-                            color: pillFg,
-                          ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 9, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: pillBg,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: pillBorder, width: 1),
+                      ),
+                      child: SmoothMetricText(
+                        '${pred.confidence.toStringAsFixed(0)}%',
+                        style: PlantixTheme.tabularValueStyle(
+                          fontSize: 12,
+                          color: pillFg,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    pred.matchedReasons.isNotEmpty
-                        ? pred.matchedReasons.join(' · ')
-                        : pred.agentType,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: PlantixTheme.textMuted,
-                      height: 1.35,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 7),
+                // Thanh tiến độ độ tin cậy mượt mà
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    height: 6,
+                    width: double.infinity,
+                    color: PlantixTheme.surfaceMuted,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0.0, end: confidenceRatio),
+                      duration: PlantixTheme.smoothDuration,
+                      curve: PlantixTheme.smoothCurve,
+                      builder: (context, frac, _) {
+                        return FractionallySizedBox(
+                          alignment: Alignment.centerLeft,
+                          widthFactor: frac,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: barColor,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  pred.matchedReasons.isNotEmpty
+                      ? pred.matchedReasons.join(' · ')
+                      : pred.agentType,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: PlantixTheme.textMuted,
+                    height: 1.32,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 4),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: PlantixTheme.textMuted,
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 4),
+          const Icon(
+            Icons.chevron_right_rounded,
+            color: PlantixTheme.textMuted,
+            size: 20,
+          ),
+        ],
       ),
     );
   }

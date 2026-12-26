@@ -6,8 +6,9 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../core/theme/plantix_theme.dart';
 import '../../../core/utils/vietnamese_text.dart';
-import '../../../data/datasources/remote/http_transport.dart';
+import '../../../data/datasources/remote/agro_api_client.dart';
 import '../../../data/models/farm_plot_models.dart';
+import '../../widgets/tactile_3d/tactile_3d.dart';
 
 typedef MapAreaPickerResult = ({
   List<LatLngPoint> polygon,
@@ -28,22 +29,6 @@ class _RegionPreset {
     required this.locationLabel,
     required this.lat,
     required this.lng,
-  });
-}
-
-class _LocationSearchResult {
-  final String title;
-  final String subtitle;
-  final double lat;
-  final double lng;
-  final bool isOnline;
-
-  const _LocationSearchResult({
-    required this.title,
-    required this.subtitle,
-    required this.lat,
-    required this.lng,
-    this.isOnline = false,
   });
 }
 
@@ -99,190 +84,262 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
     ),
   ];
 
-  static const List<_LocationSearchResult> _vnDirectory = [
-    _LocationSearchResult(
-      title: 'Đà Lạt',
-      subtitle: 'Thành phố Đà Lạt, Lâm Đồng',
+  static const List<PlaceSearchResult> _vnDirectory = [
+    PlaceSearchResult(
+      name: 'Đà Lạt',
+      formattedAddress: 'Thành phố Đà Lạt, Lâm Đồng',
       lat: 11.9404,
       lng: 108.4583,
+      placeType: 'city',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Đức Trọng',
-      subtitle: 'Huyện Đức Trọng, Lâm Đồng',
+    PlaceSearchResult(
+      name: 'Đức Trọng',
+      formattedAddress: 'Huyện Đức Trọng, Lâm Đồng',
       lat: 11.7335,
       lng: 108.3742,
+      placeType: 'district',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Đơn Dương',
-      subtitle: 'Huyện Đơn Dương, Lâm Đồng',
+    PlaceSearchResult(
+      name: 'Đơn Dương',
+      formattedAddress: 'Huyện Đơn Dương, Lâm Đồng',
       lat: 11.8056,
       lng: 108.5458,
+      placeType: 'district',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Bảo Lộc',
-      subtitle: 'Thành phố Bảo Lộc, Lâm Đồng',
+    PlaceSearchResult(
+      name: 'Bảo Lộc',
+      formattedAddress: 'Thành phố Bảo Lộc, Lâm Đồng',
       lat: 11.5480,
       lng: 107.8077,
+      placeType: 'city',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Lâm Đồng',
-      subtitle: 'Tỉnh Lâm Đồng, Tây Nguyên',
+    PlaceSearchResult(
+      name: 'Lâm Đồng',
+      formattedAddress: 'Tỉnh Lâm Đồng, Tây Nguyên',
       lat: 11.5753,
       lng: 108.1429,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Long Khánh',
-      subtitle: 'Thành phố Long Khánh, Đồng Nai',
+    PlaceSearchResult(
+      name: 'Long Khánh',
+      formattedAddress: 'Thành phố Long Khánh, Đồng Nai',
       lat: 10.9356,
       lng: 107.2429,
+      placeType: 'city',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Đồng Nai',
-      subtitle: 'Tỉnh Đồng Nai, Đông Nam Bộ',
+    PlaceSearchResult(
+      name: 'Đồng Nai',
+      formattedAddress: 'Tỉnh Đồng Nai, Đông Nam Bộ',
       lat: 10.9574,
       lng: 106.8427,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Xuân Lộc',
-      subtitle: 'Huyện Xuân Lộc, Đồng Nai',
+    PlaceSearchResult(
+      name: 'Xuân Lộc',
+      formattedAddress: 'Huyện Xuân Lộc, Đồng Nai',
       lat: 10.9270,
       lng: 107.4024,
+      placeType: 'district',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Cần Thơ',
-      subtitle: 'Phong Điền, TP. Cần Thơ',
+    PlaceSearchResult(
+      name: 'Cần Thơ',
+      formattedAddress: 'Phong Điền, TP. Cần Thơ',
       lat: 10.0085,
       lng: 105.6675,
+      placeType: 'city',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Củ Chi',
-      subtitle: 'Huyện Củ Chi, TP. Hồ Chí Minh',
+    PlaceSearchResult(
+      name: 'Củ Chi',
+      formattedAddress: 'Huyện Củ Chi, TP. Hồ Chí Minh',
       lat: 11.0067,
       lng: 106.5132,
+      placeType: 'district',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'TP. Hồ Chí Minh',
-      subtitle: 'Bình Chánh / Hóc Môn, TP. Hồ Chí Minh',
+    PlaceSearchResult(
+      name: 'TP. Hồ Chí Minh',
+      formattedAddress: 'Bình Chánh / Hóc Môn, TP. Hồ Chí Minh',
       lat: 10.8231,
       lng: 106.6297,
+      placeType: 'city',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Hà Nội',
-      subtitle: 'Đông Anh, TP. Hà Nội',
+    PlaceSearchResult(
+      name: 'Hà Nội',
+      formattedAddress: 'Đông Anh, TP. Hà Nội',
       lat: 21.1376,
       lng: 105.8477,
+      placeType: 'city',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Mê Linh',
-      subtitle: 'Huyện Mê Linh, TP. Hà Nội',
+    PlaceSearchResult(
+      name: 'Đường Tạ Quang Bửu',
+      formattedAddress: 'Phường Bách Khoa, Quận Hai Bà Trưng, Hà Nội',
+      lat: 21.0046,
+      lng: 105.8466,
+      placeType: 'street',
+      provider: 'offline_fallback',
+    ),
+    PlaceSearchResult(
+      name: 'Mê Linh',
+      formattedAddress: 'Huyện Mê Linh, TP. Hà Nội',
       lat: 21.1823,
       lng: 105.7166,
+      placeType: 'district',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Đắk Lắk',
-      subtitle: 'Buôn Ma Thuột, Đắk Lắk',
+    PlaceSearchResult(
+      name: 'Đắk Lắk',
+      formattedAddress: 'Buôn Ma Thuột, Đắk Lắk',
       lat: 12.6667,
       lng: 108.0500,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Gia Lai',
-      subtitle: 'Pleiku, Tỉnh Gia Lai',
+    PlaceSearchResult(
+      name: 'Gia Lai',
+      formattedAddress: 'Pleiku, Tỉnh Gia Lai',
       lat: 13.9833,
       lng: 108.0000,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Tiền Giang',
-      subtitle: 'Cai Lậy / Mỹ Tho, Tiền Giang',
+    PlaceSearchResult(
+      name: 'Tiền Giang',
+      formattedAddress: 'Cai Lậy / Mỹ Tho, Tiền Giang',
       lat: 10.4050,
       lng: 106.1180,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Bến Tre',
-      subtitle: 'Chợ Lách, Tỉnh Bến Tre',
+    PlaceSearchResult(
+      name: 'Bến Tre',
+      formattedAddress: 'Chợ Lách, Tỉnh Bến Tre',
       lat: 10.2434,
       lng: 106.1782,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Sơn La',
-      subtitle: 'Thành phố Sơn La, Tỉnh Sơn La',
+    PlaceSearchResult(
+      name: 'Sơn La',
+      formattedAddress: 'Thành phố Sơn La, Tỉnh Sơn La',
       lat: 21.3256,
       lng: 103.9188,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Mộc Châu',
-      subtitle: 'Thị xã Mộc Châu, Sơn La',
+    PlaceSearchResult(
+      name: 'Mộc Châu',
+      formattedAddress: 'Thị xã Mộc Châu, Sơn La',
       lat: 20.8467,
       lng: 104.6400,
+      placeType: 'district',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Tây Ninh',
-      subtitle: 'Tỉnh Tây Ninh, Đông Nam Bộ',
+    PlaceSearchResult(
+      name: 'Tây Ninh',
+      formattedAddress: 'Tỉnh Tây Ninh, Đông Nam Bộ',
       lat: 11.3352,
       lng: 106.1099,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Bình Thuận',
-      subtitle: 'Hàm Thuận Nam, Bình Thuận',
+    PlaceSearchResult(
+      name: 'Bình Thuận',
+      formattedAddress: 'Hàm Thuận Nam, Bình Thuận',
       lat: 10.8758,
       lng: 107.9324,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Ninh Thuận',
-      subtitle: 'Phan Rang - Tháp Chàm, Ninh Thuận',
+    PlaceSearchResult(
+      name: 'Ninh Thuận',
+      formattedAddress: 'Phan Rang - Tháp Chàm, Ninh Thuận',
       lat: 11.5643,
       lng: 108.9886,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Đồng Tháp',
-      subtitle: 'Sa Đéc / Cao Lãnh, Đồng Tháp',
+    PlaceSearchResult(
+      name: 'Đồng Tháp',
+      formattedAddress: 'Sa Đéc / Cao Lãnh, Đồng Tháp',
       lat: 10.2925,
       lng: 105.7565,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Long An',
-      subtitle: 'Bến Lức / Tân An, Long An',
+    PlaceSearchResult(
+      name: 'Long An',
+      formattedAddress: 'Bến Lức / Tân An, Long An',
       lat: 10.5359,
       lng: 106.4137,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Vĩnh Long',
-      subtitle: 'Bình Minh, Tỉnh Vĩnh Long',
+    PlaceSearchResult(
+      name: 'Vĩnh Long',
+      formattedAddress: 'Bình Minh, Tỉnh Vĩnh Long',
       lat: 10.2537,
       lng: 105.9722,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Bắc Giang',
-      subtitle: 'Lục Ngạn, Tỉnh Bắc Giang',
+    PlaceSearchResult(
+      name: 'Bắc Giang',
+      formattedAddress: 'Lục Ngạn, Tỉnh Bắc Giang',
       lat: 21.3802,
       lng: 106.5656,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Hưng Yên',
-      subtitle: 'Khoái Châu, Tỉnh Hưng Yên',
+    PlaceSearchResult(
+      name: 'Hưng Yên',
+      formattedAddress: 'Khoái Châu, Tỉnh Hưng Yên',
       lat: 20.8226,
       lng: 105.9756,
+      placeType: 'province',
+      provider: 'offline_fallback',
     ),
-    _LocationSearchResult(
-      title: 'Đà Nẵng',
-      subtitle: 'Hòa Vang, TP. Đà Nẵng',
+    PlaceSearchResult(
+      name: 'Đà Nẵng',
+      formattedAddress: 'Hòa Vang, TP. Đà Nẵng',
       lat: 16.0175,
       lng: 108.1333,
+      placeType: 'city',
+      provider: 'offline_fallback',
     ),
   ];
 
+  final AgroApiClient _apiClient = const AgroApiClient();
   final MapController _mapController = MapController();
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   Timer? _searchDebounce;
+  Timer? _reverseDebounce;
   int _searchEpoch = 0;
+  int _reverseEpoch = 0;
 
   late List<LatLngPoint> _vertices;
   bool _isSatellite = true;
   late String _locationLabel;
   late LatLng _initialCenter;
-  List<_LocationSearchResult> _searchResults = const [];
+  List<PlaceSearchResult> _searchResults = const [];
   bool _isSearchingRemote = false;
   bool _showSearchDropdown = false;
+  bool _hasExplicitSearchLabel = false;
+  bool _isConfirming = false;
+  String? _resolvedCentroidKey;
+  LatLng? _focusPin;
+  String? _focusPinLabel;
 
   @override
   void initState() {
@@ -303,6 +360,7 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
   @override
   void dispose() {
     _searchDebounce?.cancel();
+    _reverseDebounce?.cancel();
     _searchController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
@@ -317,6 +375,9 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
     return computePolygonCentroid(_vertices);
   }
 
+  String _centroidKey((double, double) c) =>
+      '${c.$1.toStringAsFixed(4)},${c.$2.toStringAsFixed(4)}';
+
   void _onTapMap(TapPosition tapPosition, LatLng point) {
     if (_showSearchDropdown || _searchFocusNode.hasFocus) {
       _searchFocusNode.unfocus();
@@ -325,6 +386,28 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
     }
     setState(() {
       _vertices.add(LatLngPoint(point.latitude, point.longitude));
+    });
+    if (_vertices.length >= 3 && !_hasExplicitSearchLabel) {
+      _scheduleCentroidReverseGeocode();
+    }
+  }
+
+  void _scheduleCentroidReverseGeocode() {
+    _reverseDebounce?.cancel();
+    _reverseDebounce = Timer(const Duration(milliseconds: 420), () async {
+      if (!mounted || _vertices.length < 3 || _hasExplicitSearchLabel) return;
+      final centroid = _centroid;
+      final key = _centroidKey(centroid);
+      if (_resolvedCentroidKey == key) return;
+      final epoch = ++_reverseEpoch;
+      final resolved = await _apiClient.reverseGeocode(centroid.$1, centroid.$2);
+      if (!mounted || epoch != _reverseEpoch || _hasExplicitSearchLabel) return;
+      if (resolved != null && resolved.trim().isNotEmpty) {
+        setState(() {
+          _locationLabel = resolved.trim();
+          _resolvedCentroidKey = key;
+        });
+      }
     });
   }
 
@@ -348,19 +431,19 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
 
     if (query.length >= 2) {
       _searchDebounce = Timer(
-        const Duration(milliseconds: 380),
-        () => _fetchNominatimResults(query, localMatches),
+        const Duration(milliseconds: 320),
+        () => _fetchPlaceResults(query, localMatches),
       );
     }
   }
 
-  List<_LocationSearchResult> _filterLocalDirectory(String rawQuery) {
+  List<PlaceSearchResult> _filterLocalDirectory(String rawQuery) {
     final normQuery = normalizeVietnamese(rawQuery);
     if (normQuery.isEmpty) return const [];
-    final scored = <(_LocationSearchResult, int)>[];
+    final scored = <(PlaceSearchResult, int)>[];
     for (final item in _vnDirectory) {
-      final normTitle = normalizeVietnamese(item.title);
-      final normSub = normalizeVietnamese(item.subtitle);
+      final normTitle = normalizeVietnamese(item.name);
+      final normSub = normalizeVietnamese(item.formattedAddress);
       if (normTitle == normQuery) {
         scored.add((item, 0));
       } else if (normTitle.startsWith(normQuery)) {
@@ -375,83 +458,29 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
     return scored.take(6).map((e) => e.$1).toList();
   }
 
-  Future<void> _fetchNominatimResults(
+  Future<void> _fetchPlaceResults(
     String query,
-    List<_LocationSearchResult> localMatches,
+    List<PlaceSearchResult> localMatches,
   ) async {
     final epoch = ++_searchEpoch;
     if (!mounted) return;
     setState(() => _isSearchingRemote = true);
 
     try {
-      final uri = Uri.https(
-        'nominatim.openstreetmap.org',
-        '/search',
-        {
-          'format': 'geojson',
-          'countrycodes': 'vn',
-          'limit': '5',
-          'q': query,
-        },
-      );
-      final data = await httpRequestJson(
-        method: 'GET',
-        url: uri.toString(),
-        timeout: const Duration(milliseconds: 4000),
-      );
+      final remote = await _apiClient.searchPlaces(query);
       if (!mounted || epoch != _searchEpoch) return;
 
-      final remote = <_LocationSearchResult>[];
-      final features = data?['features'];
-      if (features is List) {
-        for (final feat in features) {
-          if (feat is! Map<String, dynamic>) continue;
-          final geom = feat['geometry'];
-          final props = feat['properties'];
-          if (geom is! Map<String, dynamic> || props is! Map<String, dynamic>) {
-            continue;
-          }
-          final coords = geom['coordinates'];
-          if (coords is! List || coords.length < 2) continue;
-          final lng = (coords[0] as num?)?.toDouble();
-          final lat = (coords[1] as num?)?.toDouble();
-          if (lat == null || lng == null) continue;
-
-          final displayName = (props['display_name'] as String?)?.trim() ?? '';
-          final name = (props['name'] as String?)?.trim() ?? '';
-          final parts = displayName
-              .split(',')
-              .map((s) => s.trim())
-              .where((s) => s.isNotEmpty)
-              .toList();
-          final title = name.isNotEmpty
-              ? name
-              : (parts.isNotEmpty ? parts.first : query);
-          final subtitle = parts.length > 1
-              ? parts.skip(1).take(3).join(', ')
-              : (displayName.isNotEmpty ? displayName : 'Việt Nam');
-
-          remote.add(
-            _LocationSearchResult(
-              title: title,
-              subtitle: subtitle,
-              lat: lat,
-              lng: lng,
-              isOnline: true,
-            ),
-          );
-        }
-      }
-
-      // Merge local instant matches + remote Nominatim results without close duplicates
-      final merged = <_LocationSearchResult>[...localMatches];
-      for (final r in remote) {
+      // Ưu tiên kết quả trực tuyến cấp đường/phường (Google Maps / Photon / Nominatim),
+      // sau đó bổ sung danh bạ nội bộ nếu chưa trùng tọa độ.
+      final merged = <PlaceSearchResult>[...remote];
+      for (final local in localMatches) {
         final duplicate = merged.any(
           (m) =>
-              (m.lat - r.lat).abs() < 0.015 && (m.lng - r.lng).abs() < 0.015,
+              (m.lat - local.lat).abs() < 0.012 &&
+              (m.lng - local.lng).abs() < 0.012,
         );
         if (!duplicate) {
-          merged.add(r);
+          merged.add(local);
         }
       }
 
@@ -465,20 +494,25 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
     }
   }
 
-  void _selectSearchResult(_LocationSearchResult result) {
+  void _selectSearchResult(PlaceSearchResult result) {
     _searchDebounce?.cancel();
+    _reverseDebounce?.cancel();
     _searchFocusNode.unfocus();
-    final label = result.subtitle.isNotEmpty &&
-            !result.subtitle.toLowerCase().startsWith(result.title.toLowerCase())
-        ? '${result.title}, ${result.subtitle.split(',').first.trim()}'
-        : result.title;
+
+    final formatted = result.formattedAddress.trim();
+    final label = formatted.isNotEmpty ? formatted : result.name;
+    final target = LatLng(result.lat, result.lng);
+
     setState(() {
       _locationLabel = label;
-      _initialCenter = LatLng(result.lat, result.lng);
-      _searchController.text = result.title;
+      _hasExplicitSearchLabel = true;
+      _initialCenter = target;
+      _focusPin = target;
+      _focusPinLabel = result.name;
+      _searchController.text = result.name;
       _showSearchDropdown = false;
     });
-    _mapController.move(LatLng(result.lat, result.lng), 16.0);
+    _mapController.move(target, 17.5);
   }
 
   void _clearSearch() {
@@ -488,6 +522,8 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
       _searchResults = const [];
       _showSearchDropdown = false;
       _isSearchingRemote = false;
+      _focusPin = null;
+      _focusPinLabel = null;
     });
   }
 
@@ -496,26 +532,37 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
     setState(() {
       _vertices.removeLast();
     });
+    if (_vertices.length >= 3 && !_hasExplicitSearchLabel) {
+      _scheduleCentroidReverseGeocode();
+    }
   }
 
   void _clearVertices() {
     if (_vertices.isEmpty) return;
+    _reverseDebounce?.cancel();
     setState(() {
       _vertices.clear();
+      _resolvedCentroidKey = null;
     });
   }
 
   void _jumpToRegion(_RegionPreset region) {
     _searchFocusNode.unfocus();
+    _reverseDebounce?.cancel();
     setState(() {
       _locationLabel = region.locationLabel;
+      _hasExplicitSearchLabel = false;
+      _resolvedCentroidKey = null;
       _initialCenter = LatLng(region.lat, region.lng);
+      _focusPin = null;
+      _focusPinLabel = null;
       _showSearchDropdown = false;
     });
     _mapController.move(LatLng(region.lat, region.lng), 16.0);
   }
 
-  void _confirmSelection() {
+  Future<void> _confirmSelection() async {
+    if (_isConfirming) return;
     if (_vertices.length < 3) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -527,12 +574,38 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
     }
 
     final centroid = _centroid;
+    String finalLabel = _locationLabel;
+
+    if (!_hasExplicitSearchLabel) {
+      final key = _centroidKey(centroid);
+      if (_resolvedCentroidKey != key) {
+        setState(() => _isConfirming = true);
+        try {
+          final resolved = await _apiClient
+              .reverseGeocode(centroid.$1, centroid.$2)
+              .timeout(const Duration(milliseconds: 1400), onTimeout: () => null);
+          if (resolved != null && resolved.trim().isNotEmpty) {
+            finalLabel = resolved.trim();
+            _resolvedCentroidKey = key;
+          }
+        } catch (_) {
+          // Giữ nguyên _locationLabel nếu ngoại tuyến
+        }
+        if (!mounted) return;
+        setState(() {
+          _locationLabel = finalLabel;
+          _isConfirming = false;
+        });
+      }
+    }
+
+    if (!mounted) return;
     final MapAreaPickerResult result = (
       polygon: List<LatLngPoint>.unmodifiable(_vertices),
       areaM2: _areaM2,
       lat: centroid.$1,
       lng: centroid.$2,
-      locationLabel: _locationLabel,
+      locationLabel: finalLabel,
     );
     Navigator.of(context).pop(result);
   }
@@ -550,49 +623,24 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
       backgroundColor: PlantixTheme.background,
       appBar: AppBar(
         backgroundColor: PlantixTheme.surface,
+        surfaceTintColor: Colors.transparent,
         title: const Text(
-          'Đo diện tích bản đồ',
+          'Đo bản đồ',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: Material(
-              color: PlantixTheme.primaryTint,
-              shape: const StadiumBorder(
-                side: BorderSide(color: PlantixTheme.primaryBorder, width: 1),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
+            child: Center(
+              child: Tactile3DPillChip(
+                label: _isSatellite ? 'Vệ tinh' : 'Đường phố',
+                icon: _isSatellite
+                    ? Icons.satellite_alt_rounded
+                    : Icons.map_outlined,
+                selected: _isSatellite,
+                compact: true,
                 onTap: () => setState(() => _isSatellite = !_isSatellite),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        _isSatellite
-                            ? Icons.satellite_alt_rounded
-                            : Icons.map_outlined,
-                        size: 15,
-                        color: PlantixTheme.primary,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        _isSatellite ? 'Vệ tinh' : 'Đường phố',
-                        style: const TextStyle(
-                          color: PlantixTheme.primary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ),
             ),
           ),
@@ -600,7 +648,7 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
       ),
       body: Column(
         children: [
-          // Minimal region chips bar
+          // Soft 3D region preset pills bar
           Container(
             width: double.infinity,
             decoration: const BoxDecoration(
@@ -612,44 +660,17 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
               child: Row(
                 children: _regions.map((region) {
                   final selected = _locationLabel == region.locationLabel;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: Material(
-                      color: selected
-                          ? PlantixTheme.primary
-                          : PlantixTheme.background,
-                      shape: StadiumBorder(
-                        side: BorderSide(
-                          color: selected
-                              ? PlantixTheme.primary
-                              : PlantixTheme.border,
-                          width: 1,
-                        ),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () => _jumpToRegion(region),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          child: Text(
-                            region.label,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight:
-                                  selected ? FontWeight.w700 : FontWeight.w600,
-                              color: selected
-                                  ? Colors.white
-                                  : PlantixTheme.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
+                    child: Tactile3DPillChip(
+                      label: region.label,
+                      selected: selected,
+                      compact: true,
+                      onTap: () => _jumpToRegion(region),
                     ),
                   );
                 }).toList(),
@@ -681,6 +702,83 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
                             color: PlantixTheme.primary.withValues(alpha: 0.24),
                             borderColor: PlantixTheme.primary,
                             borderStrokeWidth: 2.5,
+                          ),
+                        ],
+                      ),
+                    if (_focusPin != null)
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            point: _focusPin!,
+                            width: 150,
+                            height: 66,
+                            alignment: Alignment.topCenter,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (_focusPinLabel != null &&
+                                    _focusPinLabel!.isNotEmpty)
+                                  Container(
+                                    constraints:
+                                        const BoxConstraints(maxWidth: 146),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: PlantixTheme.surface,
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: PlantixTheme.coral,
+                                        width: 1,
+                                      ),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0x2E000000),
+                                          blurRadius: 6,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Text(
+                                      _focusPinLabel!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: PlantixTheme.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                const SizedBox(height: 2),
+                                Container(
+                                  width: 32,
+                                  height: 32,
+                                  decoration: BoxDecoration(
+                                    color: PlantixTheme.coral,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 2.5,
+                                    ),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Color(0x40000000),
+                                        blurRadius: 8,
+                                        offset: Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: const Icon(
+                                    Icons.location_on_rounded,
+                                    size: 18,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -723,7 +821,7 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
                   ],
                 ),
 
-                // Floating Google Maps-style Location Search Bar (#FFFFFF, radius: 28, whisper shadow)
+                // Soft 3D Floating Google Maps Location Search Bar
                 Positioned(
                   top: 12,
                   left: 12,
@@ -733,21 +831,9 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Container(
-                        decoration: BoxDecoration(
-                          color: PlantixTheme.surface,
-                          borderRadius: BorderRadius.circular(28),
-                          border: Border.all(
-                            color: PlantixTheme.border,
-                            width: 1,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF122118)
-                                  .withValues(alpha: 0.09),
-                              blurRadius: 16,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
+                        decoration: PlantixTheme.soft3DDecoration(
+                          radius: 28,
+                          elevated: true,
                         ),
                         child: TextField(
                           controller: _searchController,
@@ -760,6 +846,7 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
                           },
                           onChanged: _onSearchChanged,
                           onSubmitted: (q) {
+                            _searchDebounce?.cancel();
                             final trimmed = q.trim();
                             if (trimmed.isEmpty) return;
                             final local = _filterLocalDirectory(trimmed);
@@ -767,7 +854,7 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
                               _searchResults = local;
                               _showSearchDropdown = true;
                             });
-                            _fetchNominatimResults(trimmed, local);
+                            _fetchPlaceResults(trimmed, local);
                           },
                           style: const TextStyle(
                             fontSize: 13.5,
@@ -775,7 +862,7 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
                             color: PlantixTheme.textPrimary,
                           ),
                           decoration: InputDecoration(
-                            hintText: 'Tìm vị trí (Đà Lạt, Đức Trọng, Củ Chi...)',
+                            hintText: 'Tìm đường, phường, xã...',
                             hintStyle: const TextStyle(
                               fontSize: 13,
                               color: PlantixTheme.textMuted,
@@ -803,7 +890,7 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
                                 : const Icon(
                                     Icons.search_rounded,
                                     size: 20,
-                                    color: PlantixTheme.textSecondary,
+                                    color: PlantixTheme.primary,
                                   ),
                             suffixIcon: _searchController.text.isNotEmpty
                                 ? IconButton(
@@ -834,21 +921,9 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
                       if (_showSearchDropdown && _searchResults.isNotEmpty) ...[
                         const SizedBox(height: 6),
                         Container(
-                          decoration: BoxDecoration(
-                            color: PlantixTheme.surface,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: PlantixTheme.border,
-                              width: 1,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF122118)
-                                    .withValues(alpha: 0.10),
-                                blurRadius: 18,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
+                          decoration: PlantixTheme.soft3DDecoration(
+                            radius: 20,
+                            elevated: true,
                           ),
                           clipBehavior: Clip.antiAlias,
                           child: ConstrainedBox(
@@ -863,45 +938,95 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
                               ),
                               itemBuilder: (context, index) {
                                 final item = _searchResults[index];
+                                final isGoogle = item.provider == 'google_maps';
+                                final providerBadge =
+                                    isGoogle ? 'Google Maps' : 'Bản đồ VN';
+                                final subtitle =
+                                    item.formattedAddress.isNotEmpty &&
+                                            item.formattedAddress != item.name
+                                        ? item.formattedAddress
+                                        : 'Việt Nam';
                                 return ListTile(
                                   dense: true,
                                   visualDensity: VisualDensity.compact,
                                   contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 2,
+                                    horizontal: 12,
+                                    vertical: 3,
                                   ),
                                   leading: Container(
                                     width: 30,
                                     height: 30,
-                                    decoration: const BoxDecoration(
-                                      color: PlantixTheme.surfaceSubtle,
+                                    decoration: BoxDecoration(
+                                      color: isGoogle
+                                          ? PlantixTheme.primaryTint
+                                          : PlantixTheme.surfaceSubtle,
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
-                                      item.isOnline
-                                          ? Icons.public_rounded
-                                          : Icons.location_on_outlined,
+                                      isGoogle
+                                          ? Icons.location_on_rounded
+                                          : Icons.map_outlined,
                                       size: 16,
                                       color: PlantixTheme.primary,
                                     ),
                                   ),
-                                  title: Text(
-                                    item.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: PlantixTheme.textPrimary,
-                                    ),
+                                  title: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          item.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: PlantixTheme.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: isGoogle
+                                              ? PlantixTheme.primaryTint
+                                              : PlantixTheme.surfaceSubtle,
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                          border: Border.all(
+                                            color: isGoogle
+                                                ? PlantixTheme.primaryBorder
+                                                : PlantixTheme.border,
+                                            width: 0.8,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          providerBadge,
+                                          style: TextStyle(
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: isGoogle
+                                                ? PlantixTheme.primary
+                                                : PlantixTheme.textSecondary,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  subtitle: Text(
-                                    item.subtitle,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 11.5,
-                                      color: PlantixTheme.textMuted,
+                                  subtitle: Padding(
+                                    padding: const EdgeInsets.only(top: 2),
+                                    child: Text(
+                                      subtitle,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        color: PlantixTheme.textMuted,
+                                        height: 1.25,
+                                      ),
                                     ),
                                   ),
                                   onTap: () => _selectSearchResult(item),
@@ -915,21 +1040,16 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
                           _searchController.text.trim().isNotEmpty) ...[
                         const SizedBox(height: 6),
                         Container(
-                          decoration: BoxDecoration(
-                            color: PlantixTheme.surface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: PlantixTheme.border,
-                              width: 1,
-                            ),
-                            boxShadow: PlantixTheme.cardShadow,
+                          decoration: PlantixTheme.soft3DDecoration(
+                            radius: 16,
+                            elevated: true,
                           ),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 10,
                           ),
                           child: const Text(
-                            'Không tìm thấy địa điểm khớp. Thử nhập tên tỉnh/huyện (VD: Đà Lạt, Đức Trọng, Củ Chi).',
+                            'Không tìm thấy địa điểm khớp.',
                             style: TextStyle(
                               fontSize: 12,
                               color: PlantixTheme.textMuted,
@@ -947,13 +1067,13 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: PlantixTheme.textPrimary
-                                  .withValues(alpha: 0.78),
+                                  .withValues(alpha: 0.80),
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
                               _vertices.length < 3
-                                  ? 'Chạm bản đồ để chấm góc ruộng (${_vertices.length}/3 điểm)'
-                                  : 'Đã khoanh ${_vertices.length} điểm • Chạm tiếp để mở rộng',
+                                  ? 'Chấm góc ruộng (${_vertices.length}/3)'
+                                  : '${_vertices.length} điểm · Chạm để mở rộng',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -969,46 +1089,34 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
                   ),
                 ),
 
-                // Undo / Clear floating controls
+                // Soft 3D Undo / Clear floating controls
                 Positioned(
                   right: 12,
                   bottom: 12,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      FloatingActionButton.small(
-                        heroTag: 'map_undo',
-                        elevation: 2,
-                        shape: const CircleBorder(
-                          side: BorderSide(
-                            color: PlantixTheme.border,
-                            width: 1,
-                          ),
-                        ),
-                        onPressed: _vertices.isEmpty ? null : _undoLastVertex,
-                        backgroundColor: PlantixTheme.surface,
-                        foregroundColor: PlantixTheme.textPrimary,
+                      Tactile3DIconButton(
+                        icon: Icons.undo_rounded,
+                        size: 42,
+                        iconSize: 19,
+                        circular: true,
+                        variant: TactileButtonVariant.surface,
+                        enabled: _vertices.isNotEmpty,
                         tooltip: 'Hoàn tác điểm cuối',
-                        child: const Icon(Icons.undo_rounded, size: 19),
+                        onPressed: _vertices.isEmpty ? null : _undoLastVertex,
                       ),
                       const SizedBox(height: 8),
-                      FloatingActionButton.small(
-                        heroTag: 'map_clear',
-                        elevation: 2,
-                        shape: const CircleBorder(
-                          side: BorderSide(
-                            color: PlantixTheme.border,
-                            width: 1,
-                          ),
-                        ),
-                        onPressed: _vertices.isEmpty ? null : _clearVertices,
-                        backgroundColor: PlantixTheme.surface,
-                        foregroundColor: PlantixTheme.coral,
+                      Tactile3DIconButton(
+                        icon: Icons.delete_outline_rounded,
+                        size: 42,
+                        iconSize: 19,
+                        circular: true,
+                        variant: TactileButtonVariant.surface,
+                        customIconColor: PlantixTheme.coral,
+                        enabled: _vertices.isNotEmpty,
                         tooltip: 'Xóa tất cả điểm',
-                        child: const Icon(
-                          Icons.delete_outline_rounded,
-                          size: 19,
-                        ),
+                        onPressed: _vertices.isEmpty ? null : _clearVertices,
                       ),
                     ],
                   ),
@@ -1017,119 +1125,106 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
             ),
           ),
 
-          // Clean white bottom sheet area readout (m² / ha / mẫu) + solid #1F5E3B confirm pill CTA
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-            decoration: BoxDecoration(
-              color: PlantixTheme.surface,
-              border: const Border(
-                top: BorderSide(color: PlantixTheme.border, width: 1),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF122118).withValues(alpha: 0.04),
-                  blurRadius: 12,
-                  offset: const Offset(0, -2),
-                ),
-              ],
-            ),
+          // Soft 3D Clay bottom area sheet (m² / ha / mẫu) + Tactile3DButton confirm CTA
+          ColoredBox(
+            color: PlantixTheme.background,
             child: SafeArea(
               top: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: PlantixTheme.surfaceSubtle,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: PlantixTheme.border),
-                    ),
-                    child: IntrinsicHeight(
-                      child: Row(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                child: Clay3DCard(
+                  elevated: true,
+                  borderRadius: 22,
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
+                          color: PlantixTheme.surfaceSubtle,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: PlantixTheme.border),
+                        ),
+                        child: IntrinsicHeight(
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _AreaMetricColumn(
+                                  label: 'Diện tích',
+                                  value: '${areaM2.toStringAsFixed(0)} m²',
+                                  highlight: true,
+                                ),
+                              ),
+                              const VerticalDivider(
+                                width: 14,
+                                thickness: 1,
+                                color: PlantixTheme.border,
+                              ),
+                              Expanded(
+                                child: _AreaMetricColumn(
+                                  label: 'Hecta',
+                                  value: '${areaHa.toStringAsFixed(3)} ha',
+                                ),
+                              ),
+                              const VerticalDivider(
+                                width: 14,
+                                thickness: 1,
+                                color: PlantixTheme.border,
+                              ),
+                              Expanded(
+                                child: _AreaMetricColumn(
+                                  label: 'Mẫu BB / NB',
+                                  value:
+                                      '${mauBacBo.toStringAsFixed(2)} / ${mauNamBo.toStringAsFixed(2)}',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 9),
+                      Row(
                         children: [
+                          const Icon(
+                            Icons.my_location_rounded,
+                            size: 14,
+                            color: PlantixTheme.primary,
+                          ),
+                          const SizedBox(width: 6),
                           Expanded(
-                            child: _AreaMetricColumn(
-                              label: 'Diện tích',
-                              value: '${areaM2.toStringAsFixed(0)} m²',
-                              highlight: true,
-                            ),
-                          ),
-                          const VerticalDivider(
-                            width: 16,
-                            thickness: 1,
-                            color: PlantixTheme.border,
-                          ),
-                          Expanded(
-                            child: _AreaMetricColumn(
-                              label: 'Hecta',
-                              value: '${areaHa.toStringAsFixed(3)} ha',
-                            ),
-                          ),
-                          const VerticalDivider(
-                            width: 16,
-                            thickness: 1,
-                            color: PlantixTheme.border,
-                          ),
-                          Expanded(
-                            child: _AreaMetricColumn(
-                              label: 'Mẫu BB / NB',
-                              value:
-                                  '${mauBacBo.toStringAsFixed(2)} / ${mauNamBo.toStringAsFixed(2)}',
+                            child: Text(
+                              '${centroid.$1.toStringAsFixed(5)}, ${centroid.$2.toStringAsFixed(5)} · $_locationLabel',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: PlantixTheme.tabularValueStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: PlantixTheme.textSecondary,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.my_location_rounded,
-                        size: 14,
-                        color: PlantixTheme.textMuted,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          '${centroid.$1.toStringAsFixed(5)}, ${centroid.$2.toStringAsFixed(5)} • $_locationLabel',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: PlantixTheme.tabularValueStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: PlantixTheme.textSecondary,
-                          ),
-                        ),
+                      const SizedBox(height: 11),
+                      Tactile3DButton(
+                        label: _isConfirming
+                            ? 'Đang xác định địa chỉ...'
+                            : 'Xác nhận diện tích',
+                        icon: Icons.check_rounded,
+                        variant: TactileButtonVariant.primary,
+                        fullWidth: true,
+                        isLoading: _isConfirming,
+                        enabled: _vertices.length >= 3 && !_isConfirming,
+                        onPressed: _confirmSelection,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: PlantixTheme.primary,
-                        foregroundColor: Colors.white,
-                        shape: const StadiumBorder(),
-                      ),
-                      onPressed:
-                          _vertices.length >= 3 ? _confirmSelection : null,
-                      icon: const Icon(
-                        Icons.check_rounded,
-                        size: 18,
-                      ),
-                      label: const Text('Xác nhận diện tích & vị trí'),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -1163,18 +1258,18 @@ class _AreaMetricColumn extends StatelessWidget {
           style: const TextStyle(
             fontSize: 10.5,
             color: PlantixTheme.textMuted,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 2),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(
+          child: SmoothMetricText(
             value,
-            maxLines: 1,
-            style: PlantixTheme.tabularValueStyle(
+            style: TextStyle(
               fontSize: 13.5,
+              fontWeight: FontWeight.w800,
               color: highlight ? PlantixTheme.primary : PlantixTheme.textPrimary,
             ),
           ),
