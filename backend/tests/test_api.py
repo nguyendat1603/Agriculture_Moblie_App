@@ -1,10 +1,15 @@
 import http.client
+import io
 import json
+import os
 import sys
 import tempfile
 import threading
 import unittest
+import urllib.error
+import urllib.parse
 from pathlib import Path
+from unittest import mock
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
@@ -12,6 +17,15 @@ if str(BACKEND_DIR) not in sys.path:
 
 from db import Database
 from server import create_server
+from services import gemini_service
+from services.gemini_service import (
+    GEMINI_TOOL_DECLARATIONS,
+    MAX_HISTORY_TEXT_CHARS,
+    MAX_HISTORY_TURNS,
+    MAX_OUTPUT_TOKENS,
+    chat_with_gemini,
+    clear_gemini_cache,
+)
 
 
 class AgroRestApiTests(unittest.TestCase):
@@ -54,6 +68,14 @@ class AgroRestApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(data["cropsCount"], 25)
         self.assertEqual(data["diseasesCount"], 40)
+        self.assertIsInstance(data["geminiConfigured"], bool)
+        self.assertIsInstance(data["geminiModel"], str)
+        self.assertTrue(data["geminiModel"])
+        self.assertIsInstance(data["geminiFallbackModel"], str)
+        self.assertTrue(data["geminiFallbackModel"])
+        self.assertIsInstance(data["googleMapsConfigured"], bool)
+        self.assertNotIn("GEMINI_API_KEY", data)
+        self.assertNotIn("GOOGLE_MAPS_API_KEY", data)
 
         status, crops = self._request("GET", "/api/v1/crops?q=ca+chua")
         self.assertEqual(status, 200)
@@ -182,6 +204,443 @@ class AgroRestApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(cat_news["count"], 3)
         self.assertTrue(all(n["category"] == "Cảnh báo dịch hại" for n in cat_news["items"]))
+
+    def test_06_maps_search_and_reverse_offline_deterministic(self) -> None:
+        q_vi = urllib.parse.quote("Tạ Quang Bửu")
+        status, res = self._request("GET", f"/api/v1/maps/search?q={q_vi}")
+        self.assertEqual(status, 200)
+        self.assertEqual(res["provider"], "offline_fallback")
+        self.assertGreaterEqual(len(res["items"]), 1)
+        top = res["items"][0]
+        self.assertIn("Tạ Quang Bửu", top["formattedAddress"])
+        self.assertIn("name", top)
+        self.assertIn("lat", top)
+        self.assertIn("lng", top)
+        self.assertIn("placeType", top)
+
+        status, res_no_accent = self._request("GET", "/api/v1/maps/search?q=da+lat")
+        self.assertEqual(status, 200)
+        self.assertTrue(any("Đà Lạt" in item["formattedAddress"] for item in res_no_accent["items"]))
+
+        status, empty_res = self._request("GET", "/api/v1/maps/search?q=")
+        self.assertEqual(status, 200)
+        self.assertEqual(empty_res["items"], [])
+
+        status, rev = self._request("GET", "/api/v1/maps/reverse?lat=21.0045&lng=105.8467")
+        self.assertEqual(status, 200)
+        self.assertEqual(rev["provider"], "offline_fallback")
+        self.assertIn("Tạ Quang Bửu", rev["formattedAddress"])
+
+        status, rev_remote = self._request("GET", "/api/v1/maps/reverse?lat=15.12345&lng=107.54321")
+        self.assertEqual(status, 200)
+        self.assertIn("15.12345", rev_remote["formattedAddress"])
+
+        status, bad_rev = self._request("GET", "/api/v1/maps/reverse?lat=abc&lng=105.8")
+        self.assertEqual(status, 400)
+        self.assertIn("error", bad_rev)
+
+    def test_07_ai_chat_offline_fallback_and_tool_schema(self) -> None:
+        status, res = self._request(
+            "POST",
+            "/api/v1/ai/chat",
+            {
+                "message": "Tôi tươi cây rồi, mở bản đồ giúp tôi",
+                "history": [{"role": "user", "text": "Xin chào"}],
+                "appContext": {"activePlot": "Vườn Đà Lạt", "timeBlock": 1},
+            },
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(res["provider"], "offline_fallback")
+        self.assertTrue(res["requiresLocalFallback"])
+        self.assertFalse(res["usedFallbackModel"])
+        self.assertFalse(res["cached"])
+        self.assertEqual(res["replyText"], "")
+        self.assertEqual(res["actions"], [])
+
+        status, bad = self._request("POST", "/api/v1/ai/chat", {"message": "   "})
+        self.assertEqual(status, 400)
+        self.assertIn("error", bad)
+
+        tool_names = [t["name"] for t in GEMINI_TOOL_DECLARATIONS]
+        self.assertEqual(
+            tool_names,
+            [
+                "toggle_care_task",
+                "add_or_update_bed",
+                "add_intercrop_to_bed",
+                "switch_cultivation_mode",
+                "switch_time_block",
+                "select_farm_plot",
+                "request_delete_plot_or_bed",
+                "open_app_screen",
+                "log_nutrition_deviation",
+            ],
+        )
+
+        dev_tool = next(t for t in GEMINI_TOOL_DECLARATIONS if t["name"] == "log_nutrition_deviation")
+        props = dev_tool["parameters"]["properties"]
+        self.assertEqual(
+            dev_tool["parameters"]["required"],
+            ["deviation_type", "severity", "summary"],
+        )
+        self.assertEqual(
+            props["deviation_type"]["enum"],
+            [
+                "overdose",
+                "underdose",
+                "missed_schedule",
+                "wrong_timing",
+                "ph_ec_imbalance",
+            ],
+        )
+        self.assertEqual(
+            props["severity"]["enum"],
+            ["low", "moderate", "high", "critical"],
+        )
+        self.assertIn("pause_fertilizing_days", props)
+        self.assertIn("target_bed_name", props)
+        self.assertIn("recommend_ph_ec_check", props)
+
+        open_screen_tool = next(
+            t for t in GEMINI_TOOL_DECLARATIONS if t["name"] == "open_app_screen"
+        )
+        screen_enum = open_screen_tool["parameters"]["properties"]["screen_id"]["enum"]
+        self.assertEqual(
+            screen_enum,
+            [
+                "farm_tab",
+                "map_picker",
+                "nutrition_calc",
+                "fertilizer_sub",
+                "tank_mix",
+                "feeding_calendar",
+                "economics_calc",
+                "dosage_calc",
+                "symptom_checker",
+                "library",
+                "cultivation_tips",
+                "news",
+                "community",
+            ],
+        )
+        for new_screen in ("fertilizer_sub", "tank_mix", "feeding_calendar"):
+            self.assertIn(new_screen, gemini_service.SYSTEM_INSTRUCTION)
+
+    def test_08_gemini_two_tier_fallback_on_429_and_action_parsing(self) -> None:
+        clear_gemini_cache()
+        called_urls: list[str] = []
+
+        class _FakeResponse:
+            def __init__(self, payload: dict) -> None:
+                self._raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+
+            def read(self) -> bytes:
+                return self._raw
+
+            def __enter__(self) -> "_FakeResponse":
+                return self
+
+            def __exit__(self, exc_type, exc, tb) -> bool:
+                return False
+
+        def _fake_urlopen(req, timeout=20.0):
+            called_urls.append(req.full_url)
+            if "gemini-4-hydrogen:generateContent" in req.full_url:
+                raise urllib.error.HTTPError(
+                    req.full_url,
+                    429,
+                    "Too Many Requests",
+                    hdrs=None,
+                    fp=io.BytesIO(b'{"error":{"code":429}}'),
+                )
+            return _FakeResponse(
+                {
+                    "candidates": [
+                        {
+                            "content": {
+                                "parts": [
+                                    {
+                                        "text": "Đã quá liều NPK (+180%). Tưới xả loãng ngay và tạm ngưng bón 5 ngày."
+                                    },
+                                    {
+                                        "functionCall": {
+                                            "name": "log_nutrition_deviation",
+                                            "args": {
+                                                "deviation_type": "overdose",
+                                                "severity": "high",
+                                                "summary": "Quá liều NPK +180%: Tưới xả loãng, ngưng bón 5 ngày.",
+                                                "pause_fertilizing_days": 5,
+                                                "target_bed_name": "Luống 1",
+                                                "recommend_ph_ec_check": True,
+                                            },
+                                        }
+                                    },
+                                ]
+                            }
+                        }
+                    ]
+                }
+            )
+
+        with mock.patch.dict(
+            os.environ,
+            {
+                "GEMINI_API_KEY": "test-dummy-key",
+                "GEMINI_MODEL": "gemini-4-hydrogen",
+                "GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+            },
+            clear=False,
+        ), mock.patch.object(gemini_service.urllib.request, "urlopen", side_effect=_fake_urlopen):
+            res = chat_with_gemini(
+                "Nay lỡ bón quá 5 kg NPK 20-20-15 mất rồi, phải làm sao?",
+                history=[],
+                app_context={"activePlot": {"name": "Vườn 1"}, "nutritionDeviation": {"overdosePct": 180}},
+                allow_network=True,
+            )
+
+        self.assertEqual(len(called_urls), 2)
+        self.assertIn("gemini-4-hydrogen:generateContent", called_urls[0])
+        self.assertIn("gemini-3.5-flash-lite:generateContent", called_urls[1])
+        self.assertEqual(res["provider"], "gemini")
+        self.assertEqual(res["model"], "gemini-3.5-flash-lite")
+        self.assertTrue(res["usedFallbackModel"])
+        self.assertFalse(res["cached"])
+        self.assertFalse(res["requiresLocalFallback"])
+        self.assertIn("180%", res["replyText"])
+        self.assertEqual(len(res["actions"]), 1)
+        self.assertEqual(res["actions"][0]["name"], "log_nutrition_deviation")
+        self.assertEqual(res["actions"][0]["args"]["pause_fertilizing_days"], 5)
+
+    def test_09_gemini_cache_hit_and_context_invalidation(self) -> None:
+        clear_gemini_cache()
+        call_count = 0
+
+        class _FakeResponse:
+            def read(self) -> bytes:
+                return json.dumps(
+                    {
+                        "candidates": [
+                            {
+                                "content": {
+                                    "parts": [{"text": "Phác đồ xử lý thiếu phân an toàn."}]
+                                }
+                            }
+                        ]
+                    },
+                    ensure_ascii=False,
+                ).encode("utf-8")
+
+            def __enter__(self) -> "_FakeResponse":
+                return self
+
+            def __exit__(self, exc_type, exc, tb) -> bool:
+                return False
+
+        def _fake_urlopen(req, timeout=20.0):
+            nonlocal call_count
+            call_count += 1
+            return _FakeResponse()
+
+        with mock.patch.dict(
+            os.environ,
+            {
+                "GEMINI_API_KEY": "test-dummy-key",
+                "GEMINI_MODEL": "gemini-4-hydrogen",
+                "GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+            },
+            clear=False,
+        ), mock.patch.object(gemini_service.urllib.request, "urlopen", side_effect=_fake_urlopen):
+            ctx_v1 = {"activePlot": {"name": "Vườn A", "totalPlants": 40}}
+            res1 = chat_with_gemini("Mưa lớn trôi phân cần bù bao nhiêu?", [], ctx_v1, allow_network=True)
+            res2 = chat_with_gemini("  mưa lớn trôi phân cần bù bao nhiêu? ", [], ctx_v1, allow_network=True)
+            ctx_v2 = {"activePlot": {"name": "Vườn A", "totalPlants": 60}}
+            res3 = chat_with_gemini("Mưa lớn trôi phân cần bù bao nhiêu?", [], ctx_v2, allow_network=True)
+
+        self.assertEqual(call_count, 2)
+        self.assertFalse(res1["cached"])
+        self.assertTrue(res2["cached"])
+        self.assertEqual(res2["replyText"], res1["replyText"])
+        self.assertFalse(res3["cached"])
+
+    def test_10_gemini_history_and_token_capping(self) -> None:
+        clear_gemini_cache()
+        captured_payloads: list[dict] = []
+
+        class _FakeResponse:
+            def read(self) -> bytes:
+                return json.dumps(
+                    {"candidates": [{"content": {"parts": [{"text": "OK"}]}}]}
+                ).encode("utf-8")
+
+            def __enter__(self) -> "_FakeResponse":
+                return self
+
+            def __exit__(self, exc_type, exc, tb) -> bool:
+                return False
+
+        def _fake_urlopen(req, timeout=20.0):
+            captured_payloads.append(json.loads(req.data.decode("utf-8")))
+            return _FakeResponse()
+
+        long_history = [
+            {"role": "user" if i % 2 == 0 else "model", "text": f"Turn {i} " + ("x" * 500)}
+            for i in range(12)
+        ]
+
+        with mock.patch.dict(
+            os.environ,
+            {
+                "GEMINI_API_KEY": "test-dummy-key",
+                "GEMINI_MODEL": "gemini-4-hydrogen",
+                "GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+            },
+            clear=False,
+        ), mock.patch.object(gemini_service.urllib.request, "urlopen", side_effect=_fake_urlopen):
+            res = chat_with_gemini(
+                "Quên bón phân 3 ngày rồi",
+                history=long_history,
+                app_context={"activePlot": {"name": "Vườn B", "emptyField": ""}},
+                allow_network=True,
+            )
+
+        self.assertEqual(res["provider"], "gemini")
+        self.assertEqual(len(captured_payloads), 1)
+        payload = captured_payloads[0]
+        self.assertEqual(len(payload["contents"]), MAX_HISTORY_TURNS + 1)
+        self.assertIn("Turn 6", payload["contents"][0]["parts"][0]["text"])
+        self.assertLessEqual(
+            len(payload["contents"][0]["parts"][0]["text"]), MAX_HISTORY_TEXT_CHARS
+        )
+        self.assertEqual(payload["generationConfig"]["maxOutputTokens"], MAX_OUTPUT_TOKENS)
+        self.assertNotIn("emptyField", payload["systemInstruction"]["parts"][0]["text"])
+
+    def test_11_gemini_empty_primary_response_triggers_fallback(self) -> None:
+        clear_gemini_cache()
+        called_urls: list[str] = []
+
+        class _FakeResponse:
+            def __init__(self, payload: dict) -> None:
+                self._raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+
+            def read(self) -> bytes:
+                return self._raw
+
+            def __enter__(self) -> "_FakeResponse":
+                return self
+
+            def __exit__(self, exc_type, exc, tb) -> bool:
+                return False
+
+        def _fake_urlopen(req, timeout=20.0):
+            called_urls.append(req.full_url)
+            if "gemini-4-hydrogen:generateContent" in req.full_url:
+                return _FakeResponse({"candidates": [{"content": {"parts": []}}]})
+            return _FakeResponse(
+                {"candidates": [{"content": {"parts": [{"text": "Fallback trả lời thành công."}]}}]}
+            )
+
+        with mock.patch.dict(
+            os.environ,
+            {
+                "GEMINI_API_KEY": "test-dummy-key",
+                "GEMINI_MODEL": "gemini-4-hydrogen",
+                "GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+            },
+            clear=False,
+        ), mock.patch.object(gemini_service.urllib.request, "urlopen", side_effect=_fake_urlopen):
+            res = chat_with_gemini(
+                "Quên bón phân 2 ngày rồi",
+                history=[],
+                app_context={"activePlot": {"name": "Vườn C"}},
+                allow_network=True,
+            )
+
+        self.assertEqual(len(called_urls), 2)
+        self.assertEqual(res["provider"], "gemini")
+        self.assertEqual(res["model"], "gemini-3.5-flash-lite")
+        self.assertTrue(res["usedFallbackModel"])
+        self.assertIn("Fallback", res["replyText"])
+
+    def test_12_gemini_open_app_screen_new_nutrition_features(self) -> None:
+        clear_gemini_cache()
+        captured_payloads: list[dict] = []
+
+        class _FakeResponse:
+            def __init__(self, payload: dict) -> None:
+                self._raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+
+            def read(self) -> bytes:
+                return self._raw
+
+            def __enter__(self) -> "_FakeResponse":
+                return self
+
+            def __exit__(self, exc_type, exc, tb) -> bool:
+                return False
+
+        def _fake_urlopen(req, timeout=20.0):
+            captured_payloads.append(json.loads(req.data.decode("utf-8")))
+            return _FakeResponse(
+                {
+                    "candidates": [
+                        {
+                            "content": {
+                                "parts": [
+                                    {
+                                        "text": "Mở công cụ quy đổi phân bón, kiểm tra tương kỵ và lịch bón co giãn."
+                                    },
+                                    {
+                                        "functionCall": {
+                                            "name": "open_app_screen",
+                                            "args": {"screen_id": "fertilizer_sub", "query": ""},
+                                        }
+                                    },
+                                    {
+                                        "functionCall": {
+                                            "name": "open_app_screen",
+                                            "args": {"screen_id": "tank_mix", "query": ""},
+                                        }
+                                    },
+                                    {
+                                        "functionCall": {
+                                            "name": "open_app_screen",
+                                            "args": {"screen_id": "feeding_calendar", "query": ""},
+                                        }
+                                    },
+                                ]
+                            }
+                        }
+                    ]
+                }
+            )
+
+        with mock.patch.dict(
+            os.environ,
+            {
+                "GEMINI_API_KEY": "test-dummy-key",
+                "GEMINI_MODEL": "gemini-4-hydrogen",
+                "GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+            },
+            clear=False,
+        ), mock.patch.object(gemini_service.urllib.request, "urlopen", side_effect=_fake_urlopen):
+            res = chat_with_gemini(
+                "Tư vấn quy đổi phân ở nhà, kiểm tra pha chung và xem lịch bón 14 ngày",
+                history=[],
+                app_context={"activePlot": {"name": "Vườn Đà Lạt"}},
+                allow_network=True,
+            )
+
+        self.assertEqual(res["provider"], "gemini")
+        self.assertEqual(
+            [a["args"]["screen_id"] for a in res["actions"]],
+            ["fertilizer_sub", "tank_mix", "feeding_calendar"],
+        )
+        decls = captured_payloads[0]["tools"][0]["functionDeclarations"]
+        open_decl = next(d for d in decls if d["name"] == "open_app_screen")
+        screen_ids = open_decl["parameters"]["properties"]["screen_id"]["enum"]
+        self.assertIn("fertilizer_sub", screen_ids)
+        self.assertIn("tank_mix", screen_ids)
+        self.assertIn("feeding_calendar", screen_ids)
 
 
 if __name__ == "__main__":
