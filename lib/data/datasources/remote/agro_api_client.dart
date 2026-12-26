@@ -76,39 +76,83 @@ class AgroApiClient {
     }
 
     // 2. Gọi trực tiếp Open-Meteo REST API miễn phí (không cần API key)
+    return fetchWeatherByCoordinates(
+      lat: city.lat,
+      lon: city.lon,
+      locationName: city.name,
+    );
+  }
+
+  /// Gọi trực tiếp Open-Meteo theo tọa độ (lat, lon) với múi giờ Việt Nam (Asia/Bangkok),
+  /// lấy đúng xác suất mưa ở giờ hiện tại và có fallback ngoại tuyến mượt.
+  Future<WeatherAdvisory> fetchWeatherByCoordinates({
+    required double lat,
+    required double lon,
+    required String locationName,
+    Duration timeout = const Duration(milliseconds: 4500),
+    DateTime? nowUtc,
+  }) async {
     final openMeteoUrl =
         'https://api.open-meteo.com/v1/forecast'
-        '?latitude=${city.lat}&longitude=${city.lon}'
+        '?latitude=${lat.toStringAsFixed(5)}&longitude=${lon.toStringAsFixed(5)}'
         '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code'
         '&hourly=precipitation_probability&forecast_days=1&timezone=Asia%2FBangkok';
     final omRes = await httpRequestJson(
       method: 'GET',
       url: openMeteoUrl,
-      timeout: const Duration(milliseconds: 3500),
+      timeout: timeout,
     );
-    if (omRes != null && omRes['current'] is Map<String, dynamic>) {
-      final cur = omRes['current'] as Map<String, dynamic>;
-      final hourly = omRes['hourly'] as Map<String, dynamic>? ?? const {};
-      final probs = hourly['precipitation_probability'] as List<dynamic>? ?? const [];
-      final temp = (cur['temperature_2m'] as num?)?.toDouble() ?? 26.0;
-      final hum = (cur['relative_humidity_2m'] as num?)?.toInt() ?? 68;
-      final wind = (cur['wind_speed_10m'] as num?)?.toDouble() ?? 9.0;
-      final wmo = (cur['weather_code'] as num?)?.toInt() ?? 1;
-      final rainProb = probs.isNotEmpty ? ((probs.first as num?)?.toInt() ?? 20) : 20;
-
-      return _buildAdvisoryFromRaw(
-        locationName: city.name,
-        tempC: temp,
-        humidityPct: hum,
-        windKmh: wind,
-        rainProbPct: rainProb,
-        wmoCode: wmo,
-        isLive: true,
+    if (omRes != null) {
+      final parsed = parseOpenMeteoAdvisory(
+        omRes,
+        locationName: locationName,
+        nowUtc: nowUtc,
       );
+      if (parsed != null) return parsed;
     }
 
-    // 3. Fallback ngoại tuyến mượt
-    return WeatherAdvisory.fallback(city.name);
+    return WeatherAdvisory.fallback(locationName);
+  }
+
+  /// Parse JSON trả về từ Open-Meteo (đã gắn timezone=Asia/Bangkok) sang [WeatherAdvisory].
+  static WeatherAdvisory? parseOpenMeteoAdvisory(
+    Map<String, dynamic> omRes, {
+    required String locationName,
+    DateTime? nowUtc,
+  }) {
+    final cur = omRes['current'];
+    if (cur is! Map<String, dynamic>) return null;
+
+    final hourly = omRes['hourly'] as Map<String, dynamic>? ?? const {};
+    final probs =
+        hourly['precipitation_probability'] as List<dynamic>? ?? const [];
+    final temp = (cur['temperature_2m'] as num?)?.toDouble() ?? 26.0;
+    final hum = (cur['relative_humidity_2m'] as num?)?.toInt() ?? 68;
+    final wind = (cur['wind_speed_10m'] as num?)?.toDouble() ?? 9.0;
+    final wmo = (cur['weather_code'] as num?)?.toInt() ?? 1;
+
+    int rainProb = 20;
+    if (probs.isNotEmpty) {
+      // Open-Meteo trả 24 giờ 00:00..23:00 theo Asia/Bangkok (UTC+7, không có DST).
+      final vnNow = (nowUtc ?? DateTime.now().toUtc()).add(
+        const Duration(hours: 7),
+      );
+      final hourIdx = vnNow.hour.clamp(0, probs.length - 1);
+      final rawProb = probs[hourIdx];
+      if (rawProb is num) {
+        rainProb = rawProb.toInt();
+      }
+    }
+
+    return _buildAdvisoryFromRaw(
+      locationName: locationName,
+      tempC: temp,
+      humidityPct: hum,
+      windKmh: wind,
+      rainProbPct: rainProb,
+      wmoCode: wmo,
+      isLive: true,
+    );
   }
 
   Future<Map<String, dynamic>?> postSymptomDiagnosis({
@@ -163,6 +207,7 @@ class AgroApiClient {
     required String? cropId,
     required String location,
     required String content,
+    List<String> imagesBase64 = const [],
   }) {
     return httpRequestJson(
       method: 'POST',
@@ -171,6 +216,8 @@ class AgroApiClient {
         'cropId': cropId,
         'location': location,
         'content': content,
+        if (imagesBase64.isNotEmpty)
+          'imagesBase64': imagesBase64.take(3).toList(),
       },
     );
   }
@@ -582,7 +629,7 @@ class AgroApiClient {
     return out;
   }
 
-  WeatherAdvisory _buildAdvisoryFromRaw({
+  static WeatherAdvisory _buildAdvisoryFromRaw({
     required String locationName,
     required double tempC,
     required int humidityPct,

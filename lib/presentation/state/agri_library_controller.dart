@@ -432,6 +432,7 @@ class AgriLibraryController extends ChangeNotifier {
         cropId: cropId,
         location: newPost.location,
         content: newPost.content,
+        imagesBase64: newPost.imagesBase64,
       );
     }
   }

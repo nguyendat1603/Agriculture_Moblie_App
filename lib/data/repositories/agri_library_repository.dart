@@ -71,43 +71,74 @@ class AgriLibraryRepository {
     );
   }
 
-  Future<List<UserTrackedCrop>> loadTrackedCrops() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_kTrackedCropsKey);
-    if (raw == null || raw.isEmpty) {
-      final now = DateTime.now();
-      return [
-        UserTrackedCrop(
-          id: 'uc_tomato',
-          cropId: 'tomato',
-          plantCount: 30,
-          plantedDate: now.subtract(const Duration(days: 28)),
-        ),
-        UserTrackedCrop(
-          id: 'uc_lettuce',
-          cropId: 'lettuce',
-          plantCount: 50,
-          plantedDate: now.subtract(const Duration(days: 15)),
-        ),
-        UserTrackedCrop(
-          id: 'uc_strawberry',
-          cropId: 'strawberry',
-          plantCount: 25,
-          plantedDate: now.subtract(const Duration(days: 42)),
-        ),
-        UserTrackedCrop(
-          id: 'uc_mustard',
-          cropId: 'mustard',
-          plantCount: 40,
-          plantedDate: now.subtract(const Duration(days: 12)),
-        ),
-      ];
+  List<dynamic>? _decodeJsonList(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is List<dynamic> ? decoded : null;
+    } catch (_) {
+      return null;
     }
-    final list = jsonDecode(raw) as List<dynamic>;
-    return list
+  }
+
+  Future<String?> _safeGetString(String key) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<List<String>> _safeGetStringList(String key) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getStringList(key) ?? const [];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  List<UserTrackedCrop> _defaultTrackedCrops() {
+    final now = DateTime.now();
+    return [
+      UserTrackedCrop(
+        id: 'uc_tomato',
+        cropId: 'tomato',
+        plantCount: 30,
+        plantedDate: now.subtract(const Duration(days: 28)),
+      ),
+      UserTrackedCrop(
+        id: 'uc_lettuce',
+        cropId: 'lettuce',
+        plantCount: 50,
+        plantedDate: now.subtract(const Duration(days: 15)),
+      ),
+      UserTrackedCrop(
+        id: 'uc_strawberry',
+        cropId: 'strawberry',
+        plantCount: 25,
+        plantedDate: now.subtract(const Duration(days: 42)),
+      ),
+      UserTrackedCrop(
+        id: 'uc_mustard',
+        cropId: 'mustard',
+        plantCount: 40,
+        plantedDate: now.subtract(const Duration(days: 12)),
+      ),
+    ];
+  }
+
+  Future<List<UserTrackedCrop>> loadTrackedCrops() async {
+    final list = _decodeJsonList(await _safeGetString(_kTrackedCropsKey));
+    if (list == null) {
+      return _defaultTrackedCrops();
+    }
+    final parsed = list
         .whereType<Map<String, dynamic>>()
         .map(UserTrackedCrop.fromJson)
         .toList();
+    return parsed.isNotEmpty ? parsed : _defaultTrackedCrops();
   }
 
   Future<void> saveTrackedCrops(List<UserTrackedCrop> items) async {
@@ -119,8 +150,7 @@ class AgriLibraryRepository {
   }
 
   Future<Set<String>> loadBookmarkedDiseases() async {
-    final prefs = await SharedPreferences.getInstance();
-    return (prefs.getStringList(_kBookmarksKey) ?? const []).toSet();
+    return (await _safeGetStringList(_kBookmarksKey)).toSet();
   }
 
   Future<void> saveBookmarkedDiseases(Set<String> ids) async {
@@ -129,10 +159,8 @@ class AgriLibraryRepository {
   }
 
   Future<List<DiagnosisHistoryRecord>> loadDiagnosisHistory() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_kDiagnosisHistoryKey);
-    if (raw == null || raw.isEmpty) return [];
-    final list = jsonDecode(raw) as List<dynamic>;
+    final list = _decodeJsonList(await _safeGetString(_kDiagnosisHistoryKey));
+    if (list == null) return [];
     return list
         .whereType<Map<String, dynamic>>()
         .map(DiagnosisHistoryRecord.fromJson)
@@ -148,10 +176,8 @@ class AgriLibraryRepository {
   }
 
   Future<List<SavedNutritionRecipe>> loadSavedRecipes() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_kSavedRecipesKey);
-    if (raw == null || raw.isEmpty) return [];
-    final list = jsonDecode(raw) as List<dynamic>;
+    final list = _decodeJsonList(await _safeGetString(_kSavedRecipesKey));
+    if (list == null) return [];
     return list
         .whereType<Map<String, dynamic>>()
         .map(SavedNutritionRecipe.fromJson)
@@ -168,10 +194,8 @@ class AgriLibraryRepository {
 
   /// Tải danh sách "Tính toán gần đây" (giới hạn đúng tối đa 20 kết quả gần nhất).
   Future<List<RecentCalculationRecord>> loadRecentCalculations() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_kRecentCalcsKey);
-    if (raw == null || raw.isEmpty) return [];
-    final list = jsonDecode(raw) as List<dynamic>;
+    final list = _decodeJsonList(await _safeGetString(_kRecentCalcsKey));
+    if (list == null) return [];
     return list
         .whereType<Map<String, dynamic>>()
         .map(RecentCalculationRecord.fromJson)
@@ -190,8 +214,7 @@ class AgriLibraryRepository {
   }
 
   Future<String> loadSelectedCityKey() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_kSelectedCityKey) ?? 'da_lat';
+    return await _safeGetString(_kSelectedCityKey) ?? 'da_lat';
   }
 
   Future<void> saveSelectedCityKey(String key) async {
@@ -199,22 +222,116 @@ class AgriLibraryRepository {
     await prefs.setString(_kSelectedCityKey, key);
   }
 
-  Future<List<CommunityPostModel>> loadCommunityPosts() async {
-    // Ưu tiên đồng bộ bài mới từ REST API nếu backend đang chạy
-    final remote = await apiClient.fetchCommunityPosts();
-    if (remote != null && remote.isNotEmpty) {
-      await saveCommunityPosts(remote);
-      return remote;
+  List<CommunityPostModel> _mergeRemoteAndLocalPosts(
+    List<CommunityPostModel> remote,
+    List<CommunityPostModel> local,
+  ) {
+    if (local.isEmpty) return remote;
+
+    final localById = <String, CommunityPostModel>{
+      for (final p in local) p.id: p,
+    };
+    final matchedLocalIds = <String>{};
+
+    final merged = <CommunityPostModel>[];
+    for (final rp in remote) {
+      CommunityPostModel? match = localById[rp.id];
+      if (match == null) {
+        for (final lp in local) {
+          if (matchedLocalIds.contains(lp.id)) continue;
+          if (lp.content.trim() == rp.content.trim() &&
+              lp.location.trim() == rp.location.trim()) {
+            match = lp;
+            break;
+          }
+        }
+      }
+      if (match != null) {
+        matchedLocalIds.add(match.id);
+        final preservedImages =
+            rp.imagesBase64.isNotEmpty ? rp.imagesBase64 : match.imagesBase64;
+        final remoteCommentIds = rp.comments.map((c) => c.id).toSet();
+        final extraLocalComments = match.comments
+            .where(
+              (c) =>
+                  !remoteCommentIds.contains(c.id) &&
+                  !rp.comments.any((rc) => rc.content.trim() == c.content.trim()),
+            )
+            .toList();
+        final mergedComments = <CommunityCommentModel>[
+          for (final rc in rp.comments)
+            if (rc.imageBase64 != null)
+              rc
+            else
+              (() {
+                final localMatch = match!.comments.where(
+                  (lc) =>
+                      lc.imageBase64 != null &&
+                      (lc.id == rc.id || lc.content.trim() == rc.content.trim()),
+                );
+                if (localMatch.isEmpty) return rc;
+                return CommunityCommentModel(
+                  id: rc.id,
+                  author: rc.author,
+                  content: rc.content,
+                  isExpertAnswer: rc.isExpertAnswer,
+                  createdAt: rc.createdAt,
+                  imageBase64: localMatch.first.imageBase64,
+                );
+              })(),
+          ...extraLocalComments,
+        ];
+        merged.add(
+          CommunityPostModel(
+            id: rp.id,
+            author: rp.author,
+            location: rp.location,
+            cropId: rp.cropId,
+            cropTag: rp.cropTag,
+            cropEmoji: rp.cropEmoji,
+            content: rp.content,
+            likesCount: rp.likesCount,
+            likedByMe: rp.likedByMe,
+            hasExpertReply: rp.hasExpertReply,
+            comments: mergedComments,
+            createdAt: rp.createdAt,
+            imagesBase64: preservedImages,
+          ),
+        );
+      } else {
+        merged.add(rp);
+      }
     }
 
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_kCommunityPostsKey);
-    if (raw != null && raw.isNotEmpty) {
-      final list = jsonDecode(raw) as List<dynamic>;
-      return list
-          .whereType<Map<String, dynamic>>()
-          .map(CommunityPostModel.fromJson)
-          .toList();
+    // Giữ lại các bài viết tạo cục bộ chưa kịp lên server (không giữ bài seed mẫu cũ).
+    final unsyncedLocal = local
+        .where(
+          (lp) =>
+              !matchedLocalIds.contains(lp.id) && !lp.id.startsWith('seed_'),
+        )
+        .toList();
+    return [...unsyncedLocal, ...merged];
+  }
+
+  Future<List<CommunityPostModel>> loadCommunityPosts() async {
+    final localRaw = _decodeJsonList(await _safeGetString(_kCommunityPostsKey));
+    final localPosts = localRaw == null
+        ? const <CommunityPostModel>[]
+        : localRaw
+            .whereType<Map<String, dynamic>>()
+            .map(CommunityPostModel.fromJson)
+            .toList();
+
+    // Ưu tiên đồng bộ bài mới từ REST API nếu backend đang chạy nhưng vẫn giữ ảnh & bài cục bộ
+    final remote = await apiClient.fetchCommunityPosts();
+    if (remote != null && remote.isNotEmpty) {
+      final merged = _mergeRemoteAndLocalPosts(remote, localPosts);
+      await saveCommunityPosts(merged);
+      return merged;
+    }
+
+    if (localPosts.isNotEmpty) {
+      return localPosts;
     }
 
     final now = DateTime.now();
@@ -314,8 +431,7 @@ class AgriLibraryRepository {
   }
 
   Future<Set<String>> loadBookmarkedNewsIds() async {
-    final prefs = await SharedPreferences.getInstance();
-    return (prefs.getStringList(_kBookmarkedNewsKey) ?? const []).toSet();
+    return (await _safeGetStringList(_kBookmarkedNewsKey)).toSet();
   }
 
   Future<void> saveBookmarkedNewsIds(Set<String> ids) async {

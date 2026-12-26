@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../data/datasources/remote/http_transport.dart';
+import '../../data/datasources/remote/agro_api_client.dart';
 import '../../data/models/agri_models.dart';
 import '../../data/models/farm_plot_models.dart';
 import '../../data/repositories/farm_plot_repository.dart';
@@ -9,6 +9,7 @@ import '../../data/repositories/farm_plot_repository.dart';
 /// và tự động tải thời tiết thực địa Open-Meteo theo đúng tọa độ tâm (centroid) của mảnh vườn đang chọn.
 class FarmPlotController extends ChangeNotifier {
   final FarmPlotRepository _repo;
+  final AgroApiClient _apiClient;
   final bool _autoFetchWeather;
 
   bool _isReady = false;
@@ -20,8 +21,10 @@ class FarmPlotController extends ChangeNotifier {
 
   FarmPlotController({
     FarmPlotRepository repository = const FarmPlotRepository(),
+    AgroApiClient apiClient = const AgroApiClient(),
     bool autoFetchWeather = true,
   })  : _repo = repository,
+        _apiClient = apiClient,
         _autoFetchWeather = autoFetchWeather {
     _initialize();
   }
@@ -232,122 +235,16 @@ class FarmPlotController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final lat = plot.centroidLat.toStringAsFixed(5);
-      final lng = plot.centroidLng.toStringAsFixed(5);
-      final url =
-          'https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lng'
-          '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code'
-          '&hourly=precipitation_probability&forecast_days=1';
-
-      final data = await httpRequestJson(
-        method: 'GET',
-        url: url,
-        timeout: const Duration(milliseconds: 4500),
+      _activeWeather = await _apiClient.fetchWeatherByCoordinates(
+        lat: plot.centroidLat,
+        lon: plot.centroidLng,
+        locationName: plot.locationLabel,
       );
-
-      if (data != null && data['current'] is Map<String, dynamic>) {
-        _activeWeather = _parseOpenMeteo(data, plot.locationLabel);
-      } else {
-        _activeWeather = WeatherAdvisory.fallback(plot.locationLabel);
-      }
     } catch (_) {
       _activeWeather = WeatherAdvisory.fallback(plot.locationLabel);
     } finally {
       _isLoadingWeather = false;
       notifyListeners();
     }
-  }
-
-  WeatherAdvisory _parseOpenMeteo(
-    Map<String, dynamic> data,
-    String locationName,
-  ) {
-    final current = data['current'] as Map<String, dynamic>;
-    final temp = (current['temperature_2m'] as num?)?.toDouble() ?? 26.0;
-    final humidity = (current['relative_humidity_2m'] as num?)?.toInt() ?? 70;
-    final wind = (current['wind_speed_10m'] as num?)?.toDouble() ?? 8.0;
-    final code = (current['weather_code'] as num?)?.toInt() ?? 1;
-
-    int rainProb = 20;
-    final hourly = data['hourly'];
-    if (hourly is Map<String, dynamic> &&
-        hourly['precipitation_probability'] is List) {
-      final list = (hourly['precipitation_probability'] as List)
-          .whereType<num>()
-          .toList();
-      if (list.isNotEmpty) {
-        final hour = DateTime.now().hour.clamp(0, list.length - 1);
-        rainProb = list[hour].toInt();
-      }
-    }
-
-    final conditionVi = _describeWmoCode(code);
-    final bool isHeavyRain = rainProb >= 65 || (code >= 61 && code <= 99);
-    final bool isExtremeSunny = temp >= 33.0 && rainProb < 30;
-
-    final String sprayStatus;
-    final String sprayLevel;
-    final String sprayAdvice;
-    if (isHeavyRain || wind >= 20.0) {
-      sprayStatus = 'Không nên phun';
-      sprayLevel = 'bad';
-      sprayAdvice =
-          'Mưa cao ($rainProb%) hoặc gió mạnh (${wind.toStringAsFixed(1)} km/h) dễ rửa trôi phân thuốc.';
-    } else if (temp >= 33.0 || wind >= 14.0 || rainProb >= 45) {
-      sprayStatus = 'Cân nhắc';
-      sprayLevel = 'caution';
-      sprayAdvice =
-          'Nhiệt độ/gió hơi cao — nên phun tưới vào sáng sớm (06:00–08:00) hoặc chiều mát (15:00–17:00).';
-    } else {
-      sprayStatus = 'Thuận lợi';
-      sprayLevel = 'good';
-      sprayAdvice =
-          'Thời tiết êm dịu, gió nhẹ (${wind.toStringAsFixed(1)} km/h) — rất thích hợp để tưới phân & phun sinh học.';
-    }
-
-    final String fungalRiskLevel;
-    final String fungalAlert;
-    if (humidity >= 85 || (humidity >= 78 && rainProb >= 50)) {
-      fungalRiskLevel = 'Cao';
-      fungalAlert =
-          'Ẩm độ $humidity% thuận lợi cho nấm sương mai, thán thư; cần tỉa lá gốc thoáng gió và ngắt tưới ban đêm.';
-    } else if (humidity >= 72) {
-      fungalRiskLevel = 'Trung bình';
-      fungalAlert =
-          'Ẩm độ $humidity% — kiểm tra mặt dưới lá vào sáng sớm để phát hiện sớm đốm lá.';
-    } else {
-      fungalRiskLevel = 'Thấp';
-      fungalAlert = 'Ẩm độ $humidity% khô thoáng, nguy cơ nấm bệnh thấp.';
-    }
-
-    final scenario = isHeavyRain
-        ? 'heavyRain'
-        : (isExtremeSunny ? 'extremeSunny' : 'mild');
-
-    return WeatherAdvisory(
-      locationName: locationName,
-      temperatureC: double.parse(temp.toStringAsFixed(1)),
-      humidityPct: humidity,
-      windSpeedKmh: double.parse(wind.toStringAsFixed(1)),
-      rainProbabilityPct: rainProb,
-      conditionVi: conditionVi,
-      sprayStatus: sprayStatus,
-      sprayLevel: sprayLevel,
-      sprayAdvice: sprayAdvice,
-      fungalRiskLevel: fungalRiskLevel,
-      fungalAlert: fungalAlert,
-      recommendedWeatherScenario: scenario,
-      isLiveOpenMeteo: true,
-    );
-  }
-
-  String _describeWmoCode(int code) {
-    if (code == 0) return 'Trời quang, nắng đẹp';
-    if (code <= 3) return 'Ít mây, nắng nhẹ';
-    if (code <= 48) return 'Sương mù nhẹ';
-    if (code <= 57) return 'Mưa phùn rải rác';
-    if (code <= 67) return 'Có mưa rào';
-    if (code <= 82) return 'Mưa rào cục bộ';
-    return 'Dông lốc, mưa lớn';
   }
 }
