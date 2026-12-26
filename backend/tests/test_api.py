@@ -15,9 +15,10 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from db import Database
-from server import create_server
-from services import gemini_service
+from datetime import datetime, timezone
+from db import Database, hash_password, verify_password
+from server import MAX_BODY_BYTES, create_server
+from services import gemini_service, weather_service
 from services.gemini_service import (
     GEMINI_TOOL_DECLARATIONS,
     MAX_HISTORY_TEXT_CHARS,
@@ -641,6 +642,115 @@ class AgroRestApiTests(unittest.TestCase):
         self.assertIn("fertilizer_sub", screen_ids)
         self.assertIn("tank_mix", screen_ids)
         self.assertIn("feeding_calendar", screen_ids)
+
+    def test_13_weather_current_vn_hour_and_bounded_cache(self) -> None:
+        weather_service.clear_weather_cache()
+        probs = [5] * 24
+        probs[14] = 85  # 14:00 giờ VN = 07:00 UTC
+        rain = weather_service._current_hour_rain_prob(
+            probs, now_utc=datetime(2026, 6, 1, 7, 15, tzinfo=timezone.utc)
+        )
+        self.assertEqual(rain, 85.0)
+
+        for i in range(weather_service.CACHE_MAX_ENTRIES + 20):
+            weather_service._store_cached_weather(f"k_{i}", float(i + 1), {"v": i})
+        self.assertLessEqual(
+            len(weather_service._WEATHER_CACHE), weather_service.CACHE_MAX_ENTRIES
+        )
+        weather_service.clear_weather_cache()
+
+    def test_14_security_payload_limits_auth_and_error_handling(self) -> None:
+        # 1. PBKDF2 password hashing + register/login + invalid Bearer token -> 401
+        pw_hash = hash_password("secret123")
+        self.assertTrue(pw_hash.startswith("pbkdf2_sha256$"))
+        self.assertTrue(verify_password("secret123", pw_hash))
+        self.assertFalse(verify_password("wrong", pw_hash))
+
+        status, reg = self._request(
+            "POST",
+            "/api/v1/auth/register",
+            {"email": "tester@example.com", "password": "secret123", "displayName": "Tester"},
+        )
+        self.assertEqual(status, 201)
+        token = reg["token"]
+
+        status, dup = self._request(
+            "POST",
+            "/api/v1/auth/register",
+            {"email": "tester@example.com", "password": "secret123"},
+        )
+        self.assertEqual(status, 409)
+
+        status, login = self._request(
+            "POST",
+            "/api/v1/auth/login",
+            {"email": "tester@example.com", "password": "secret123"},
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(login["token"], token)
+
+        status, bad_auth = self._request(
+            "GET", "/api/v1/me/profile", token="invalid-token-xyz"
+        )
+        self.assertEqual(status, 401)
+        self.assertIn("error", bad_auth)
+
+        # 2. Like/comment on nonexistent post -> 404 (not 500 crash)
+        status, not_found_like = self._request(
+            "POST", "/api/v1/community/posts/does-not-exist/like"
+        )
+        self.assertEqual(status, 404)
+        status, not_found_cmt = self._request(
+            "POST",
+            "/api/v1/community/posts/does-not-exist/comments",
+            {"content": "test"},
+        )
+        self.assertEqual(status, 404)
+
+        # 3. Malformed JSON -> 400 and oversized Content-Length -> 413
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            conn.request(
+                "POST",
+                "/api/v1/ai/chat",
+                body=b"{not-valid-json",
+                headers={"Content-Type": "application/json"},
+            )
+            resp = conn.getresponse()
+            resp.read()
+            self.assertEqual(resp.status, 400)
+        finally:
+            conn.close()
+
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            conn.putrequest("POST", "/api/v1/ai/chat")
+            conn.putheader("Content-Type", "application/json")
+            conn.putheader("Content-Length", str(MAX_BODY_BYTES + 10))
+            conn.endheaders()
+            resp = conn.getresponse()
+            resp.read()
+            self.assertEqual(resp.status, 413)
+        finally:
+            conn.close()
+
+        # 4. Community post preserves imagesBase64 round-trip
+        status, created_img_post = self._request(
+            "POST",
+            "/api/v1/community/posts",
+            {
+                "cropId": "tomato",
+                "location": "Đà Lạt",
+                "content": "Bài có ảnh",
+                "imagesBase64": ["QUJD", "REVG"],
+            },
+        )
+        self.assertEqual(status, 201)
+        self.assertEqual(created_img_post["imagesBase64"], ["QUJD", "REVG"])
+        status, feed = self._request("GET", "/api/v1/community/posts")
+        self.assertEqual(status, 200)
+        found = next(p for p in feed["items"] if p["id"] == created_img_post["id"])
+        self.assertEqual(found["imagesBase64"], ["QUJD", "REVG"])
 
 
 if __name__ == "__main__":
