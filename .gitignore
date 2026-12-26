@@ -49,5 +49,9 @@ app.*.map.json
 /backend/uploads/
 **/__pycache__/
 
+# Local environment secrets
+.env
+backend/.env
+
 # Local reference APK binaries
 /enfarm_apks/
