@@ -41,13 +41,16 @@ class _AgroOtMobileAppState extends State<AgroOtMobileApp> {
           title: 'Mầm Xanh - Thư viện Cây trồng & Dinh dưỡng',
           debugShowCheckedModeBanner: false,
           theme: PlantixTheme.lightTheme(),
-          home: PhoneFrameWrapper(
-            controller: _nutritionController,
-            child: MainShellScreen(
+          builder: (context, child) {
+            return PhoneFrameWrapper(
               controller: _nutritionController,
-              library: _libraryController,
-              farmController: _farmPlotController,
-            ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: MainShellScreen(
+            controller: _nutritionController,
+            library: _libraryController,
+            farmController: _farmPlotController,
           ),
         );
       },
