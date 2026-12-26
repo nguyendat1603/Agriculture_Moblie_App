@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import secrets
 import sys
 import urllib.parse
@@ -23,8 +24,44 @@ BACKEND_DIR = Path(__file__).resolve().parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+
+def _load_dotenv() -> None:
+    """Đọc backend/.env và .env ở thư mục gốc vào os.environ (không ghi đè biến đã có)."""
+    for env_path in (BACKEND_DIR / ".env", BACKEND_DIR.parent / ".env"):
+        if not env_path.is_file():
+            continue
+        try:
+            for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+                line = raw_line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if line.startswith("export "):
+                    line = line[7:].strip()
+                if "=" not in line:
+                    continue
+                key, val = line.split("=", 1)
+                key = key.strip()
+                val = val.strip()
+                if not key:
+                    continue
+                if len(val) >= 2 and val[0] == val[-1] and val[0] in {"'", '"'}:
+                    val = val[1:-1]
+                os.environ.setdefault(key, val)
+        except OSError:
+            continue
+
+
+_load_dotenv()
+
 from db import DEFAULT_USER_ID, Database, hash_password, strip_vn_accents, utc_now_iso
 from services.diagnosis_service import diagnose_by_image, diagnose_by_symptoms
+from services.gemini_service import (
+    chat_with_gemini,
+    get_gemini_fallback_model,
+    get_gemini_model,
+    is_gemini_configured,
+)
+from services.maps_service import is_google_maps_configured, reverse_geocode, search_places
 from services.weather_service import CITY_COORDS, fetch_weather_advisory
 
 
@@ -130,7 +167,16 @@ def _compute_crop_age_stage(planted_date_str: str, stages: list[dict[str, Any]])
     return age_days, (stages[-1]["stageCode"] if stages else "vegetative")
 
 
-def make_handler(db: Database, *, allow_weather_network: bool = True) -> type[BaseHTTPRequestHandler]:
+def make_handler(
+    db: Database,
+    *,
+    allow_weather_network: bool = True,
+    allow_maps_network: bool | None = None,
+    allow_ai_network: bool | None = None,
+) -> type[BaseHTTPRequestHandler]:
+    maps_net = allow_weather_network if allow_maps_network is None else allow_maps_network
+    ai_net = allow_weather_network if allow_ai_network is None else allow_ai_network
+
     class AgroApiHandler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -192,9 +238,37 @@ def make_handler(db: Database, *, allow_weather_network: bool = True) -> type[Ba
                             "service": "AgroLibrary REST API v1",
                             "cropsCount": crops_cnt,
                             "diseasesCount": dis_cnt,
+                            "geminiConfigured": is_gemini_configured(),
+                            "geminiModel": get_gemini_model(),
+                            "geminiFallbackModel": get_gemini_fallback_model(),
+                            "googleMapsConfigured": is_google_maps_configured(),
                             "timestamp": utc_now_iso(),
                         }
                     )
+
+                if path == "/api/v1/maps/search":
+                    q = (qs.get("q") or [""])[0].strip()
+                    result = search_places(q, allow_network=maps_net)
+                    return self._send_json(result)
+
+                if path == "/api/v1/maps/reverse":
+                    lat_s = (qs.get("lat") or [""])[0].strip()
+                    lng_s = (qs.get("lng") or qs.get("lon") or [""])[0].strip()
+                    if not lat_s or not lng_s:
+                        return self._send_json(
+                            {"error": "Thiếu tham số lat và lng"},
+                            HTTPStatus.BAD_REQUEST,
+                        )
+                    try:
+                        lat_v = float(lat_s)
+                        lng_v = float(lng_s)
+                    except ValueError:
+                        return self._send_json(
+                            {"error": "Tham số lat hoặc lng không hợp lệ"},
+                            HTTPStatus.BAD_REQUEST,
+                        )
+                    result = reverse_geocode(lat_v, lng_v, allow_network=maps_net)
+                    return self._send_json(result)
 
                 if path == "/api/v1/library/sync":
                     with db.connect() as conn:
@@ -613,6 +687,23 @@ def make_handler(db: Database, *, allow_weather_network: bool = True) -> type[Ba
                 body = self._read_json_body()
                 uid = self._resolve_user_id()
 
+                if path == "/api/v1/ai/chat":
+                    message = str(body.get("message") or "").strip()
+                    if not message:
+                        return self._send_json(
+                            {"error": "Thiếu nội dung tin nhắn (message)"},
+                            HTTPStatus.BAD_REQUEST,
+                        )
+                    history = body.get("history")
+                    app_context = body.get("appContext")
+                    result = chat_with_gemini(
+                        message,
+                        history if isinstance(history, list) else [],
+                        app_context if isinstance(app_context, dict) else {},
+                        allow_network=ai_net,
+                    )
+                    return self._send_json(result)
+
                 if path == "/api/v1/auth/register":
                     email = (body.get("email") or "").strip().lower()
                     password = body.get("password") or ""
@@ -949,9 +1040,16 @@ def create_server(
     db: Database | None = None,
     *,
     allow_weather_network: bool = True,
+    allow_maps_network: bool | None = None,
+    allow_ai_network: bool | None = None,
 ) -> ThreadingHTTPServer:
     database = db or Database()
-    handler = make_handler(database, allow_weather_network=allow_weather_network)
+    handler = make_handler(
+        database,
+        allow_weather_network=allow_weather_network,
+        allow_maps_network=allow_maps_network,
+        allow_ai_network=allow_ai_network,
+    )
     return ThreadingHTTPServer((host, port), handler)
 
 
