@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import secrets
+import sqlite3
 import sys
 import urllib.parse
 import uuid
@@ -53,7 +54,28 @@ def _load_dotenv() -> None:
 
 _load_dotenv()
 
-from db import DEFAULT_USER_ID, Database, hash_password, strip_vn_accents, utc_now_iso
+from db import (
+    DEFAULT_USER_ID,
+    Database,
+    hash_password,
+    strip_vn_accents,
+    utc_now_iso,
+    verify_password,
+)
+
+MAX_BODY_BYTES = 2 * 1024 * 1024  # 2 MB
+
+
+class _BadRequestError(Exception):
+    pass
+
+
+class _UnauthorizedError(Exception):
+    pass
+
+
+class _PayloadTooLargeError(Exception):
+    pass
 from services.diagnosis_service import diagnose_by_image, diagnose_by_symptoms
 from services.gemini_service import (
     chat_with_gemini,
@@ -195,24 +217,59 @@ def make_handler(
             self.end_headers()
             self.wfile.write(body)
 
+        def _handle_exception(self, exc: Exception) -> None:
+            if isinstance(exc, _BadRequestError):
+                return self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+            if isinstance(exc, _UnauthorizedError):
+                return self._send_json({"error": str(exc)}, HTTPStatus.UNAUTHORIZED)
+            if isinstance(exc, _PayloadTooLargeError):
+                return self._send_json(
+                    {"error": str(exc)}, HTTPStatus.REQUEST_ENTITY_TOO_LARGE
+                )
+            sys.stderr.write(f"[API ERROR] {type(exc).__name__}: {exc}\n")
+            return self._send_json(
+                {"error": "Lỗi máy chủ nội bộ"}, HTTPStatus.INTERNAL_SERVER_ERROR
+            )
+
         def _read_json_body(self) -> dict[str, Any]:
-            length = int(self.headers.get("Content-Length", "0") or "0")
-            if length <= 0:
+            raw_len = (self.headers.get("Content-Length") or "0").strip()
+            try:
+                length = int(raw_len)
+            except ValueError as exc:
+                raise _BadRequestError("Header Content-Length không hợp lệ") from exc
+            if length < 0:
+                raise _BadRequestError("Header Content-Length không hợp lệ")
+            if length > MAX_BODY_BYTES:
+                raise _PayloadTooLargeError(
+                    f"Dữ liệu gửi lên vượt quá giới hạn {MAX_BODY_BYTES // (1024 * 1024)}MB"
+                )
+            if length == 0:
                 return {}
-            raw = self.rfile.read(length).decode("utf-8")
-            return json.loads(raw) if raw.strip() else {}
+            try:
+                raw = self.rfile.read(length).decode("utf-8")
+                parsed = json.loads(raw) if raw.strip() else {}
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise _BadRequestError("Nội dung JSON không hợp lệ") from exc
+            if not isinstance(parsed, dict):
+                raise _BadRequestError("Body phải là một JSON object")
+            return parsed
 
         def _resolve_user_id(self) -> str:
-            auth = self.headers.get("Authorization", "")
-            if auth.startswith("Bearer "):
-                token = auth[7:].strip()
-                with db.connect() as conn:
-                    row = conn.execute(
-                        "SELECT id FROM users_profiles WHERE token = ?", (token,)
-                    ).fetchone()
-                    if row:
-                        return str(row["id"])
-            return DEFAULT_USER_ID
+            auth = (self.headers.get("Authorization") or "").strip()
+            if not auth:
+                return DEFAULT_USER_ID
+            if not auth.startswith("Bearer "):
+                raise _UnauthorizedError("Header Authorization phải theo chuẩn Bearer")
+            token = auth[7:].strip()
+            if not token:
+                raise _UnauthorizedError("Thiếu token xác thực")
+            with db.connect() as conn:
+                row = conn.execute(
+                    "SELECT id FROM users_profiles WHERE token = ?", (token,)
+                ).fetchone()
+                if row:
+                    return str(row["id"])
+            raise _UnauthorizedError("Token xác thực không hợp lệ")
 
         def do_OPTIONS(self) -> None:
             self.send_response(HTTPStatus.NO_CONTENT)
@@ -457,8 +514,11 @@ def make_handler(
                     city = (qs.get("city") or [""])[0].strip() or None
                     lat_s = (qs.get("lat") or [""])[0].strip()
                     lon_s = (qs.get("lon") or [""])[0].strip()
-                    lat = float(lat_s) if lat_s else None
-                    lon = float(lon_s) if lon_s else None
+                    try:
+                        lat = float(lat_s) if lat_s else None
+                        lon = float(lon_s) if lon_s else None
+                    except ValueError as exc:
+                        raise _BadRequestError("Tham số lat hoặc lon không hợp lệ") from exc
                     advisory = fetch_weather_advisory(
                         lat=lat,
                         lon=lon,
@@ -657,6 +717,7 @@ def make_handler(
                                     "cropTag": r["crop_name"] or "Chung",
                                     "cropEmoji": r["crop_emoji"] or "🌱",
                                     "content": r["content"],
+                                    "imagesBase64": json.loads(r["image_urls_json"] or "[]")[:3],
                                     "likesCount": r["likes_count"],
                                     "likedByMe": r["id"] in liked_ids,
                                     "commentsCount": len(comments),
@@ -678,7 +739,7 @@ def make_handler(
 
                 return self._send_json({"error": f"Endpoint không tồn tại: {path}"}, HTTPStatus.NOT_FOUND)
             except Exception as exc:
-                return self._send_json({"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
+                return self._handle_exception(exc)
 
         def do_POST(self) -> None:
             parsed = urllib.parse.urlparse(self.path)
@@ -715,25 +776,23 @@ def make_handler(
                         )
                     new_id = str(uuid.uuid4())
                     token = secrets.token_hex(24)
-                    with db.connect() as conn:
-                        exists = conn.execute(
-                            "SELECT id FROM users_profiles WHERE email = ?", (email,)
-                        ).fetchone()
-                        if exists:
-                            return self._send_json({"error": "Email đã được đăng ký"}, HTTPStatus.CONFLICT)
-                        conn.execute(
-                            """
-                            INSERT INTO users_profiles (
-                                id, email, password_hash, token, display_name,
-                                location_name, role, is_verified_expert, created_at
-                            ) VALUES (?, ?, ?, ?, ?, ?, 'farmer', 0, ?)
-                            """,
-                            (
-                                new_id, email, hash_password(password), token,
-                                display_name, body.get("locationName") or "Việt Nam",
-                                utc_now_iso(),
-                            ),
-                        )
+                    try:
+                        with db.connect() as conn:
+                            conn.execute(
+                                """
+                                INSERT INTO users_profiles (
+                                    id, email, password_hash, token, display_name,
+                                    location_name, role, is_verified_expert, created_at
+                                ) VALUES (?, ?, ?, ?, ?, ?, 'farmer', 0, ?)
+                                """,
+                                (
+                                    new_id, email, hash_password(password), token,
+                                    display_name, body.get("locationName") or "Việt Nam",
+                                    utc_now_iso(),
+                                ),
+                            )
+                    except sqlite3.IntegrityError:
+                        return self._send_json({"error": "Email đã được đăng ký"}, HTTPStatus.CONFLICT)
                     return self._send_json(
                         {"userId": new_id, "token": token, "displayName": display_name},
                         HTTPStatus.CREATED,
@@ -744,10 +803,10 @@ def make_handler(
                     password = body.get("password") or ""
                     with db.connect() as conn:
                         u = conn.execute(
-                            "SELECT * FROM users_profiles WHERE email = ? AND password_hash = ?",
-                            (email, hash_password(password)),
+                            "SELECT * FROM users_profiles WHERE email = ?",
+                            (email,),
                         ).fetchone()
-                        if not u:
+                        if not u or not verify_password(password, u["password_hash"]):
                             return self._send_json({"error": "Sai email hoặc mật khẩu"}, HTTPStatus.UNAUTHORIZED)
                         return self._send_json(
                             {
@@ -850,7 +909,13 @@ def make_handler(
 
                 if path == "/api/v1/community/posts":
                     content = (body.get("content") or "").strip()
-                    if not content:
+                    raw_images = body.get("imagesBase64")
+                    images = (
+                        [img for img in raw_images if isinstance(img, str) and img.strip()][:3]
+                        if isinstance(raw_images, list)
+                        else []
+                    )
+                    if not content and not images:
                         return self._send_json({"error": "Nội dung câu hỏi không được để trống"}, HTTPStatus.BAD_REQUEST)
                     post_id = str(uuid.uuid4())
                     now = utc_now_iso()
@@ -858,9 +923,9 @@ def make_handler(
                         conn.execute(
                             """
                             INSERT INTO community_posts (
-                                id, user_id, crop_id, location_name, content,
+                                id, user_id, crop_id, location_name, content, image_urls_json,
                                 likes_count, comments_count, has_expert_reply, created_at
-                            ) VALUES (?, ?, ?, ?, ?, 0, 0, 0, ?)
+                            ) VALUES (?, ?, ?, ?, ?, ?, 0, 0, 0, ?)
                             """,
                             (
                                 post_id,
@@ -868,10 +933,14 @@ def make_handler(
                                 body.get("cropId"),
                                 body.get("location") or "Việt Nam",
                                 content,
+                                json.dumps(images, ensure_ascii=False),
                                 now,
                             ),
                         )
-                    return self._send_json({"id": post_id, "content": content, "createdAt": now}, HTTPStatus.CREATED)
+                    return self._send_json(
+                        {"id": post_id, "content": content, "imagesBase64": images, "createdAt": now},
+                        HTTPStatus.CREATED,
+                    )
 
                 if path.startswith("/api/v1/community/posts/") and path.endswith("/comments"):
                     post_id = path.split("/")[-2]
@@ -881,6 +950,11 @@ def make_handler(
                     cid = str(uuid.uuid4())
                     now = utc_now_iso()
                     with db.connect() as conn:
+                        post_exists = conn.execute(
+                            "SELECT 1 FROM community_posts WHERE id = ?", (post_id,)
+                        ).fetchone()
+                        if not post_exists:
+                            return self._send_json({"error": "Không tìm thấy bài viết"}, HTTPStatus.NOT_FOUND)
                         u = conn.execute(
                             "SELECT is_verified_expert FROM users_profiles WHERE id = ?", (uid,)
                         ).fetchone()
@@ -907,38 +981,41 @@ def make_handler(
                 if path.startswith("/api/v1/community/posts/") and path.endswith("/like"):
                     post_id = path.split("/")[-2]
                     with db.connect() as conn:
-                        existing = conn.execute(
-                            "SELECT 1 FROM community_likes WHERE post_id = ? AND user_id = ?",
-                            (post_id, uid),
+                        post_exists = conn.execute(
+                            "SELECT 1 FROM community_posts WHERE id = ?", (post_id,)
                         ).fetchone()
-                        if existing:
-                            conn.execute(
-                                "DELETE FROM community_likes WHERE post_id = ? AND user_id = ?",
-                                (post_id, uid),
-                            )
+                        if not post_exists:
+                            return self._send_json({"error": "Không tìm thấy bài viết"}, HTTPStatus.NOT_FOUND)
+                        deleted = conn.execute(
+                            "DELETE FROM community_likes WHERE post_id = ? AND user_id = ?",
+                            (post_id, uid),
+                        )
+                        if deleted.rowcount > 0:
                             conn.execute(
                                 "UPDATE community_posts SET likes_count = MAX(0, likes_count - 1) WHERE id = ?",
                                 (post_id,),
                             )
                             liked = False
                         else:
-                            conn.execute(
-                                "INSERT INTO community_likes (post_id, user_id, created_at) VALUES (?, ?, ?)",
+                            inserted = conn.execute(
+                                "INSERT OR IGNORE INTO community_likes (post_id, user_id, created_at) VALUES (?, ?, ?)",
                                 (post_id, uid, utc_now_iso()),
                             )
-                            conn.execute(
-                                "UPDATE community_posts SET likes_count = likes_count + 1 WHERE id = ?",
-                                (post_id,),
-                            )
+                            if inserted.rowcount > 0:
+                                conn.execute(
+                                    "UPDATE community_posts SET likes_count = likes_count + 1 WHERE id = ?",
+                                    (post_id,),
+                                )
                             liked = True
-                        likes_count = conn.execute(
+                        row = conn.execute(
                             "SELECT likes_count FROM community_posts WHERE id = ?", (post_id,)
-                        ).fetchone()["likes_count"]
+                        ).fetchone()
+                        likes_count = row["likes_count"] if row else 0
                     return self._send_json({"postId": post_id, "liked": liked, "likesCount": likes_count})
 
                 return self._send_json({"error": f"Endpoint không tồn tại: {path}"}, HTTPStatus.NOT_FOUND)
             except Exception as exc:
-                return self._send_json({"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
+                return self._handle_exception(exc)
 
         def do_PATCH(self) -> None:
             parsed = urllib.parse.urlparse(self.path)
@@ -997,7 +1074,7 @@ def make_handler(
 
                 return self._send_json({"error": f"Endpoint không tồn tại: {path}"}, HTTPStatus.NOT_FOUND)
             except Exception as exc:
-                return self._send_json({"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
+                return self._handle_exception(exc)
 
         def do_DELETE(self) -> None:
             parsed = urllib.parse.urlparse(self.path)
@@ -1029,7 +1106,7 @@ def make_handler(
 
                 return self._send_json({"error": f"Endpoint không tồn tại: {path}"}, HTTPStatus.NOT_FOUND)
             except Exception as exc:
-                return self._send_json({"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
+                return self._handle_exception(exc)
 
     return AgroApiHandler
 

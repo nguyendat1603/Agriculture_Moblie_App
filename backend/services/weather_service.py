@@ -8,7 +8,10 @@ và suy luận nghiệp vụ Nông nghiệp chuẩn Plantix:
 
 from __future__ import annotations
 
+import copy
+from datetime import datetime, timedelta, timezone
 import json
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -23,8 +26,47 @@ CITY_COORDS: dict[str, tuple[float, float, str]] = {
     "buon_ma_thuot": (12.6667, 108.0500, "Buôn Ma Thuột, Đắk Lắk"),
 }
 
+_VN_TZ = timezone(timedelta(hours=7))
+_WEATHER_CACHE_LOCK = threading.Lock()
 _WEATHER_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
 CACHE_TTL_SECONDS = 900  # 15 phút
+CACHE_MAX_ENTRIES = 128
+
+
+def clear_weather_cache() -> None:
+    with _WEATHER_CACHE_LOCK:
+        _WEATHER_CACHE.clear()
+
+
+def _get_cached_weather(cache_key: str, now: float) -> dict[str, Any] | None:
+    with _WEATHER_CACHE_LOCK:
+        cached = _WEATHER_CACHE.get(cache_key)
+        if not cached:
+            return None
+        if (now - cached[0]) >= CACHE_TTL_SECONDS:
+            _WEATHER_CACHE.pop(cache_key, None)
+            return None
+        return copy.deepcopy(cached[1])
+
+
+def _store_cached_weather(cache_key: str, now: float, result: dict[str, Any]) -> None:
+    with _WEATHER_CACHE_LOCK:
+        expired = [k for k, (ts, _) in _WEATHER_CACHE.items() if (now - ts) >= CACHE_TTL_SECONDS]
+        for k in expired:
+            _WEATHER_CACHE.pop(k, None)
+        while len(_WEATHER_CACHE) >= CACHE_MAX_ENTRIES:
+            _WEATHER_CACHE.pop(next(iter(_WEATHER_CACHE)), None)
+        _WEATHER_CACHE[cache_key] = (now, copy.deepcopy(result))
+
+
+def _current_hour_rain_prob(probs: list[Any], now_utc: datetime | None = None) -> float:
+    if not probs:
+        return 15.0
+    ref = now_utc or datetime.now(timezone.utc)
+    vn_hour = ref.astimezone(_VN_TZ).hour
+    idx = max(0, min(vn_hour, len(probs) - 1))
+    val = probs[idx]
+    return float(val) if val is not None else 15.0
 
 
 def _describe_wmo_code(code: int) -> tuple[str, str]:
@@ -134,10 +176,10 @@ def fetch_weather_advisory(
         loc_name = "Đà Lạt, Lâm Đồng" if abs(lat - 11.94) < 0.2 else f"Vị trí ({lat:.2f}, {lon:.2f})"
 
     cache_key = f"{lat:.2f},{lon:.2f}"
-    now = time.time()
-    cached = _WEATHER_CACHE.get(cache_key)
-    if cached and (now - cached[0]) < CACHE_TTL_SECONDS:
-        return cached[1]
+    now = time.monotonic()
+    cached = _get_cached_weather(cache_key, now)
+    if cached is not None:
+        return cached
 
     if allow_network:
         params = urllib.parse.urlencode(
@@ -157,7 +199,7 @@ def fetch_weather_advisory(
                 data = json.loads(resp.read().decode("utf-8"))
                 cur = data.get("current", {})
                 probs = data.get("hourly", {}).get("precipitation_probability", [])
-                rain_prob = float(probs[0]) if probs else 15.0
+                rain_prob = _current_hour_rain_prob(probs if isinstance(probs, list) else [])
                 result = _compute_advisory(
                     location_name=loc_name,
                     lat=lat,
@@ -169,7 +211,7 @@ def fetch_weather_advisory(
                     wmo_code=int(cur.get("weather_code", 1)),
                     is_live=True,
                 )
-                _WEATHER_CACHE[cache_key] = (now, result)
+                _store_cached_weather(cache_key, now, result)
                 return result
         except Exception:
             pass

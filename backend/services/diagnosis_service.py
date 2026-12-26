@@ -15,6 +15,7 @@ from typing import Any
 from db import Database, strip_vn_accents, utc_now_iso
 
 UPLOADS_DIR = Path(__file__).resolve().parent.parent / "uploads"
+MAX_IMAGE_BYTES = 2 * 1024 * 1024  # 2 MB
 
 
 def _row_to_disease_summary(row: Any, score: float, matched_reasons: list[str]) -> dict[str, Any]:
@@ -154,19 +155,22 @@ def diagnose_by_image(
     Kiến trúc sẵn sàng thay thế bước phân loại bằng mô hình PlantVillage ONNX/TFLite.
     """
     saved_rel_path: str | None = None
-    if image_base64:
-        UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
-        raw_b64 = image_base64.split(",")[-1]
-        try:
-            img_bytes = base64.b64decode(raw_b64, validate=False)
-            safe_ext = Path(filename).suffix.lower()
-            if safe_ext not in {".jpg", ".jpeg", ".png", ".webp"}:
-                safe_ext = ".jpg"
-            out_name = f"diag_{uuid.uuid4().hex[:12]}{safe_ext}"
-            (UPLOADS_DIR / out_name).write_bytes(img_bytes)
-            saved_rel_path = f"/uploads/{out_name}"
-        except Exception:
-            saved_rel_path = None
+    if image_base64 and isinstance(image_base64, str):
+        raw_b64 = "".join(image_base64.split(",")[-1].split())
+        max_b64_len = (MAX_IMAGE_BYTES * 4 // 3) + 16
+        if 0 < len(raw_b64) <= max_b64_len:
+            try:
+                img_bytes = base64.b64decode(raw_b64, validate=True)
+                if 0 < len(img_bytes) <= MAX_IMAGE_BYTES:
+                    UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+                    safe_ext = Path(filename).suffix.lower()
+                    if safe_ext not in {".jpg", ".jpeg", ".png", ".webp"}:
+                        safe_ext = ".jpg"
+                    out_name = f"diag_{uuid.uuid4().hex[:12]}{safe_ext}"
+                    (UPLOADS_DIR / out_name).write_bytes(img_bytes)
+                    saved_rel_path = f"/uploads/{out_name}"
+            except Exception:
+                saved_rel_path = None
 
     with db.connect() as conn:
         if crop_id:

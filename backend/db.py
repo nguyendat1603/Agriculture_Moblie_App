@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import hmac
 import json
+import secrets
 import sqlite3
 import unicodedata
 import uuid
@@ -22,6 +24,7 @@ ASSETS_DIR = ROOT_DIR / "assets" / "presets"
 DEFAULT_DB_PATH = Path(__file__).resolve().parent / "data" / "agro_library.db"
 
 DEFAULT_USER_ID = "00000000-0000-0000-0000-000000000001"
+_PBKDF2_ITERATIONS = 200_000
 
 
 def utc_now_iso() -> str:
@@ -38,7 +41,31 @@ def strip_vn_accents(text: str) -> str:
 
 
 def hash_password(raw: str) -> str:
-    return hashlib.sha256(f"agro_salt_v1::{raw}".encode("utf-8")).hexdigest()
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256", raw.encode("utf-8"), salt, _PBKDF2_ITERATIONS
+    )
+    return f"pbkdf2_sha256${_PBKDF2_ITERATIONS}${salt.hex()}${digest.hex()}"
+
+
+def verify_password(raw: str, stored: str | None) -> bool:
+    if not stored:
+        return False
+    if stored.startswith("pbkdf2_sha256$"):
+        parts = stored.split("$")
+        if len(parts) != 4:
+            return False
+        try:
+            iterations = int(parts[1])
+            salt = bytes.fromhex(parts[2])
+            expected = bytes.fromhex(parts[3])
+        except ValueError:
+            return False
+        actual = hashlib.pbkdf2_hmac("sha256", raw.encode("utf-8"), salt, iterations)
+        return hmac.compare_digest(actual, expected)
+    # Tương thích ngược với DB SQLite cũ nếu đã seed trước đó
+    legacy = hashlib.sha256(f"agro_salt_v1::{raw}".encode("utf-8")).hexdigest()
+    return hmac.compare_digest(legacy, stored)
 
 
 class Database:
@@ -50,9 +77,10 @@ class Database:
 
     @contextlib.contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
-        conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
+        conn = sqlite3.connect(str(self.db_path), timeout=5.0, check_same_thread=False)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON;")
+        conn.execute("PRAGMA busy_timeout = 5000;")
         try:
             yield conn
             conn.commit()
@@ -64,6 +92,7 @@ class Database:
 
     def _init_schema(self) -> None:
         with self.connect() as conn:
+            conn.execute("PRAGMA journal_mode = WAL;")
             conn.executescript(
                 """
                 CREATE TABLE IF NOT EXISTS crops (
@@ -418,11 +447,11 @@ class Database:
             farmer_2 = "00000000-0000-0000-0000-000000000005"
 
             users = [
-                (DEFAULT_USER_ID, "guest@agrolib.local", hash_password("guest123"), "guest-token-default", "Người làm vườn", "Đà Lạt, Lâm Đồng", 11.9404, 108.4583, "farmer", 0),
-                (expert_1, "maihoang@agrolib.local", hash_password("expert123"), "expert-token-1", "KS. Mai Hoàng", "Viện BVTV", 21.0285, 105.8542, "agronomist", 1),
-                (expert_2, "letrong@agrolib.local", hash_password("expert123"), "expert-token-2", "ThS. Lê Trọng", "Khuyến nông Đà Lạt", 11.9404, 108.4583, "agronomist", 1),
-                (farmer_1, "nam@agrolib.local", hash_password("farmer123"), "farmer-token-1", "Nguyễn Văn Nam", "Đà Lạt", 11.9404, 108.4583, "farmer", 0),
-                (farmer_2, "thuha@agrolib.local", hash_password("farmer123"), "farmer-token-2", "Trần Thu Hà", "Mộc Châu", 20.8442, 104.6406, "farmer", 0),
+                (DEFAULT_USER_ID, "guest@agrolib.local", hash_password(secrets.token_hex(16)), secrets.token_hex(24), "Người làm vườn", "Đà Lạt, Lâm Đồng", 11.9404, 108.4583, "farmer", 0),
+                (expert_1, "maihoang@agrolib.local", hash_password(secrets.token_hex(16)), secrets.token_hex(24), "KS. Mai Hoàng", "Viện BVTV", 21.0285, 105.8542, "agronomist", 1),
+                (expert_2, "letrong@agrolib.local", hash_password(secrets.token_hex(16)), secrets.token_hex(24), "ThS. Lê Trọng", "Khuyến nông Đà Lạt", 11.9404, 108.4583, "agronomist", 1),
+                (farmer_1, "nam@agrolib.local", hash_password(secrets.token_hex(16)), secrets.token_hex(24), "Nguyễn Văn Nam", "Đà Lạt", 11.9404, 108.4583, "farmer", 0),
+                (farmer_2, "thuha@agrolib.local", hash_password(secrets.token_hex(16)), secrets.token_hex(24), "Trần Thu Hà", "Mộc Châu", 20.8442, 104.6406, "farmer", 0),
             ]
             for u in users:
                 conn.execute(
