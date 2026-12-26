@@ -28,6 +28,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/images/3d/
     - assets/images/crops/
     - assets/images/diseases/
     - assets/images/schematics/
