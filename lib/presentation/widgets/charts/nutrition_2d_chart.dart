@@ -23,14 +23,14 @@ class Nutrition2DChart extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          decoration: BoxDecoration(
+          decoration: PlantixTheme.soft3DDecoration(
+            radius: 18,
             color: PlantixTheme.surfaceSubtle,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: PlantixTheme.border, width: 1),
+            borderColor: PlantixTheme.border,
           ),
-          padding: const EdgeInsets.fromLTRB(6, 8, 8, 6),
+          padding: const EdgeInsets.fromLTRB(8, 10, 10, 8),
           child: SizedBox(
-            height: 236,
+            height: 244,
             width: double.infinity,
             child: CustomPaint(
               painter: _Nutrition2DPainter(
@@ -42,7 +42,7 @@ class Nutrition2DChart extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         const Wrap(
-          spacing: 12,
+          spacing: 8,
           runSpacing: 8,
           children: [
             _LegendChip(
@@ -50,17 +50,17 @@ class Nutrition2DChart extends StatelessWidget {
               label: 'Luống cây (xᵢ, yᵢ)',
             ),
             _LegendChip(
-              color: PlantixTheme.emerald,
+              color: PlantixTheme.emeraldGlow,
               label: 'Tâm tối ưu (x*, y*)',
               outlined: true,
             ),
             _LegendChip(
               color: PlantixTheme.coral,
-              label: 'TB Euclidean (rủi ro cháy rễ)',
+              label: 'TB Euclidean',
             ),
             _LegendChip(
               color: PlantixTheme.amber,
-              label: 'Quỹ đạo Nelder-Mead',
+              label: 'Quỹ đạo NM',
               isLine: true,
             ),
           ],
@@ -85,45 +85,60 @@ class _LegendChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (isLine)
-          Container(
-            width: 12,
-            height: 2.5,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(2),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: PlantixTheme.surface,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: PlantixTheme.border, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF12261A).withValues(alpha: 0.035),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isLine)
+            Container(
+              width: 12,
+              height: 2.8,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            )
+          else
+            Container(
+              width: 9,
+              height: 9,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                boxShadow: outlined
+                    ? [
+                        BoxShadow(
+                          color: color.withValues(alpha: 0.28),
+                          spreadRadius: 2.2,
+                        ),
+                      ]
+                    : null,
+              ),
             ),
-          )
-        else
-          Container(
-            width: 9,
-            height: 9,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-              boxShadow: outlined
-                  ? [
-                      BoxShadow(
-                        color: color.withValues(alpha: 0.25),
-                        spreadRadius: 2.5,
-                      ),
-                    ]
-                  : null,
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: PlantixTheme.textSecondary,
             ),
           ),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w500,
-            color: PlantixTheme.textSecondary,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -140,9 +155,9 @@ class _Nutrition2DPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const padLeft = 42.0;
-    const padRight = 14.0;
-    const padTop = 20.0;
-    const padBottom = 30.0;
+    const padRight = 12.0;
+    const padTop = 22.0;
+    const padBottom = 28.0;
 
     final plotRect = Rect.fromLTWH(
       padLeft,
@@ -150,24 +165,47 @@ class _Nutrition2DPainter extends CustomPainter {
       math.max(10.0, size.width - padLeft - padRight),
       math.max(10.0, size.height - padTop - padBottom),
     );
+    final plotRRect =
+        RRect.fromRectAndRadius(plotRect, const Radius.circular(14));
 
+    // Soft 3D Clay shadow beneath the white plot canvas
     canvas.drawRRect(
-      RRect.fromRectAndRadius(plotRect, const Radius.circular(12)),
-      Paint()..color = PlantixTheme.surface,
+      plotRRect.shift(const Offset(0, 3)),
+      Paint()
+        ..color = const Color(0xFF12261A).withValues(alpha: 0.05)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
+
+    // Subtle glossy white botanical surface
+    canvas.drawRRect(
+      plotRRect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFFFFF), Color(0xFFF9FCF9)],
+        ).createShader(plotRect),
     );
 
     if (beds.isEmpty) {
+      canvas.drawRRect(
+        plotRRect,
+        Paint()
+          ..color = PlantixTheme.border
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.0,
+      );
       return;
     }
 
     final minPh =
-        (beds.map((b) => b.targetPh).reduce(math.min) - 0.3).clamp(4.0, 6.5);
+        (beds.map((b) => b.targetPh).reduce(math.min) - 0.35).clamp(4.0, 6.5);
     final maxPh =
-        (beds.map((b) => b.targetPh).reduce(math.max) + 0.3).clamp(6.0, 8.5);
+        (beds.map((b) => b.targetPh).reduce(math.max) + 0.35).clamp(6.0, 8.5);
     final minEc =
-        (beds.map((b) => b.targetEc).reduce(math.min) - 0.3).clamp(0.2, 2.0);
+        (beds.map((b) => b.targetEc).reduce(math.min) - 0.35).clamp(0.2, 2.0);
     final maxEc =
-        (beds.map((b) => b.targetEc).reduce(math.max) + 0.3).clamp(1.5, 4.5);
+        (beds.map((b) => b.targetEc).reduce(math.max) + 0.35).clamp(1.5, 4.5);
 
     Offset toCanvas(double ph, double ec) {
       final nx = ((ph - minPh) / math.max(0.1, maxPh - minPh)).clamp(0.0, 1.0);
@@ -178,13 +216,11 @@ class _Nutrition2DPainter extends CustomPainter {
       );
     }
 
-    // Clip inner plot decorations cleanly inside rounded plotRect
+    // Clip inner decorations cleanly inside rounded plotRect
     canvas.save();
-    canvas.clipRRect(
-      RRect.fromRectAndRadius(plotRect, const Radius.circular(12)),
-    );
+    canvas.clipRRect(plotRRect);
 
-    // Vùng cảnh báo cháy rễ (phía trên ngưỡng EC nhỏ nhất của cây nhạy cảm nhất)
+    // Vùng cảnh báo cháy rễ (phía trên ngưỡng EC của cây nhạy cảm nhất)
     final mostSensitiveEc = beds.map((b) => b.targetEc).reduce(math.min);
     final safeLineY = toCanvas(minPh, mostSensitiveEc).dy;
     if (safeLineY > plotRect.top) {
@@ -196,7 +232,15 @@ class _Nutrition2DPainter extends CustomPainter {
       );
       canvas.drawRect(
         dangerRect,
-        Paint()..color = PlantixTheme.coral.withValues(alpha: 0.08),
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              PlantixTheme.coral.withValues(alpha: 0.10),
+              PlantixTheme.coral.withValues(alpha: 0.03),
+            ],
+          ).createShader(dangerRect),
       );
       _drawDashedLine(
         canvas,
@@ -208,10 +252,10 @@ class _Nutrition2DPainter extends CustomPainter {
       );
     }
 
-    // Lưới tọa độ M3 mảnh
+    // Lưới tọa độ mảnh Soft Clay
     final gridPaint = Paint()
-      ..color = PlantixTheme.border.withValues(alpha: 0.7)
-      ..strokeWidth = 0.8;
+      ..color = PlantixTheme.border.withValues(alpha: 0.85)
+      ..strokeWidth = 0.85;
     for (var i = 1; i <= 3; i++) {
       final x = plotRect.left + (plotRect.width * i / 4);
       final y = plotRect.top + (plotRect.height * i / 4);
@@ -221,13 +265,11 @@ class _Nutrition2DPainter extends CustomPainter {
           Offset(plotRect.left, y), Offset(plotRect.right, y), gridPaint);
     }
 
-    canvas.restore();
-
-    // Quỹ đạo Nelder-Mead Simplex
+    // Quỹ đạo Nelder-Mead Simplex (bên trong clip để không tràn biên)
     if (!result.isNightShutdown && result.nelderMeadTrajectory.length >= 2) {
       final trajPaint = Paint()
         ..color = PlantixTheme.amber
-        ..strokeWidth = 1.8
+        ..strokeWidth = 2.0
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..style = PaintingStyle.stroke;
@@ -248,36 +290,47 @@ class _Nutrition2DPainter extends CustomPainter {
     if (!result.isNightShutdown && result.clusters.length >= 2) {
       final vectorPaint = Paint()
         ..color = PlantixTheme.skyBlue
-        ..strokeWidth = 2.0
+        ..strokeWidth = 2.2
         ..strokeCap = StrokeCap.round
         ..style = PaintingStyle.stroke;
       for (var i = 0; i < result.clusters.length - 1; i++) {
-        final c1 = toCanvas(
-            result.clusters[i].phStar, result.clusters[i].ecStar);
+        final c1 =
+            toCanvas(result.clusters[i].phStar, result.clusters[i].ecStar);
         final c2 = toCanvas(
             result.clusters[i + 1].phStar, result.clusters[i + 1].ecStar);
         canvas.drawLine(c1, c2, vectorPaint);
       }
     }
 
-    // Điểm các luống cây
-    final bedPaint = Paint()..color = PlantixTheme.primary;
-    final bedRingPaint = Paint()
-      ..color = PlantixTheme.surface
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8;
+    canvas.restore();
+
+    // Crisp hairline border on plot canvas
+    canvas.drawRRect(
+      plotRRect,
+      Paint()
+        ..color = PlantixTheme.border
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0,
+    );
+
+    final occupiedLabels = <Rect>[];
+
+    // Điểm các luống cây với bóng 3D mềm & điểm sáng specular
     for (final bed in beds) {
       final pos = toCanvas(bed.targetPh, bed.targetEc);
-      canvas.drawCircle(pos, 5.5, bedPaint);
-      canvas.drawCircle(pos, 5.5, bedRingPaint);
+      _drawClayDot(canvas, pos, 5.5, PlantixTheme.primary);
       _drawBoundedLabel(
         canvas,
+        plotRect,
         size,
-        '${bed.code} (${bed.targetPh}; ${bed.targetEc})',
+        '${bed.code} (${bed.targetPh.toStringAsFixed(1)}; ${bed.targetEc.toStringAsFixed(1)})',
         pos,
         PlantixTheme.textPrimary,
-        9.8,
-        yOffset: -13,
+        9.5,
+        yOffset: -18,
+        pillBg: Colors.white.withValues(alpha: 0.92),
+        pillBorder: PlantixTheme.border,
+        occupied: occupiedLabels,
       );
     }
 
@@ -285,44 +338,48 @@ class _Nutrition2DPainter extends CustomPainter {
       // Điểm Trung bình cộng Euclidean
       final euclidPos =
           toCanvas(result.euclideanMean.ph, result.euclideanMean.ec);
-      canvas.drawCircle(euclidPos, 6.0, Paint()..color = PlantixTheme.coral);
-      canvas.drawCircle(euclidPos, 6.0, bedRingPaint);
+      _drawClayDot(canvas, euclidPos, 6.0, PlantixTheme.coral);
       _drawBoundedLabel(
         canvas,
+        plotRect,
         size,
         'TB (${result.euclideanMean.ph.toStringAsFixed(2)}; ${result.euclideanMean.ec.toStringAsFixed(2)})',
         euclidPos,
-        PlantixTheme.coral,
-        10.0,
+        PlantixTheme.coralText,
+        9.5,
         bold: true,
-        yOffset: -14,
+        yOffset: -20,
+        pillBg: PlantixTheme.coralTint.withValues(alpha: 0.94),
+        pillBorder: PlantixTheme.coral.withValues(alpha: 0.25),
+        occupied: occupiedLabels,
       );
 
       // Các tâm cụm hoặc Đơn tâm Vận tải tối ưu (x*, y*)
-      final otPaint = Paint()..color = PlantixTheme.emerald;
       for (final cluster in result.clusters) {
         final starPos = toCanvas(cluster.phStar, cluster.ecStar);
         canvas.drawCircle(
           starPos,
-          12.0,
-          Paint()..color = PlantixTheme.emerald.withValues(alpha: 0.18),
+          13.0,
+          Paint()..color = PlantixTheme.emeraldGlow.withValues(alpha: 0.18),
         );
-        canvas.drawCircle(starPos, 7.5, otPaint);
-        canvas.drawCircle(starPos, 7.5, bedRingPaint);
+        _drawClayDot(canvas, starPos, 7.5, PlantixTheme.emeraldGlow);
 
         final label = result.isMultiBarycenterActive
             ? 'Cụm ${cluster.clusterId} (${cluster.phStar.toStringAsFixed(2)}; ${cluster.ecStar.toStringAsFixed(2)})'
-            : 'OT (x*=${cluster.phStar.toStringAsFixed(2)}; y*=${cluster.ecStar.toStringAsFixed(2)})';
+            : 'OT (${cluster.phStar.toStringAsFixed(2)}; ${cluster.ecStar.toStringAsFixed(2)})';
         _drawBoundedLabel(
           canvas,
+          plotRect,
           size,
           label,
           starPos,
-          PlantixTheme.emerald,
-          10.5,
+          PlantixTheme.primaryDark,
+          10.0,
           bold: true,
-          yOffset: 10,
-          pillBg: PlantixTheme.emeraldTint.withValues(alpha: 0.94),
+          yOffset: 11,
+          pillBg: PlantixTheme.emeraldTint.withValues(alpha: 0.96),
+          pillBorder: PlantixTheme.emeraldBorder,
+          occupied: occupiedLabels,
         );
       }
     }
@@ -331,7 +388,7 @@ class _Nutrition2DPainter extends CustomPainter {
     _drawText(
       canvas,
       'EC (mS/cm)',
-      const Offset(4, 2),
+      const Offset(2, 3),
       PlantixTheme.textSecondary,
       10,
       bold: true,
@@ -339,14 +396,21 @@ class _Nutrition2DPainter extends CustomPainter {
     _drawText(
       canvas,
       maxEc.toStringAsFixed(1),
-      Offset(6, plotRect.top - 2),
+      Offset(6, plotRect.top + 1),
+      PlantixTheme.textMuted,
+      9.5,
+    );
+    _drawText(
+      canvas,
+      ((maxEc + minEc) / 2).toStringAsFixed(1),
+      Offset(6, plotRect.center.dy - 5),
       PlantixTheme.textMuted,
       9.5,
     );
     _drawText(
       canvas,
       minEc.toStringAsFixed(1),
-      Offset(6, plotRect.bottom - 10),
+      Offset(6, plotRect.bottom - 11),
       PlantixTheme.textMuted,
       9.5,
     );
@@ -376,6 +440,34 @@ class _Nutrition2DPainter extends CustomPainter {
     );
   }
 
+  void _drawClayDot(Canvas canvas, Offset center, double radius, Color color) {
+    // Contact shadow
+    canvas.drawCircle(
+      center.translate(0, 2.2),
+      radius,
+      Paint()
+        ..color = color.withValues(alpha: 0.28)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0),
+    );
+    // Main clay sphere
+    canvas.drawCircle(center, radius, Paint()..color = color);
+    // Crisp white ring
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8,
+    );
+    // Specular highlight dot
+    canvas.drawCircle(
+      center.translate(-radius * 0.28, -radius * 0.28),
+      radius * 0.24,
+      Paint()..color = Colors.white.withValues(alpha: 0.55),
+    );
+  }
+
   void _drawDashedLine(
     Canvas canvas,
     Offset start,
@@ -398,6 +490,7 @@ class _Nutrition2DPainter extends CustomPainter {
 
   void _drawBoundedLabel(
     Canvas canvas,
+    Rect plotRect,
     Size canvasSize,
     String text,
     Offset anchor,
@@ -406,6 +499,8 @@ class _Nutrition2DPainter extends CustomPainter {
     bool bold = false,
     double yOffset = 0,
     Color? pillBg,
+    Color? pillBorder,
+    required List<Rect> occupied,
   }) {
     final tp = TextPainter(
       text: TextSpan(
@@ -418,28 +513,53 @@ class _Nutrition2DPainter extends CustomPainter {
         ),
       ),
       textDirection: TextDirection.ltr,
-    )..layout();
+      maxLines: 1,
+    )..layout(maxWidth: math.max(40.0, plotRect.width - 12));
 
-    var dx = anchor.dx + 8;
-    if (dx + tp.width > canvasSize.width - 4) {
-      dx = math.max(4.0, anchor.dx - tp.width - 8);
+    const padX = 5.0;
+    const padY = 2.0;
+    final boxW = tp.width + padX * 2;
+    final boxH = tp.height + padY * 2;
+
+    final minLeft = plotRect.left + 3;
+    final maxLeft = math.max(minLeft, canvasSize.width - boxW - 4);
+    final minTop = plotRect.top + 3;
+    final maxTop = math.max(minTop, plotRect.bottom - boxH - 3);
+
+    var dx = (anchor.dx + 8).clamp(minLeft, maxLeft);
+    if (anchor.dx + 8 + boxW > canvasSize.width - 4) {
+      dx = (anchor.dx - boxW - 8).clamp(minLeft, maxLeft);
     }
-    var dy = anchor.dy + yOffset;
-    if (dy < 2) {
-      dy = anchor.dy + 8;
-    } else if (dy + tp.height > canvasSize.height - 2) {
-      dy = canvasSize.height - tp.height - 2;
+    final dy = (anchor.dy + yOffset).clamp(minTop, maxTop);
+
+    Rect candidate = Rect.fromLTWH(dx, dy, boxW, boxH);
+    for (var attempt = 0; attempt < 4; attempt++) {
+      final overlaps = occupied.any((r) => r.overlaps(candidate));
+      if (!overlaps) break;
+      final shift = (attempt.isEven ? 1 : -1) * (boxH + 3) * ((attempt ~/ 2) + 1);
+      final nextDy = (dy + shift).clamp(minTop, maxTop);
+      candidate = Rect.fromLTWH(dx, nextDy, boxW, boxH);
     }
+    occupied.add(candidate);
 
     if (pillBg != null) {
-      final pillRect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(dx - 5, dy - 2, tp.width + 10, tp.height + 4),
-        const Radius.circular(6),
+      final pillRRect = RRect.fromRectAndRadius(
+        candidate,
+        const Radius.circular(7),
       );
-      canvas.drawRRect(pillRect, Paint()..color = pillBg);
+      canvas.drawRRect(pillRRect, Paint()..color = pillBg);
+      if (pillBorder != null) {
+        canvas.drawRRect(
+          pillRRect,
+          Paint()
+            ..color = pillBorder
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.8,
+        );
+      }
     }
 
-    tp.paint(canvas, Offset(dx, dy));
+    tp.paint(canvas, Offset(candidate.left + padX, candidate.top + padY));
   }
 
   void _drawText(
@@ -456,7 +576,7 @@ class _Nutrition2DPainter extends CustomPainter {
         style: TextStyle(
           color: color,
           fontSize: fontSize,
-          fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+          fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
