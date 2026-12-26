@@ -2,10 +2,10 @@
 
 Thư mục `.agent/` chứa toàn bộ **Workspace Rules** và **Workspace Skills** của dự án ứng dụng di động điều phối dinh dưỡng trang trại **AgroOT (Plantix-Inspired Mobile App)**.
 
-Hệ thống kết hợp **2 Skills đặc thù của bài toán Vận tải tối ưu & Giao diện Plantix** với **33 Skills tuyển chọn từ kho lưu trữ [`sickn33/agentic-awesome-skills`](https://github.com/sickn33/agentic-awesome-skills)** được phân thành 4 nhóm chiến lược:
+Hệ thống kết hợp **2 Skills đặc thù của bài toán Vận tải tối ưu & Giao diện Plantix**, **33 Skills tuyển chọn từ kho lưu trữ [`sickn33/agentic-awesome-skills`](https://github.com/sickn33/agentic-awesome-skills)** và **7 Skills Ponytail v5.4.0 từ [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail)** được phân thành 5 nhóm chiến lược:
 1. **Nhóm Kỹ thuật Đặc thù Dự án (Domain Core):** Toán học Vận tải tối ưu (Optimal Transport) & Giao diện Nông nghiệp Plantix.
 2. **Nhóm Thiết kế Giao diện UI/UX (UI/UX Design):** 8 skills chuyên sâu về Mobile UI, Design Systems, Dashboard, Trạng thái giao diện và Accessibility.
-3. **Nhóm Phương pháp & Quy trình Làm việc của Agent (Agent Workflows & Engineering Discipline):** 14 skills chuẩn hóa toàn bộ vòng đời làm việc của Agent từ Brainstorming, Lập kế hoạch, TDD, Clean Code, Debugging cho tới Kiểm chứng trước khi hoàn thành.
+3. **Nhóm Phương pháp & Quy trình Làm việc của Agent (Agent Workflows & Engineering Discipline):** 21 skills (14 skills cốt lõi + 7 skills Ponytail) chuẩn hóa toàn bộ vòng đời làm việc của Agent từ Brainstorming, Lập kế hoạch, TDD, Clean Code, Ponytail (chống over-engineering / review / audit / debt / task-to-PR), Debugging cho tới Kiểm chứng trước khi hoàn thành.
 4. **Nhóm Lập trình Mobile & Flutter Đa nền tảng (Mobile & Flutter Engineering):** 5 skills chuyên biệt cho Flutter 3.x / Dart 3, kiến trúc Mobile, Component Scaffolding và Bảo mật di động.
 5. **Nhóm Kiến trúc, Cơ sở dữ liệu Cloud & Kiểm thử Cần thiết (Essential Project Skills):** 6 skills về Clean Architecture, Supabase/Postgres Cloud Sync, Authentication, Data Storytelling và Unit Testing.
 
@@ -17,10 +17,11 @@ Hệ thống kết hợp **2 Skills đặc thù của bài toán Vận tải t�
 | :--- | :--- |
 | **[optimal-transport-nutrition.md](./rules/optimal-transport-nutrition.md)** | Quy tắc bất biến bảo vệ công thức $\mathcal{D}_{\text{bio}}$, ràng buộc $w_{\text{high},t} \ge k_t \cdot w_{\text{low},t}$, chu kỳ 4 khối giờ sinh học ($t=1..4$), chế độ Trọng số Kép ($1/N$ vs Diện tích & Độ nhạy cảm) và định lượng 4 van thủy canh A/B/C/D (`107–110`). |
 | **[plantix-mobile-ux-architecture.md](./rules/plantix-mobile-ux-architecture.md)** | Quy tắc kiến trúc **Flutter Clean Architecture 3 lớp** (`lib/domain/`, `lib/data/`, `lib/presentation/`), cơ chế lưu trữ Offline-first + Cloud Sync (Supabase/Firebase) và ngôn ngữ thiết kế **Plantix High-Contrast UI**. |
+| **[ponytail.md](./rules/ponytail.md)** | Quy tắc **Ponytail (Lazy Senior Dev Mode)** từ `DietrichGebert/ponytail` v5.4.0: ưu tiên giải pháp tối giản nhất nhưng trọn vẹn, chống over-engineering, không cắt giảm validation/bảo mật/xử lý lỗi/accessibility và tự kiểm tra các nhánh logic rủi ro. |
 
 ---
 
-## 2. Danh mục 35 Workspace Skills (`.agent/skills/`)
+## 2. Danh mục 42 Workspace Skills (`.agent/skills/`)
 
 ### A. Nhóm Kỹ Thuật Đặc Thù Dự Án (Project Domain Skills)
 1. **[`optimal-transport-nutrition`](./skills/optimal-transport-nutrition/SKILL.md)**: Triển khai và kiểm thử bộ giải **Generalized Wasserstein Barycenter (Đơn tâm)**, **Wasserstein K-Means (Đa tâm động)**, lập lịch hàng đợi thủy lực, bơm bù vi phân $(\Delta x, \Delta y)$ và định lượng $\text{mL}$/giây mở van `107–110`.
@@ -66,3 +67,12 @@ Hệ thống kết hợp **2 Skills đặc thù của bài toán Vận tải t�
 33. **[`auth-implementation-patterns`](./skills/auth-implementation-patterns/SKILL.md)**: Thiết kế luồng Đăng nhập / Đăng ký tài khoản trang trại và quản lý phiên làm việc kết hợp chế độ Offline/Guest.
 34. **[`data-storytelling`](./skills/data-storytelling/SKILL.md)**: Chuyển hóa các kết quả toán học phức tạp ($\mathcal{D}_{\text{bio}}, \tau_t, w_{\text{high}}, w_{\text{low}}$) thành câu chuyện trực quan và lời khuyên nông học dễ hiểu.
 35. **[`testing-patterns`](./skills/testing-patterns/SKILL.md)**: Thiết kế bộ Unit Tests và Widget Tests cô lập, kiểm chứng chính xác các kịch bản biên của thuật toán.
+
+### F. Bộ Skills Ponytail v5.4.0 (Từ [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail))
+36. **[`ponytail`](./skills/ponytail/SKILL.md)**: Chế độ *Lazy Senior Dev* (`lite | full | ultra`) — chọn thay đổi nhỏ nhất nhưng trọn vẹn nhất, chống over-engineering nhưng giữ nguyên bảo mật, validation, xử lý lỗi và kiểm thử logic quan trọng.
+37. **[`ponytail-review`](./skills/ponytail-review/SKILL.md)**: Review chất lượng diff & mã nguồn liên quan (bug, bảo mật, tải thực tế, thiếu test, hiệu năng, code thừa) kèm cách sửa tối giản.
+38. **[`ponytail-audit`](./skills/ponytail-audit/SKILL.md)**: Kiểm toán toàn bộ repository, xếp hạng ưu tiên lỗi cần sửa trước (`Must fix` / `Should fix` / `Nice to have`).
+39. **[`ponytail-debt`](./skills/ponytail-debt/SKILL.md)**: Quét các ghi chú `shortcut:` / `ponytail:` trong codebase thành sổ nợ kỹ thuật có giới hạn và điều kiện nâng cấp rõ ràng.
+40. **[`ponytail-gain`](./skills/ponytail-gain/SKILL.md)**: Hiển thị bảng đo lường hiệu quả benchmark của Ponytail 5.
+41. **[`ponytail-help`](./skills/ponytail-help/SKILL.md)**: Thẻ tra cứu nhanh các mức độ (`lite`, `full`, `ultra`) và lệnh Ponytail.
+42. **[`ponytail-task-to-pr`](./skills/ponytail-task-to-pr/SKILL.md)**: Quy trình tự động từ task đến GitHub PR hoàn chỉnh (worktree, branch, code, test, mở PR và vòng lặp review độc lập — chỉ chạy khi người dùng gọi đích danh).
