@@ -17,9 +17,10 @@ class FarmNutritionController extends ChangeNotifier {
   int _selectedBlockIndex = 1; // Mặc định Khối 1 (Sáng sớm 06:00 - 08:00)
   ClimateCondition _climate = ClimateCondition.mild;
   WeightingMode _weightingMode = WeightingMode.areaAndSensitivity;
-  ClusteringControlMode _clusteringMode = ClusteringControlMode.autoDetect;
-  int _manualClusterCount = 2;
-  double _tankVolumeLiters = 500.0;
+  final ClusteringControlMode _clusteringMode =
+      ClusteringControlMode.autoDetect;
+  final int _manualClusterCount = 2;
+  final double _tankVolumeLiters = 500.0;
   bool _showLaptopPhoneFrame = true;
 
   late OptimizationResult _result;
@@ -33,10 +34,7 @@ class FarmNutritionController extends ChangeNotifier {
 
   List<CropBed> get beds => List<CropBed>.unmodifiable(_beds);
   int get totalPlantCount => _beds.fold(0, (sum, b) => sum + b.plantCount);
-  double get totalAreaM2 => _beds.fold(0.0, (sum, b) => sum + b.areaM2);
   int get selectedBlockIndex => _selectedBlockIndex;
-  TimeBlockConfig get activeTimeBlock =>
-      TimeBlockConfig.getBlock(_selectedBlockIndex);
   ClimateCondition get climate => _climate;
   WeightingMode get weightingMode => _weightingMode;
   ClusteringControlMode get clusteringMode => _clusteringMode;
@@ -48,35 +46,6 @@ class FarmNutritionController extends ChangeNotifier {
   void toggleLaptopPhoneFrame() {
     _showLaptopPhoneFrame = !_showLaptopPhoneFrame;
     notifyListeners();
-  }
-
-  /// Nạp nhanh Kịch bản 1 trong Tài liệu sáng chế (N=2, Khối 1 Sáng sớm ôn hòa -> Đơn tâm 6.1 pH, 1.2 mS/cm).
-  void loadPatentScenario1() {
-    _bedAgriCrops.clear();
-    _beds = CropBed.patentScenarioBeds();
-    _selectedBlockIndex = 1;
-    _climate = ClimateCondition.mild;
-    _weightingMode = WeightingMode.equalWeights;
-    _clusteringMode = ClusteringControlMode.autoDetect;
-    _recalculate();
-  }
-
-  /// Nạp nhanh Kịch bản 2 trong Tài liệu sáng chế (N=2, Khối 2 Trưa nắng gắt -> Đa tâm 2 cụm & Bơm bù vi phân).
-  void loadPatentScenario2() {
-    _bedAgriCrops.clear();
-    _beds = CropBed.patentScenarioBeds();
-    _selectedBlockIndex = 2;
-    _climate = ClimateCondition.extremeSunny;
-    _weightingMode = WeightingMode.equalWeights;
-    _clusteringMode = ClusteringControlMode.autoDetect;
-    _recalculate();
-  }
-
-  /// Nạp nhanh Kịch bản Trang trại Đa canh N = 6 loại cây trồng.
-  void loadMultiCropFarmScenario() {
-    _bedAgriCrops.clear();
-    _beds = CropBed.multiCropFarmBeds();
-    _recalculate();
   }
 
   void selectTimeBlock(int blockIndex) {
@@ -108,19 +77,6 @@ class FarmNutritionController extends ChangeNotifier {
 
   void setWeightingMode(WeightingMode mode) {
     _weightingMode = mode;
-    _recalculate();
-  }
-
-  void setClusteringMode(ClusteringControlMode mode, {int? clusterCount}) {
-    _clusteringMode = mode;
-    if (clusterCount != null) {
-      _manualClusterCount = clusterCount;
-    }
-    _recalculate();
-  }
-
-  void setTankVolumeLiters(double liters) {
-    _tankVolumeLiters = liters.clamp(50.0, 5000.0);
     _recalculate();
   }
 
@@ -241,7 +197,7 @@ class FarmNutritionController extends ChangeNotifier {
   void _recalculate() {
     _result = _useCase.execute(
       beds: _beds,
-      timeBlock: activeTimeBlock,
+      timeBlock: TimeBlockConfig.getBlock(_selectedBlockIndex),
       climate: _climate,
       weightingMode: _weightingMode,
       clusteringMode: _clusteringMode,

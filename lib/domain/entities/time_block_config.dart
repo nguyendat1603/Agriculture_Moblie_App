@@ -1,14 +1,3 @@
-/// Chế độ chu kỳ điều khiển:
-/// - [dailySingleMix]: Tìm bộ tham số đặc trưng (x*, y*) chung hàng ngày (1 lần pha/ngày thay cho 4*N lần) theo Đề bài gốc.
-/// - [biologicalFourBlocks]: Điều phối thích ứng theo 4 khối giờ sinh học trong ngày (t = 1..4) theo Sáng chế mở rộng.
-enum ControlCycleType {
-  dailySingleMix('Chu kỳ Hàng ngày (1 lần/ngày)'),
-  biologicalFourBlocks('Chu kỳ 4 Khối giờ sinh học (t = 1..4)');
-
-  final String label;
-  const ControlCycleType(this.label);
-}
-
 /// Cấu hình toán - sinh học cho một Khối giờ vận hành t (hoặc Chu kỳ Hàng ngày).
 class TimeBlockConfig {
   /// Chỉ số khối giờ:

@@ -10,7 +10,6 @@ class AgriLibraryController extends ChangeNotifier {
 
   bool _isReady = false;
   bool _isBackendOnline = false;
-  bool _isWeatherLoading = false;
 
   List<AgriCrop> _crops = const [];
   List<AgriDisease> _diseases = const [];
@@ -37,7 +36,6 @@ class AgriLibraryController extends ChangeNotifier {
 
   bool get isReady => _isReady;
   bool get isBackendOnline => _isBackendOnline;
-  bool get isWeatherLoading => _isWeatherLoading;
 
   List<AgriCrop> get crops => List.unmodifiable(_crops);
   List<AgriDisease> get diseases => List.unmodifiable(_diseases);
@@ -61,9 +59,6 @@ class AgriLibraryController extends ChangeNotifier {
   WeatherCity get selectedCity => _selectedCity;
   WeatherAdvisory get weather => _weather;
 
-  int get totalTrackedPlants =>
-      _trackedCrops.fold(0, (sum, c) => sum + c.plantCount);
-
   Future<void> _initialize() async {
     try {
       final local = await _repo.loadLocalOpenLibrary();
@@ -79,16 +74,10 @@ class AgriLibraryController extends ChangeNotifier {
       _diagnosisHistory = await _repo.loadDiagnosisHistory();
       _savedRecipes = await _repo.loadSavedRecipes();
       _recentCalculations = await _repo.loadRecentCalculations();
-      final cityKey = await _repo.loadSelectedCityKey();
-      _selectedCity = WeatherCity.presets.firstWhere(
-        (c) => c.key == cityKey,
-        orElse: () => WeatherCity.presets.first,
-      );
-      _weather = WeatherAdvisory.fallback(_selectedCity.name);
       _isReady = true;
       notifyListeners();
 
-      // Đồng bộ nền: kiểm tra REST API, tải cộng đồng và thời tiết Open-Meteo thật
+      // Đồng bộ nền: kiểm tra REST API và tải cộng đồng
       _syncBackground();
     } catch (_) {
       _isReady = true;
@@ -100,7 +89,6 @@ class AgriLibraryController extends ChangeNotifier {
     _isBackendOnline = await _repo.apiClient.checkHealth();
     _communityPosts = await _repo.loadCommunityPosts();
     notifyListeners();
-    await refreshWeather();
   }
 
   AgriCrop? findCropById(String id) {
@@ -344,20 +332,11 @@ class AgriLibraryController extends ChangeNotifier {
     await _repo.saveBookmarkedNewsIds(_bookmarkedNewsIds);
   }
 
-  // ---- Nghiệp vụ 4: Thời tiết nông nghiệp Open-Meteo ----
+  // ---- Nghiệp vụ 4: Khu vực mặc định cục bộ (không gọi mạng/SharedPreferences) ----
 
   Future<void> selectCity(WeatherCity city) async {
     _selectedCity = city;
-    notifyListeners();
-    await _repo.saveSelectedCityKey(city.key);
-    await refreshWeather();
-  }
-
-  Future<void> refreshWeather() async {
-    _isWeatherLoading = true;
-    notifyListeners();
-    _weather = await _repo.apiClient.fetchWeatherAdvisory(_selectedCity);
-    _isWeatherLoading = false;
+    _weather = WeatherAdvisory.fallback(city.name);
     notifyListeners();
   }
 

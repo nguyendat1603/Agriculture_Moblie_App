@@ -219,13 +219,6 @@ class FarmPlotController extends ChangeNotifier {
     await updatePlot(updated);
   }
 
-  Future<void> setRotationPlan(List<RotationSeasonStep> plan) async {
-    final current = activePlot;
-    if (current == null) return;
-    final updated = current.copyWith(rotationPlan: plan);
-    await updatePlot(updated);
-  }
-
   /// Gọi trực tiếp Open-Meteo theo tọa độ tâm mảnh vườn đang chọn, có fallback ngoại tuyến an toàn.
   Future<void> refreshActivePlotWeather() async {
     final plot = activePlot;

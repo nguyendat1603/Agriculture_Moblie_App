@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/farm_plot_models.dart';
@@ -26,18 +27,20 @@ class FarmPlotRepository {
           .map(FarmPlot.fromJson)
           .toList();
       return parsed.isNotEmpty ? parsed : FarmPlot.samplePlots();
-    } catch (_) {
+    } catch (e) {
+      debugPrint('FarmPlotRepository.loadPlots failed: $e');
       return FarmPlot.samplePlots();
     }
   }
 
-  Future<void> savePlots(List<FarmPlot> plots) async {
+  Future<bool> savePlots(List<FarmPlot> plots) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final encoded = jsonEncode(plots.map((p) => p.toJson()).toList());
-      await prefs.setString(storageKey, encoded);
-    } catch (_) {
-      // Bỏ qua lỗi lưu trữ trong môi trường test chưa mock đầy đủ
+      return await prefs.setString(storageKey, encoded);
+    } catch (e) {
+      debugPrint('FarmPlotRepository.savePlots failed: $e');
+      return false;
     }
   }
 }

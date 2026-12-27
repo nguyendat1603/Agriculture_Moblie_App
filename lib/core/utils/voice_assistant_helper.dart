@@ -7,8 +7,14 @@ import 'package:speech_to_text/speech_to_text.dart';
 /// - Đọc phản hồi thành tiếng (Text-to-Speech, `vi-VN`, tốc độ 0.48)
 /// Bọc toàn bộ lời gọi plugin trong try/catch để không bao giờ gây crash trên Web/Desktop/Test.
 class VoiceAssistantHelper extends ChangeNotifier {
-  final SpeechToText _speechToText = SpeechToText();
-  final FlutterTts _flutterTts = FlutterTts();
+  final SpeechToText _speechToText;
+  final FlutterTts _flutterTts;
+
+  VoiceAssistantHelper({
+    SpeechToText? speechToText,
+    FlutterTts? flutterTts,
+  })  : _speechToText = speechToText ?? SpeechToText(),
+        _flutterTts = flutterTts ?? FlutterTts();
 
   bool _speechInitialized = false;
   bool _ttsInitialized = false;
@@ -16,6 +22,7 @@ class VoiceAssistantHelper extends ChangeNotifier {
   bool _isSpeaking = false;
   String? _speakingMessageId;
   bool _disposed = false;
+  VoidCallback? _activeOnDone;
 
   bool get isListening => _isListening;
   bool get isSpeaking => _isSpeaking;
@@ -91,11 +98,20 @@ class VoiceAssistantHelper extends ChangeNotifier {
     return text.replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
+  void _finishListening() {
+    _isListening = false;
+    _safeNotify();
+    final cb = _activeOnDone;
+    _activeOnDone = null;
+    cb?.call();
+  }
+
   /// Bắt đầu lắng nghe giọng nói tiếng Việt (`vi_VN`). Trả về `true` nếu mở micro thành công.
   Future<bool> startListening({
     required ValueChanged<String> onResult,
     VoidCallback? onDone,
   }) async {
+    _activeOnDone = onDone;
     try {
       if (_isSpeaking) {
         await stopSpeaking();
@@ -105,26 +121,20 @@ class VoiceAssistantHelper extends ChangeNotifier {
           onStatus: (status) {
             if (status == 'done' || status == 'notListening') {
               if (_isListening) {
-                _isListening = false;
-                _safeNotify();
-                onDone?.call();
+                _finishListening();
               }
             }
           },
           onError: (_) {
             if (_isListening) {
-              _isListening = false;
-              _safeNotify();
-              onDone?.call();
+              _finishListening();
             }
           },
         );
       }
 
       if (!_speechInitialized) {
-        _isListening = false;
-        _safeNotify();
-        onDone?.call();
+        _finishListening();
         return false;
       }
 
@@ -146,23 +156,20 @@ class VoiceAssistantHelper extends ChangeNotifier {
             onResult(text);
           }
           if (result.finalResult) {
-            _isListening = false;
-            _safeNotify();
-            onDone?.call();
+            _finishListening();
           }
         },
       );
       return true;
     } catch (_) {
-      _isListening = false;
-      _safeNotify();
-      onDone?.call();
+      _finishListening();
       return false;
     }
   }
 
   /// Dừng lắng nghe micro hiện tại.
   Future<void> stopListening() async {
+    _activeOnDone = null;
     try {
       if (_speechInitialized) {
         await _speechToText.stop();
@@ -233,6 +240,7 @@ class VoiceAssistantHelper extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _activeOnDone = null;
     if (_speechInitialized) {
       try {
         _speechToText.stop().then<void>((_) {}, onError: (_) {});

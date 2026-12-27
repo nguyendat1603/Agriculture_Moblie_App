@@ -36,8 +36,8 @@ class PlaceSearchResult {
   }
 }
 
-/// Client gọi REST API nội bộ (`/api/v1`) và fallback trực tiếp sang Open-Meteo /
-/// Photon / Nominatim khi chạy thuần client không bật backend local.
+/// Client gọi REST API nội bộ (`/api/v1`) khi được cấu hình `API_BASE_URL`
+/// và gọi trực tiếp Open-Meteo / Google Places / Photon / Nominatim.
 class AgroApiClient {
   static const String _googleMapsApiKey =
       String.fromEnvironment('GOOGLE_MAPS_API_KEY');
@@ -45,41 +45,34 @@ class AgroApiClient {
   final String baseUrl;
 
   const AgroApiClient({
-    this.baseUrl = 'http://127.0.0.1:8080',
+    this.baseUrl = const String.fromEnvironment('API_BASE_URL'),
   });
 
+  bool get hasBackend => baseUrl.trim().isNotEmpty;
+
+  String get _resolvedBaseUrl {
+    final trimmed = baseUrl.trim();
+    if (trimmed.endsWith('/')) {
+      return trimmed.substring(0, trimmed.length - 1);
+    }
+    return trimmed;
+  }
+
   Future<bool> checkHealth() async {
+    if (!hasBackend) return false;
     final res = await httpRequestJson(
       method: 'GET',
-      url: '$baseUrl/api/v1/health',
+      url: '$_resolvedBaseUrl/api/v1/health',
       timeout: const Duration(milliseconds: 1800),
     );
     return res != null && res['status'] == 'ok';
   }
 
-  Future<Map<String, dynamic>?> fetchLibrarySync() {
+  Future<Map<String, dynamic>?> fetchLibrarySync() async {
+    if (!hasBackend) return null;
     return httpRequestJson(
       method: 'GET',
-      url: '$baseUrl/api/v1/library/sync',
-    );
-  }
-
-  Future<WeatherAdvisory> fetchWeatherAdvisory(WeatherCity city) async {
-    // 1. Ưu tiên gọi Backend REST API nếu đang chạy
-    final backendRes = await httpRequestJson(
-      method: 'GET',
-      url: '$baseUrl/api/v1/weather/advisory?city=${city.key}',
-      timeout: const Duration(milliseconds: 2200),
-    );
-    if (backendRes != null && backendRes['locationName'] != null) {
-      return WeatherAdvisory.fromApiJson(backendRes);
-    }
-
-    // 2. Gọi trực tiếp Open-Meteo REST API miễn phí (không cần API key)
-    return fetchWeatherByCoordinates(
-      lat: city.lat,
-      lon: city.lon,
-      locationName: city.name,
+      url: '$_resolvedBaseUrl/api/v1/library/sync',
     );
   }
 
@@ -160,10 +153,11 @@ class AgroApiClient {
     required String affectedPart,
     required List<String> symptomTags,
     String freeText = '',
-  }) {
+  }) async {
+    if (!hasBackend) return null;
     return httpRequestJson(
       method: 'POST',
-      url: '$baseUrl/api/v1/diagnose/symptoms',
+      url: '$_resolvedBaseUrl/api/v1/diagnose/symptoms',
       body: {
         'cropId': cropId,
         'affectedPart': affectedPart,
@@ -173,10 +167,13 @@ class AgroApiClient {
     );
   }
 
-  Future<Map<String, dynamic>?> postSaveRecipe(SavedNutritionRecipe recipe) {
+  Future<Map<String, dynamic>?> postSaveRecipe(
+    SavedNutritionRecipe recipe,
+  ) async {
+    if (!hasBackend) return null;
     return httpRequestJson(
       method: 'POST',
-      url: '$baseUrl/api/v1/nutrition/recipes',
+      url: '$_resolvedBaseUrl/api/v1/nutrition/recipes',
       body: {
         'title': recipe.title,
         'totalPlants': recipe.totalPlants,
@@ -191,9 +188,10 @@ class AgroApiClient {
   }
 
   Future<List<CommunityPostModel>?> fetchCommunityPosts() async {
+    if (!hasBackend) return null;
     final res = await httpRequestJson(
       method: 'GET',
-      url: '$baseUrl/api/v1/community/posts',
+      url: '$_resolvedBaseUrl/api/v1/community/posts',
       timeout: const Duration(milliseconds: 2200),
     );
     if (res == null || res['items'] is! List) return null;
@@ -208,10 +206,11 @@ class AgroApiClient {
     required String location,
     required String content,
     List<String> imagesBase64 = const [],
-  }) {
+  }) async {
+    if (!hasBackend) return null;
     return httpRequestJson(
       method: 'POST',
-      url: '$baseUrl/api/v1/community/posts',
+      url: '$_resolvedBaseUrl/api/v1/community/posts',
       body: {
         'cropId': cropId,
         'location': location,
@@ -225,32 +224,35 @@ class AgroApiClient {
   Future<Map<String, dynamic>?> postCommunityComment({
     required String postId,
     required String content,
-  }) {
+  }) async {
+    if (!hasBackend) return null;
     return httpRequestJson(
       method: 'POST',
-      url: '$baseUrl/api/v1/community/posts/$postId/comments',
+      url: '$_resolvedBaseUrl/api/v1/community/posts/$postId/comments',
       body: {'content': content},
     );
   }
 
-  Future<Map<String, dynamic>?> toggleCommunityLike(String postId) {
+  Future<Map<String, dynamic>?> toggleCommunityLike(String postId) async {
+    if (!hasBackend) return null;
     return httpRequestJson(
       method: 'POST',
-      url: '$baseUrl/api/v1/community/posts/$postId/like',
+      url: '$_resolvedBaseUrl/api/v1/community/posts/$postId/like',
       body: const {},
     );
   }
 
   /// Gọi Trợ lý AI Gemini qua backend (`POST /api/v1/ai/chat`).
-  /// Trả về `null` nếu backend cục bộ chưa chạy hoặc mất kết nối.
+  /// Trả về `null` nếu backend không được cấu hình hoặc mất kết nối.
   Future<Map<String, dynamic>?> postAiChat({
     required String message,
     required List<Map<String, String>> history,
     required Map<String, dynamic> appContext,
-  }) {
+  }) async {
+    if (!hasBackend) return null;
     return httpRequestJson(
       method: 'POST',
-      url: '$baseUrl/api/v1/ai/chat',
+      url: '$_resolvedBaseUrl/api/v1/ai/chat',
       body: {
         'message': message,
         'history': history,
@@ -261,33 +263,13 @@ class AgroApiClient {
   }
 
   /// Tìm kiếm địa điểm chính xác đến tên đường/phường Việt Nam:
-  /// 1) Backend proxy `/api/v1/maps/search` (Google Maps Places -> Nominatim -> Photon)
-  /// 2) Google Maps Places trực tiếp nếu có `--dart-define=GOOGLE_MAPS_API_KEY`
-  /// 3) Photon (`photon.komoot.io`, hỗ trợ CORS trên Web) + OpenStreetMap Nominatim.
+  /// 1) Google Maps Places trực tiếp nếu có `--dart-define=GOOGLE_MAPS_API_KEY`
+  /// 2) Photon (`photon.komoot.io`, hỗ trợ CORS trên Web) + OpenStreetMap Nominatim.
   Future<List<PlaceSearchResult>> searchPlaces(String query) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return const [];
 
-    // 1. Ưu tiên backend proxy (tránh CORS, ưu tiên Google Maps API khi có key)
-    final encoded = Uri.encodeQueryComponent(trimmed);
-    final backendRes = await httpRequestJson(
-      method: 'GET',
-      url: '$baseUrl/api/v1/maps/search?q=$encoded',
-      timeout: const Duration(milliseconds: 2800),
-    );
-    if (backendRes != null && backendRes['items'] is List) {
-      final provider = (backendRes['provider'] as String?)?.trim() ?? '';
-      final items = (backendRes['items'] as List<dynamic>)
-          .whereType<Map<String, dynamic>>()
-          .map((item) => PlaceSearchResult.fromJson(item, defaultProvider: provider))
-          .where((item) => item.name.isNotEmpty)
-          .toList();
-      if (items.isNotEmpty) {
-        return items;
-      }
-    }
-
-    // 2. Gọi trực tiếp Google Maps Places API nếu đã truyền GOOGLE_MAPS_API_KEY
+    // 1. Gọi trực tiếp Google Maps Places API nếu đã truyền GOOGLE_MAPS_API_KEY
     if (_googleMapsApiKey.isNotEmpty) {
       final googleItems = await _searchGooglePlacesDirect(trimmed);
       if (googleItems.isNotEmpty) {
@@ -295,13 +277,13 @@ class AgroApiClient {
       }
     }
 
-    // 3. Fallback trực tiếp sang Photon (CORS sạch trên Chrome Web + địa chỉ đường VN chuẩn)
+    // 2. Fallback trực tiếp sang Photon (CORS sạch trên Chrome Web + địa chỉ đường VN chuẩn)
     final photonItems = await _searchPhotonDirect(trimmed);
     if (photonItems.length >= 3) {
       return photonItems.take(6).toList();
     }
 
-    // 4. Bổ sung / fallback OpenStreetMap Nominatim (countrycodes=vn&addressdetails=1)
+    // 3. Bổ sung / fallback OpenStreetMap Nominatim (countrycodes=vn&addressdetails=1)
     final nominatimItems = await _searchNominatimDirect(trimmed);
     if (photonItems.isEmpty) {
       return nominatimItems.take(6).toList();
@@ -322,20 +304,7 @@ class AgroApiClient {
 
   /// Chuyển tọa độ (lat, lng) thành tên đường / phường / quận / tỉnh dễ đọc.
   Future<String?> reverseGeocode(double lat, double lng) async {
-    // 1. Ưu tiên backend proxy `/api/v1/maps/reverse`
-    final backendRes = await httpRequestJson(
-      method: 'GET',
-      url: '$baseUrl/api/v1/maps/reverse?lat=$lat&lng=$lng',
-      timeout: const Duration(milliseconds: 2400),
-    );
-    if (backendRes != null) {
-      final addr = (backendRes['formattedAddress'] as String?)?.trim() ?? '';
-      final name = (backendRes['name'] as String?)?.trim() ?? '';
-      if (addr.isNotEmpty) return addr;
-      if (name.isNotEmpty) return name;
-    }
-
-    // 2. Fallback trực tiếp Photon reverse (hỗ trợ CORS trên Web)
+    // 1. Gọi trực tiếp Photon reverse (hỗ trợ CORS trên Web)
     final photonUri = Uri.https('photon.komoot.io', '/reverse', {
       'lat': lat.toString(),
       'lon': lng.toString(),
@@ -356,7 +325,7 @@ class AgroApiClient {
       }
     }
 
-    // 3. Fallback Nominatim reverse
+    // 2. Fallback Nominatim reverse
     final nomUri = Uri.https('nominatim.openstreetmap.org', '/reverse', {
       'format': 'jsonv2',
       'lat': lat.toString(),

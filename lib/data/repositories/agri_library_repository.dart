@@ -9,7 +9,7 @@ import '../datasources/remote/agro_api_client.dart';
 /// Repository Offline-First:
 /// - Nạp ngay bộ thư viện mở 25 cây + 40 sâu bệnh + 12 mẹo từ `assets/presets/*.json`.
 /// - Lưu bền vững dữ liệu người dùng (Cây theo dõi, Đánh dấu, Lịch sử chẩn đoán, Công thức pH/EC, Cộng đồng) vào SharedPreferences.
-/// - Tự đồng bộ nền với Backend REST API (`/api/v1`) và Open-Meteo API khi có mạng.
+/// - Tự đồng bộ nền với Backend REST API (`/api/v1`) khi có mạng.
 class AgriLibraryRepository {
   static const _kTrackedCropsKey = 'agro_tracked_crops_v1';
   static const _kBookmarksKey = 'agro_bookmarked_diseases_v1';
@@ -17,7 +17,6 @@ class AgriLibraryRepository {
   static const _kSavedRecipesKey = 'agro_saved_recipes_v1';
   static const _kRecentCalcsKey = 'agro_recent_calculations_v1';
   static const _kCommunityPostsKey = 'agro_community_posts_v1';
-  static const _kSelectedCityKey = 'agro_selected_city_v1';
   static const _kBookmarkedNewsKey = 'agro_bookmarked_news_v1';
 
   final AgroApiClient apiClient;
@@ -211,15 +210,6 @@ class AgriLibraryRepository {
       _kRecentCalcsKey,
       jsonEncode(items.take(20).map((e) => e.toJson()).toList()),
     );
-  }
-
-  Future<String> loadSelectedCityKey() async {
-    return await _safeGetString(_kSelectedCityKey) ?? 'da_lat';
-  }
-
-  Future<void> saveSelectedCityKey(String key) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kSelectedCityKey, key);
   }
 
   List<CommunityPostModel> _mergeRemoteAndLocalPosts(
