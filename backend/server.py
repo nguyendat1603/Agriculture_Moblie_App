@@ -83,11 +83,58 @@ from services.gemini_service import (
     get_gemini_model,
     is_gemini_configured,
 )
-from services.maps_service import is_google_maps_configured, reverse_geocode, search_places
-from services.weather_service import CITY_COORDS, fetch_weather_advisory
 
 
-def _serialize_crop_row(conn: Any, row: Any, include_details: bool = False) -> dict[str, Any]:
+def _serialize_stage_row(s: Any) -> dict[str, Any]:
+    return {
+        "stageCode": s["stage_code"],
+        "title": s["title_vi"],
+        "dayStart": s["day_start"],
+        "dayEnd": s["day_end"],
+        "duration": s["duration"],
+        "idealPh": s["ideal_ph"],
+        "idealEc": s["ideal_ec"],
+        "npkRatio": s["npk_ratio"],
+        "nGramPerPlant": s["n_gram_plant"],
+        "pGramPerPlant": s["p_gram_plant"],
+        "kGramPerPlant": s["k_gram_plant"],
+        "organicGramPerPlant": s["organic_gram_plant"],
+        "recommendedFertilizerIds": json.loads(s["recommended_ferts_json"]),
+        "tips": json.loads(s["tips_json"]),
+    }
+
+
+def _serialize_disease_row(row: Any, affected_crops: list[str]) -> dict[str, Any]:
+    return {
+        "id": row["id"],
+        "slug": row["slug"],
+        "eppoCode": row["eppo_code"],
+        "nameVi": row["name_vi"],
+        "scientificName": row["scientific_name"],
+        "agentType": row["agent_type"],
+        "severity": row["severity"],
+        "affectedCrops": affected_crops,
+        "affectedParts": json.loads(row["affected_parts_json"]),
+        "symptomTags": json.loads(row["symptom_tags_json"]),
+        "shortSymptom": row["short_symptom"],
+        "symptoms": json.loads(row["symptoms_json"]),
+        "bioTreatments": json.loads(row["bio_treatments_json"]),
+        "chemTreatments": json.loads(row["chem_treatments_json"]),
+        "preventions": json.loads(row["preventions_json"]),
+        "visualPattern": row["visual_pattern"],
+        "imageUrl": row["image_url"],
+        "accentHex": row["accent_hex"],
+        "tintHex": row["tint_hex"],
+        "sourceRef": row["source_ref"],
+    }
+
+
+def _serialize_crop_row(
+    row: Any,
+    *,
+    stages: list[dict[str, Any]] | None = None,
+    related_diseases: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     item: dict[str, Any] = {
         "id": row["id"],
         "slug": row["slug"],
@@ -111,70 +158,55 @@ def _serialize_crop_row(conn: Any, row: Any, include_details: bool = False) -> d
         "tintHex": row["tint_hex"],
         "sourceRef": row["source_ref"],
     }
-    if include_details:
-        stages = conn.execute(
-            "SELECT * FROM crop_stages WHERE crop_id = ? ORDER BY day_start ASC",
-            (row["id"],),
-        ).fetchall()
-        item["stages"] = [
-            {
-                "stageCode": s["stage_code"],
-                "title": s["title_vi"],
-                "dayStart": s["day_start"],
-                "dayEnd": s["day_end"],
-                "duration": s["duration"],
-                "idealPh": s["ideal_ph"],
-                "idealEc": s["ideal_ec"],
-                "npkRatio": s["npk_ratio"],
-                "nGramPerPlant": s["n_gram_plant"],
-                "pGramPerPlant": s["p_gram_plant"],
-                "kGramPerPlant": s["k_gram_plant"],
-                "organicGramPerPlant": s["organic_gram_plant"],
-                "recommendedFertilizerIds": json.loads(s["recommended_ferts_json"]),
-                "tips": json.loads(s["tips_json"]),
-            }
-            for s in stages
-        ]
-        diseases = conn.execute(
-            """
-            SELECT d.* FROM diseases d
-            JOIN crop_diseases cd ON cd.disease_id = d.id
-            WHERE cd.crop_id = ?
-            ORDER BY d.name_vi ASC
-            """,
-            (row["id"],),
-        ).fetchall()
-        item["relatedDiseases"] = [_serialize_disease_row(conn, d) for d in diseases]
+    if stages is not None:
+        item["stages"] = stages
+    if related_diseases is not None:
+        item["relatedDiseases"] = related_diseases
     return item
 
 
-def _serialize_disease_row(conn: Any, row: Any) -> dict[str, Any]:
-    links = conn.execute(
-        "SELECT crop_id FROM crop_diseases WHERE disease_id = ?",
-        (row["id"],),
-    ).fetchall()
-    return {
-        "id": row["id"],
-        "slug": row["slug"],
-        "eppoCode": row["eppo_code"],
-        "nameVi": row["name_vi"],
-        "scientificName": row["scientific_name"],
-        "agentType": row["agent_type"],
-        "severity": row["severity"],
-        "affectedCrops": [r["crop_id"] for r in links],
-        "affectedParts": json.loads(row["affected_parts_json"]),
-        "symptomTags": json.loads(row["symptom_tags_json"]),
-        "shortSymptom": row["short_symptom"],
-        "symptoms": json.loads(row["symptoms_json"]),
-        "bioTreatments": json.loads(row["bio_treatments_json"]),
-        "chemTreatments": json.loads(row["chem_treatments_json"]),
-        "preventions": json.loads(row["preventions_json"]),
-        "visualPattern": row["visual_pattern"],
-        "imageUrl": row["image_url"],
-        "accentHex": row["accent_hex"],
-        "tintHex": row["tint_hex"],
-        "sourceRef": row["source_ref"],
-    }
+def _load_affected_crops_by_disease(
+    conn: Any, disease_ids: list[str] | None = None
+) -> dict[str, list[str]]:
+    if disease_ids is not None:
+        if not disease_ids:
+            return {}
+        placeholders = ",".join("?" for _ in disease_ids)
+        rows = conn.execute(
+            f"SELECT crop_id, disease_id FROM crop_diseases WHERE disease_id IN ({placeholders})",
+            disease_ids,
+        ).fetchall()
+    else:
+        rows = conn.execute("SELECT crop_id, disease_id FROM crop_diseases").fetchall()
+    mapping: dict[str, list[str]] = {}
+    for r in rows:
+        mapping.setdefault(r["disease_id"], []).append(r["crop_id"])
+    return mapping
+
+
+def _load_crop_library_relations(
+    conn: Any,
+) -> tuple[
+    dict[str, list[dict[str, Any]]],
+    list[dict[str, Any]],
+    dict[str, list[dict[str, Any]]],
+]:
+    stages_by_crop: dict[str, list[dict[str, Any]]] = {}
+    for s in conn.execute("SELECT * FROM crop_stages ORDER BY day_start ASC").fetchall():
+        stages_by_crop.setdefault(s["crop_id"], []).append(_serialize_stage_row(s))
+
+    affected_by_disease = _load_affected_crops_by_disease(conn)
+    disease_rows = conn.execute("SELECT * FROM diseases ORDER BY name_vi ASC").fetchall()
+    serialized_diseases = [
+        _serialize_disease_row(d, affected_by_disease.get(d["id"], []))
+        for d in disease_rows
+    ]
+    related_by_crop: dict[str, list[dict[str, Any]]] = {}
+    for dis in serialized_diseases:
+        for cid in dis["affectedCrops"]:
+            related_by_crop.setdefault(cid, []).append(dis)
+
+    return stages_by_crop, serialized_diseases, related_by_crop
 
 
 def _compute_crop_age_stage(planted_date_str: str, stages: list[dict[str, Any]]) -> tuple[int, str]:
@@ -192,12 +224,8 @@ def _compute_crop_age_stage(planted_date_str: str, stages: list[dict[str, Any]])
 def make_handler(
     db: Database,
     *,
-    allow_weather_network: bool = True,
-    allow_maps_network: bool | None = None,
-    allow_ai_network: bool | None = None,
+    allow_ai_network: bool = True,
 ) -> type[BaseHTTPRequestHandler]:
-    maps_net = allow_weather_network if allow_maps_network is None else allow_maps_network
-    ai_net = allow_weather_network if allow_ai_network is None else allow_ai_network
 
     class AgroApiHandler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -298,44 +326,21 @@ def make_handler(
                             "geminiConfigured": is_gemini_configured(),
                             "geminiModel": get_gemini_model(),
                             "geminiFallbackModel": get_gemini_fallback_model(),
-                            "googleMapsConfigured": is_google_maps_configured(),
                             "timestamp": utc_now_iso(),
                         }
                     )
 
-                if path == "/api/v1/maps/search":
-                    q = (qs.get("q") or [""])[0].strip()
-                    result = search_places(q, allow_network=maps_net)
-                    return self._send_json(result)
-
-                if path == "/api/v1/maps/reverse":
-                    lat_s = (qs.get("lat") or [""])[0].strip()
-                    lng_s = (qs.get("lng") or qs.get("lon") or [""])[0].strip()
-                    if not lat_s or not lng_s:
-                        return self._send_json(
-                            {"error": "Thiếu tham số lat và lng"},
-                            HTTPStatus.BAD_REQUEST,
-                        )
-                    try:
-                        lat_v = float(lat_s)
-                        lng_v = float(lng_s)
-                    except ValueError:
-                        return self._send_json(
-                            {"error": "Tham số lat hoặc lng không hợp lệ"},
-                            HTTPStatus.BAD_REQUEST,
-                        )
-                    result = reverse_geocode(lat_v, lng_v, allow_network=maps_net)
-                    return self._send_json(result)
-
                 if path == "/api/v1/library/sync":
                     with db.connect() as conn:
+                        crop_rows = conn.execute("SELECT * FROM crops ORDER BY name_vi ASC").fetchall()
+                        stages_by_crop, diseases, related_by_crop = _load_crop_library_relations(conn)
                         crops = [
-                            _serialize_crop_row(conn, r, include_details=True)
-                            for r in conn.execute("SELECT * FROM crops ORDER BY name_vi ASC").fetchall()
-                        ]
-                        diseases = [
-                            _serialize_disease_row(conn, r)
-                            for r in conn.execute("SELECT * FROM diseases ORDER BY name_vi ASC").fetchall()
+                            _serialize_crop_row(
+                                r,
+                                stages=stages_by_crop.get(r["id"], []),
+                                related_diseases=related_by_crop.get(r["id"], []),
+                            )
+                            for r in crop_rows
                         ]
                         tips = [
                             {
@@ -398,13 +403,24 @@ def make_handler(
                     category = (qs.get("category") or [""])[0].strip()
                     with db.connect() as conn:
                         rows = conn.execute("SELECT * FROM crops ORDER BY name_vi ASC").fetchall()
-                        items = []
-                        for r in rows:
-                            if category and category != "Tất cả" and r["category"] != category:
-                                continue
-                            if q and q not in r["search_norm"]:
-                                continue
-                            items.append(_serialize_crop_row(conn, r, include_details=True))
+                        filtered_rows = [
+                            r
+                            for r in rows
+                            if (not category or category == "Tất cả" or r["category"] == category)
+                            and (not q or q in r["search_norm"])
+                        ]
+                        if filtered_rows:
+                            stages_by_crop, _, related_by_crop = _load_crop_library_relations(conn)
+                            items = [
+                                _serialize_crop_row(
+                                    r,
+                                    stages=stages_by_crop.get(r["id"], []),
+                                    related_diseases=related_by_crop.get(r["id"], []),
+                                )
+                                for r in filtered_rows
+                            ]
+                        else:
+                            items = []
                     return self._send_json({"count": len(items), "items": items})
 
                 if path.startswith("/api/v1/crops/"):
@@ -415,7 +431,32 @@ def make_handler(
                         ).fetchone()
                         if not row:
                             return self._send_json({"error": "Không tìm thấy cây trồng"}, HTTPStatus.NOT_FOUND)
-                        return self._send_json(_serialize_crop_row(conn, row, include_details=True))
+                        stage_rows = conn.execute(
+                            "SELECT * FROM crop_stages WHERE crop_id = ? ORDER BY day_start ASC",
+                            (row["id"],),
+                        ).fetchall()
+                        disease_rows = conn.execute(
+                            """
+                            SELECT d.* FROM diseases d
+                            JOIN crop_diseases cd ON cd.disease_id = d.id
+                            WHERE cd.crop_id = ?
+                            ORDER BY d.name_vi ASC
+                            """,
+                            (row["id"],),
+                        ).fetchall()
+                        affected_by_disease = _load_affected_crops_by_disease(
+                            conn, [d["id"] for d in disease_rows]
+                        )
+                        return self._send_json(
+                            _serialize_crop_row(
+                                row,
+                                stages=[_serialize_stage_row(s) for s in stage_rows],
+                                related_diseases=[
+                                    _serialize_disease_row(d, affected_by_disease.get(d["id"], []))
+                                    for d in disease_rows
+                                ],
+                            )
+                        )
 
                 if path == "/api/v1/diseases":
                     q = strip_vn_accents((qs.get("q") or [""])[0])
@@ -434,13 +475,19 @@ def make_handler(
                             ).fetchall()
                         else:
                             rows = conn.execute("SELECT * FROM diseases ORDER BY name_vi ASC").fetchall()
-                        items = []
-                        for r in rows:
-                            if agent and agent != "Tất cả" and r["agent_type"] != agent:
-                                continue
-                            if q and q not in r["search_norm"]:
-                                continue
-                            items.append(_serialize_disease_row(conn, r))
+                        filtered_rows = [
+                            r
+                            for r in rows
+                            if (not agent or agent == "Tất cả" or r["agent_type"] == agent)
+                            and (not q or q in r["search_norm"])
+                        ]
+                        affected_by_disease = (
+                            _load_affected_crops_by_disease(conn) if filtered_rows else {}
+                        )
+                        items = [
+                            _serialize_disease_row(r, affected_by_disease.get(r["id"], []))
+                            for r in filtered_rows
+                        ]
                     return self._send_json({"count": len(items), "items": items})
 
                 if path.startswith("/api/v1/diseases/"):
@@ -451,7 +498,13 @@ def make_handler(
                         ).fetchone()
                         if not row:
                             return self._send_json({"error": "Không tìm thấy bệnh hại"}, HTTPStatus.NOT_FOUND)
-                        return self._send_json(_serialize_disease_row(conn, row))
+                        links = conn.execute(
+                            "SELECT crop_id FROM crop_diseases WHERE disease_id = ?",
+                            (row["id"],),
+                        ).fetchall()
+                        return self._send_json(
+                            _serialize_disease_row(row, [r["crop_id"] for r in links])
+                        )
 
                 if path == "/api/v1/fertilizers":
                     q = strip_vn_accents((qs.get("q") or [""])[0])
@@ -509,27 +562,6 @@ def make_handler(
                             for t in rows
                         ]
                     return self._send_json({"count": len(items), "items": items})
-
-                if path == "/api/v1/weather/advisory":
-                    city = (qs.get("city") or [""])[0].strip() or None
-                    lat_s = (qs.get("lat") or [""])[0].strip()
-                    lon_s = (qs.get("lon") or [""])[0].strip()
-                    try:
-                        lat = float(lat_s) if lat_s else None
-                        lon = float(lon_s) if lon_s else None
-                    except ValueError as exc:
-                        raise _BadRequestError("Tham số lat hoặc lon không hợp lệ") from exc
-                    advisory = fetch_weather_advisory(
-                        lat=lat,
-                        lon=lon,
-                        city=city,
-                        allow_network=allow_weather_network,
-                    )
-                    advisory["supportedCities"] = [
-                        {"key": k, "name": v[2], "lat": v[0], "lon": v[1]}
-                        for k, v in CITY_COORDS.items()
-                    ]
-                    return self._send_json(advisory)
 
                 if path == "/api/v1/diagnose/history":
                     uid = self._resolve_user_id()
@@ -600,16 +632,25 @@ def make_handler(
                             """,
                             (uid,),
                         ).fetchall()
+                        crop_ids = list(dict.fromkeys(r["crop_id"] for r in rows))
+                        stages_by_crop: dict[str, list[dict[str, Any]]] = {}
+                        if crop_ids:
+                            placeholders = ",".join("?" for _ in crop_ids)
+                            stage_rows = conn.execute(
+                                f"SELECT crop_id, stage_code, day_start, day_end FROM crop_stages WHERE crop_id IN ({placeholders}) ORDER BY day_start ASC",
+                                crop_ids,
+                            ).fetchall()
+                            for s in stage_rows:
+                                stages_by_crop.setdefault(s["crop_id"], []).append(
+                                    {
+                                        "stageCode": s["stage_code"],
+                                        "dayStart": s["day_start"],
+                                        "dayEnd": s["day_end"],
+                                    }
+                                )
                         items = []
                         for r in rows:
-                            stages = conn.execute(
-                                "SELECT stage_code, day_start, day_end FROM crop_stages WHERE crop_id = ? ORDER BY day_start ASC",
-                                (r["crop_id"],),
-                            ).fetchall()
-                            st_list = [
-                                {"stageCode": s["stage_code"], "dayStart": s["day_start"], "dayEnd": s["day_end"]}
-                                for s in stages
-                            ]
+                            st_list = stages_by_crop.get(r["crop_id"], [])
                             age_days, computed_stage = _compute_crop_age_stage(r["planted_date"], st_list)
                             items.append(
                                 {
@@ -692,22 +733,41 @@ def make_handler(
                                 (uid,),
                             ).fetchall()
                         }
-                        items = []
-                        for r in rows:
-                            if crop_id and r["crop_id"] != crop_id:
-                                continue
-                            if expert_only and not r["has_expert_reply"]:
-                                continue
-                            comments = conn.execute(
-                                """
+                        filtered_rows = [
+                            r
+                            for r in rows
+                            if (not crop_id or r["crop_id"] == crop_id)
+                            and (not expert_only or r["has_expert_reply"])
+                        ]
+                        post_ids = [r["id"] for r in filtered_rows]
+                        comments_by_post: dict[str, list[dict[str, Any]]] = {}
+                        if post_ids:
+                            placeholders = ",".join("?" for _ in post_ids)
+                            comment_rows = conn.execute(
+                                f"""
                                 SELECT cc.*, u.display_name, u.is_verified_expert
                                 FROM community_comments cc
                                 JOIN users_profiles u ON u.id = cc.user_id
-                                WHERE cc.post_id = ?
+                                WHERE cc.post_id IN ({placeholders})
                                 ORDER BY cc.created_at ASC
                                 """,
-                                (r["id"],),
+                                post_ids,
                             ).fetchall()
+                            for cm in comment_rows:
+                                comments_by_post.setdefault(cm["post_id"], []).append(
+                                    {
+                                        "id": cm["id"],
+                                        "author": cm["display_name"],
+                                        "content": cm["content"],
+                                        "isExpertAnswer": bool(
+                                            cm["is_expert_answer"] or cm["is_verified_expert"]
+                                        ),
+                                        "createdAt": cm["created_at"],
+                                    }
+                                )
+                        items = []
+                        for r in filtered_rows:
+                            comments = comments_by_post.get(r["id"], [])
                             items.append(
                                 {
                                     "id": r["id"],
@@ -722,16 +782,7 @@ def make_handler(
                                     "likedByMe": r["id"] in liked_ids,
                                     "commentsCount": len(comments),
                                     "hasExpertReply": bool(r["has_expert_reply"]),
-                                    "comments": [
-                                        {
-                                            "id": cm["id"],
-                                            "author": cm["display_name"],
-                                            "content": cm["content"],
-                                            "isExpertAnswer": bool(cm["is_expert_answer"] or cm["is_verified_expert"]),
-                                            "createdAt": cm["created_at"],
-                                        }
-                                        for cm in comments
-                                    ],
+                                    "comments": comments,
                                     "createdAt": r["created_at"],
                                 }
                             )
@@ -761,7 +812,7 @@ def make_handler(
                         message,
                         history if isinstance(history, list) else [],
                         app_context if isinstance(app_context, dict) else {},
-                        allow_network=ai_net,
+                        allow_network=allow_ai_network,
                     )
                     return self._send_json(result)
 
@@ -1116,15 +1167,11 @@ def create_server(
     port: int = 8080,
     db: Database | None = None,
     *,
-    allow_weather_network: bool = True,
-    allow_maps_network: bool | None = None,
-    allow_ai_network: bool | None = None,
+    allow_ai_network: bool = True,
 ) -> ThreadingHTTPServer:
     database = db or Database()
     handler = make_handler(
         database,
-        allow_weather_network=allow_weather_network,
-        allow_maps_network=allow_maps_network,
         allow_ai_network=allow_ai_network,
     )
     return ThreadingHTTPServer((host, port), handler)

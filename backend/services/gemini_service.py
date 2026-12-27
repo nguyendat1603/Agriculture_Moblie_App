@@ -99,7 +99,7 @@ GEMINI_TOOL_DECLARATIONS: list[dict[str, Any]] = [
                     "description": "Mã giai đoạn sinh trưởng (seedling, vegetative, flowering, fruiting).",
                 },
             },
-            "required": ["crop_name_or_id", "plant_count", "stage_code"],
+            "required": ["crop_name_or_id", "plant_count"],
         },
     },
     {
@@ -435,8 +435,12 @@ def _parse_gemini_response(
         for part in parts:
             if not isinstance(part, dict):
                 continue
+            if part.get("thought") is True:
+                continue
             if "text" in part and part["text"]:
-                text_parts.append(str(part["text"]).strip())
+                text = str(part["text"]).strip()
+                if text:
+                    text_parts.append(text)
             if "functionCall" in part and isinstance(part["functionCall"], dict):
                 fc = part["functionCall"]
                 name = str(fc.get("name") or "").strip()

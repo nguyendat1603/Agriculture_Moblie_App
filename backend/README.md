@@ -10,7 +10,6 @@ python backend/server.py --port 8080
 ```
 - Health check: `http://127.0.0.1:8080/api/v1/health`
 - Bộ thư viện đầy đủ: `http://127.0.0.1:8080/api/v1/library/sync`
-- Thời tiết nông nghiệp (Open-Meteo): `http://127.0.0.1:8080/api/v1/weather/advisory?city=da_lat`
 - Đặc tả OpenAPI 3.0: [docs/api/openapi.yaml](../docs/api/openapi.yaml)
 
 ## 2. Chạy kiểm thử tự động REST API
