@@ -1,3 +1,4 @@
+import contextlib
 import http.client
 import io
 import json
@@ -7,7 +8,6 @@ import tempfile
 import threading
 import unittest
 import urllib.error
-import urllib.parse
 from pathlib import Path
 from unittest import mock
 
@@ -15,10 +15,9 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from datetime import datetime, timezone
 from db import Database, hash_password, verify_password
 from server import MAX_BODY_BYTES, create_server
-from services import gemini_service, weather_service
+from services import gemini_service
 from services.gemini_service import (
     GEMINI_TOOL_DECLARATIONS,
     MAX_HISTORY_TEXT_CHARS,
@@ -35,7 +34,7 @@ class AgroRestApiTests(unittest.TestCase):
         cls._tmpdir = tempfile.TemporaryDirectory()
         cls.db = Database(Path(cls._tmpdir.name) / "test.db")
         cls.server = create_server(
-            "127.0.0.1", 0, db=cls.db, allow_weather_network=False
+            "127.0.0.1", 0, db=cls.db, allow_ai_network=False
         )
         cls.port = cls.server.server_address[1]
         cls.base_url = f"http://127.0.0.1:{cls.port}"
@@ -74,9 +73,18 @@ class AgroRestApiTests(unittest.TestCase):
         self.assertTrue(data["geminiModel"])
         self.assertIsInstance(data["geminiFallbackModel"], str)
         self.assertTrue(data["geminiFallbackModel"])
-        self.assertIsInstance(data["googleMapsConfigured"], bool)
+        self.assertNotIn("googleMapsConfigured", data)
         self.assertNotIn("GEMINI_API_KEY", data)
         self.assertNotIn("GOOGLE_MAPS_API_KEY", data)
+
+        # Deleted Maps & Weather proxy routes return 404
+        for removed_path in (
+            "/api/v1/maps/search?q=da+lat",
+            "/api/v1/maps/reverse?lat=21.0&lng=105.8",
+            "/api/v1/weather/advisory?city=da_lat",
+        ):
+            st_404, _ = self._request("GET", removed_path)
+            self.assertEqual(st_404, 404)
 
         status, crops = self._request("GET", "/api/v1/crops?q=ca+chua")
         self.assertEqual(status, 200)
@@ -118,12 +126,7 @@ class AgroRestApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertGreaterEqual(hist["count"], 2)
 
-    def test_03_weather_advisory_and_nutrition_recipes(self) -> None:
-        status, w = self._request("GET", "/api/v1/weather/advisory?city=da_lat")
-        self.assertEqual(status, 200)
-        self.assertIn("sprayWindow", w)
-        self.assertIn("fungalRisk", w)
-
+    def test_03_nutrition_recipes(self) -> None:
         status, created = self._request(
             "POST",
             "/api/v1/nutrition/recipes",
@@ -205,40 +208,6 @@ class AgroRestApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(cat_news["count"], 3)
         self.assertTrue(all(n["category"] == "Cảnh báo dịch hại" for n in cat_news["items"]))
-
-    def test_06_maps_search_and_reverse_offline_deterministic(self) -> None:
-        q_vi = urllib.parse.quote("Tạ Quang Bửu")
-        status, res = self._request("GET", f"/api/v1/maps/search?q={q_vi}")
-        self.assertEqual(status, 200)
-        self.assertEqual(res["provider"], "offline_fallback")
-        self.assertGreaterEqual(len(res["items"]), 1)
-        top = res["items"][0]
-        self.assertIn("Tạ Quang Bửu", top["formattedAddress"])
-        self.assertIn("name", top)
-        self.assertIn("lat", top)
-        self.assertIn("lng", top)
-        self.assertIn("placeType", top)
-
-        status, res_no_accent = self._request("GET", "/api/v1/maps/search?q=da+lat")
-        self.assertEqual(status, 200)
-        self.assertTrue(any("Đà Lạt" in item["formattedAddress"] for item in res_no_accent["items"]))
-
-        status, empty_res = self._request("GET", "/api/v1/maps/search?q=")
-        self.assertEqual(status, 200)
-        self.assertEqual(empty_res["items"], [])
-
-        status, rev = self._request("GET", "/api/v1/maps/reverse?lat=21.0045&lng=105.8467")
-        self.assertEqual(status, 200)
-        self.assertEqual(rev["provider"], "offline_fallback")
-        self.assertIn("Tạ Quang Bửu", rev["formattedAddress"])
-
-        status, rev_remote = self._request("GET", "/api/v1/maps/reverse?lat=15.12345&lng=107.54321")
-        self.assertEqual(status, 200)
-        self.assertIn("15.12345", rev_remote["formattedAddress"])
-
-        status, bad_rev = self._request("GET", "/api/v1/maps/reverse?lat=abc&lng=105.8")
-        self.assertEqual(status, 400)
-        self.assertIn("error", bad_rev)
 
     def test_07_ai_chat_offline_fallback_and_tool_schema(self) -> None:
         status, res = self._request(
@@ -643,21 +612,116 @@ class AgroRestApiTests(unittest.TestCase):
         self.assertIn("tank_mix", screen_ids)
         self.assertIn("feeding_calendar", screen_ids)
 
-    def test_13_weather_current_vn_hour_and_bounded_cache(self) -> None:
-        weather_service.clear_weather_cache()
-        probs = [5] * 24
-        probs[14] = 85  # 14:00 giờ VN = 07:00 UTC
-        rain = weather_service._current_hour_rain_prob(
-            probs, now_utc=datetime(2026, 6, 1, 7, 15, tzinfo=timezone.utc)
+    def test_13_gemini_skips_thought_parts_and_add_or_update_bed_schema(self) -> None:
+        bed_tool = next(
+            t for t in GEMINI_TOOL_DECLARATIONS if t["name"] == "add_or_update_bed"
         )
-        self.assertEqual(rain, 85.0)
+        self.assertEqual(
+            bed_tool["parameters"]["required"],
+            ["crop_name_or_id", "plant_count"],
+        )
+        self.assertIn("stage_code", bed_tool["parameters"]["properties"])
 
-        for i in range(weather_service.CACHE_MAX_ENTRIES + 20):
-            weather_service._store_cached_weather(f"k_{i}", float(i + 1), {"v": i})
-        self.assertLessEqual(
-            len(weather_service._WEATHER_CACHE), weather_service.CACHE_MAX_ENTRIES
+        parsed = gemini_service._parse_gemini_response(
+            {
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {"thought": True, "text": "Internal chain-of-thought reasoning"},
+                                {"text": "Đã thêm 25 cây cà chua vào luống."},
+                                {
+                                    "functionCall": {
+                                        "name": "add_or_update_bed",
+                                        "args": {
+                                            "crop_name_or_id": "tomato",
+                                            "plant_count": 25,
+                                        },
+                                    }
+                                },
+                            ]
+                        }
+                    }
+                ]
+            },
+            model="gemini-4-hydrogen",
+            used_fallback_model=False,
         )
-        weather_service.clear_weather_cache()
+        self.assertEqual(parsed["replyText"], "Đã thêm 25 cây cà chua vào luống.")
+        self.assertNotIn("Internal chain-of-thought", parsed["replyText"])
+        self.assertEqual(len(parsed["actions"]), 1)
+        self.assertEqual(parsed["actions"][0]["name"], "add_or_update_bed")
+        self.assertNotIn("stage_code", parsed["actions"][0]["args"])
+
+        # Thought-only primary response should trigger fallback rather than leak thoughts
+        clear_gemini_cache()
+        called_urls: list[str] = []
+
+        class _FakeResponse:
+            def __init__(self, payload: dict) -> None:
+                self._raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+
+            def read(self) -> bytes:
+                return self._raw
+
+            def __enter__(self) -> "_FakeResponse":
+                return self
+
+            def __exit__(self, exc_type, exc, tb) -> bool:
+                return False
+
+        def _fake_urlopen(req, timeout=20.0):
+            called_urls.append(req.full_url)
+            if "gemini-4-hydrogen:generateContent" in req.full_url:
+                return _FakeResponse(
+                    {
+                        "candidates": [
+                            {
+                                "content": {
+                                    "parts": [
+                                        {"thought": True, "text": "Secret reasoning only"}
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                )
+            return _FakeResponse(
+                {
+                    "candidates": [
+                        {
+                            "content": {
+                                "parts": [
+                                    {"thought": True, "text": "Hidden thought"},
+                                    {"text": "Trả lời sạch không lẫn thought."},
+                                ]
+                            }
+                        }
+                    ]
+                }
+            )
+
+        with mock.patch.dict(
+            os.environ,
+            {
+                "GEMINI_API_KEY": "test-dummy-key",
+                "GEMINI_MODEL": "gemini-4-hydrogen",
+                "GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+            },
+            clear=False,
+        ), mock.patch.object(gemini_service.urllib.request, "urlopen", side_effect=_fake_urlopen):
+            res = chat_with_gemini(
+                "Tư vấn thêm luống cà chua",
+                history=[],
+                app_context={"activePlot": {"name": "Vườn D"}},
+                allow_network=True,
+            )
+
+        self.assertEqual(len(called_urls), 2)
+        self.assertTrue(res["usedFallbackModel"])
+        self.assertEqual(res["replyText"], "Trả lời sạch không lẫn thought.")
+        self.assertNotIn("Hidden thought", res["replyText"])
+        self.assertNotIn("Secret reasoning", res["replyText"])
 
     def test_14_security_payload_limits_auth_and_error_handling(self) -> None:
         # 1. PBKDF2 password hashing + register/login + invalid Bearer token -> 401
@@ -751,6 +815,116 @@ class AgroRestApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         found = next(p for p in feed["items"] if p["id"] == created_img_post["id"])
         self.assertEqual(found["imagesBase64"], ["QUJD", "REVG"])
+
+    def _count_select_queries(self, fn):
+        queries: list[str] = []
+        orig_connect = self.db.connect
+
+        @contextlib.contextmanager
+        def _traced_connect():
+            with orig_connect() as conn:
+                conn.set_trace_callback(queries.append)
+                yield conn
+
+        self.db.connect = _traced_connect  # type: ignore[method-assign]
+        try:
+            result = fn()
+        finally:
+            self.db.connect = orig_connect  # type: ignore[method-assign]
+        selects = [q for q in queries if q.strip().upper().startswith("SELECT")]
+        return result, len(selects)
+
+    def test_15_constant_sql_queries_eliminate_n_plus_one(self) -> None:
+        # 1. GET /api/v1/library/sync -> constant O(1) queries (5 SELECTs) with full structure
+        (status, sync_data), sync_selects = self._count_select_queries(
+            lambda: self._request("GET", "/api/v1/library/sync")
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(sync_selects, 5)
+        self.assertIn("syncedAt", sync_data)
+        self.assertEqual(len(sync_data["crops"]), 25)
+        self.assertEqual(len(sync_data["diseases"]), 40)
+        self.assertEqual(len(sync_data["tips"]), 12)
+        tomato = next(c for c in sync_data["crops"] if c["id"] == "tomato")
+        self.assertEqual(len(tomato["stages"]), 4)
+        self.assertGreater(len(tomato["relatedDiseases"]), 3)
+        self.assertIn("affectedCrops", tomato["relatedDiseases"][0])
+        self.assertIn("tomato", tomato["relatedDiseases"][0]["affectedCrops"])
+
+        # 2. GET /api/v1/crops -> constant O(1) queries (4 SELECTs)
+        (status, crops_data), crops_selects = self._count_select_queries(
+            lambda: self._request("GET", "/api/v1/crops")
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(crops_data["count"], 25)
+        self.assertEqual(crops_selects, 4)
+        self.assertEqual(len(crops_data["items"][0]["stages"]), 4)
+
+        # 3. GET /api/v1/diseases -> constant O(1) queries (2 SELECTs)
+        (status, dis_data), dis_selects = self._count_select_queries(
+            lambda: self._request("GET", "/api/v1/diseases")
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(dis_data["count"], 40)
+        self.assertEqual(dis_selects, 2)
+        self.assertTrue(all(isinstance(d["affectedCrops"], list) for d in dis_data["items"]))
+
+        # 4. GET /api/v1/me/crops -> constant O(1) queries (2 SELECTs)
+        (status, me_crops), me_crops_selects = self._count_select_queries(
+            lambda: self._request("GET", "/api/v1/me/crops")
+        )
+        self.assertEqual(status, 200)
+        self.assertGreaterEqual(me_crops["count"], 4)
+        self.assertEqual(me_crops_selects, 2)
+        self.assertIn("computedStage", me_crops["items"][0])
+        self.assertIn("ageDays", me_crops["items"][0])
+
+        # 5. GET /api/v1/community/posts -> constant O(1) queries (3 SELECTs) even as posts grow
+        (status, feed_before), posts_selects_before = self._count_select_queries(
+            lambda: self._request("GET", "/api/v1/community/posts")
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(posts_selects_before, 3)
+
+        created_post_ids: list[str] = []
+        for idx in range(3):
+            st_p, created_p = self._request(
+                "POST",
+                "/api/v1/community/posts",
+                {
+                    "cropId": "tomato",
+                    "location": f"Vườn {idx + 1}",
+                    "content": f"Câu hỏi kiểm tra batch #{idx + 1}",
+                },
+            )
+            self.assertEqual(st_p, 201)
+            pid = created_p["id"]
+            created_post_ids.append(pid)
+            for c_idx in range(2):
+                st_c, _ = self._request(
+                    "POST",
+                    f"/api/v1/community/posts/{pid}/comments",
+                    {"content": f"Bình luận {c_idx + 1} cho bài {idx + 1}"},
+                )
+                self.assertEqual(st_c, 201)
+
+        (status, feed_after), posts_selects_after = self._count_select_queries(
+            lambda: self._request("GET", "/api/v1/community/posts")
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(feed_after["count"], feed_before["count"] + 3)
+        self.assertEqual(posts_selects_after, 3)
+        for idx, pid in enumerate(created_post_ids):
+            post_item = next(p for p in feed_after["items"] if p["id"] == pid)
+            self.assertEqual(post_item["commentsCount"], 2)
+            self.assertEqual(len(post_item["comments"]), 2)
+            self.assertEqual(
+                [c["content"] for c in post_item["comments"]],
+                [
+                    f"Bình luận 1 cho bài {idx + 1}",
+                    f"Bình luận 2 cho bài {idx + 1}",
+                ],
+            )
 
 
 if __name__ == "__main__":
