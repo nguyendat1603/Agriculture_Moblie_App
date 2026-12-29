@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/plantix_theme.dart';
+import 'liquid_glass_surface.dart';
 
 /// Thẻ Soft 3D Clay với bóng nhiều lớp (ambient + contact + đáy đất sét),
-/// viền sáng mảnh phía trên và hiệu ứng nhấn lún/nghiêng 3D nhẹ khi có `onTap`.
+/// viền sáng mảnh phía trên, tùy chọn kính nước xanh lá trong suốt (`isLiquidGreen`)
+/// và hiệu ứng nhấn lún/nghiêng 3D nhẹ khi có `onTap`.
 class Clay3DCard extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
@@ -18,6 +20,12 @@ class Clay3DCard extends StatefulWidget {
   final Gradient? gradient;
   final bool elevated;
   final bool showTopBevel;
+  final bool isLiquidGreen;
+  final LiquidGlassTone liquidTone;
+  final Color? liquidTintColor;
+  final Color? liquidSecondaryTintColor;
+  final double liquidWaveIntensity;
+  final bool enableLiquidBlur;
   final double? width;
   final double? height;
 
@@ -33,6 +41,12 @@ class Clay3DCard extends StatefulWidget {
     this.gradient,
     this.elevated = false,
     this.showTopBevel = true,
+    this.isLiquidGreen = false,
+    this.liquidTone = LiquidGlassTone.light,
+    this.liquidTintColor,
+    this.liquidSecondaryTintColor,
+    this.liquidWaveIntensity = 1.0,
+    this.enableLiquidBlur = false,
     this.width,
     this.height,
   });
@@ -70,6 +84,25 @@ class _Clay3DCardState extends State<Clay3DCard> {
   }
 
   Widget _buildSurface(double pressT) {
+    if (widget.isLiquidGreen) {
+      return LiquidGlassSurface(
+        width: widget.width,
+        height: widget.height,
+        margin: widget.margin,
+        padding: widget.padding,
+        borderRadius: widget.borderRadius,
+        tone: widget.liquidTone,
+        tintColor: widget.liquidTintColor,
+        secondaryTintColor: widget.liquidSecondaryTintColor,
+        gradient: widget.gradient,
+        borderColor: widget.borderColor,
+        elevated: widget.elevated,
+        enableBlur: widget.enableLiquidBlur,
+        waveIntensity: widget.liquidWaveIntensity,
+        child: widget.child,
+      );
+    }
+
     final baseShadows = widget.elevated
         ? PlantixTheme.clayElevatedShadows()
         : PlantixTheme.clayCardShadows();
