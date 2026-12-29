@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/plantix_theme.dart';
@@ -6,18 +8,23 @@ import '../screens/tools/cultivation_tips_screen.dart';
 import '../state/agri_library_controller.dart';
 import 'tactile_3d/tactile_3d.dart';
 
-/// Khối thông tin nông học chi tiết trong trang Chi tiết cây trồng (Soft 3D Clay):
-/// - Điều kiện canh tác (°C, mm, %, ánh sáng, tưới nước)
-/// - Khoảng cách trồng & sơ đồ minh họa
+/// Khối thông tin nông học chi tiết trong trang Chi tiết cây trồng (Soft 3D Clay + Liquid Glass):
+/// - Tiến trình sinh trưởng các tuần dạng ống nước thủy tinh sóng sánh (`CropWeeklyProgressCard`)
+/// - Điều kiện canh tác (°C, mm, %, ánh sáng + mức tưới nước dạng ống kính nước)
+/// - Khoảng cách trồng & sơ đồ minh họa trên nền kính xanh lá trong suốt
 /// - Cây đồng hành & Luân canh + nút 3D mở Mẹo canh tác
 class CropAgronomySections extends StatelessWidget {
   final AgriCrop crop;
   final AgriLibraryController? library;
+  final int? currentAgeDays;
+  final bool showWeeklyProgress;
 
   const CropAgronomySections({
     super.key,
     required this.crop,
     this.library,
+    this.currentAgeDays,
+    this.showWeeklyProgress = true,
   });
 
   @override
@@ -26,13 +33,28 @@ class CropAgronomySections extends StatelessWidget {
     final guide = crop.plantingGuide;
     final comp = crop.companionCrops;
     final rot = crop.cropRotation;
+    final hasWeeklyData =
+        crop.weeklyTimeline.isNotEmpty || crop.stages.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Card 0: Tiến trình các tuần dạng ống nước thủy tinh trong suốt
+        if (showWeeklyProgress && hasWeeklyData) ...[
+          StaggeredFadeSlide(
+            index: 1,
+            child: CropWeeklyProgressCard(
+              crop: crop,
+              currentAgeDays: currentAgeDays,
+              library: library,
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+
         // Card 1: Điều kiện canh tác (°C, mm, %, ánh sáng + mức tưới)
         StaggeredFadeSlide(
-          index: 1,
+          index: 2,
           child: Clay3DCard(
             borderRadius: 22,
             padding: const EdgeInsets.all(16),
@@ -46,6 +68,8 @@ class CropAgronomySections extends StatelessWidget {
                     _wateringLevelBadge(cond.wateringLevel),
                   ],
                 ),
+                const SizedBox(height: 12),
+                _wateringLiquidTube(cond.wateringLevel, crop.watering),
                 const SizedBox(height: 12),
                 Row(
                   children: [
@@ -95,9 +119,9 @@ class CropAgronomySections extends StatelessWidget {
 
         const SizedBox(height: 12),
 
-        // Card 2: Khoảng cách trồng & sơ đồ minh họa
+        // Card 2: Khoảng cách trồng & sơ đồ minh họa kỹ thuật trên nền sage sạch nét
         StaggeredFadeSlide(
-          index: 2,
+          index: 3,
           child: Clay3DCard(
             borderRadius: 22,
             padding: const EdgeInsets.all(16),
@@ -107,11 +131,13 @@ class CropAgronomySections extends StatelessWidget {
                 _sectionTitle('Khoảng cách trồng'),
                 const SizedBox(height: 12),
                 Container(
-                  height: 136,
+                  height: 144,
                   width: double.infinity,
                   clipBehavior: Clip.antiAlias,
                   decoration: PlantixTheme.sageCardDecoration(radius: 16),
                   child: CustomPaint(
+                    key: const ValueKey('planting_spacing_diagram'),
+                    size: Size.infinite,
                     painter: _PlantingSpacingDiagramPainter(
                       rowLabel: guide.rowSpacingM,
                       plantLabel: guide.plantSpacingCm,
@@ -161,7 +187,7 @@ class CropAgronomySections extends StatelessWidget {
 
         // Card 3: Đồng hành & Luân canh + nút 3D mở Mẹo canh tác
         StaggeredFadeSlide(
-          index: 3,
+          index: 4,
           child: Clay3DCard(
             borderRadius: 22,
             padding: const EdgeInsets.all(16),
@@ -210,6 +236,31 @@ class CropAgronomySections extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _wateringLiquidTube(String level, String frequencyText) {
+    final (progress, energy) = switch (level) {
+      'Cao' => (0.88, 1.25),
+      'Thấp' => (0.34, 0.8),
+      _ => (0.62, 1.0),
+    };
+
+    return LiquidGlassSurface(
+      borderRadius: 16,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
+      tone: LiquidGlassTone.light,
+      enableBlur: false,
+      showBubbles: false,
+      waveIntensity: 0.7,
+      child: LiquidGlassProgressBar(
+        progress: progress,
+        height: 16,
+        leadingLabel: 'Mức nước tưới khuyến nghị',
+        trailingLabel: frequencyText.isNotEmpty ? frequencyText : level,
+        showPercentage: false,
+        waveIntensity: energy,
+      ),
     );
   }
 
@@ -290,18 +341,37 @@ class CropAgronomySections extends StatelessWidget {
   }
 
   Widget _wateringLevelBadge(String level) {
-    Color bg = PlantixTheme.emeraldTint;
-    Color fg = PlantixTheme.emerald;
-    Color bd = PlantixTheme.emeraldBorder;
-    if (level == 'Cao') {
-      bg = PlantixTheme.skyTint;
-      fg = PlantixTheme.skyBlue;
-      bd = PlantixTheme.skyBlue.withValues(alpha: 0.22);
-    } else if (level == 'Thấp') {
-      bg = PlantixTheme.amberTint;
-      fg = PlantixTheme.amberText;
-      bd = PlantixTheme.amber.withValues(alpha: 0.28);
+    if (level != 'Cao' && level != 'Thấp') {
+      return LiquidGlassSurface.badge(
+        tone: LiquidGlassTone.light,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.opacity_rounded,
+              size: 13,
+              color: PlantixTheme.primaryDark,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              'Tưới: $level',
+              style: PlantixTheme.pillTextStyle(
+                color: PlantixTheme.primaryDark,
+              ),
+            ),
+          ],
+        ),
+      );
     }
+
+    final isHigh = level == 'Cao';
+    final bg = isHigh ? PlantixTheme.skyTint : PlantixTheme.amberTint;
+    final fg = isHigh ? PlantixTheme.skyBlue : PlantixTheme.amberText;
+    final bd = isHigh
+        ? PlantixTheme.skyBlue.withValues(alpha: 0.22)
+        : PlantixTheme.amber.withValues(alpha: 0.28);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
       decoration: BoxDecoration(
@@ -389,11 +459,14 @@ class CropAgronomySections extends StatelessWidget {
           spacing: 7,
           runSpacing: 7,
           children: goodItems
-              .map((e) => _tagChip(
-                    e,
-                    PlantixTheme.primaryTint,
-                    PlantixTheme.primaryDark,
-                  ))
+              .map(
+                (e) => _tagChip(
+                  e,
+                  PlantixTheme.primaryTint,
+                  PlantixTheme.primaryDark,
+                  isLiquidGreen: true,
+                ),
+              )
               .toList(),
         ),
         const SizedBox(height: 11),
@@ -422,24 +495,37 @@ class CropAgronomySections extends StatelessWidget {
           spacing: 7,
           runSpacing: 7,
           children: badItems
-              .map((e) => _tagChip(
-                    e,
-                    PlantixTheme.coralTint,
-                    PlantixTheme.coral,
-                  ))
+              .map(
+                (e) => _tagChip(
+                  e,
+                  PlantixTheme.coralTint,
+                  PlantixTheme.coral,
+                ),
+              )
               .toList(),
         ),
       ],
     );
   }
 
-  Widget _tagChip(String label, Color bg, Color fg) {
+  Widget _tagChip(
+    String label,
+    Color bg,
+    Color fg, {
+    bool isLiquidGreen = false,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5.5),
       decoration: BoxDecoration(
-        color: bg,
+        color: isLiquidGreen ? null : bg,
+        gradient: isLiquidGreen ? PlantixTheme.liquidGreenGlassGradient : null,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: fg.withValues(alpha: 0.18), width: 1),
+        border: Border.all(
+          color: isLiquidGreen
+              ? PlantixTheme.liquidGreenBorder.withValues(alpha: 0.78)
+              : fg.withValues(alpha: 0.18),
+          width: 1,
+        ),
       ),
       child: Text(
         label,
@@ -447,6 +533,327 @@ class CropAgronomySections extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Thẻ Tiến trình các tuần tương tác với thanh ống nước thủy tinh sóng sánh
+/// (`LiquidGlassProgressBar`) & hộp khuyến nghị chăm sóc nền kính nước xanh lá.
+class CropWeeklyProgressCard extends StatefulWidget {
+  final AgriCrop crop;
+  final int? currentAgeDays;
+  final AgriLibraryController? library;
+  final ValueChanged<int>? onWeekSelected;
+
+  const CropWeeklyProgressCard({
+    super.key,
+    required this.crop,
+    this.currentAgeDays,
+    this.library,
+    this.onWeekSelected,
+  });
+
+  @override
+  State<CropWeeklyProgressCard> createState() => _CropWeeklyProgressCardState();
+}
+
+class _CropWeeklyProgressCardState extends State<CropWeeklyProgressCard> {
+  late int _selectedIndex;
+
+  List<_WeeklyMilestoneEntry> get _entries {
+    if (widget.crop.weeklyTimeline.isNotEmpty) {
+      return widget.crop.weeklyTimeline.asMap().entries.map((entry) {
+        final item = entry.value;
+        return _WeeklyMilestoneEntry(
+          shortLabel: _compactWeekLabel(item.weekLabel, entry.key),
+          weekLabel: item.weekLabel,
+          stageTitle: item.stageTitle,
+          advice: item.advice,
+          fertilizing: item.fertilizing,
+        );
+      }).toList(growable: false);
+    }
+
+    return widget.crop.stages.asMap().entries.map((entry) {
+      final st = entry.value;
+      final startWeek = math.max(1, ((st.dayStart - 1) ~/ 7) + 1);
+      final endWeek = math.max(startWeek, ((st.dayEnd - 1) ~/ 7) + 1);
+      final shortLabel =
+          startWeek == endWeek ? 'T$startWeek' : 'T$startWeek–$endWeek';
+      return _WeeklyMilestoneEntry(
+        shortLabel: shortLabel,
+        weekLabel: 'Tuần $startWeek – Tuần $endWeek (${st.duration})',
+        stageTitle: st.title,
+        advice: st.tips.isNotEmpty
+            ? st.tips.join(' ')
+            : 'Duy trì pH ${st.idealPh.toStringAsFixed(1)} và EC ${st.idealEc.toStringAsFixed(1)} mS/cm.',
+        fertilizing:
+            'NPK ${st.npkRatio} · ${st.nGramPerPlant}g N – ${st.pGramPerPlant}g P – ${st.kGramPerPlant}g K/cây',
+      );
+    }).toList(growable: false);
+  }
+
+  static String _compactWeekLabel(String raw, int fallbackIndex) {
+    final matches = RegExp(r'\d+').allMatches(raw).toList();
+    if (matches.isEmpty) return 'T$fallbackIndex';
+    final first = matches.first.group(0)!;
+    if (matches.length >= 2) {
+      final second = matches[1].group(0)!;
+      if (second != first) return 'T$first–$second';
+    }
+    return 'T$first';
+  }
+
+  int _initialIndexForCrop() {
+    final items = _entries;
+    if (items.isEmpty) return 0;
+    final age = widget.currentAgeDays;
+    if (age == null || widget.crop.cycleDaysMax <= 0) {
+      return items.length > 1 ? 1 : 0;
+    }
+    final frac = (age / widget.crop.cycleDaysMax).clamp(0.0, 1.0);
+    return (frac * (items.length - 1)).round().clamp(0, items.length - 1);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = _initialIndexForCrop();
+  }
+
+  @override
+  void didUpdateWidget(covariant CropWeeklyProgressCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.crop.id != widget.crop.id) {
+      _selectedIndex = _initialIndexForCrop();
+    } else {
+      final maxIdx = math.max(0, _entries.length - 1);
+      if (_selectedIndex > maxIdx) {
+        _selectedIndex = maxIdx;
+      }
+    }
+  }
+
+  void _selectWeek(int index) {
+    final maxIdx = math.max(0, _entries.length - 1);
+    final next = index.clamp(0, maxIdx);
+    if (next == _selectedIndex) return;
+    setState(() => _selectedIndex = next);
+    widget.onWeekSelected?.call(next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = _entries;
+    if (entries.isEmpty) return const SizedBox.shrink();
+
+    final safeIdx = _selectedIndex.clamp(0, entries.length - 1);
+    final active = entries[safeIdx];
+    final progress = entries.length <= 1
+        ? 1.0
+        : ((safeIdx + 1) / entries.length).clamp(0.08, 1.0);
+
+    final totalWeeks = math.max(1, (widget.crop.cycleDaysMax / 7).ceil());
+    final trailingMeta = widget.currentAgeDays != null
+        ? 'Ngày ${widget.currentAgeDays}/${widget.crop.cycleDaysMax} · $totalWeeks tuần'
+        : 'Mốc ${safeIdx + 1}/${entries.length} · ~$totalWeeks tuần';
+
+    return Clay3DCard(
+      borderRadius: 22,
+      elevated: true,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Flexible(
+                child: LiquidGlassSurface.badge(
+                  tone: LiquidGlassTone.deep,
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.water_drop_rounded,
+                        size: 13.5,
+                        color: PlantixTheme.liquidFoam,
+                      ),
+                      SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          'Tiến trình các tuần',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Tactile3DIconButton(
+                icon: Icons.chevron_left_rounded,
+                tooltip: 'Tuần trước',
+                circular: true,
+                size: 30,
+                iconSize: 18,
+                lipHeight: 2,
+                onPressed: safeIdx > 0 ? () => _selectWeek(safeIdx - 1) : null,
+              ),
+              const SizedBox(width: 6),
+              Tactile3DIconButton(
+                icon: Icons.chevron_right_rounded,
+                tooltip: 'Tuần kế tiếp',
+                circular: true,
+                size: 30,
+                iconSize: 18,
+                lipHeight: 2,
+                variant: safeIdx < entries.length - 1
+                    ? TactileButtonVariant.tonal
+                    : TactileButtonVariant.surface,
+                onPressed: safeIdx < entries.length - 1
+                    ? () => _selectWeek(safeIdx + 1)
+                    : null,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          LiquidGlassProgressBar(
+            progress: progress,
+            height: 24,
+            leadingLabel: active.weekLabel,
+            trailingLabel: trailingMeta,
+            showPercentage: true,
+            shimmer: true,
+            labels: entries.map((e) => e.shortLabel).toList(growable: false),
+            currentStep: safeIdx,
+            totalSteps: entries.length,
+            onStepTap: _selectWeek,
+          ),
+          const SizedBox(height: 12),
+          LiquidGlassSurface(
+            borderRadius: 16,
+            padding: const EdgeInsets.all(13),
+            tone: LiquidGlassTone.light,
+            enableBlur: false,
+            waveIntensity: 0.85,
+            child: AnimatedSwitcher(
+              duration: PlantixTheme.smoothDuration,
+              switchInCurve: PlantixTheme.smoothCurve,
+              child: Column(
+                key: ValueKey<String>('${widget.crop.id}_week_$safeIdx'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.eco_rounded,
+                        size: 16,
+                        color: PlantixTheme.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          active.stageTitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: PlantixTheme.primaryDark,
+                            height: 1.25,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (active.advice.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      active.advice,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12.8,
+                        fontWeight: FontWeight.w500,
+                        color: PlantixTheme.textPrimary,
+                        height: 1.42,
+                      ),
+                    ),
+                  ],
+                  if (active.fertilizing.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(
+                          color: PlantixTheme.liquidGreenBorder
+                              .withValues(alpha: 0.7),
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 1),
+                            child: Icon(
+                              Icons.science_outlined,
+                              size: 14.5,
+                              color: PlantixTheme.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              active.fertilizing,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: PlantixTheme.primaryDark,
+                                height: 1.35,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WeeklyMilestoneEntry {
+  final String shortLabel;
+  final String weekLabel;
+  final String stageTitle;
+  final String advice;
+  final String fertilizing;
+
+  const _WeeklyMilestoneEntry({
+    required this.shortLabel,
+    required this.weekLabel,
+    required this.stageTitle,
+    required this.advice,
+    required this.fertilizing,
+  });
 }
 
 /// Vẽ sơ đồ minh họa kỹ thuật khoảng cách Hàng cách hàng (m) & Cây sang cây (cm)
@@ -461,84 +868,139 @@ class _PlantingSpacingDiagramPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final bedPaint = Paint()..color = PlantixTheme.primaryBorder.withValues(alpha: 0.6);
+    if (size.width <= 0 || size.height <= 0) return;
+
+    final bedFillPaint = Paint()
+      ..color = PlantixTheme.primaryBorder.withValues(alpha: 0.72);
+    final bedBorderPaint = Paint()
+      ..color = PlantixTheme.primary.withValues(alpha: 0.22)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
     final linePaint = Paint()
       ..color = PlantixTheme.primary
-      ..strokeWidth = 1.5;
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
     final stemPaint = Paint()..color = PlantixTheme.primaryDark;
     final leafPaint = Paint()..color = PlantixTheme.emeraldGlow;
+    final leafHighlightPaint = Paint()
+      ..color = const Color(0xFF5AD48A).withValues(alpha: 0.85);
 
-    final row1Y = size.height * 0.34;
-    final row2Y = size.height * 0.76;
+    final row1Y = size.height * 0.40;
+    final row2Y = size.height * 0.78;
+    const bedInset = 16.0;
+    const bedHalfH = 11.0;
+    final bedWidth = math.max(0.0, size.width - bedInset * 2);
 
-    // 2 luống đất ngang
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(16, row1Y - 11, size.width - 32, 22),
+    // 2 luống đất nổi bo tròn đều nhau
+    for (final rowY in [row1Y, row2Y]) {
+      final bedRect = RRect.fromRectAndRadius(
+        Rect.fromLTWH(bedInset, rowY - bedHalfH, bedWidth, bedHalfH * 2),
         const Radius.circular(11),
-      ),
-      bedPaint,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(16, row2Y - 11, size.width - 32, 22),
-        const Radius.circular(11),
-      ),
-      bedPaint,
-    );
+      );
+      canvas.drawRRect(bedRect, bedFillPaint);
+      canvas.drawRRect(bedRect, bedBorderPaint);
+    }
 
-    // 3 cây trên mỗi hàng
-    final xs = [size.width * 0.20, size.width * 0.48, size.width * 0.76];
+    // 3 cây xanh đều nhau trên mỗi hàng (chừa khoảng thoáng bên phải cho mũi tên khoảng cách hàng)
+    final xs = [size.width * 0.18, size.width * 0.46, size.width * 0.74];
     for (final y in [row1Y, row2Y]) {
       for (final x in xs) {
-        canvas.drawCircle(Offset(x, y), 6.5, stemPaint);
-        canvas.drawCircle(Offset(x - 5, y - 3), 3.8, leafPaint);
-        canvas.drawCircle(Offset(x + 5, y - 3), 3.8, leafPaint);
+        canvas.drawCircle(Offset(x, y), 6.4, stemPaint);
+        canvas.drawCircle(Offset(x - 5.2, y - 2.6), 4.0, leafPaint);
+        canvas.drawCircle(Offset(x + 5.2, y - 2.6), 4.0, leafPaint);
+        canvas.drawCircle(Offset(x, y - 5.0), 3.4, leafHighlightPaint);
       }
     }
 
-    // Mũi tên ngang: Cây sang cây (cm) trên hàng 1
+    // Mũi tên ngang: Cây sang cây (cm) nằm gọn phía trên hàng 1
     final arrowY = row1Y - 22;
     canvas.drawLine(Offset(xs[0], arrowY), Offset(xs[1], arrowY), linePaint);
+    // Vạch chặn đầu cuối + đầu mũi tên hai chiều
     canvas.drawLine(
-      Offset(xs[0], arrowY - 4),
-      Offset(xs[0], arrowY + 4),
+      Offset(xs[0], arrowY - 4.5),
+      Offset(xs[0], arrowY + 4.5),
       linePaint,
     );
     canvas.drawLine(
-      Offset(xs[1], arrowY - 4),
-      Offset(xs[1], arrowY + 4),
+      Offset(xs[1], arrowY - 4.5),
+      Offset(xs[1], arrowY + 4.5),
+      linePaint,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(xs[0] + 5.0, arrowY - 3.2)
+        ..lineTo(xs[0] + 0.8, arrowY)
+        ..lineTo(xs[0] + 5.0, arrowY + 3.2),
+      linePaint,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(xs[1] - 5.0, arrowY - 3.2)
+        ..lineTo(xs[1] - 0.8, arrowY)
+        ..lineTo(xs[1] - 5.0, arrowY + 3.2),
       linePaint,
     );
 
     _drawCenteredText(
       canvas,
       'Cây: $plantLabel',
-      Offset((xs[0] + xs[1]) / 2, arrowY - 12),
+      Offset((xs[0] + xs[1]) / 2, arrowY - 14),
+      minX: 12,
+      maxX: size.width - 12,
+      minY: 6,
+      maxY: arrowY - 5,
     );
 
-    // Mũi tên dọc: Hàng cách hàng (m) ở bên phải
+    // Mũi tên dọc: Hàng cách hàng (m) ở bên phải nối giữa row1Y và row2Y
     final arrowX = size.width * 0.89;
     canvas.drawLine(Offset(arrowX, row1Y), Offset(arrowX, row2Y), linePaint);
     canvas.drawLine(
-      Offset(arrowX - 4, row1Y),
-      Offset(arrowX + 4, row1Y),
+      Offset(arrowX - 4.5, row1Y),
+      Offset(arrowX + 4.5, row1Y),
       linePaint,
     );
     canvas.drawLine(
-      Offset(arrowX - 4, row2Y),
-      Offset(arrowX + 4, row2Y),
+      Offset(arrowX - 4.5, row2Y),
+      Offset(arrowX + 4.5, row2Y),
+      linePaint,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(arrowX - 3.2, row1Y + 5.0)
+        ..lineTo(arrowX, row1Y + 0.8)
+        ..lineTo(arrowX + 3.2, row1Y + 5.0),
+      linePaint,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(arrowX - 3.2, row2Y - 5.0)
+        ..lineTo(arrowX, row2Y - 0.8)
+        ..lineTo(arrowX + 3.2, row2Y - 5.0),
       linePaint,
     );
 
     _drawCenteredText(
       canvas,
       'Hàng: $rowLabel',
-      Offset(size.width * 0.48, (row1Y + row2Y) / 2),
+      Offset(size.width * 0.46, (row1Y + row2Y) / 2),
+      minX: 12,
+      maxX: arrowX - 10,
+      minY: row1Y + bedHalfH + 2,
+      maxY: row2Y - bedHalfH - 2,
     );
   }
 
-  void _drawCenteredText(Canvas canvas, String text, Offset center) {
+  void _drawCenteredText(
+    Canvas canvas,
+    String text,
+    Offset center, {
+    required double minX,
+    required double maxX,
+    required double minY,
+    required double maxY,
+  }) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
@@ -549,11 +1011,16 @@ class _PlantingSpacingDiagramPainter extends CustomPainter {
         ),
       ),
       textDirection: TextDirection.ltr,
-    )..layout();
-    tp.paint(
-      canvas,
-      Offset(center.dx - tp.width / 2, center.dy - tp.height / 2),
-    );
+      maxLines: 1,
+    )..layout(maxWidth: math.max(0.0, maxX - minX));
+
+    final dx = (center.dx - tp.width / 2)
+        .clamp(minX, math.max(minX, maxX - tp.width))
+        .toDouble();
+    final dy = (center.dy - tp.height / 2)
+        .clamp(minY, math.max(minY, maxY - tp.height))
+        .toDouble();
+    tp.paint(canvas, Offset(dx, dy));
   }
 
   @override

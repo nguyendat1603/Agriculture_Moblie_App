@@ -99,11 +99,16 @@ class _LibraryTabState extends State<LibraryTab> {
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
                 child: Column(
                   children: [
-                    // 1. Clean 3D search pill
-                    Clay3DCard(
+                    // 1. Translucent frosted Liquid Glass search pill
+                    LiquidGlassSurface(
                       borderRadius: 18,
                       padding: EdgeInsets.zero,
-                      borderColor: PlantixTheme.inputBorder,
+                      tone: LiquidGlassTone.light,
+                      enableBlur: false,
+                      showBubbles: false,
+                      waveIntensity: 0.65,
+                      borderColor: PlantixTheme.liquidGreenBorder
+                          .withValues(alpha: 0.90),
                       child: TextField(
                         controller: _searchCtrl,
                         onChanged: (v) => setState(() => _searchQuery = v),
@@ -198,7 +203,7 @@ class _LibraryTabState extends State<LibraryTab> {
                 ),
               ),
 
-              // 4. Tactile 3D Pill Chip filters
+              // 4. Filter pills: watery-green Liquid Glass active pill + crisp 3D clay inactive chips
               SizedBox(
                 height: 44,
                 child: ListView(
@@ -215,19 +220,46 @@ class _LibraryTabState extends State<LibraryTab> {
                     final active = _segmentIndex == 0
                         ? cat == _selectedCategory
                         : cat == _selectedCropCategory;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: Tactile3DPillChip(
-                        label: cat,
-                        selected: active,
-                        compact: true,
-                        onTap: () => setState(() {
+                    void onSelect() => setState(() {
                           if (_segmentIndex == 0) {
                             _selectedCategory = cat;
                           } else {
                             _selectedCropCategory = cat;
                           }
-                        }),
+                        });
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Center(
+                        child: active
+                            ? LiquidGlassSurface.badge(
+                                tone: LiquidGlassTone.deep,
+                                tintColor: PlantixTheme.liquidEmerald,
+                                secondaryTintColor: PlantixTheme.liquidAqua,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6.5,
+                                ),
+                                waveIntensity: 0.85,
+                                onTap: onSelect,
+                                child: Text(
+                                  cat,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.1,
+                                    color: Colors.white,
+                                    height: 1.15,
+                                  ),
+                                ),
+                              )
+                            : Tactile3DPillChip(
+                                label: cat,
+                                selected: false,
+                                compact: true,
+                                onTap: onSelect,
+                              ),
                       ),
                     );
                   }).toList(),
@@ -489,33 +521,11 @@ class _LibraryTabState extends State<LibraryTab> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 54,
-                  height: 54,
-                  decoration: BoxDecoration(
-                    color: crop.tintColor,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: PlantixTheme.border,
-                      width: 1,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF12261A).withValues(alpha: 0.055),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                      BoxShadow(
-                        color: const Color(0xFFD5E0D8).withValues(alpha: 0.5),
-                        blurRadius: 0,
-                        offset: const Offset(0, 1.5),
-                      ),
-                    ],
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    crop.emoji,
-                    style: const TextStyle(fontSize: 27),
+                Hero(
+                  tag: 'crop-3d-${crop.id}',
+                  child: Crop3DThumbnailBadge(
+                    cropId: crop.id,
+                    size: 58,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -577,10 +587,15 @@ class _QuickAccessClayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Clay3DCard(
+    return LiquidGlassSurface(
       onTap: onTap,
       borderRadius: 18,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      tone: LiquidGlassTone.light,
+      enableBlur: false,
+      showBubbles: false,
+      waveIntensity: 0.72,
+      borderColor: PlantixTheme.liquidGreenBorder.withValues(alpha: 0.88),
       child: Row(
         children: [
           Clay3DIcon(
@@ -598,7 +613,7 @@ class _QuickAccessClayCard extends StatelessWidget {
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.15,
-                color: PlantixTheme.textPrimary,
+                color: PlantixTheme.primaryDark,
               ),
             ),
           ),
@@ -627,9 +642,12 @@ class _ClaySegmentSwitch extends StatelessWidget {
       height: 44,
       padding: const EdgeInsets.all(3.5),
       decoration: BoxDecoration(
-        color: PlantixTheme.surfaceSubtle,
+        color: PlantixTheme.liquidSurfaceTint.withValues(alpha: 0.50),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: PlantixTheme.border, width: 1),
+        border: Border.all(
+          color: PlantixTheme.liquidGreenBorder.withValues(alpha: 0.78),
+          width: 1,
+        ),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -643,31 +661,16 @@ class _ClaySegmentSwitch extends StatelessWidget {
                 top: 0,
                 bottom: 0,
                 width: slotWidth,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: PlantixTheme.primaryLip,
-                    borderRadius: BorderRadius.circular(12.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: PlantixTheme.primary.withValues(alpha: 0.16),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 2),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0xFF267247), PlantixTheme.primary],
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
+                child: const LiquidGlassSurface(
+                  borderRadius: 12.5,
+                  padding: EdgeInsets.zero,
+                  tone: LiquidGlassTone.deep,
+                  tintColor: PlantixTheme.liquidEmerald,
+                  secondaryTintColor: PlantixTheme.liquidAqua,
+                  enableBlur: false,
+                  showBubbles: false,
+                  waveIntensity: 0.88,
+                  child: SizedBox.expand(),
                 ),
               ),
               Row(
