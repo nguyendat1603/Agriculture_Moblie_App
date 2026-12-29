@@ -575,6 +575,13 @@ class AgriTip {
   final Color color;
   final Color tint;
   final List<String> details;
+  final String imageAsset;
+  final String cropFocus;
+  final String cropEmoji;
+  final String actionLabel;
+  final List<String> actionSteps;
+  final List<String> applicableCropIds;
+  final List<String> applicableFamilies;
 
   const AgriTip({
     required this.id,
@@ -586,7 +593,52 @@ class AgriTip {
     required this.color,
     required this.tint,
     required this.details,
+    this.imageAsset = '',
+    this.cropFocus = '',
+    this.cropEmoji = '🌱',
+    this.actionLabel = '',
+    this.actionSteps = const [],
+    this.applicableCropIds = const [],
+    this.applicableFamilies = const [],
   });
+
+  bool get hasImageAsset => imageAsset.trim().isNotEmpty;
+
+  String get displayCropFocus =>
+      cropFocus.trim().isNotEmpty ? cropFocus.trim() : 'Nhiều loại cây trồng';
+
+  String get displayActionLabel =>
+      actionLabel.trim().isNotEmpty ? actionLabel.trim() : subtitle;
+
+  bool appliesToCrop(AgriCrop crop) {
+    if (cropId != null && cropId == crop.id) return true;
+    if (applicableCropIds.contains(crop.id)) return true;
+    return applicableCropIds.isEmpty && cropId == null;
+  }
+
+  String get applicabilitySummary {
+    final cropCount = applicableCropIds.length;
+    final hasAllFamilies = applicableFamilies.any(
+      (f) => f.toLowerCase().contains('tất cả'),
+    );
+    if (cropCount >= 25 || (hasAllFamilies && cropCount >= 24)) {
+      return 'Áp dụng toàn bộ $cropCount loài cây';
+    }
+    if (cropCount > 0 && applicableFamilies.isNotEmpty) {
+      final shownFamilies = applicableFamilies.take(2).join(', ');
+      final extra = applicableFamilies.length > 2
+          ? ' +${applicableFamilies.length - 2} họ'
+          : '';
+      return 'Áp dụng cho $cropCount loài · $shownFamilies$extra';
+    }
+    if (cropCount > 0) {
+      return 'Áp dụng cho $cropCount loài cây';
+    }
+    if (applicableFamilies.isNotEmpty) {
+      return 'Áp dụng · ${applicableFamilies.take(2).join(', ')}';
+    }
+    return displayCropFocus;
+  }
 
   IconData get icon {
     switch (iconKey) {
@@ -612,12 +664,77 @@ class AgriTip {
         return Icons.opacity_outlined;
       case 'inventory_2':
         return Icons.inventory_2_outlined;
+      case 'grid_view':
+        return Icons.grid_view_rounded;
+      case 'yard':
+        return Icons.yard_outlined;
+      case 'spa':
+        return Icons.spa_outlined;
+      case 'terrain':
+        return Icons.terrain_outlined;
+      case 'compost':
+        return Icons.compost_outlined;
+      case 'wb_shade':
+        return Icons.wb_shade_outlined;
+      case 'agriculture':
+        return Icons.agriculture_outlined;
+      case 'call_split':
+        return Icons.call_split_rounded;
+      case 'local_florist':
+        return Icons.local_florist_outlined;
+      case 'event_repeat':
+        return Icons.event_repeat_outlined;
+      case 'grain':
+        return Icons.grain_outlined;
       default:
         return Icons.eco_outlined;
     }
   }
 
+  static String _colorToHex(Color c) {
+    final rgb = c.toARGB32() & 0x00FFFFFF;
+    return '#${rgb.toRadixString(16).padLeft(6, '0').toUpperCase()}';
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'cropId': cropId,
+        'topic': topic,
+        'title': title,
+        'subtitle': subtitle,
+        'iconKey': iconKey,
+        'colorHex': _colorToHex(color),
+        'tintHex': _colorToHex(tint),
+        'imageAsset': imageAsset,
+        'cropFocus': cropFocus,
+        'cropEmoji': cropEmoji,
+        'actionLabel': actionLabel,
+        'actionSteps': actionSteps,
+        'applicableCropIds': applicableCropIds,
+        'applicableFamilies': applicableFamilies,
+        'details': details,
+      };
+
+  static List<String> _parseStringList(dynamic raw) {
+    if (raw is! List<dynamic>) return const <String>[];
+    final result = <String>[];
+    final seen = <String>{};
+    for (final entry in raw) {
+      final value = entry?.toString().trim() ?? '';
+      if (value.isNotEmpty && seen.add(value)) {
+        result.add(value);
+      }
+    }
+    return result;
+  }
+
   factory AgriTip.fromJson(Map<String, dynamic> json) {
+    final parsedSteps = _parseStringList(json['actionSteps']);
+    final parsedDetails = _parseStringList(json['details']);
+    final parsedApplicableCropIds = _parseStringList(json['applicableCropIds']);
+    final parsedApplicableFamilies =
+        _parseStringList(json['applicableFamilies']);
+    final rawEmoji = (json['cropEmoji'] ?? '').toString().trim();
     return AgriTip(
       id: (json['id'] ?? '').toString(),
       cropId: json['cropId']?.toString(),
@@ -627,12 +744,19 @@ class AgriTip {
       iconKey: (json['iconKey'] ?? 'eco').toString(),
       color: parseHexColor(json['colorHex']?.toString(), const Color(0xFF008744)),
       tint: parseHexColor(json['tintHex']?.toString(), const Color(0xFFEAF7EF)),
-      details: (json['details'] as List<dynamic>? ?? const [])
-          .map((e) => e.toString())
-          .toList(),
+      details: parsedDetails,
+      imageAsset: (json['imageAsset'] ?? '').toString().trim(),
+      cropFocus: (json['cropFocus'] ?? '').toString().trim(),
+      cropEmoji: rawEmoji.isNotEmpty ? rawEmoji : '🌱',
+      actionLabel: (json['actionLabel'] ?? '').toString().trim(),
+      actionSteps: parsedSteps,
+      applicableCropIds: parsedApplicableCropIds,
+      applicableFamilies: parsedApplicableFamilies,
     );
   }
 }
+
+typedef CultivationTip = AgriTip;
 
 class UserTrackedCrop {
   final String id;

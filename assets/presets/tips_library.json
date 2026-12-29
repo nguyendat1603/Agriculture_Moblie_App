@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "2.0.0",
   "source": "Open Agronomy Standards",
   "items": [
     {
@@ -7,13 +7,56 @@
       "cropId": null,
       "topic": "Tưới nước",
       "title": "Tưới nước vào sáng sớm 6h–8h",
-      "subtitle": "Giúp lá khô nhanh, giảm 70% nấm bệnh",
+      "subtitle": "Giúp lá khô nhanh, giảm 70% nấm bệnh trên mọi nhóm cây",
       "iconKey": "water_drop",
       "colorHex": "#0284C7",
       "tintHex": "#EAF6FF",
+      "imageAsset": "assets/images/tips/tip_water_morning.png",
+      "cropFocus": "Rau ăn lá, Cây ăn quả, Củ & Gia vị (25 loài)",
+      "cropEmoji": "🥬",
+      "applicableCropIds": [
+        "lettuce",
+        "mustard",
+        "water_spinach",
+        "bok_choy",
+        "spinach",
+        "cabbage",
+        "amaranth",
+        "basil",
+        "tomato",
+        "strawberry",
+        "cucumber",
+        "melon",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "okra",
+        "bitter_melon",
+        "green_onion",
+        "potato",
+        "carrot",
+        "radish",
+        "ginger",
+        "green_bean",
+        "sweet_corn",
+        "passion_fruit"
+      ],
+      "applicableFamilies": [
+        "Tất cả họ cây trồng",
+        "Rau ăn lá",
+        "Họ Cà",
+        "Họ Bầu bí",
+        "Củ & Gia vị"
+      ],
+      "actionLabel": "Tưới vòi hoa sen hạt mịn quanh gốc lúc 6h–8h sáng",
+      "actionSteps": [
+        "Kiểm tra độ ẩm đất sâu 3–5 cm trước khi tưới để tránh úng rễ cho rau ăn lá, cây ăn quả và cây lấy củ.",
+        "Dùng vòi hoa sen tia mịn hoặc dây nhỏ giọt hướng trực tiếp xuống vùng gốc, hạn chế tạt mạnh lên ngọn lá và hoa.",
+        "Kết thúc tưới trước 8h30 sáng để mặt lá ráo hoàn toàn khi nắng lên, không tưới ướt tán lá sau 17h."
+      ],
       "details": [
-        "Tưới buổi sáng giúp cây đủ nước cho cả ngày quang hợp và tán lá kịp khô ráo trước tối.",
-        "Tránh tưới phun lên lá sau 17h vì độ ẩm đọng qua đêm kích thích sương mai và thối nhũn."
+        "Tưới buổi sáng giúp mọi họ cây trồng đủ nước cho quang hợp ban ngày và tán lá kịp khô ráo trước tối.",
+        "Tránh tưới phun lên lá sau 17h vì độ ẩm đọng qua đêm kích thích nấm sương mai, phấn trắng và thối nhũn."
       ]
     },
     {
@@ -21,13 +64,56 @@
       "cropId": null,
       "topic": "Dinh dưỡng",
       "title": "Giữ pH tối ưu từ 5.8 đến 6.3",
-      "subtitle": "Ngưỡng rễ hấp thụ phân & vi lượng tốt nhất",
+      "subtitle": "Ngưỡng rễ hấp thụ NPK & vi lượng tối đa cho đa số cây trồng",
       "iconKey": "science",
       "colorHex": "#008744",
       "tintHex": "#EAF7EF",
+      "imageAsset": "assets/images/tips/tip_ph_window.png",
+      "cropFocus": "Ớt chuông, Cà chua, Rau ăn lá & Củ (25 loài)",
+      "cropEmoji": "🌶️",
+      "applicableCropIds": [
+        "lettuce",
+        "mustard",
+        "water_spinach",
+        "bok_choy",
+        "spinach",
+        "cabbage",
+        "amaranth",
+        "basil",
+        "tomato",
+        "strawberry",
+        "cucumber",
+        "melon",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "okra",
+        "bitter_melon",
+        "green_onion",
+        "potato",
+        "carrot",
+        "radish",
+        "ginger",
+        "green_bean",
+        "sweet_corn",
+        "passion_fruit"
+      ],
+      "applicableFamilies": [
+        "Tất cả họ cây trồng",
+        "Họ Cà",
+        "Họ Bầu bí",
+        "Họ Cải",
+        "Rau ăn lá"
+      ],
+      "actionLabel": "Cắm đầu dò bút đo pH kiểm tra vùng rễ trước khi tưới phân",
+      "actionSteps": [
+        "Rửa sạch đầu dò bút đo pH bằng nước sạch và hiệu chuẩn định kỳ mỗi 2 tuần để giữ sai số thấp.",
+        "Nhúng đầu dò vào dung dịch dinh dưỡng hoặc vùng đất ẩm sát gốc cây trồng, chờ chỉ số ổn định 15 giây.",
+        "Nếu pH > 6.5 thì bổ sung axit hữu cơ/giảm pH; nếu pH < 5.5 thì bón vôi nông nghiệp hoặc nâng pH về 5.8–6.3."
+      ],
       "details": [
-        "pH trên 6.6 dễ khóa Sắt, Mangan, Kẽm khiến lá non bị vàng gân xanh (bó rễ).",
-        "pH dưới 5.3 làm giảm hấp thụ Canxi, Magie và gây ngộ độc nhôm vùng rễ."
+        "pH trên 6.6 dễ khóa Sắt, Mangan, Kẽm khiến lá non nhiều loài bị vàng gân xanh (bó rễ).",
+        "pH dưới 5.3 làm giảm hấp thụ Canxi, Magie và tăng nguy cơ ngộ độc nhôm ở vùng rễ tơ."
       ]
     },
     {
@@ -35,13 +121,49 @@
       "cropId": null,
       "topic": "Dinh dưỡng",
       "title": "Pha loãng phân vào ngày nắng nóng",
-      "subtitle": "Giảm EC 15–20% để bảo vệ bộ rễ",
+      "subtitle": "Giảm EC 15–20% để bảo vệ rễ & chống cháy rìa lá",
       "iconKey": "wb_sunny",
       "colorHex": "#D97706",
       "tintHex": "#FFF6E5",
+      "imageAsset": "assets/images/tips/tip_ec_sunny.png",
+      "cropFocus": "Họ Bầu bí, Họ Cà, Rau ăn lá & Dâu tây (18 loài)",
+      "cropEmoji": "🥒",
+      "applicableCropIds": [
+        "cucumber",
+        "melon",
+        "bitter_melon",
+        "tomato",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "strawberry",
+        "lettuce",
+        "mustard",
+        "bok_choy",
+        "spinach",
+        "cabbage",
+        "amaranth",
+        "basil",
+        "water_spinach",
+        "green_bean",
+        "passion_fruit"
+      ],
+      "applicableFamilies": [
+        "Họ Bầu bí",
+        "Họ Cà",
+        "Rau ăn lá",
+        "Họ Hoa hồng",
+        "Họ Đậu"
+      ],
+      "actionLabel": "Châm thêm nước sạch pha loãng dung dịch và đo lại bằng bút EC",
+      "actionSteps": [
+        "Theo dõi nhiệt độ trưa: khi dự báo vượt 32°C, giảm nồng độ phân hòa tan đi 15–20% so với ngày mát.",
+        "Châm thêm nước sạch vào thùng trộn, khuấy đều rồi đo kiểm tra lại bằng bút EC trước khi cấp cho luống trồng.",
+        "Chia lượng nước tưới thành nhiều cử ngắn vào sáng sớm và đầu giờ chiều để hạ nhiệt vùng rễ."
+      ],
       "details": [
-        "Trời nắng gắt (> 32°C) cây thoát hơi nước mạnh nên hút nước nhanh hơn hút khoáng.",
-        "Hạ EC xuống mức an toàn giúp ngăn sốc thẩm thấu và cháy rìa lá (tipburn)."
+        "Trời nắng gắt (> 32°C) cây thoát hơi nước mạnh nên hút nước nhanh hơn hút khoáng, dễ tích muối ở rễ.",
+        "Hạ EC xuống ngưỡng an toàn giúp dưa, cà, rau ăn lá và dâu tây tránh sốc thẩm thấu và cháy mép lá (tipburn)."
       ]
     },
     {
@@ -49,27 +171,98 @@
       "cropId": null,
       "topic": "Phòng bệnh",
       "title": "Chọn cửa sổ phun thuốc sinh học đúng lúc",
-      "subtitle": "Gió < 12 km/h, không mưa trong 4 giờ tới",
+      "subtitle": "Gió < 12 km/h, không mưa trong 4 giờ tới để bám đều 2 mặt lá",
       "iconKey": "air",
       "colorHex": "#0D9488",
       "tintHex": "#E8FAF8",
+      "imageAsset": "assets/images/tips/tip_spray_window.png",
+      "cropFocus": "Áp dụng toàn bộ 25 loại rau, quả, củ & dây leo",
+      "cropEmoji": "🍅",
+      "applicableCropIds": [
+        "lettuce",
+        "mustard",
+        "water_spinach",
+        "bok_choy",
+        "spinach",
+        "cabbage",
+        "amaranth",
+        "basil",
+        "tomato",
+        "strawberry",
+        "cucumber",
+        "melon",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "okra",
+        "bitter_melon",
+        "green_onion",
+        "potato",
+        "carrot",
+        "radish",
+        "ginger",
+        "green_bean",
+        "sweet_corn",
+        "passion_fruit"
+      ],
+      "applicableFamilies": [
+        "Tất cả họ cây trồng",
+        "Họ Cà",
+        "Họ Bầu bí",
+        "Họ Cải",
+        "Rau ăn lá"
+      ],
+      "actionLabel": "Phun sương mịn đều 2 mặt lá vào sáng sớm hoặc chiều mát lặng gió",
+      "actionSteps": [
+        "Kiểm tra thời tiết trước khi pha: đảm bảo gió dưới 12 km/h và không có mưa ít nhất 4 giờ sau phun.",
+        "Chỉnh béc bình phun sang chế độ sương mịn, đi đều dọc luống và hướng vòi phủ kín cả mặt dưới lá nơi sâu nấm trú ẩn.",
+        "Ưu tiên phun vào 6h–8h sáng hoặc 16h30–17h30 chiều mát để chế phẩm sinh học bám tốt và không gây cháy lá."
+      ],
       "details": [
-        "Phun vào sáng sớm hoặc chiều mát để hạn chế bay hơi và không gây cháy lá.",
-        "Không phun khi trời sắp mưa hoặc gió mạnh làm thuốc rửa trôi và bay tạt."
+        "Phun vào lúc nắng gắt làm dung dịch bay hơi nhanh, giảm hiệu lực vi sinh và dễ gây phỏng lá non.",
+        "Tuân thủ thời gian cách ly và luân phiên hoạt chất sinh học để tránh sâu bệnh kháng thuốc."
       ]
     },
     {
       "id": "tip_prune_lower",
       "cropId": "tomato",
-      "topic": "Chăm sóc",
+      "topic": "Tạo hình & Giàn",
       "title": "Tỉa lá già sát gốc cho cây ăn quả",
-      "subtitle": "Thông thoáng gốc, ngăn đất bắn bào tử nấm",
+      "subtitle": "Thông thoáng gốc, ngăn đất bắn bào tử nấm lên tán trên",
       "iconKey": "content_cut",
       "colorHex": "#7C3AED",
       "tintHex": "#F3EEFF",
+      "imageAsset": "assets/images/tips/tip_prune_lower.png",
+      "cropFocus": "Họ Cà, Họ Bầu bí, Đậu bắp, Chanh dây & Bắp cải (10 loài)",
+      "cropEmoji": "🍅",
+      "applicableCropIds": [
+        "tomato",
+        "cucumber",
+        "melon",
+        "bitter_melon",
+        "eggplant",
+        "bell_pepper",
+        "chili",
+        "okra",
+        "passion_fruit",
+        "cabbage"
+      ],
+      "applicableFamilies": [
+        "Họ Cà",
+        "Họ Bầu bí",
+        "Họ Cẩm quỳ",
+        "Họ Lạc tiên",
+        "Họ Cải"
+      ],
+      "actionLabel": "Dùng kéo sát khuẩn cắt gọn lá già, lá vàng sát gốc dưới tầng quả",
+      "actionSteps": [
+        "Lau lưỡi kéo cắt cành bằng cồn 70° trước khi thao tác và mỗi khi chuyển sang cây mới để tránh lây virus.",
+        "Vào buổi sáng nắng ráo, cắt sát cuống các lá già, lá úa vàng hoặc lá chạm đất nằm dưới chùm quả đầu tiên.",
+        "Thu gom toàn bộ lá đã tỉa đem ra khỏi vườn ngay để cắt nguồn bào tử nấm mốc sương và đốm lá."
+      ],
       "details": [
-        "Tỉa bỏ lá già dưới chùm quả đầu tiên trên cà chua, dưa chuột giúp nắng lọt xuống gốc.",
-        "Sát khuẩn kéo cắt bằng cồn 70° trước khi chuyển sang cây khác để tránh lây virus."
+        "Tỉa bỏ 2–3 lá già sát gốc trên cà chua, dưa chuột, cà tím, ớt và đậu bắp giúp gió và nắng lọt xuống mặt luống.",
+        "Không tỉa quá 20% tổng diện tích lá trong một lần để cây vẫn đủ bộ lá quang hợp nuôi trái."
       ]
     },
     {
@@ -77,13 +270,56 @@
       "cropId": null,
       "topic": "Đất & Giá thể",
       "title": "Bổ sung nấm đối kháng Trichoderma",
-      "subtitle": "Lá chắn sinh học bảo vệ bộ rễ khỏe mạnh",
+      "subtitle": "Lá chắn sinh học bảo vệ bộ rễ khỏe mạnh trên mọi loại đất",
       "iconKey": "shield",
       "colorHex": "#15803D",
       "tintHex": "#ECFDF3",
+      "imageAsset": "assets/images/tips/tip_trichoderma.png",
+      "cropFocus": "Áp dụng toàn bộ 25 loài rau, quả, củ & gia vị",
+      "cropEmoji": "🥬",
+      "applicableCropIds": [
+        "lettuce",
+        "mustard",
+        "water_spinach",
+        "bok_choy",
+        "spinach",
+        "cabbage",
+        "amaranth",
+        "basil",
+        "tomato",
+        "strawberry",
+        "cucumber",
+        "melon",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "okra",
+        "bitter_melon",
+        "green_onion",
+        "potato",
+        "carrot",
+        "radish",
+        "ginger",
+        "green_bean",
+        "sweet_corn",
+        "passion_fruit"
+      ],
+      "applicableFamilies": [
+        "Tất cả họ cây trồng",
+        "Họ Cải",
+        "Họ Cà",
+        "Họ Bầu bí",
+        "Củ & Gia vị"
+      ],
+      "actionLabel": "Trộn chế phẩm Trichoderma cùng phân hữu cơ và tưới ẩm vùng gốc",
+      "actionSteps": [
+        "Trộn đều chế phẩm Trichoderma vào phân hữu cơ hoai mục hoặc hòa nước sạch đúng liều khuyến cáo.",
+        "Rải quanh vùng rễ hoặc tưới đẫm gốc vào sáng sớm/chiều mát khi đất có độ ẩm vừa phải (60–70%).",
+        "Lặp lại định kỳ 15–20 ngày/lần và cách ly ít nhất 7 ngày với thuốc diệt nấm gốc đồng hay hóa học."
+      ],
       "details": [
-        "Trộn Trichoderma vào giá thể hoặc tưới gốc định kỳ 15–20 ngày/lần.",
-        "Không trộn chung Trichoderma cùng lúc với thuốc diệt nấm hóa học."
+        "Trichoderma đối kháng mạnh với nấm Fusarium, Pythium, Rhizoctonia gây chết cây con và thối rễ ở nhiều họ cây.",
+        "Giúp phân giải nhanh xác bã hữu cơ, tăng độ tơi xốp và kích thích rễ tơ phát triển dày."
       ]
     },
     {
@@ -91,27 +327,107 @@
       "cropId": null,
       "topic": "Phòng bệnh",
       "title": "Dùng bẫy dính màu vàng & xanh dương",
-      "subtitle": "Phát hiện sớm bọ phấn trắng, bọ trĩ, rệp",
+      "subtitle": "Phát hiện sớm và giảm mật độ bọ phấn trắng, bọ trĩ, rệp muội",
       "iconKey": "bug_report",
       "colorHex": "#CA8A04",
       "tintHex": "#FEF9C3",
+      "imageAsset": "assets/images/tips/tip_sticky_trap.png",
+      "cropFocus": "Họ Cà, Họ Bầu bí, Rau ăn lá, Dâu tây & Họ Đậu (19 loài)",
+      "cropEmoji": "🌶️",
+      "applicableCropIds": [
+        "chili",
+        "bell_pepper",
+        "tomato",
+        "eggplant",
+        "cucumber",
+        "melon",
+        "bitter_melon",
+        "strawberry",
+        "lettuce",
+        "mustard",
+        "bok_choy",
+        "spinach",
+        "cabbage",
+        "amaranth",
+        "basil",
+        "water_spinach",
+        "green_bean",
+        "okra",
+        "passion_fruit"
+      ],
+      "applicableFamilies": [
+        "Họ Cà",
+        "Họ Bầu bí",
+        "Rau ăn lá",
+        "Họ Hoa hồng",
+        "Họ Đậu"
+      ],
+      "actionLabel": "Treo xen kẽ bẫy dính vàng & xanh dương cao hơn ngọn cây 15–20 cm",
+      "actionSteps": [
+        "Cắm cọc cố định dọc luống trồng với mật độ khoảng 1 tấm bẫy cho mỗi 15–20 m² tán cây.",
+        "Treo xen kẽ bẫy màu vàng (bắt bọ phấn trắng, rệp, ruồi vẽ bùa) và bẫy xanh dương (bắt bọ trĩ) cao hơn đỉnh tán 15–20 cm.",
+        "Đếm mật độ côn trùng bám mỗi 3 ngày để cảnh báo sớm và thay tấm mới khi lớp keo phủ quá 60%."
+      ],
       "details": [
-        "Bẫy vàng thu hút mạnh bọ phấn trắng, rệp muội và ruồi vẽ bùa.",
-        "Bẫy xanh dương thu hút đặc hiệu bọ trĩ hại ớt, dưa lưới và dâu tây."
+        "Bẫy vàng cực kỳ hiệu quả trên nhóm rau họ Cải, cà chua, dưa chuột và đậu cô ve để chặn côn trùng truyền virus.",
+        "Bẫy xanh dương thu hút đặc hiệu bọ trĩ gây xoăn ngọn trên ớt, dưa lưới, dâu tây và chanh dây."
       ]
     },
     {
       "id": "tip_crop_rotation",
       "cropId": null,
-      "topic": "Canh tác",
+      "topic": "Đất & Giá thể",
       "title": "Luân canh khác họ sau mỗi vụ",
-      "subtitle": "Cắt đứt vòng đời nấm héo xanh & tuyến trùng",
+      "subtitle": "Cắt đứt vòng đời nấm héo xanh, tuyến trùng & phục hồi dinh dưỡng",
       "iconKey": "autorenew",
       "colorHex": "#1976D2",
       "tintHex": "#EBF4FF",
+      "imageAsset": "assets/images/tips/tip_crop_rotation.png",
+      "cropFocus": "Toàn bộ 25 loài (Họ Cà → Họ Hành → Họ Đậu → Họ Cải)",
+      "cropEmoji": "🌿",
+      "applicableCropIds": [
+        "lettuce",
+        "mustard",
+        "water_spinach",
+        "bok_choy",
+        "spinach",
+        "cabbage",
+        "amaranth",
+        "basil",
+        "tomato",
+        "strawberry",
+        "cucumber",
+        "melon",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "okra",
+        "bitter_melon",
+        "green_onion",
+        "potato",
+        "carrot",
+        "radish",
+        "ginger",
+        "green_bean",
+        "sweet_corn",
+        "passion_fruit"
+      ],
+      "applicableFamilies": [
+        "Tất cả họ cây trồng",
+        "Họ Cà",
+        "Họ Hành",
+        "Họ Đậu",
+        "Họ Cải"
+      ],
+      "actionLabel": "Chuyển đổi luống sang cây khác họ thực vật giữa các vụ gieo trồng",
+      "actionSteps": [
+        "Ghi chép rõ họ thực vật từng luống sau thu hoạch (Họ Cà: cà chua, ớt, cà tím, khoai tây; Họ Bầu bí: dưa, khổ qua).",
+        "Dọn sạch tàn dư gốc rễ vụ cũ, rắc vôi và phơi ải đất 7–10 ngày trước khi lên luống vụ mới.",
+        "Luân canh sang cây khác họ như hành lá (họ Hành), đậu cô ve (họ Đậu) hoặc ngô ngọt (họ Hòa thảo) để cắt mầm bệnh."
+      ],
       "details": [
-        "Không trồng liên tiếp cà chua → ớt → khoai tây (cùng họ Cà) trên cùng đất cũ.",
-        "Xen kẽ với cây họ Hành tỏi hoặc họ Đậu giúp đất phục hồi tự nhiên."
+        "Không trồng liên tiếp các cây cùng họ Cà hoặc cùng họ Cải trên một mặt luống qua nhiều vụ liên tục.",
+        "Xen vòng cây họ Đậu giúp cố định đạm tự nhiên, còn họ Hành tỏi tiết tinh dầu xua đuổi nấm và tuyến trùng."
       ]
     },
     {
@@ -119,27 +435,91 @@
       "cropId": "strawberry",
       "topic": "Chăm sóc",
       "title": "Phủ rơm hoặc màng phủ giữ ẩm gốc",
-      "subtitle": "Chống cỏ dại, giữ rễ mát và quả luôn sạch",
+      "subtitle": "Chống cỏ dại, giữ đất mát rễ và giúp trái luôn sạch bệnh",
       "iconKey": "layers",
       "colorHex": "#B45309",
       "tintHex": "#FEF3C7",
+      "imageAsset": "assets/images/tips/tip_mulching.png",
+      "cropFocus": "Dâu tây, Họ Cà, Họ Bầu bí, Củ & Gia vị (16 loài)",
+      "cropEmoji": "🍓",
+      "applicableCropIds": [
+        "strawberry",
+        "tomato",
+        "cucumber",
+        "melon",
+        "bitter_melon",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "okra",
+        "potato",
+        "ginger",
+        "carrot",
+        "cabbage",
+        "basil",
+        "green_bean",
+        "passion_fruit"
+      ],
+      "applicableFamilies": [
+        "Họ Hoa hồng",
+        "Họ Cà",
+        "Họ Bầu bí",
+        "Củ & Gia vị",
+        "Họ Đậu"
+      ],
+      "actionLabel": "Tải lớp rơm khô sạch dày 3–5 cm hoặc màng phủ nông nghiệp quanh gốc",
+      "actionSteps": [
+        "Làm sạch cỏ dại, bón lót và tưới ẩm đều mặt luống trước khi tiến hành phủ rơm hoặc trải màng phủ.",
+        "Trải đều lớp rơm khô sạch dày 3–5 cm dưới tán lá và chùm quả, chừa hở 2–3 cm quanh cổ rễ để gốc thoáng khí.",
+        "Bổ sung thêm rơm sau mưa lớn giúp quả dâu tây, dưa, cà chua không chạm đất ẩm và giữ củ gừng, khoai mát rễ."
+      ],
       "details": [
-        "Lớp rơm rạ khô dày 3–5 cm giúp giảm bốc hơi nước và giữ nhiệt độ vùng rễ ổn định.",
-        "Ngăn quả dâu tây, dưa chuột chạm trực tiếp đất ẩm gây nấm mốc xám."
+        "Lớp phủ rơm khô giảm tới 40% lượng nước bốc hơi, hạn chế xói mòn phân bón và ngăn cỏ dại cạnh tranh.",
+        "Ngăn nước mưa bắn bào tử nấm đất lên tán lá và quả non, giảm rõ rệt mốc xám và thối trái."
       ]
     },
     {
       "id": "tip_calcium_consistency",
       "cropId": "bell_pepper",
       "topic": "Dinh dưỡng",
-      "title": "Tưới đều để phòng thối đáy quả",
-      "subtitle": "Canxi chỉ di chuyển theo dòng nước lên quả",
+      "title": "Tưới đều để phòng thối đáy quả & cháy mép lá",
+      "subtitle": "Canxi chỉ di chuyển theo dòng nước ổn định lên trái & chồi non",
       "iconKey": "opacity",
       "colorHex": "#EA580C",
       "tintHex": "#FFF7ED",
+      "imageAsset": "assets/images/tips/tip_calcium_consistency.png",
+      "cropFocus": "Họ Cà, Họ Bầu bí, Dâu tây, Xà lách & Bắp cải (12 loài)",
+      "cropEmoji": "🌶️",
+      "applicableCropIds": [
+        "bell_pepper",
+        "chili",
+        "tomato",
+        "eggplant",
+        "cucumber",
+        "melon",
+        "bitter_melon",
+        "strawberry",
+        "okra",
+        "cabbage",
+        "lettuce",
+        "passion_fruit"
+      ],
+      "applicableFamilies": [
+        "Họ Cà",
+        "Họ Bầu bí",
+        "Họ Cải",
+        "Họ Hoa hồng",
+        "Rau ăn lá"
+      ],
+      "actionLabel": "Duy trì tưới nhỏ giọt đều ẩm nhiều cử ngắn quanh gốc suốt giai đoạn nuôi trái",
+      "actionSteps": [
+        "Bố trí dây tưới nhỏ giọt sát vùng rễ và kiểm tra định kỳ để các đầu nhỏ giọt không bị tắc cặn phân.",
+        "Chia lượng nước thành 2–3 cử ngắn đều nhau trong ngày thay vì để đất khô kiệt rồi mới tưới đẫm.",
+        "Kết hợp bổ sung Canxi hữu cơ định kỳ giai đoạn đậu trái hoặc cuốn búp giúp mô quả và mép lá chắc khỏe."
+      ],
       "details": [
-        "Nhiều vườn đủ Canxi trong đất nhưng quả vẫn thối đáy do tưới lúc quá khô lúc quá ướt.",
-        "Chia nhỏ lần tưới trong ngày giúp dòng nhựa vận chuyển Canxi liên tục lên trái non."
+        "Nhiều vườn đủ Canxi trong đất nhưng cà chua, ớt chuông vẫn thối đáy quả và xà lách cháy mép do ẩm độ dao động mạnh.",
+        "Giữ ẩm đất ổn định 65–75% giúp dòng nhựa dẫn Canxi liên tục tới đỉnh sinh trưởng và đáy quả non."
       ]
     },
     {
@@ -147,27 +527,639 @@
       "cropId": "bitter_melon",
       "topic": "Phòng bệnh",
       "title": "Bao trái sớm phòng ruồi vàng 100%",
-      "subtitle": "Giảm tối đa thuốc trừ sâu trên quả ăn tươi",
+      "subtitle": "Bảo vệ vỏ trái sáng đẹp, giảm tối đa thuốc trừ sâu trên quả ăn tươi",
       "iconKey": "inventory_2",
       "colorHex": "#0F766E",
       "tintHex": "#F0FDFA",
+      "imageAsset": "assets/images/tips/tip_bagging_fruit.png",
+      "cropFocus": "Khổ qua, Dưa lưới, Dưa chuột, Cà chua, Ớt chuông, Cà tím & Chanh dây (7 loài)",
+      "cropEmoji": "🥒",
+      "applicableCropIds": [
+        "bitter_melon",
+        "melon",
+        "cucumber",
+        "tomato",
+        "bell_pepper",
+        "eggplant",
+        "passion_fruit"
+      ],
+      "applicableFamilies": [
+        "Họ Bầu bí",
+        "Họ Cà",
+        "Họ Lạc tiên"
+      ],
+      "actionLabel": "Lồng và buộc miệng túi giấy/túi lưới chuyên dụng bảo vệ trái non",
+      "actionSteps": [
+        "Bao trái khi quả vừa rụng râu hoa (dài 4–5 cm với khổ qua, dưa) hoặc sau đậu trái ổn định và vỏ khô ráo.",
+        "Lồng nhẹ nhàng túi giấy trắng hoặc túi lưới siêu mịn (có lỗ thoát ẩm dưới đáy) trùm kín trái non.",
+        "Buộc dây rút vừa khít quanh cuống quả để chặn ruồi vàng đục trái, sâu đục quả mà không siết nghẹt cuống."
+      ],
       "details": [
-        "Bao quả khổ qua, dưa lưới, ổi khi quả vừa rụng râu hoa (dài 4–5 cm).",
-        "Dùng túi giấy chuyên dụng hoặc túi lưới mịn có lỗ thoát hơi ẩm ở đáy."
+        "Bao quả giúp phòng ruồi vàng đục trái gần như tuyệt đối trên khổ qua, dưa lưới, cà tím và chanh dây.",
+        "Hạn chế rám nắng, trầy xước do gió và giảm hẳn nhu cầu phun thuốc hóa học gần ngày thu hoạch."
       ]
     },
     {
       "id": "tip_harvest_morning",
       "cropId": "lettuce",
       "topic": "Thu hoạch",
-      "title": "Thu hoạch rau ăn lá vào sáng sớm",
-      "subtitle": "Rau giòn nhất, ít nitrat và bảo quản lâu",
+      "title": "Thu hoạch sáng sớm giữ độ giòn ngọt",
+      "subtitle": "Mô lá và quả căng nước nhất, ít nitrat và bảo quản tươi lâu gấp đôi",
       "iconKey": "eco",
       "colorHex": "#008744",
       "tintHex": "#EAF7EF",
+      "imageAsset": "assets/images/tips/tip_harvest_morning.png",
+      "cropFocus": "8 loại rau ăn lá, Hành lá, Dâu tây, Dưa chuột & Đậu cô ve (14 loài)",
+      "cropEmoji": "🥬",
+      "applicableCropIds": [
+        "lettuce",
+        "mustard",
+        "water_spinach",
+        "bok_choy",
+        "spinach",
+        "cabbage",
+        "amaranth",
+        "basil",
+        "green_onion",
+        "strawberry",
+        "cucumber",
+        "green_bean",
+        "okra",
+        "radish"
+      ],
+      "applicableFamilies": [
+        "Rau ăn lá",
+        "Họ Cải",
+        "Họ Hành",
+        "Họ Hoa hồng",
+        "Họ Bầu bí",
+        "Họ Đậu"
+      ],
+      "actionLabel": "Dùng kéo sắc cắt thu hoạch lúc 6h–8h sáng và xếp nhẹ vào giỏ thoáng khí",
+      "actionSteps": [
+        "Đảm bảo đã ngưng bón phân đạm tối thiểu 7 ngày trước khi thu hoạch rau ăn lá và rau gia vị.",
+        "Thu hoạch vào 6h–8h sáng khi trời còn mát, dùng kéo sạch cắt dứt khoát sát gốc hoặc cuống quả.",
+        "Xếp nhẹ nông sản vào giỏ thoáng khí đặt nơi râm mát, tránh đè nén làm dập lá và bầm quả."
+      ],
       "details": [
-        "Sáng sớm (6h–8h) mô lá căng nước tối đa, giúp rau xà lách và cải giữ độ giòn gấp đôi.",
-        "Ngưng bón phân đạm tối thiểu 7 ngày trước thu hoạch để đảm bảo rau an toàn."
+        "Sáng sớm mô thực vật đạt độ trương nước tối ưu, giúp rau xà lách, cải, dưa chuột và đậu bắp giòn ngọt hơn.",
+        "Nhiệt độ đồng ruộng thấp vào sáng sớm làm chậm quá trình hô hấp sau thu hoạch, kéo dài thời gian tươi."
+      ]
+    },
+    {
+      "id": "tip_trellis_setup",
+      "cropId": null,
+      "topic": "Tạo hình & Giàn",
+      "title": "Làm giàn chữ A & căng lưới leo thông thoáng",
+      "subtitle": "Đón nắng đều, ngăn trái chạm đất ẩm và tăng mật độ cây hiệu quả",
+      "iconKey": "grid_view",
+      "colorHex": "#15803D",
+      "tintHex": "#ECFDF3",
+      "imageAsset": "assets/images/tips/tip_trellis_setup.png",
+      "cropFocus": "Dưa chuột, Dưa lưới, Khổ qua, Cà chua, Đậu cô ve & Chanh dây (8 loài)",
+      "cropEmoji": "🥒",
+      "applicableCropIds": [
+        "cucumber",
+        "melon",
+        "bitter_melon",
+        "tomato",
+        "green_bean",
+        "passion_fruit",
+        "eggplant",
+        "bell_pepper"
+      ],
+      "applicableFamilies": [
+        "Họ Bầu bí",
+        "Họ Cà",
+        "Họ Đậu",
+        "Họ Lạc tiên"
+      ],
+      "actionLabel": "Dựng khung cọc chữ A cao 1.8–2.2 m, căng lưới ô vuông và buộc dây mềm dẫn ngọn",
+      "actionSteps": [
+        "Cắm cọc tre/thép bọc nhựa tạo khung chữ A hoặc giàn lưới cao 1.8–2.2 m ngay khi cây có 4–5 lá thật để không đứt rễ.",
+        "Căng chắc lưới leo ô 15×15 cm dọc theo hàng và buộc thanh giằng ngang chống gió lốc khi cây mang nhiều quả.",
+        "Dùng dây mềm buộc hình số 8 lỏng quanh thân chính, dẫn tua cuốn bám lưới đều hai bên giàn."
+      ],
+      "details": [
+        "Làm giàn sớm giúp tán cây họ Bầu bí, họ Đậu và họ Cà thông gió tốt, giảm mạnh bệnh nấm sương mai và thối quả.",
+        "Dễ quan sát sâu bệnh ở mặt dưới lá, thuận lợi thụ phấn bổ sung và rút ngắn thời gian thu hái."
+      ]
+    },
+    {
+      "id": "tip_side_shoot_pruning",
+      "cropId": null,
+      "topic": "Tạo hình & Giàn",
+      "title": "Tỉa chồi nách tập trung dinh dưỡng nuôi quả",
+      "subtitle": "Giữ thân chính khỏe, tán thông thoáng và trái lớn đồng đều",
+      "iconKey": "content_cut",
+      "colorHex": "#6D28D9",
+      "tintHex": "#F3EEFF",
+      "imageAsset": "assets/images/tips/tip_side_shoot_pruning.png",
+      "cropFocus": "Cà chua, Ớt chuông, Cà tím, Dưa lưới, Dưa chuột & Khổ qua (8 loài)",
+      "cropEmoji": "🍅",
+      "applicableCropIds": [
+        "tomato",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "melon",
+        "cucumber",
+        "bitter_melon",
+        "passion_fruit"
+      ],
+      "applicableFamilies": [
+        "Họ Cà",
+        "Họ Bầu bí",
+        "Họ Lạc tiên"
+      ],
+      "actionLabel": "Ngắt gọn chồi nách mọc từ kẽ lá dài 3–5 cm vào sáng nắng ráo",
+      "actionSteps": [
+        "Kiểm tra kẽ lá định kỳ 5–7 ngày/lần, ưu tiên loại bỏ chồi nách còn non dài 3–5 cm để vết thương nhỏ mau lành.",
+        "Dùng tay sạch bẻ ngang hoặc kéo đã sát khuẩn cắt sát nách lá dưới chùm hoa đầu tiên (với cà chua, ớt, cà tím) hoặc nhánh gốc (với dưa).",
+        "Thực hiện vào buổi sáng có nắng nhẹ để vết cắt khô nhanh, không tỉa lúc trời mưa hoặc ẩm ướt."
+      ],
+      "details": [
+        "Chồi nách hút nhiều đạm và nước nhưng cho quả nhỏ; tỉa sớm giúp dồn nhựa nuôi 1–2 thân chính và các chùm trái lớn.",
+        "Tán cây gọn giúp ánh nắng xuyên đều xuống các tầng quả, tăng độ ngọt Brix trên dưa lưới và cà chua."
+      ]
+    },
+    {
+      "id": "tip_hand_pollination",
+      "cropId": null,
+      "topic": "Chăm sóc",
+      "title": "Thụ phấn bổ sung sáng sớm tăng tỷ lệ đậu quả",
+      "subtitle": "Khắc phục rụng hoa non trong nhà màng, ngày mưa & thiếu ong bướm",
+      "iconKey": "yard",
+      "colorHex": "#D97706",
+      "tintHex": "#FFFBEB",
+      "imageAsset": "assets/images/tips/tip_hand_pollination.png",
+      "cropFocus": "Dưa lưới, Dưa chuột, Khổ qua, Cà chua, Chanh dây, Ngô ngọt & Dâu tây (8 loài)",
+      "cropEmoji": "🌼",
+      "applicableCropIds": [
+        "melon",
+        "cucumber",
+        "bitter_melon",
+        "tomato",
+        "bell_pepper",
+        "passion_fruit",
+        "sweet_corn",
+        "strawberry"
+      ],
+      "applicableFamilies": [
+        "Họ Bầu bí",
+        "Họ Cà",
+        "Họ Lạc tiên",
+        "Họ Hòa thảo",
+        "Họ Hoa hồng"
+      ],
+      "actionLabel": "Chấm phấn hoa đực sang nhụy hoa cái bằng cọ mềm lúc 6h30–9h sáng",
+      "actionSteps": [
+        "Chọn khung giờ vàng 6h30–9h00 sáng khi hoa vừa bung cánh, hạt phấn khô tơi và đầu nhụy giàu dịch tiếp nhận.",
+        "Với họ Bầu bí & Chanh dây: hái hoa đực bóc cánh hoặc dùng cọ mềm quét đều phấn lên nhụy hoa cái; với Cà chua/Ớt/Dâu tây: rung nhẹ chùm hoa hoặc quét cọ qua từng bông.",
+        "Đánh dấu ngày thụ phấn bằng dây màu trên cuống quả để dễ ước tính ngày thu hoạch chuẩn độ chín."
+      ],
+      "details": [
+        "Hạt phấn dễ mất sức sống khi nhiệt độ vượt 34°C hoặc ẩm độ quá cao; thụ phấn sớm giúp tỷ lệ đậu trái đạt trên 85%.",
+        "Thụ phấn đều khắp bề mặt nhụy giúp quả dưa lưới, dâu tây và bắp ngô tròn đầy, không bị méo vẹo."
+      ]
+    },
+    {
+      "id": "tip_seed_soaking",
+      "cropId": null,
+      "topic": "Chăm sóc",
+      "title": "Ngâm ủ hạt giống nước ấm 2 sôi 3 lạnh nảy mầm đều",
+      "subtitle": "Kích hoạt phôi giống đồng loạt, rút ngắn 2–4 ngày lên mầm",
+      "iconKey": "spa",
+      "colorHex": "#059669",
+      "tintHex": "#ECFDF5",
+      "imageAsset": "assets/images/tips/tip_seed_soaking.png",
+      "cropFocus": "Hạt giống rau ăn lá, họ Cà, họ Bầu bí, đậu, củ & ngô (20 loài)",
+      "cropEmoji": "🌱",
+      "applicableCropIds": [
+        "lettuce",
+        "mustard",
+        "water_spinach",
+        "bok_choy",
+        "spinach",
+        "cabbage",
+        "amaranth",
+        "basil",
+        "tomato",
+        "cucumber",
+        "melon",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "okra",
+        "bitter_melon",
+        "carrot",
+        "radish",
+        "green_bean",
+        "sweet_corn"
+      ],
+      "applicableFamilies": [
+        "Rau ăn lá",
+        "Họ Cà",
+        "Họ Bầu bí",
+        "Họ Đậu",
+        "Họ Cải",
+        "Củ & Gia vị"
+      ],
+      "actionLabel": "Pha nước ấm 48–52°C (2 sôi 3 lạnh) ngâm hạt rồi ủ khăn ẩm đến khi nứt nanh",
+      "actionSteps": [
+        "Pha nước theo tỷ lệ 2 phần nước sôi + 3 phần nước lạnh (~50°C), ngâm hạt 2–4 giờ (rau cải, cà) hoặc 6–8 giờ (khổ qua, đậu bắp, rau muống).",
+        "Vớt hạt rửa nhẹ hết nhớt, bọc trong khăn bông ẩm vắt ráo nước và đặt trong hộp thoáng ở nơi ấm áp 26–30°C.",
+        "Kiểm tra mỗi 12 giờ, phun sương giữ ẩm nhẹ; ngay khi hạt vừa nứt nanh trắng thì gieo ngay vào khay bầu hoặc mặt luống."
+      ],
+      "details": [
+        "Xử lý nước ấm ~50°C vừa làm mềm lớp vỏ cứng vừa giúp giảm bớt bào tử nấm và vi khuẩn bám trên vỏ hạt.",
+        "Không để khăn ủ bị đọng nước gây ngạt oxy và thối mầm; hạt đã nứt nanh cần gieo sớm tránh gãy rễ mầm."
+      ]
+    },
+    {
+      "id": "tip_soil_lime_solarize",
+      "cropId": null,
+      "topic": "Đất & Giá thể",
+      "title": "Cày xới, rắc vôi bột & phơi ải đất khử mầm bệnh",
+      "subtitle": "Nâng pH đất chua, diệt nấm héo xanh & tuyến trùng trước vụ mới",
+      "iconKey": "grain",
+      "colorHex": "#57534E",
+      "tintHex": "#F5F5F4",
+      "imageAsset": "assets/images/tips/tip_soil_lime_solarize.png",
+      "cropFocus": "Áp dụng toàn bộ 25 loài cây trồng trước khi xuống giống",
+      "cropEmoji": "☀️",
+      "applicableCropIds": [
+        "lettuce",
+        "mustard",
+        "water_spinach",
+        "bok_choy",
+        "spinach",
+        "cabbage",
+        "amaranth",
+        "basil",
+        "tomato",
+        "strawberry",
+        "cucumber",
+        "melon",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "okra",
+        "bitter_melon",
+        "green_onion",
+        "potato",
+        "carrot",
+        "radish",
+        "ginger",
+        "green_bean",
+        "sweet_corn",
+        "passion_fruit"
+      ],
+      "applicableFamilies": [
+        "Tất cả họ cây trồng",
+        "Họ Cà",
+        "Họ Cải",
+        "Họ Bầu bí",
+        "Củ & Gia vị"
+      ],
+      "actionLabel": "Cày lật đất sâu 20–25 cm, rắc đều vôi nông nghiệp và phơi nắng 7–14 ngày",
+      "actionSteps": [
+        "Thu dọn sạch gốc rễ và tàn dư bệnh của vụ trước, cày xới lật tơi lớp đất mặt sâu 20–25 cm.",
+        "Rắc đều vôi bột nông nghiệp (70–100 g/m² tùy độ chua đất) rồi xới trộn đều vào tầng đất canh tác.",
+        "Phơi ải đất dưới nắng trực tiếp 7–14 ngày; cách ly tối thiểu 7 ngày sau rắc vôi mới bón phân hữu cơ và Trichoderma."
+      ],
+      "details": [
+        "Ánh nắng và nhiệt kết hợp với môi trường kiềm của vôi giúp tiêu diệt hiệu quả trứng tuyến trùng và bào tử nấm ngủ nghỉ.",
+        "Cải thiện cấu trúc đất thịt nặng, tăng lượng Canxi nền và giúp cây con bén rễ nhanh ngay sau trồng."
+      ]
+    },
+    {
+      "id": "tip_raised_bed_drainage",
+      "cropId": null,
+      "topic": "Tưới nước",
+      "title": "Lên luống cao 20–30 cm & xẻ rãnh thoát nước mùa mưa",
+      "subtitle": "Chống ngập úng cục bộ, bảo vệ rễ tơ hô hấp khỏe mọi mùa vụ",
+      "iconKey": "terrain",
+      "colorHex": "#0369A1",
+      "tintHex": "#E0F2FE",
+      "imageAsset": "assets/images/tips/tip_raised_bed_drainage.png",
+      "cropFocus": "Rau ăn lá, Cây ăn quả, Củ & Gia vị nhạy úng (22 loài)",
+      "cropEmoji": "🌧️",
+      "applicableCropIds": [
+        "lettuce",
+        "mustard",
+        "bok_choy",
+        "spinach",
+        "cabbage",
+        "amaranth",
+        "basil",
+        "tomato",
+        "strawberry",
+        "cucumber",
+        "melon",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "okra",
+        "bitter_melon",
+        "green_onion",
+        "potato",
+        "carrot",
+        "radish",
+        "ginger",
+        "green_bean"
+      ],
+      "applicableFamilies": [
+        "Rau ăn lá",
+        "Họ Cà",
+        "Họ Bầu bí",
+        "Củ & Gia vị",
+        "Họ Đậu"
+      ],
+      "actionLabel": "Đắp luống cao 20–30 cm, mặt luống hơi vồng mai rùa & thông rãnh tiêu nước",
+      "actionSteps": [
+        "Đánh luống rộng 0.9–1.2 m, cao 20 cm vào mùa khô và nâng lên 25–30 cm vào mùa mưa để tầng rễ luôn thoáng khí.",
+        "Tạo mặt luống hơi vồng ở giữa (dạng mai rùa) và xẻ rãnh rộng 30–35 cm có độ dốc thoát ra mương chính.",
+        "Kiểm tra và khơi thông rãnh ngay sau mỗi cơn mưa lớn để nước rút sạch trong vòng 2–4 giờ."
+      ],
+      "details": [
+        "Hầu hết cây họ Cà, họ Bầu bí, dâu tây và cây lấy củ (gừng, khoai, cà rốt) sẽ thối rễ nhanh nếu ngập úng quá 12 giờ.",
+        "Luống cao giúp tầng đất canh tác ấm và tơi hơn, rễ ăn sâu vững chắc và ít bị lở cổ rễ."
+      ]
+    },
+    {
+      "id": "tip_organic_compost_base",
+      "cropId": null,
+      "topic": "Đất & Giá thể",
+      "title": "Bón lót phân hữu cơ hoai mục / trùn quế cải tạo đất",
+      "subtitle": "Tăng hàm lượng mùn, giữ ẩm tơi xốp & nuôi hệ vi sinh vật có lợi",
+      "iconKey": "compost",
+      "colorHex": "#166534",
+      "tintHex": "#DCFCE7",
+      "imageAsset": "assets/images/tips/tip_organic_compost_base.png",
+      "cropFocus": "Áp dụng toàn bộ 25 loại rau, quả, củ & gia vị",
+      "cropEmoji": "🌿",
+      "applicableCropIds": [
+        "lettuce",
+        "mustard",
+        "water_spinach",
+        "bok_choy",
+        "spinach",
+        "cabbage",
+        "amaranth",
+        "basil",
+        "tomato",
+        "strawberry",
+        "cucumber",
+        "melon",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "okra",
+        "bitter_melon",
+        "green_onion",
+        "potato",
+        "carrot",
+        "radish",
+        "ginger",
+        "green_bean",
+        "sweet_corn",
+        "passion_fruit"
+      ],
+      "applicableFamilies": [
+        "Tất cả họ cây trồng",
+        "Rau ăn lá",
+        "Họ Cà",
+        "Họ Bầu bí",
+        "Củ & Gia vị"
+      ],
+      "actionLabel": "Rải phân chuồng hoai mục hoặc phân trùn quế trộn đều sâu 15 cm trước gieo",
+      "actionSteps": [
+        "Chỉ sử dụng phân chuồng đã ủ hoai hoàn toàn (tơi, không mùi hôi, không sinh nhiệt) hoặc phân trùn quế sạch mầm bệnh.",
+        "Rải đều 2–3 kg/m² lên mặt luống kết hợp phân lân và nấm Trichoderma, sau đó xới trộn đều vào tầng đất sâu 15 cm.",
+        "Tưới giữ ẩm nhẹ mặt luống 2–3 ngày trước khi gieo hạt hoặc trồng cây con để hệ vi sinh hoạt động ổn định."
+      ],
+      "details": [
+        "Chất hữu cơ giúp tăng khả năng giữ nước và giữ phân (CEC) của đất cát, đồng thời làm tơi xốp đất sét nặng.",
+        "Tuyệt đối không dùng phân tươi chưa ủ hoai vì sinh nhiệt gây cháy rễ và mang theo mầm nấm bệnh, hạt cỏ dại."
+      ]
+    },
+    {
+      "id": "tip_shade_net_summer",
+      "cropId": null,
+      "topic": "Chăm sóc",
+      "title": "Che lưới cắt nắng 30–50% bảo vệ rau non & dâu tây",
+      "subtitle": "Hạ 3–5°C nhiệt độ mặt luống, chống héo rũ và cháy lá giữa trưa",
+      "iconKey": "wb_shade",
+      "colorHex": "#0F766E",
+      "tintHex": "#CCFBF1",
+      "imageAsset": "assets/images/tips/tip_shade_net_summer.png",
+      "cropFocus": "8 loại rau ăn lá, Dâu tây, Hành lá & Gừng (11 loài)",
+      "cropEmoji": "🌤️",
+      "applicableCropIds": [
+        "lettuce",
+        "mustard",
+        "water_spinach",
+        "bok_choy",
+        "spinach",
+        "cabbage",
+        "amaranth",
+        "basil",
+        "strawberry",
+        "green_onion",
+        "ginger"
+      ],
+      "applicableFamilies": [
+        "Rau ăn lá",
+        "Họ Cải",
+        "Họ Hoa hồng",
+        "Họ Hành",
+        "Họ Gừng"
+      ],
+      "actionLabel": "Căng lưới lan che nắng 30–50% cao hơn luống 1.6–2.0 m vào khung giờ nắng gắt",
+      "actionSteps": [
+        "Chọn lưới cắt nắng độ che phủ 30–40% cho rau ăn lá trưởng thành và 50% cho vườn ươm cây con, dâu tây hoặc gừng.",
+        "Căng lưới trên khung cao tối thiểu 1.6–2.0 m so với mặt luống để không khí nóng dễ thoát ra hai bên, tránh hầm bí.",
+        "Kéo lưới che vào khung giờ nắng gắt 10h30–15h30 và mở thoáng sáng sớm hoặc ngày râm để cây không bị vống cao."
+      ],
+      "details": [
+        "Giảm cường độ bức xạ gay gắt mùa hè giúp lá rau xà lách, cải thìa và cải bó xôi mềm mượt, không bị đắng hay trổ ngồng sớm.",
+        "Che lưới còn đóng vai trò đệm giảm lực hạt mưa rào, tránh dập nát lá rau non và bắn bùn lên quả dâu tây."
+      ]
+    },
+    {
+      "id": "tip_hilling_root_zone",
+      "cropId": null,
+      "topic": "Đất & Giá thể",
+      "title": "Vun gốc, xới xáo thoáng đất bảo vệ củ & rễ nổi",
+      "subtitle": "Giúp củ lớn đều, chống xanh vỏ khoai & tăng độ vững chống đổ ngã",
+      "iconKey": "agriculture",
+      "colorHex": "#9A3412",
+      "tintHex": "#FFEDD5",
+      "imageAsset": "assets/images/tips/tip_hilling_root_zone.png",
+      "cropFocus": "Khoai tây, Cà rốt, Củ cải, Gừng, Ngô ngọt, Đậu bắp & Cà chua (9 loài)",
+      "cropEmoji": "🥔",
+      "applicableCropIds": [
+        "potato",
+        "carrot",
+        "radish",
+        "ginger",
+        "sweet_corn",
+        "okra",
+        "tomato",
+        "green_onion",
+        "green_bean"
+      ],
+      "applicableFamilies": [
+        "Củ & Gia vị",
+        "Họ Cà",
+        "Họ Hòa thảo",
+        "Họ Cẩm quỳ",
+        "Họ Đậu"
+      ],
+      "actionLabel": "Xới phá váng mặt đất và vun đất tơi cao 8–12 cm phủ kín gốc củ/rễ chân kiềng",
+      "actionSteps": [
+        "Tiến hành xới nhẹ phá váng mặt luống sau đợt mưa hoặc tưới phân khi đất se ráo, kết hợp nhổ sạch cỏ dại.",
+        "Vun lớp đất tơi cao 8–12 cm áp sát gốc khoai tây, gừng, cà rốt, hành lá hoặc chân kiềng ngô ngọt khi cây phát triển mạnh.",
+        "Thực hiện 2 lần vun cách nhau 15–20 ngày, tránh cuốc quá sâu sát gốc làm đứt rễ tơ và trầy xước củ non."
+      ],
+      "details": [
+        "Vun kín vai củ ngăn khoai tây bị xanh vỏ sinh độc tố Solanine và giúp đầu củ cà rốt, củ cải trắng đều màu.",
+        "Kích thích cà chua, ngô ngọt và gừng ra thêm rễ bất định quanh thân gốc, tăng sức hút dinh dưỡng và chống gió đổ."
+      ]
+    },
+    {
+      "id": "tip_pinching_branching",
+      "cropId": null,
+      "topic": "Tạo hình & Giàn",
+      "title": "Bấm ngọn tạo cành cấp 2 tăng tán & số chùm quả",
+      "subtitle": "Kích bật nhiều chồi khỏe, phân bố tán đều và kéo dài vụ thu hái",
+      "iconKey": "call_split",
+      "colorHex": "#7E22CE",
+      "tintHex": "#FAF5FF",
+      "imageAsset": "assets/images/tips/tip_pinching_branching.png",
+      "cropFocus": "Ớt, Cà tím, Húng quế, Dưa chuột, Đậu cô ve, Chanh dây & Rau muống (9 loài)",
+      "cropEmoji": "✂️",
+      "applicableCropIds": [
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "basil",
+        "cucumber",
+        "melon",
+        "green_bean",
+        "passion_fruit",
+        "water_spinach"
+      ],
+      "applicableFamilies": [
+        "Họ Cà",
+        "Họ Hoa môi",
+        "Họ Bầu bí",
+        "Họ Đậu",
+        "Họ Lạc tiên"
+      ],
+      "actionLabel": "Bấm đọt đỉnh sinh trưởng khi cây đạt 5–6 cặp lá để kích 3–4 nhánh cấp 2 đều tán",
+      "actionSteps": [
+        "Xác định thời điểm cây cao 20–30 cm (đạt 5–6 lá thật với húng quế, ớt, cà tím hoặc khi dây dưa/chanh dây bò lên đỉnh giàn).",
+        "Dùng kéo sạch cắt ngang phía trên đốt lá thứ 4–5 vào buổi sáng ráo để phá ưu thế ngọn và kích bật nhánh bên.",
+        "Bón bổ sung phân cân đối hoặc đạm hữu cơ sau bấm 2–3 ngày giúp các cành cấp 2 bung khỏe và ra hoa đồng loạt."
+      ],
+      "details": [
+        "Bấm ngọn húng quế và rau muống giúp bụi xòe tròn, nhiều ngọn non mềm và hạn chế trổ bông sớm.",
+        "Trên ớt, cà tím, chanh dây và họ Bầu bí, tạo bộ khung 3–4 cành cấp 2 giúp tăng số mắt hoa và năng suất 20–35%."
+      ]
+    },
+    {
+      "id": "tip_foliar_calcium_boron",
+      "cropId": null,
+      "topic": "Dinh dưỡng",
+      "title": "Phun bổ sung Canxi-Bo giai đoạn hoa & quả non",
+      "subtitle": "Tăng sức sống hạt phấn, chống rụng nụ hoa & hạn chế nứt trái",
+      "iconKey": "local_florist",
+      "colorHex": "#DB2777",
+      "tintHex": "#FDF2F8",
+      "imageAsset": "assets/images/tips/tip_foliar_calcium_boron.png",
+      "cropFocus": "Cây ăn quả, Đậu cô ve, Chanh dây, Dâu tây & Ngô ngọt (12 loài)",
+      "cropEmoji": "🌸",
+      "applicableCropIds": [
+        "tomato",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "cucumber",
+        "melon",
+        "bitter_melon",
+        "strawberry",
+        "okra",
+        "green_bean",
+        "passion_fruit",
+        "sweet_corn"
+      ],
+      "applicableFamilies": [
+        "Họ Cà",
+        "Họ Bầu bí",
+        "Họ Hoa hồng",
+        "Họ Đậu",
+        "Họ Lạc tiên",
+        "Họ Hòa thảo"
+      ],
+      "actionLabel": "Pha phân bón lá Canxi-Bo chelate phun sương mịn lên tán lá & chùm hoa non",
+      "actionSteps": [
+        "Pha Canxi-Bo dạng chelate đúng liều nhãn hướng dẫn, tuyệt đối không pha chung với phân giàu Lân hoặc Lưu huỳnh để tránh kết tủa.",
+        "Phun sương mịn phủ đều hai mặt lá và chùm nụ/quả non vào sáng sớm (6h–8h) hoặc chiều mát (16h30–17h30).",
+        "Thực hiện 2–3 đợt cách nhau 7–10 ngày từ trước khi nở hoa rộ đến giai đoạn trái lớn nhanh."
+      ],
+      "details": [
+        "Bo (Boron) giúp kéo dài ống phấn và tăng tỷ lệ thụ tinh, còn Canxi củng cố vách tế bào chống rụng cuống và nứt vỏ quả.",
+        "Rất cần thiết trong thời tiết nắng nóng kéo dài hoặc mưa nhiều khiến rễ khó vận chuyển Canxi-Bo lên đỉnh hoa."
+      ]
+    },
+    {
+      "id": "tip_staggered_harvest",
+      "cropId": null,
+      "topic": "Thu hoạch",
+      "title": "Thu hoạch đúng lứa rải vụ & dọn lá bệnh sau hái",
+      "subtitle": "Kích cây ra lứa hoa quả mới liên tục, giữ vườn sạch và kéo dài thu hoạch",
+      "iconKey": "event_repeat",
+      "colorHex": "#15803D",
+      "tintHex": "#ECFDF3",
+      "imageAsset": "assets/images/tips/tip_staggered_harvest.png",
+      "cropFocus": "15 loài thu hoạch nhiều đợt (Quả, Đậu & Rau cắt lứa)",
+      "cropEmoji": "🧺",
+      "applicableCropIds": [
+        "tomato",
+        "cucumber",
+        "bell_pepper",
+        "chili",
+        "eggplant",
+        "okra",
+        "green_bean",
+        "bitter_melon",
+        "strawberry",
+        "water_spinach",
+        "basil",
+        "passion_fruit",
+        "melon",
+        "green_onion",
+        "amaranth"
+      ],
+      "applicableFamilies": [
+        "Họ Cà",
+        "Họ Bầu bí",
+        "Họ Đậu",
+        "Rau ăn lá",
+        "Họ Hoa hồng",
+        "Họ Lạc tiên"
+      ],
+      "actionLabel": "Hái đúng độ chín từng đợt cách nhau 2–3 ngày, kết hợp dọn lá già & bồi dưỡng gốc",
+      "actionSteps": [
+        "Thu hái đúng độ chín thương phẩm định kỳ 2–3 ngày/lần (đậu bắp, dưa chuột, đậu cô ve, ớt, cà chua) để không để quả già rút nhựa cây.",
+        "Dùng kéo sắc cắt gọn chừa một đoạn cuống ngắn, đồng thời cắt bỏ ngay lá vàng, trái sâu hoặc nhánh yếu sau mỗi đợt hái.",
+        "Bổ sung tưới phân hữu cơ lỏng hoặc NPK cân đối nhẹ sau mỗi 2–3 đợt thu hoạch để cây bền sức cho lứa hoa tiếp theo."
+      ],
+      "details": [
+        "Để quả già chín nẫu trên cây sẽ phát tín hiệu ức chế ra hoa mới, làm năng suất các lứa sau sụt giảm nhanh.",
+        "Dọn sạch lá bệnh ngay trong ngày hái giúp vườn cà, dưa, đậu và rau cắt lứa luôn thông thoáng, ít tốn thuốc bảo vệ thực vật."
       ]
     }
   ]
