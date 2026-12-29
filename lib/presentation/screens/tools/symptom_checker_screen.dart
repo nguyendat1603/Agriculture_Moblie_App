@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/plantix_theme.dart';
+import '../../../core/utils/ai_text_formatter.dart';
 import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 import '../../widgets/disease_visual_banner.dart';
+import '../../widgets/formatted_ai_text.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 import '../details/crop_detail_screen.dart';
 
@@ -523,7 +525,7 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        pred.nameVi,
+                        AiTextFormatter.sanitizePlainText(pred.nameVi),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -580,13 +582,13 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  pred.matchedReasons.isNotEmpty
+                FormattedAiText(
+                  text: pred.matchedReasons.isNotEmpty
                       ? pred.matchedReasons.join(' · ')
                       : pred.agentType,
+                  compact: true,
                   maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  baseStyle: const TextStyle(
                     fontSize: 12,
                     color: PlantixTheme.textMuted,
                     height: 1.32,

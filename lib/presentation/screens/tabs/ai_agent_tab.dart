@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/plantix_theme.dart';
+import '../../../core/utils/ai_text_formatter.dart';
 import '../../../core/utils/voice_assistant_helper.dart';
 import '../../../data/models/farm_plot_models.dart';
 import '../../../domain/entities/optimization_result.dart';
 import '../../../domain/services/agri_ai_agent_service.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_plot_controller.dart';
+import '../../widgets/formatted_ai_text.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 
 enum _ConfirmationStatus { pending, confirmed, cancelled }
@@ -41,8 +43,8 @@ class _TimeBlockOption {
   });
 }
 
-/// Tab 1: Trợ lý AI — Giao diện Soft 3D Clay với mascot 3D nổi, phác đồ thu gọn,
-/// hội thoại mượt, đọc TTS và điều khiển giọng nói tiếng Việt.
+/// Tab 1: Trợ lý AI — Giao diện Soft 3D Clay kết hợp kính nước xanh lá (Liquid Glass)
+/// chọn lọc: phác đồ thu gọn, khối giờ K1–K4, bong bóng hội thoại, TTS & giọng nói.
 class AiAgentTab extends StatefulWidget {
   final FarmPlotController farmController;
   final AgriLibraryController library;
@@ -415,14 +417,24 @@ class _AiAgentTabState extends State<AiAgentTab>
   Widget _buildTopHeader(List<FarmPlot> plots, FarmPlot? activePlot) {
     return Container(
       decoration: BoxDecoration(
-        color: PlantixTheme.surface,
-        border: const Border(
-          bottom: BorderSide(color: PlantixTheme.border, width: 1),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFFFFFFFF),
+            Color(0xFFF5FBF7),
+          ],
+        ),
+        border: Border(
+          bottom: BorderSide(
+            color: PlantixTheme.primaryBorder.withValues(alpha: 0.78),
+            width: 1,
+          ),
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF12261A).withValues(alpha: 0.035),
-            blurRadius: 10,
+            color: PlantixTheme.liquidDeep.withValues(alpha: 0.045),
+            blurRadius: 12,
             offset: const Offset(0, 3),
           ),
         ],
@@ -457,50 +469,8 @@ class _AiAgentTabState extends State<AiAgentTab>
                         height: 1.15,
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _isGeminiLive
-                            ? PlantixTheme.primaryTint
-                            : PlantixTheme.surfaceSubtle,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: _isGeminiLive
-                              ? PlantixTheme.primaryBorder
-                              : PlantixTheme.border,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _isGeminiLive
-                                  ? PlantixTheme.emeraldGlow
-                                  : PlantixTheme.textMuted,
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            _isGeminiLive ? 'Gemini AI' : 'Offline',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                              color: _isGeminiLive
-                                  ? PlantixTheme.primary
-                                  : PlantixTheme.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    const SizedBox(height: 4),
+                    _buildAiStatusBadge(),
                   ],
                 ),
               ),
@@ -514,9 +484,11 @@ class _AiAgentTabState extends State<AiAgentTab>
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: PlantixTheme.surfaceSubtle,
+                      color: PlantixTheme.emeraldSurface,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: PlantixTheme.border),
+                      border: Border.all(
+                        color: PlantixTheme.primaryBorder.withValues(alpha: 0.9),
+                      ),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
@@ -563,21 +535,12 @@ class _AiAgentTabState extends State<AiAgentTab>
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: _timeBlocks.map((tb) {
                 final selected = tb.index == _selectedTimeBlock;
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: Tactile3DPillChip(
-                    label: tb.label,
-                    icon: tb.icon,
-                    selected: selected,
-                    compact: true,
-                    onTap: () {
-                      setState(() {
-                        _selectedTimeBlock = tb.index;
-                      });
-                    },
-                  ),
+                  child: _buildTimeBlockPill(tb, selected),
                 );
               }).toList(),
             ),
@@ -587,9 +550,137 @@ class _AiAgentTabState extends State<AiAgentTab>
     );
   }
 
+  Widget _buildAiStatusBadge() {
+    return LiquidGlassSurface.badge(
+      key: const ValueKey<String>('ai_agent_status_badge'),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      tone: LiquidGlassTone.light,
+      tintColor: _isGeminiLive ? PlantixTheme.liquidEmerald : null,
+      secondaryTintColor:
+          _isGeminiLive ? PlantixTheme.liquidAqua : PlantixTheme.liquidJade,
+      gradient: _isGeminiLive
+          ? null
+          : const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xECF4FBF6),
+                Color(0xE0E6F4EC),
+              ],
+            ),
+      borderColor: _isGeminiLive
+          ? PlantixTheme.liquidGreenBorder
+          : PlantixTheme.primaryBorder,
+      waveIntensity: _isGeminiLive ? 0.85 : 0.45,
+      enableBlur: false,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6.5,
+            height: 6.5,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: _isGeminiLive
+                  ? PlantixTheme.liquidEmerald
+                  : PlantixTheme.textMuted,
+              boxShadow: _isGeminiLive
+                  ? [
+                      BoxShadow(
+                        color:
+                            PlantixTheme.liquidEmerald.withValues(alpha: 0.55),
+                        blurRadius: 5,
+                        spreadRadius: 0.5,
+                      ),
+                    ]
+                  : null,
+            ),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            _isGeminiLive ? 'Gemini AI' : 'Offline',
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w800,
+              color: _isGeminiLive
+                  ? PlantixTheme.primaryDark
+                  : PlantixTheme.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTimeBlockPill(_TimeBlockOption tb, bool selected) {
+    if (selected) {
+      return Semantics(
+        button: true,
+        selected: true,
+        label: tb.label,
+        child: LiquidGlassSurface.badge(
+          key: ValueKey<String>('time_block_pill_active_${tb.index}'),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7.5),
+          tone: LiquidGlassTone.deep,
+          secondaryTintColor: PlantixTheme.liquidAqua,
+          borderColor: PlantixTheme.liquidJade.withValues(alpha: 0.55),
+          waveIntensity: 0.85,
+          enableBlur: false,
+          onTap: () {
+            setState(() {
+              _selectedTimeBlock = tb.index;
+            });
+          },
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                tb.icon,
+                size: 14,
+                color: PlantixTheme.liquidFoam,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                tb.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.1,
+                  color: Colors.white,
+                  height: 1.15,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Tactile3DPillChip(
+      label: tb.label,
+      icon: tb.icon,
+      selected: false,
+      compact: true,
+      onTap: () {
+        setState(() {
+          _selectedTimeBlock = tb.index;
+        });
+      },
+    );
+  }
+
   Widget _buildEmptyPlotCard() {
-    return const Clay3DCard(
+    return const LiquidGlassSurface(
+      borderRadius: 20,
       padding: EdgeInsets.all(14),
+      tone: LiquidGlassTone.light,
+      enableBlur: false,
+      animate: false,
+      showWaves: false,
+      showBubbles: false,
+      waveIntensity: 0.55,
       child: Row(
         children: [
           Clay3DIcon('farm_plot_3d.png', size: 42, borderRadius: 12),
@@ -600,7 +691,7 @@ class _AiAgentTabState extends State<AiAgentTab>
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: PlantixTheme.textSecondary,
+                color: PlantixTheme.textPrimary,
               ),
             ),
           ),
@@ -629,9 +720,20 @@ class _AiAgentTabState extends State<AiAgentTab>
     final topFertilizers = report.fertilizerRecommendations.take(3).toList();
     final topFert = topFertilizers.isNotEmpty ? topFertilizers.first : null;
 
-    return Clay3DCard(
+    return LiquidGlassSurface(
+      key: const ValueKey<String>('ai_protocol_summary_glass'),
       padding: EdgeInsets.zero,
-      borderRadius: 20,
+      borderRadius: 22,
+      tone: LiquidGlassTone.light,
+      elevated: true,
+      enableBlur: false,
+      showWaves: true,
+      showBubbles: false,
+      waveIntensity: opt.isNightShutdown ? 0.55 : 0.85,
+      tintColor: opt.isNightShutdown ? const Color(0xFF0E7490) : null,
+      borderColor: opt.isNightShutdown
+          ? const Color(0xFF93C5FD).withValues(alpha: 0.78)
+          : PlantixTheme.liquidGreenBorder.withValues(alpha: 0.92),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -640,8 +742,8 @@ class _AiAgentTabState extends State<AiAgentTab>
             type: MaterialType.transparency,
             child: InkWell(
               borderRadius: BorderRadius.vertical(
-                top: const Radius.circular(20),
-                bottom: Radius.circular(_isSummaryExpanded ? 0 : 20),
+                top: const Radius.circular(22),
+                bottom: Radius.circular(_isSummaryExpanded ? 0 : 22),
               ),
               onTap: () {
                 setState(() {
@@ -656,11 +758,18 @@ class _AiAgentTabState extends State<AiAgentTab>
                     Row(
                       children: [
                         Container(
-                          width: 8,
-                          height: 8,
+                          width: 8.5,
+                          height: 8.5,
                           decoration: BoxDecoration(
                             color: statusDotColor,
                             shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: statusDotColor.withValues(alpha: 0.48),
+                                blurRadius: 6,
+                                spreadRadius: 0.5,
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(width: 7),
@@ -670,7 +779,7 @@ class _AiAgentTabState extends State<AiAgentTab>
                             fontSize: 14.5,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.2,
-                            color: PlantixTheme.textPrimary,
+                            color: PlantixTheme.primaryDark,
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -682,18 +791,31 @@ class _AiAgentTabState extends State<AiAgentTab>
                             style: const TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
-                              color: PlantixTheme.textMuted,
+                              color: PlantixTheme.textSecondary,
                             ),
                           ),
                         ),
-                        AnimatedRotation(
-                          turns: _isSummaryExpanded ? 0.5 : 0.0,
-                          duration: PlantixTheme.fastSpringDuration,
-                          curve: PlantixTheme.smoothCurve,
-                          child: const Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            size: 20,
-                            color: PlantixTheme.textMuted,
+                        const SizedBox(width: 6),
+                        Container(
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.68),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: PlantixTheme.liquidGreenBorder
+                                  .withValues(alpha: 0.78),
+                            ),
+                          ),
+                          child: AnimatedRotation(
+                            turns: _isSummaryExpanded ? 0.5 : 0.0,
+                            duration: PlantixTheme.fastSpringDuration,
+                            curve: PlantixTheme.smoothCurve,
+                            child: const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              size: 18,
+                              color: PlantixTheme.primaryDark,
+                            ),
                           ),
                         ),
                       ],
@@ -706,9 +828,12 @@ class _AiAgentTabState extends State<AiAgentTab>
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: PlantixTheme.surfaceSubtle,
-                        borderRadius: BorderRadius.circular(13),
-                        border: Border.all(color: PlantixTheme.border),
+                        color: Colors.white.withValues(alpha: 0.78),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: PlantixTheme.liquidGreenBorder
+                              .withValues(alpha: 0.78),
+                        ),
                       ),
                       child: IntrinsicHeight(
                         child: Row(
@@ -726,7 +851,7 @@ class _AiAgentTabState extends State<AiAgentTab>
                             const VerticalDivider(
                               width: 14,
                               thickness: 1,
-                              color: PlantixTheme.border,
+                              color: PlantixTheme.primaryBorder,
                             ),
                             Expanded(
                               flex: 10,
@@ -740,7 +865,7 @@ class _AiAgentTabState extends State<AiAgentTab>
                             const VerticalDivider(
                               width: 14,
                               thickness: 1,
-                              color: PlantixTheme.border,
+                              color: PlantixTheme.primaryBorder,
                             ),
                             Expanded(
                               flex: 15,
@@ -782,7 +907,7 @@ class _AiAgentTabState extends State<AiAgentTab>
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
-                              color: PlantixTheme.primary,
+                              color: PlantixTheme.primaryDark,
                             ),
                           ),
                         ],
@@ -800,7 +925,10 @@ class _AiAgentTabState extends State<AiAgentTab>
             secondChild: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Divider(height: 1, color: PlantixTheme.border),
+                Divider(
+                  height: 1,
+                  color: PlantixTheme.liquidGreenBorder.withValues(alpha: 0.7),
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
                   child: Column(
@@ -825,14 +953,17 @@ class _AiAgentTabState extends State<AiAgentTab>
                               TextSpan(
                                 children: [
                                   TextSpan(
-                                    text: '${opt.activeModeBadge}: ',
+                                    text:
+                                        '${AiTextFormatter.sanitizePlainText(opt.activeModeBadge)}: ',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w700,
                                       color: PlantixTheme.textPrimary,
                                     ),
                                   ),
                                   TextSpan(
-                                    text: opt.plantixAdvisoryTitle,
+                                    text: AiTextFormatter.sanitizePlainText(
+                                      opt.plantixAdvisoryTitle,
+                                    ),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w500,
                                       color: PlantixTheme.textSecondary,
@@ -857,8 +988,12 @@ class _AiAgentTabState extends State<AiAgentTab>
                           vertical: 9,
                         ),
                         decoration: BoxDecoration(
-                          color: PlantixTheme.surfaceSubtle,
+                          color: Colors.white.withValues(alpha: 0.78),
                           borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: PlantixTheme.liquidGreenBorder
+                                .withValues(alpha: 0.65),
+                          ),
                         ),
                         child: IntrinsicHeight(
                           child: Row(
@@ -872,7 +1007,7 @@ class _AiAgentTabState extends State<AiAgentTab>
                               const VerticalDivider(
                                 width: 1,
                                 thickness: 1,
-                                color: PlantixTheme.border,
+                                color: PlantixTheme.primaryBorder,
                               ),
                               Expanded(
                                 child: _buildNpkCell(
@@ -883,7 +1018,7 @@ class _AiAgentTabState extends State<AiAgentTab>
                               const VerticalDivider(
                                 width: 1,
                                 thickness: 1,
-                                color: PlantixTheme.border,
+                                color: PlantixTheme.primaryBorder,
                               ),
                               Expanded(
                                 child: _buildNpkCell(
@@ -894,7 +1029,7 @@ class _AiAgentTabState extends State<AiAgentTab>
                               const VerticalDivider(
                                 width: 1,
                                 thickness: 1,
-                                color: PlantixTheme.border,
+                                color: PlantixTheme.primaryBorder,
                               ),
                               Expanded(
                                 child: _buildNpkCell(
@@ -1081,9 +1216,10 @@ class _AiAgentTabState extends State<AiAgentTab>
           ),
           const SizedBox(width: 7),
           Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(
+            child: FormattedAiText(
+              text: text,
+              compact: true,
+              baseStyle: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color: PlantixTheme.textSecondary,
@@ -1097,15 +1233,31 @@ class _AiAgentTabState extends State<AiAgentTab>
   }
 
   Widget _buildTypingIndicator() {
-    return const StaggeredFadeSlide(
+    return StaggeredFadeSlide(
       index: 0,
       offsetY: 8,
       child: Padding(
-        padding: EdgeInsets.only(bottom: 12, right: 64),
-        child: Clay3DCard(
+        padding: const EdgeInsets.only(bottom: 12, right: 64),
+        child: LiquidGlassSurface(
           borderRadius: 18,
-          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          tone: LiquidGlassTone.light,
+          enableBlur: false,
+          showWaves: true,
+          showBubbles: false,
+          waveIntensity: 0.55,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xF5F8FDFA),
+              Color(0xEEECF9F1),
+              Color(0xF2F3FBF6),
+            ],
+            stops: [0.0, 0.55, 1.0],
+          ),
+          borderColor: PlantixTheme.liquidGreenBorder.withValues(alpha: 0.90),
+          child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
@@ -1204,16 +1356,35 @@ class _AiAgentTabState extends State<AiAgentTab>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Clay3DCard(
+            LiquidGlassSurface(
+              key: ValueKey<String>('ai_bubble_glass_${msg.id}'),
               borderRadius: 18,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-              child: Text(
-                msg.text,
-                style: const TextStyle(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              tone: LiquidGlassTone.light,
+              enableBlur: false,
+              animate: false,
+              showWaves: false,
+              showBubbles: false,
+              waveIntensity: 0.45,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xF6F9FDFA),
+                  Color(0xF0EDF9F2),
+                  Color(0xF3F4FBF7),
+                ],
+                stops: [0.0, 0.55, 1.0],
+              ),
+              borderColor:
+                  PlantixTheme.liquidGreenBorder.withValues(alpha: 0.90),
+              child: FormattedAiText(
+                text: msg.text,
+                baseStyle: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
                   color: PlantixTheme.textPrimary,
-                  height: 1.46,
+                  height: 1.48,
                 ),
               ),
             ),
@@ -1259,7 +1430,10 @@ class _AiAgentTabState extends State<AiAgentTab>
                     if (isSpeakingThis) {
                       _voiceHelper.stopSpeaking();
                     } else {
-                      _voiceHelper.speak(msg.id, msg.text);
+                      _voiceHelper.speak(
+                        msg.id,
+                        AiTextFormatter.sanitizeForSpeech(msg.text),
+                      );
                     }
                   },
                 ),
@@ -1295,7 +1469,9 @@ class _AiAgentTabState extends State<AiAgentTab>
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              isUndone ? 'Đã hoàn tác: ${action.label}' : action.label,
+              isUndone
+                  ? 'Đã hoàn tác: ${AiTextFormatter.sanitizePlainText(action.label)}'
+                  : AiTextFormatter.sanitizePlainText(action.label),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -1345,7 +1521,7 @@ class _AiAgentTabState extends State<AiAgentTab>
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  conf.title,
+                  AiTextFormatter.sanitizePlainText(conf.title),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -1358,9 +1534,10 @@ class _AiAgentTabState extends State<AiAgentTab>
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            conf.detail,
-            style: const TextStyle(
+          FormattedAiText(
+            text: conf.detail,
+            compact: true,
+            baseStyle: const TextStyle(
               fontSize: 12,
               color: PlantixTheme.textSecondary,
               height: 1.38,
@@ -1509,109 +1686,146 @@ class _AiAgentTabState extends State<AiAgentTab>
   Widget _buildStickyInputBar(FarmPlot? activePlot) {
     final isListening = _voiceHelper.isListening;
 
-    return Container(
-      decoration: const BoxDecoration(
-        color: PlantixTheme.surface,
-        border: Border(
-          top: BorderSide(color: PlantixTheme.border, width: 1),
-        ),
-      ),
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Prominent pulsing 3D Mic button
-          AnimatedBuilder(
-            animation: _micPulseController,
-            builder: (context, child) {
-              final scale = isListening
-                  ? 1.0 + (_micPulseController.value * 0.08)
-                  : 1.0;
-              return Container(
-                decoration: isListening
-                    ? BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: PlantixTheme.coral.withValues(
-                              alpha: 0.20 + (_micPulseController.value * 0.25),
-                            ),
-                            blurRadius: 14,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      )
-                    : null,
-                child: Transform.scale(scale: scale, child: child),
-              );
-            },
-            child: Tactile3DIconButton(
-              icon: isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
-              size: 44,
-              iconSize: 21,
-              circular: true,
-              variant: isListening
-                  ? TactileButtonVariant.danger
-                  : TactileButtonVariant.tonal,
-              tooltip: isListening ? 'Dừng ghi âm' : 'Nói bằng giọng nói',
-              onPressed: _toggleVoiceInput,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              controller: _inputController,
-              textInputAction: TextInputAction.send,
-              minLines: 1,
-              maxLines: 3,
-              style: const TextStyle(
-                fontSize: 13.5,
-                color: PlantixTheme.textPrimary,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+      child: LiquidGlassSurface(
+        key: const ValueKey<String>('ai_composer_glass_dock'),
+        borderRadius: 28,
+        padding: const EdgeInsets.fromLTRB(8, 7, 8, 7),
+        tone: LiquidGlassTone.light,
+        elevated: true,
+        enableBlur: false,
+        animate: false,
+        showWaves: false,
+        showBubbles: false,
+        waveIntensity: isListening ? 1.10 : 0.55,
+        tintColor: isListening ? PlantixTheme.coral : null,
+        gradient: isListening
+            ? const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xF5FFF8F8),
+                  Color(0xEDFEF2F2),
+                ],
+              )
+            : const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xF2FFFFFF),
+                  Color(0xEBF2FBF6),
+                ],
               ),
-              decoration: InputDecoration(
-                hintText: isListening ? 'Đang nghe...' : 'Nói hoặc nhập lệnh...',
-                hintStyle: const TextStyle(
-                  fontSize: 13,
-                  color: PlantixTheme.textMuted,
+        borderColor: isListening
+            ? PlantixTheme.coral.withValues(alpha: 0.42)
+            : PlantixTheme.liquidGreenBorder.withValues(alpha: 0.92),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // Prominent pulsing 3D Mic button with spring physics
+            AnimatedBuilder(
+              animation: _micPulseController,
+              builder: (context, child) {
+                final scale = isListening
+                    ? 1.0 + (_micPulseController.value * 0.08)
+                    : 1.0;
+                return Container(
+                  decoration: isListening
+                      ? BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: PlantixTheme.coral.withValues(
+                                alpha:
+                                    0.20 + (_micPulseController.value * 0.25),
+                              ),
+                              blurRadius: 14,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        )
+                      : null,
+                  child: Transform.scale(scale: scale, child: child),
+                );
+              },
+              child: Tactile3DIconButton(
+                icon: isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
+                size: 42,
+                iconSize: 20,
+                circular: true,
+                enableSheen: true,
+                variant: isListening
+                    ? TactileButtonVariant.danger
+                    : TactileButtonVariant.tonal,
+                tooltip: isListening ? 'Dừng ghi âm' : 'Nói bằng giọng nói',
+                onPressed: _toggleVoiceInput,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextField(
+                controller: _inputController,
+                textInputAction: TextInputAction.send,
+                minLines: 1,
+                maxLines: 3,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  color: PlantixTheme.textPrimary,
                 ),
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                  vertical: 11,
-                ),
-                filled: true,
-                fillColor: PlantixTheme.surfaceSubtle,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: const BorderSide(color: PlantixTheme.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: const BorderSide(color: PlantixTheme.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: const BorderSide(
-                    color: PlantixTheme.primary,
-                    width: 1.5,
+                decoration: InputDecoration(
+                  hintText:
+                      isListening ? 'Đang nghe...' : 'Nói hoặc nhập lệnh...',
+                  hintStyle: const TextStyle(
+                    fontSize: 13,
+                    color: PlantixTheme.textMuted,
+                  ),
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  filled: true,
+                  fillColor: Colors.white.withValues(alpha: 0.88),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(22),
+                    borderSide: BorderSide(
+                      color: PlantixTheme.liquidGreenBorder
+                          .withValues(alpha: 0.72),
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(22),
+                    borderSide: BorderSide(
+                      color: PlantixTheme.liquidGreenBorder
+                          .withValues(alpha: 0.72),
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(22),
+                    borderSide: const BorderSide(
+                      color: PlantixTheme.liquidEmerald,
+                      width: 1.6,
+                    ),
                   ),
                 ),
+                onSubmitted: (val) => _sendMessage(val, activePlot),
               ),
-              onSubmitted: (val) => _sendMessage(val, activePlot),
             ),
-          ),
-          const SizedBox(width: 8),
-          Tactile3DIconButton(
-            icon: Icons.send_rounded,
-            size: 44,
-            iconSize: 19,
-            circular: true,
-            variant: TactileButtonVariant.primary,
-            enabled: !_isSending,
-            tooltip: 'Gửi',
-            onPressed: () => _sendMessage(_inputController.text, activePlot),
-          ),
-        ],
+            const SizedBox(width: 8),
+            Tactile3DIconButton(
+              icon: Icons.send_rounded,
+              size: 42,
+              iconSize: 19,
+              circular: true,
+              enableSheen: true,
+              variant: TactileButtonVariant.primary,
+              enabled: !_isSending,
+              tooltip: 'Gửi',
+              onPressed: () => _sendMessage(_inputController.text, activePlot),
+            ),
+          ],
+        ),
       ),
     );
   }
