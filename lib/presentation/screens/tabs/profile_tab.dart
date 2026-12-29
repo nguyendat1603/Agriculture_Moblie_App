@@ -12,7 +12,8 @@ import '../tools/farm_economics_calculator_screen.dart';
 import '../tools/nutrition_calculator_screen.dart';
 import '../tools/symptom_checker_screen.dart';
 
-/// Tab 5: Cá nhân — Hồ sơ nông hộ, Dữ liệu đã lưu và Công cụ (Soft 3D Clay).
+/// Tab 5: Cá nhân — Hồ sơ nông hộ (Liquid Glass + thanh tiến trình ống nước),
+/// Dữ liệu đã lưu và Công cụ (Soft 3D Clay).
 class ProfileTab extends StatelessWidget {
   final FarmNutritionController nutritionController;
   final AgriLibraryController library;
@@ -28,7 +29,7 @@ class ProfileTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: library,
+      animation: Listenable.merge([library, nutritionController]),
       builder: (context, _) {
         final online = library.isBackendOnline;
         return Scaffold(
@@ -39,124 +40,10 @@ class ProfileTab extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
-              // 1. Farmer Summary Clay3DCard
+              // 1. Farmer Summary Liquid Glass Hero + Water-Tube Profile Progress
               StaggeredFadeSlide(
                 index: 0,
-                child: Clay3DCard(
-                  elevated: true,
-                  borderRadius: 24,
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          const Clay3DIcon(
-                            'farm_plot_3d.png',
-                            size: 50,
-                            circular: true,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Người làm vườn',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.25,
-                                    color: PlantixTheme.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 9,
-                                    vertical: 3.5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: online
-                                        ? PlantixTheme.emeraldTint
-                                        : PlantixTheme.surfaceSubtle,
-                                    borderRadius: BorderRadius.circular(999),
-                                    border: Border.all(
-                                      color: online
-                                          ? PlantixTheme.emeraldBorder
-                                          : PlantixTheme.border,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        online
-                                            ? Icons.cloud_done_rounded
-                                            : Icons.cloud_off_rounded,
-                                        size: 13,
-                                        color: online
-                                            ? PlantixTheme.emerald
-                                            : PlantixTheme.textMuted,
-                                      ),
-                                      const SizedBox(width: 5),
-                                      Text(
-                                        online ? 'Trực tuyến' : 'Ngoại tuyến',
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: online
-                                              ? PlantixTheme.emerald
-                                              : PlantixTheme.textMuted,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      const Divider(height: 1),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _compactStat(
-                              value: '${library.trackedCrops.length}',
-                              label: 'Loại cây',
-                            ),
-                          ),
-                          Container(
-                            width: 1,
-                            height: 28,
-                            color: PlantixTheme.border,
-                          ),
-                          Expanded(
-                            child: _compactStat(
-                              value: '${library.savedRecipes.length}',
-                              label: 'Công thức',
-                            ),
-                          ),
-                          Container(
-                            width: 1,
-                            height: 28,
-                            color: PlantixTheme.border,
-                          ),
-                          Expanded(
-                            child: _compactStat(
-                              value: '${library.recentCalculations.length}',
-                              label: 'Tính toán',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+                child: _buildFarmerSummaryCard(context, online),
               ),
 
               const Padding(
@@ -369,6 +256,391 @@ class ProfileTab extends StatelessWidget {
     );
   }
 
+  Widget _buildFarmerSummaryCard(BuildContext context, bool online) {
+    final hasTrackedCrops = library.trackedCrops.isNotEmpty;
+    final hasNutritionPlan = nutritionController.beds.isNotEmpty &&
+        nutritionController.totalPlantCount > 0;
+    final savedItemsCount = library.bookmarkedDiseaseIds.length +
+        library.savedRecipes.length +
+        library.diagnosisHistory.length +
+        library.recentCalculations.length;
+    final hasSavedKnowledge = savedItemsCount > 0;
+
+    final completedMilestones = (hasTrackedCrops ? 1 : 0) +
+        (hasNutritionPlan ? 1 : 0) +
+        (hasSavedKnowledge ? 1 : 0) +
+        (online ? 1 : 0);
+    final profileProgress = (completedMilestones / 4.0).clamp(0.0, 1.0);
+    final activeStep =
+        completedMilestones <= 0 ? 0 : (completedMilestones - 1).clamp(0, 3);
+
+    final opt = nutritionController.result;
+    final phBadge = opt.isNightShutdown
+        ? 'Nghỉ đêm'
+        : 'pH ${opt.singleBarycenter.ph.toStringAsFixed(1)}';
+
+    return LiquidGlassSurface(
+      key: const ValueKey<String>('profile_farmer_summary_glass'),
+      tone: LiquidGlassTone.deep,
+      elevated: true,
+      enableBlur: false,
+      borderRadius: 24,
+      padding: const EdgeInsets.all(16),
+      waveIntensity: online ? 1.05 : 0.72,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Clay3DIcon(
+                'farm_plot_3d.png',
+                size: 52,
+                circular: true,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'HỒ SƠ NÔNG HỘ',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.7,
+                        color: PlantixTheme.liquidFoam.withValues(alpha: 0.84),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'Người làm vườn',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    _buildConnectionStatusBadge(online),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _glassMetricChip(
+                  icon: Icons.eco_rounded,
+                  value: '${library.trackedCrops.length}',
+                  label: 'Loại cây',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _glassMetricChip(
+                  icon: Icons.science_rounded,
+                  value: '${library.savedRecipes.length}',
+                  label: 'Công thức',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _glassMetricChip(
+                  icon: Icons.calculate_rounded,
+                  value: '${library.recentCalculations.length}',
+                  label: 'Tính toán',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            key: const ValueKey<String>('profile_progress_section'),
+            padding: const EdgeInsets.fromLTRB(11, 11, 11, 11),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.24),
+                width: 1,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 5,
+                    children: [
+                      const Text(
+                        'Tiến độ hồ sơ nhà vườn',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.15,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '$completedMilestones/4 mốc',
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white.withValues(alpha: 0.88),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8.5,
+                              vertical: 2.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.34),
+                                width: 1,
+                              ),
+                            ),
+                            child: SmoothMetricText(
+                              '${(profileProgress * 100).round()}%',
+                              style: PlantixTheme.tabularValueStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 7),
+                LiquidGlassProgressBar(
+                  key: const ValueKey<String>('profile_water_tube_progress'),
+                  progress: profileProgress,
+                  height: 18,
+                  onDarkSurface: true,
+                  showPercentage: false,
+                  labels: const ['Cây vườn', 'Phác đồ', 'Sổ tay', 'Đồng bộ'],
+                  currentStep: activeStep,
+                  waveIntensity: online ? 1.15 : 0.85,
+                  semanticsLabel: 'Tiến độ hồ sơ nhà vườn',
+                  onStepTap: (stepIndex) =>
+                      _handleProgressMilestoneTap(context, stepIndex, online),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1.5),
+                      child: Icon(
+                        Icons.water_drop_rounded,
+                        size: 13,
+                        color: PlantixTheme.liquidFoam.withValues(alpha: 0.92),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        '${library.trackedCrops.length} cây theo dõi · ${nutritionController.beds.length} luống ($phBadge) · ${library.bookmarkedDiseaseIds.length} bệnh đã lưu',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          height: 1.32,
+                          color: Colors.white.withValues(alpha: 0.90),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildConnectionStatusBadge(bool online) {
+    return LiquidGlassSurface.badge(
+      key: const ValueKey<String>('profile_status_glass_badge'),
+      tone: LiquidGlassTone.deep,
+      tintColor: online ? PlantixTheme.liquidEmerald : null,
+      secondaryTintColor: online ? PlantixTheme.liquidAqua : null,
+      gradient: online
+          ? null
+          : LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.white.withValues(alpha: 0.18),
+                Colors.white.withValues(alpha: 0.09),
+              ],
+            ),
+      borderColor: online
+          ? PlantixTheme.liquidFoam.withValues(alpha: 0.48)
+          : Colors.white.withValues(alpha: 0.28),
+      waveIntensity: online ? 0.90 : 0.45,
+      enableBlur: false,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            online ? Icons.cloud_done_rounded : Icons.cloud_off_rounded,
+            size: 13,
+            color: online
+                ? PlantixTheme.liquidFoam
+                : Colors.white.withValues(alpha: 0.86),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            online ? 'Trực tuyến' : 'Ngoại tuyến',
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: online
+                  ? Colors.white
+                  : Colors.white.withValues(alpha: 0.92),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _glassMetricChip({
+    required IconData icon,
+    required String value,
+    required String label,
+  }) {
+    return LiquidGlassSurface.badge(
+      borderRadius: 16,
+      tone: LiquidGlassTone.deep,
+      enableBlur: false,
+      animate: false,
+      showWaves: false,
+      showBubbles: false,
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: 0.19),
+          PlantixTheme.liquidJade.withValues(alpha: 0.15),
+        ],
+      ),
+      borderColor: Colors.white.withValues(alpha: 0.28),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 13.5,
+                  color: PlantixTheme.liquidFoam.withValues(alpha: 0.92),
+                ),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: SmoothMetricText(
+                    value,
+                    textAlign: TextAlign.center,
+                    style: PlantixTheme.tabularValueStyle(
+                      fontSize: 16.5,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Colors.white.withValues(alpha: 0.88),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _handleProgressMilestoneTap(
+    BuildContext context,
+    int stepIndex,
+    bool online,
+  ) {
+    switch (stepIndex) {
+      case 0:
+        onOpenLibraryTab();
+        break;
+      case 1:
+        Navigator.of(context).push(
+          SmoothPageRoute<void>(
+            builder: (_) => NutritionCalculatorScreen(
+              controller: nutritionController,
+              library: library,
+            ),
+          ),
+        );
+        break;
+      case 2:
+        if (library.bookmarkedDiseaseIds.isEmpty &&
+            library.savedRecipes.isNotEmpty) {
+          _showSavedRecipesSheet(context);
+        } else {
+          _showBookmarksSheet(context);
+        }
+        break;
+      case 3:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              online
+                  ? 'Hồ sơ đang đồng bộ trực tuyến với máy chủ Mầm Xanh.'
+                  : 'Đang dùng chế độ ngoại tuyến — dữ liệu lưu an toàn trên thiết bị.',
+            ),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+        break;
+    }
+  }
+
   Widget _iconBadge({
     required IconData icon,
     required Color iconColor,
@@ -384,36 +656,6 @@ class ProfileTab extends StatelessWidget {
         radius: 12,
       ),
       child: Icon(icon, color: iconColor, size: 19),
-    );
-  }
-
-  Widget _compactStat({
-    required String value,
-    required String label,
-  }) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SmoothMetricText(
-          value,
-          textAlign: TextAlign.center,
-          style: PlantixTheme.tabularValueStyle(
-            fontSize: 18,
-            color: PlantixTheme.primary,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
-            color: PlantixTheme.textMuted,
-          ),
-        ),
-      ],
     );
   }
 
