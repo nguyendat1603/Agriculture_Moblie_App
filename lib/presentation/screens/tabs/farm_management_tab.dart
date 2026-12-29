@@ -5,12 +5,14 @@ import '../../../core/theme/plantix_theme.dart';
 import '../../../core/utils/vietnamese_text.dart';
 import '../../../data/models/agri_models.dart';
 import '../../../data/models/farm_plot_models.dart';
+import '../../../domain/entities/crop_bed.dart';
 import '../../../domain/services/agri_ai_agent_service.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_nutrition_controller.dart';
 import '../../state/farm_plot_controller.dart';
 import '../../widgets/mam_xanh_logo.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
+import '../details/crop_detail_screen.dart';
 import '../tools/adaptive_feeding_calendar_screen.dart';
 import '../tools/dosage_sprayer_calculator_screen.dart';
 import '../tools/farm_economics_calculator_screen.dart';
@@ -20,8 +22,8 @@ import '../tools/symptom_checker_screen.dart';
 import '../tools/tank_mix_checker_screen.dart';
 
 /// Tab 0: Trang trại — Giao diện Soft 3D Clay với sân khấu vườn 3D Isometric,
-/// thời tiết GPS trực tiếp, thanh công cụ 3D, lịch chăm sóc hôm nay & luống cây.
-class FarmManagementTab extends StatelessWidget {
+/// thời tiết 3D 8 chế độ đồng bộ GPS trực tiếp, thanh công cụ 3D, lịch chăm sóc hôm nay & luống cây.
+class FarmManagementTab extends StatefulWidget {
   final FarmPlotController farmController;
   final AgriLibraryController library;
   final FarmNutritionController nutritionController;
@@ -37,7 +39,24 @@ class FarmManagementTab extends StatelessWidget {
     required this.onOpenLibraryTab,
   });
 
+  @override
+  State<FarmManagementTab> createState() => _FarmManagementTabState();
+}
+
+class _FarmManagementTabState extends State<FarmManagementTab> {
   static const AgriAiAgentService _aiService = AgriAiAgentService();
+
+  FarmWeatherMode? _manualWeatherOverride;
+  FarmDayPhase _activeDayPhase = FarmDayPhase.fromDateTime();
+  int _wateringPulseToken = 0;
+  String? _selectedBedId;
+  String? _lastPlotId;
+
+  FarmPlotController get farmController => widget.farmController;
+  AgriLibraryController get library => widget.library;
+  FarmNutritionController get nutritionController => widget.nutritionController;
+  VoidCallback get onOpenAiTab => widget.onOpenAiTab;
+  VoidCallback get onOpenLibraryTab => widget.onOpenLibraryTab;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +65,10 @@ class FarmManagementTab extends StatelessWidget {
       builder: (context, _) {
         final plots = farmController.plots;
         final activePlot = farmController.activePlot;
+        if (activePlot?.id != _lastPlotId) {
+          _lastPlotId = activePlot?.id;
+          _selectedBedId = null;
+        }
         final weather = farmController.activeWeather;
         final AiFarmReport? aiReport = activePlot == null
             ? null
@@ -305,10 +328,96 @@ class FarmManagementTab extends StatelessWidget {
     return (PlantixTheme.amber, 'Cân nhắc');
   }
 
-  bool _isRainyWeather(WeatherAdvisory weather) {
-    return weather.rainProbabilityPct >= 50 ||
-        weather.recommendedWeatherScenario == 'heavyRain' ||
-        weather.conditionVi.toLowerCase().contains('mưa');
+  ({
+    int stepIndex,
+    double progress,
+    int currentWeek,
+    int totalWeeks,
+  }) _bedCycleProgress(FarmPlotBed bed) {
+    final stage = parseStageCode(bed.stageCode);
+    final int stepIndex;
+    final double progress;
+    switch (stage) {
+      case GrowthStage.seedling:
+        stepIndex = 0;
+        progress = 0.25;
+        break;
+      case GrowthStage.vegetative:
+        stepIndex = 1;
+        progress = 0.50;
+        break;
+      case GrowthStage.flowering:
+        stepIndex = 2;
+        progress = 0.75;
+        break;
+      case GrowthStage.fruiting:
+        stepIndex = 3;
+        progress = 1.0;
+        break;
+    }
+    final crop = library.findCropById(bed.cropId);
+    final cycleDays = crop?.cycleDaysMax ?? 60;
+    final totalWeeks = (cycleDays / 7.0).ceil().clamp(4, 16);
+    final currentWeek = (totalWeeks * progress).round().clamp(1, totalWeeks);
+    return (
+      stepIndex: stepIndex,
+      progress: progress,
+      currentWeek: currentWeek,
+      totalWeeks: totalWeeks,
+    );
+  }
+
+  FarmPlotBed? _focusBedForPlot(FarmPlot plot) {
+    if (plot.beds.isEmpty) return null;
+    if (_selectedBedId != null) {
+      for (final bed in plot.beds) {
+        if (bed.id == _selectedBedId) return bed;
+      }
+    }
+    return plot.beds.first;
+  }
+
+  FarmPlotBed? _findSelectedBed(FarmPlot plot) {
+    if (_selectedBedId == null) return null;
+    for (final bed in plot.beds) {
+      if (bed.id == _selectedBedId) return bed;
+    }
+    return null;
+  }
+
+  AgriCrop? _resolveCropForBed(FarmPlotBed bed) {
+    return library.findCropById(bed.cropId) ??
+        library.findCropById(Crop3DArchetype.fromCropId(bed.cropId).cropId);
+  }
+
+  FarmBedInspectorInfo _inspectorInfoForBed(FarmPlotBed bed) {
+    final cycle = _bedCycleProgress(bed);
+    final stage = parseStageCode(bed.stageCode);
+    final crop = _resolveCropForBed(bed);
+    final fallback = FarmBedInspectorInfo.fallbackForBed(bed);
+    final (idealPh, idealEc) = crop != null
+        ? crop.targetForStage(stage)
+        : (fallback.idealPh, fallback.idealEc);
+    return FarmBedInspectorInfo(
+      currentWeek: cycle.currentWeek,
+      totalWeeks: cycle.totalWeeks,
+      stageLabelVi: shortStageLabelVi(stage),
+      idealPh: idealPh,
+      idealEc: idealEc,
+    );
+  }
+
+  void _openCropDetailForBed(BuildContext context, FarmPlotBed bed) {
+    final crop = _resolveCropForBed(bed);
+    if (crop == null) return;
+    Navigator.of(context).push(
+      SmoothPageRoute<void>(
+        builder: (_) => CropDetailScreen(
+          crop: crop,
+          library: library,
+        ),
+      ),
+    );
   }
 
   Widget _buildActiveFarmHero(
@@ -318,8 +427,27 @@ class FarmManagementTab extends StatelessWidget {
   ) {
     final careLog = farmController.todayCareLog;
     final areaHa = plot.areaM2 / 10000.0;
-    final isRaining = _isRainyWeather(weather);
-    final (sprayDotColor, sprayLabel) = _sprayIndicator(weather);
+    final autoWeatherMode = FarmWeatherMode.fromAdvisory(weather);
+    final activeWeatherMode = _manualWeatherOverride ?? autoWeatherMode;
+    final isPreviewingWeather = _manualWeatherOverride != null;
+    final isDarkSky = activeWeatherMode.isDarkSky;
+    final isDarkStage = isDarkSky || _activeDayPhase.isDarkAtmosphere;
+    final effectiveWindKmh = isPreviewingWeather
+        ? activeWeatherMode.defaultWindKmh
+        : weather.windSpeedKmh;
+    final displayTempC = isPreviewingWeather
+        ? activeWeatherMode.previewTempC
+        : weather.temperatureC;
+    final displayHumidityPct = isPreviewingWeather
+        ? activeWeatherMode.previewHumidityPct
+        : weather.humidityPct;
+    final (sprayDotColor, sprayLabel) = isPreviewingWeather
+        ? (
+            activeWeatherMode.previewStatusColor,
+            activeWeatherMode.previewStatusVi,
+          )
+        : _sprayIndicator(weather);
+    final selectedBed = _findSelectedBed(plot);
 
     return Clay3DCard(
       elevated: true,
@@ -389,23 +517,30 @@ class FarmManagementTab extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
-          // Interactive 3D Isometric Farm Stage + Floating Weather 3D Clay Icon
-          Container(
+          // Interactive 3D Isometric Farm Stage (25 crop models + 4-phase Day/Night + live misting + 8 weather modes)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 340),
+            curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isRaining
-                    ? const [Color(0xFFEEF6FB), Color(0xFFE7F2EE)]
-                    : const [Color(0xFFF3FAF1), Color(0xFFE8F4EC)],
-              ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: PlantixTheme.primaryBorder.withValues(alpha: 0.75),
+                color: isDarkStage
+                    ? const Color(0xFF475569).withValues(alpha: 0.72)
+                    : PlantixTheme.primaryBorder.withValues(alpha: 0.85),
                 width: 1,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: (isDarkStage
+                          ? const Color(0xFF0F172A)
+                          : PlantixTheme.primaryDark)
+                      .withValues(alpha: 0.08),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
+                ),
+              ],
             ),
             child: Stack(
               children: [
@@ -415,24 +550,24 @@ class FarmManagementTab extends StatelessWidget {
                     plot: plot,
                     wateringDone: careLog.wateringDone,
                     fertilizingDone: careLog.fertilizingDone,
-                    isRaining: isRaining,
-                    height: 174,
-                  ),
-                ),
-                // Floating 3D Clay Weather Icon badge
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: GestureDetector(
-                    onTap: farmController.isLoadingWeather
-                        ? null
-                        : () => farmController.refreshActivePlotWeather(),
-                    child: Clay3DIcon(
-                      isRaining ? 'weather_rain_3d.png' : 'weather_sun_3d.png',
-                      size: 46,
-                      circular: true,
-                      float: true,
-                    ),
+                    isRaining: activeWeatherMode.isPrecipitation,
+                    weatherMode: activeWeatherMode,
+                    windSpeedKmh: effectiveWindKmh,
+                    wateringPulseToken: _wateringPulseToken,
+                    onDayPhaseChanged: (phase) {
+                      if (_activeDayPhase != phase) {
+                        setState(() => _activeDayPhase = phase);
+                      }
+                    },
+                    selectedBedId: _selectedBedId,
+                    onBedSelected: (bed) {
+                      setState(() => _selectedBedId = bed?.id);
+                    },
+                    showInlineBedInspector: false,
+                    bedInspectorResolver: _inspectorInfoForBed,
+                    onOpenBedDetail: (bed) => _openCropDetailForBed(context, bed),
+                    height: 204,
+                    expandedHeight: 328,
                   ),
                 ),
                 // Minimal area & bed/plant floating chips along bottom edge (zero overlap)
@@ -445,44 +580,64 @@ class FarmManagementTab extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Flexible(
-                          child: Container(
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 280),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 9,
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.92),
+                              color: isDarkStage
+                                  ? const Color(0xFF0F172A)
+                                      .withValues(alpha: 0.78)
+                                  : Colors.white.withValues(alpha: 0.92),
                               borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: PlantixTheme.border),
+                              border: Border.all(
+                                color: isDarkStage
+                                    ? Colors.white.withValues(alpha: 0.22)
+                                    : PlantixTheme.border,
+                              ),
                             ),
                             child: SmoothMetricText(
                               '${plot.areaM2.toStringAsFixed(0)} m² · ${areaHa.toStringAsFixed(2)} ha',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w800,
-                                color: PlantixTheme.primary,
+                                color: isDarkStage
+                                    ? const Color(0xFF86EFAC)
+                                    : PlantixTheme.primary,
                               ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 6),
                         Flexible(
-                          child: Container(
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 280),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 9,
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.92),
+                              color: isDarkStage
+                                  ? const Color(0xFF0F172A)
+                                      .withValues(alpha: 0.78)
+                                  : Colors.white.withValues(alpha: 0.92),
                               borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: PlantixTheme.border),
+                              border: Border.all(
+                                color: isDarkStage
+                                    ? Colors.white.withValues(alpha: 0.22)
+                                    : PlantixTheme.border,
+                              ),
                             ),
                             child: SmoothMetricText(
-                              '${plot.beds.length} luống · ${plot.totalPlants} cây',
-                              style: const TextStyle(
+                              '${plot.beds.length}/${FarmPlotController.maxBedsPerPlot} luống · ${plot.totalPlants} cây',
+                              style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
-                                color: PlantixTheme.textPrimary,
+                                color: isDarkStage
+                                    ? Colors.white
+                                    : PlantixTheme.textPrimary,
                               ),
                             ),
                           ),
@@ -495,132 +650,316 @@ class FarmManagementTab extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 12),
+          // Interactive Floating Glass Bed Inspector Card (cleanly anchored right below 3D stage, zero overlap)
+          AnimatedSize(
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            child: selectedBed == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: 9),
+                    child: FarmBedInspectorCard(
+                      key: ValueKey<String>('inspector_${selectedBed.id}'),
+                      bed: selectedBed,
+                      info: _inspectorInfoForBed(selectedBed),
+                      onOpenDetail: () =>
+                          _openCropDetailForBed(context, selectedBed),
+                      onClose: () => setState(() => _selectedBedId = null),
+                    ),
+                  ),
+          ),
 
-          // Live GPS Weather Metrics + 1-word Spray Status Dot + Refresh
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-            decoration: BoxDecoration(
-              color: PlantixTheme.surfaceSubtle,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: PlantixTheme.border),
+          const SizedBox(height: 10),
+
+          // Interactive 8-mode 3D Weather Selector Bar (silky spring animations + GPS auto sync)
+          FarmWeatherSelectorBar(
+            activeMode: activeWeatherMode,
+            isAutoSynced: !isPreviewingWeather,
+            onSelectMode: (mode) {
+              setState(() {
+                _manualWeatherOverride = mode == autoWeatherMode ? null : mode;
+              });
+            },
+            onResetAuto: () {
+              setState(() => _manualWeatherOverride = null);
+            },
+          ),
+
+          // Interactive Bed Selector Chips (tap to focus, inspect & ripple plants on the 3D stage)
+          if (plot.beds.isNotEmpty) ...[
+            const SizedBox(height: 7),
+            FarmBed3DChipStrip(
+              beds: plot.beds,
+              selectedBedId: _selectedBedId,
+              onSelectBed: (bed) {
+                setState(() => _selectedBedId = bed?.id);
+              },
             ),
-            child: Row(
+          ],
+
+          const SizedBox(height: 10),
+
+          // Live GPS / Preview Weather Metrics + Agronomic Status Pill + 1-Tap GPS Reset / Refresh
+          LiquidGlassSurface(
+            tone: LiquidGlassTone.light,
+            borderRadius: 15,
+            enableBlur: false,
+            animate: false,
+            showBubbles: false,
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SmoothMetricText(
-                          '${weather.temperatureC.toStringAsFixed(1)}°C',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color: PlantixTheme.textPrimary,
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  child: !isPreviewingWeather
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Row(
+                            children: [
+                              Container(
+                                key: const Key('weather_strip_preview_pill'),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: activeWeatherMode.accentColor
+                                      .withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: activeWeatherMode.accentColor
+                                        .withValues(alpha: 0.35),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.visibility_rounded,
+                                      size: 11,
+                                      color: activeWeatherMode.accentColor,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Xem trước',
+                                      style: TextStyle(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: activeWeatherMode.accentColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  'Mô phỏng · ${activeWeatherMode.labelVi}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: PlantixTheme.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const Text(
-                          ' · ',
-                          style: TextStyle(
-                            color: PlantixTheme.textMuted,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        SmoothMetricText(
-                          '${weather.humidityPct}%',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: PlantixTheme.textSecondary,
-                          ),
-                        ),
-                        const Text(
-                          ' · ',
-                          style: TextStyle(
-                            color: PlantixTheme.textMuted,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        SmoothMetricText(
-                          '${weather.windSpeedKmh.toStringAsFixed(0)} km/h',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: PlantixTheme.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: sprayDotColor.withValues(alpha: 0.35),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SmoothMetricText(
+                              '${displayTempC.toStringAsFixed(1)}°C',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: PlantixTheme.textPrimary,
+                              ),
+                            ),
+                            const Text(
+                              ' · ',
+                              style: TextStyle(
+                                color: PlantixTheme.textMuted,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            SmoothMetricText(
+                              '$displayHumidityPct%',
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: PlantixTheme.textSecondary,
+                              ),
+                            ),
+                            const Text(
+                              ' · ',
+                              style: TextStyle(
+                                color: PlantixTheme.textMuted,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            SmoothMetricText(
+                              '${effectiveWindKmh.toStringAsFixed(0)} km/h',
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: PlantixTheme.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: sprayDotColor,
-                          shape: BoxShape.circle,
+                    const SizedBox(width: 8),
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.94),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: sprayDotColor.withValues(alpha: 0.38),
                         ),
                       ),
-                      const SizedBox(width: 5),
-                      Text(
-                        sprayLabel,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                          color: sprayDotColor,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: sprayDotColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            child: Text(
+                              sprayLabel,
+                              key: ValueKey<String>(sprayLabel),
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w800,
+                                color: sprayDotColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    if (!isPreviewingWeather && farmController.isLoadingWeather)
+                      const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: Padding(
+                          padding: EdgeInsets.all(4),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: PlantixTheme.primary,
+                          ),
+                        ),
+                      )
+                    else
+                      Tooltip(
+                        message: isPreviewingWeather
+                            ? 'Quay về thời tiết GPS thực'
+                            : 'Làm mới thời tiết GPS',
+                        child: SilkySpringPress(
+                          key: isPreviewingWeather
+                              ? const Key('weather_strip_gps_reset')
+                              : const Key('weather_strip_refresh_btn'),
+                          pressedScale: 0.86,
+                          onTap: () {
+                            if (isPreviewingWeather) {
+                              setState(() => _manualWeatherOverride = null);
+                            } else {
+                              farmController.refreshActivePlotWeather();
+                            }
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            padding: const EdgeInsets.all(4),
+                            decoration: isPreviewingWeather
+                                ? BoxDecoration(
+                                    color: PlantixTheme.primaryTint,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: PlantixTheme.primaryBorder,
+                                    ),
+                                  )
+                                : null,
+                            child: Icon(
+                              isPreviewingWeather
+                                  ? Icons.gps_fixed_rounded
+                                  : Icons.refresh_rounded,
+                              size: 16,
+                              color: isPreviewingWeather
+                                  ? PlantixTheme.primary
+                                  : PlantixTheme.textMuted,
+                            ),
+                          ),
                         ),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
-                const SizedBox(width: 6),
-                if (farmController.isLoadingWeather)
-                  const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: Padding(
-                      padding: EdgeInsets.all(4),
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: PlantixTheme.primary,
-                      ),
-                    ),
-                  )
-                else
-                  InkWell(
-                    onTap: () => farmController.refreshActivePlotWeather(),
-                    borderRadius: BorderRadius.circular(999),
-                    child: const Padding(
-                      padding: EdgeInsets.all(4),
-                      child: Icon(
-                        Icons.refresh_rounded,
-                        size: 16,
-                        color: PlantixTheme.textMuted,
-                      ),
-                    ),
-                  ),
               ],
             ),
           ),
+
+          // Weekly Growth / Cycle Progress Water-Tube synced with focused bed
+          if (_focusBedForPlot(plot) != null) ...[
+            const SizedBox(height: 10),
+            Builder(
+              builder: (_) {
+                final focusBed = _focusBedForPlot(plot)!;
+                final cycle = _bedCycleProgress(focusBed);
+                return LiquidGlassSurface(
+                  tone: LiquidGlassTone.light,
+                  borderRadius: 16,
+                  enableBlur: false,
+                  animate: false,
+                  showBubbles: false,
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  child: LiquidGlassProgressBar(
+                    progress: cycle.progress,
+                    height: 18,
+                    leadingLabel: 'Chu kỳ · ${focusBed.cropNameVi}',
+                    trailingLabel:
+                        'Tuần ${cycle.currentWeek}/${cycle.totalWeeks}',
+                    labels: const [
+                      'Cây con',
+                      'Phát triển',
+                      'Ra hoa',
+                      'Thu hoạch',
+                    ],
+                    currentStep: cycle.stepIndex,
+                    totalSteps: 4,
+                    semanticsLabel:
+                        'Tiến trình sinh trưởng ${focusBed.cropNameVi} tuần ${cycle.currentWeek} trên ${cycle.totalWeeks}',
+                  ),
+                );
+              },
+            ),
+          ],
         ],
       ),
     );
@@ -680,33 +1019,37 @@ class FarmManagementTab extends StatelessWidget {
         separatorBuilder: (_, __) => const SizedBox(width: 9),
         itemBuilder: (context, index) {
           final item = actions[index];
-          return Clay3DCard(
-            width: 76,
-            borderRadius: 18,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          return SilkySpringPress(
             onTap: item.onTap,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Clay3DIcon(
-                  item.asset,
-                  size: 44,
-                  borderRadius: 13,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.1,
-                    color: PlantixTheme.textPrimary,
+            pressedScale: 0.92,
+            borderRadius: BorderRadius.circular(18),
+            child: Clay3DCard(
+              width: 76,
+              borderRadius: 18,
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Clay3DIcon(
+                    item.asset,
+                    size: 44,
+                    borderRadius: 13,
                   ),
-                ),
-              ],
+                  const SizedBox(height: 6),
+                  Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.1,
+                      color: PlantixTheme.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -762,16 +1105,16 @@ class FarmManagementTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
-              const Clay3DIcon(
+              Clay3DIcon(
                 'fertilizer_npk_3d.png',
                 size: 28,
                 borderRadius: 9,
                 showFrame: false,
               ),
-              const SizedBox(width: 8),
-              const Expanded(
+              SizedBox(width: 8),
+              Expanded(
                 child: Text(
                   'Công cụ dinh dưỡng',
                   maxLines: 1,
@@ -784,20 +1127,17 @@ class FarmManagementTab extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                decoration: BoxDecoration(
-                  color: PlantixTheme.emeraldTint,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: PlantixTheme.emeraldBorder),
-                ),
-                child: const Text(
+              SizedBox(width: 8),
+              LiquidGlassSurface.badge(
+                enableBlur: false,
+                animate: false,
+                padding: EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                child: Text(
                   '0đ Offline',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
-                    color: PlantixTheme.emerald,
+                    color: PlantixTheme.primaryDark,
                   ),
                 ),
               ),
@@ -918,6 +1258,9 @@ class FarmManagementTab extends StatelessWidget {
     final progress = totalCount > 0 ? doneCount / totalCount : 0.0;
 
     return Clay3DCard(
+      isLiquidGreen: allDone,
+      liquidTone: LiquidGlassTone.light,
+      enableLiquidBlur: false,
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -937,29 +1280,21 @@ class FarmManagementTab extends StatelessWidget {
                   ),
                 ),
               ),
-              Container(
+              LiquidGlassSurface.badge(
+                enableBlur: false,
+                animate: false,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 3.5,
                 ),
-                decoration: BoxDecoration(
-                  color: allDone
-                      ? PlantixTheme.primaryTint
-                      : PlantixTheme.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: allDone
-                        ? PlantixTheme.primaryBorder
-                        : PlantixTheme.border,
-                  ),
-                ),
+                tintColor: allDone ? PlantixTheme.liquidEmerald : null,
                 child: SmoothMetricText(
                   '$doneCount/$totalCount',
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w800,
                     color: allDone
-                        ? PlantixTheme.primary
+                        ? PlantixTheme.primaryDark
                         : PlantixTheme.textSecondary,
                   ),
                 ),
@@ -967,38 +1302,16 @@ class FarmManagementTab extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          // Smooth animated progress bar
-          TweenAnimationBuilder<double>(
-            tween: Tween<double>(end: progress),
-            duration: PlantixTheme.smoothDuration,
-            curve: PlantixTheme.smoothCurve,
-            builder: (context, value, _) {
-              return Container(
-                height: 7,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: PlantixTheme.surfaceMuted,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: FractionallySizedBox(
-                  alignment: Alignment.centerLeft,
-                  widthFactor: value.clamp(0.0, 1.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          PlantixTheme.primary,
-                          PlantixTheme.emeraldGlow,
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                ),
-              );
-            },
+          // Sloshing Liquid Glass progress bar synced with today's care tasks
+          LiquidGlassProgressBar(
+            progress: progress,
+            height: 16,
+            showPercentage: true,
+            leadingLabel: allDone ? 'Hoàn thành hôm nay' : 'Tiến độ chăm sóc',
+            waveIntensity: allDone ? 1.15 : 0.9,
+            semanticsLabel: 'Tiến độ chăm sóc hôm nay $doneCount trên $totalCount',
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           for (var i = 0; i < CareTaskType.values.length; i++) ...[
             if (i > 0) const Divider(height: 1, color: PlantixTheme.border),
             _TactileCareTaskRow(
@@ -1009,7 +1322,14 @@ class FarmManagementTab extends StatelessWidget {
                 report,
                 weather,
               ),
-              onTap: () => farmController.toggleCareTask(CareTaskType.values[i]),
+              onTap: () {
+                final task = CareTaskType.values[i];
+                final wasDone = careLog.isDone(task);
+                farmController.toggleCareTask(task);
+                if (task == CareTaskType.watering && !wasDone) {
+                  setState(() => _wateringPulseToken++);
+                }
+              },
             ),
           ],
         ],
@@ -1091,14 +1411,14 @@ class FarmManagementTab extends StatelessWidget {
             }).toList(),
           ),
           const SizedBox(height: 10),
-          Container(
+          LiquidGlassSurface(
+            tone: LiquidGlassTone.light,
+            borderRadius: 14,
+            enableBlur: false,
+            animate: false,
+            showBubbles: false,
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: PlantixTheme.surfaceSubtle,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: PlantixTheme.border),
-            ),
             child: _buildModeGuidanceContent(plot),
           ),
         ],
@@ -1210,28 +1530,103 @@ class FarmManagementTab extends StatelessWidget {
     }
   }
 
+  void _showMaxBedsReachedNotice(BuildContext context) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: PlantixTheme.textPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          content: const Row(
+            children: [
+              Icon(
+                Icons.info_outline_rounded,
+                size: 18,
+                color: Color(0xFFFDE68A),
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Đã đạt tối đa 9 loại cây trên 1 ruộng 3D',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+  }
+
   Widget _buildBedsHeader(BuildContext context, FarmPlot plot) {
     final usedPct = plot.areaM2 > 0
         ? (plot.usedBedAreaM2 / plot.areaM2 * 100).clamp(0, 999)
         : 0.0;
+    final bedCount = plot.beds.length;
+    const maxBeds = FarmPlotController.maxBedsPerPlot;
+    final isAtMaxBeds = bedCount >= maxBeds;
+
     return Row(
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Luống cây',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
-                  color: PlantixTheme.textPrimary,
-                ),
+              Row(
+                children: [
+                  const Flexible(
+                    child: Text(
+                      'Luống cây',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                        color: PlantixTheme.textPrimary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  Container(
+                    key: const Key('farm_beds_capacity_badge'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2.5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isAtMaxBeds
+                          ? PlantixTheme.amberTint
+                          : PlantixTheme.primaryTint,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: isAtMaxBeds
+                            ? PlantixTheme.amber.withValues(alpha: 0.45)
+                            : PlantixTheme.primaryBorder,
+                      ),
+                    ),
+                    child: SmoothMetricText(
+                      '$bedCount/$maxBeds loại cây',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: isAtMaxBeds
+                            ? PlantixTheme.amberText
+                            : PlantixTheme.primaryDark,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 1),
+              const SizedBox(height: 2),
               SmoothMetricText(
                 '${plot.usedBedAreaM2.toStringAsFixed(0)} / ${plot.areaM2.toStringAsFixed(0)} m² (${usedPct.toStringAsFixed(0)}%)',
                 style: const TextStyle(
@@ -1245,12 +1640,23 @@ class FarmManagementTab extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Tactile3DButton(
-          label: 'Luống',
-          icon: Icons.add_rounded,
-          variant: TactileButtonVariant.tonal,
+          key: const Key('farm_add_bed_btn'),
+          label: isAtMaxBeds ? 'Tối đa 9/9' : 'Luống',
+          icon: isAtMaxBeds
+              ? Icons.check_circle_outline_rounded
+              : Icons.add_rounded,
+          variant: isAtMaxBeds
+              ? TactileButtonVariant.surface
+              : TactileButtonVariant.tonal,
           compact: true,
           borderRadius: 999,
-          onPressed: () => _showAddOrEditBedSheet(context),
+          onPressed: () {
+            if (isAtMaxBeds) {
+              _showMaxBedsReachedNotice(context);
+              return;
+            }
+            _showAddOrEditBedSheet(context);
+          },
         ),
       ],
     );
@@ -1287,28 +1693,29 @@ class FarmManagementTab extends StatelessWidget {
     final bedTitle =
         bed.bedName.trim().isNotEmpty ? bed.bedName.trim() : bed.cropNameVi;
     final primaryStage = shortStageLabelVi(parseStageCode(bed.stageCode));
+    final bedCycle = _bedCycleProgress(bed);
+    final isSelectedBed = _selectedBedId == bed.id;
 
     return Clay3DCard(
+      isLiquidGreen: isSelectedBed,
+      liquidTone: LiquidGlassTone.light,
+      enableLiquidBlur: false,
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Emoji badge + Title & spacing + Big tabular plant count
+          // Header: 3D Botanical Crop Badge + Title & spacing + Big tabular plant count
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Container(
-                width: 42,
-                height: 42,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: PlantixTheme.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: PlantixTheme.border),
-                ),
-                child: Text(
-                  bed.emoji,
-                  style: const TextStyle(fontSize: 21),
+              SilkySpringPress(
+                onTap: () => setState(() => _selectedBedId = bed.id),
+                pressedScale: 0.90,
+                borderRadius: BorderRadius.circular(14),
+                child: Crop3DThumbnailBadge(
+                  cropId: bed.cropId,
+                  stageCode: bed.stageCode,
+                  size: 46,
                 ),
               ),
               const SizedBox(width: 10),
@@ -1379,16 +1786,16 @@ class FarmManagementTab extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              // Big tabular plant count pill
-              Container(
+              // Big tabular plant count liquid-glass pill (animate: false for smooth 9-bed scroll FPS)
+              LiquidGlassSurface(
+                tone: LiquidGlassTone.light,
+                borderRadius: 14,
+                enableBlur: false,
+                animate: false,
+                showBubbles: false,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: PlantixTheme.primaryTint,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: PlantixTheme.primaryBorder),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -1417,13 +1824,26 @@ class FarmManagementTab extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 11),
+          const SizedBox(height: 10),
+
+          // Slim liquid-glass weekly growth progress bar for this bed
+          LiquidGlassProgressBar(
+            progress: bedCycle.progress,
+            height: 13,
+            leadingLabel: 'Giai đoạn · $primaryStage',
+            trailingLabel:
+                'Tuần ${bedCycle.currentWeek}/${bedCycle.totalWeeks}',
+            waveIntensity: 0.85,
+          ),
+
+          const SizedBox(height: 10),
           const Divider(height: 1, color: PlantixTheme.border),
           const SizedBox(height: 8),
 
           // Primary + companion crops
           _buildCropOnBedRow(
-            emoji: bed.emoji,
+            cropId: bed.cropId,
+            stageCode: bed.stageCode,
             name: bed.cropNameVi,
             plantCount: bed.plantCount,
             stageLabel: primaryStage,
@@ -1435,7 +1855,8 @@ class FarmManagementTab extends StatelessWidget {
               child: Divider(height: 1, color: PlantixTheme.border),
             ),
             _buildCropOnBedRow(
-              emoji: comp.emoji,
+              cropId: comp.cropId,
+              stageCode: comp.stageCode,
               name: comp.cropNameVi,
               plantCount: comp.plantCount,
               stageLabel: shortStageLabelVi(parseStageCode(comp.stageCode)),
@@ -1495,7 +1916,8 @@ class FarmManagementTab extends StatelessWidget {
   }
 
   Widget _buildCropOnBedRow({
-    required String emoji,
+    required String cropId,
+    required String stageCode,
     required String name,
     required int plantCount,
     required String stageLabel,
@@ -1506,7 +1928,12 @@ class FarmManagementTab extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 15.5)),
+          Crop3DThumbnailBadge(
+            cropId: cropId,
+            stageCode: stageCode,
+            size: 24,
+            showSoilPlinth: false,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Row(
@@ -2005,6 +2432,10 @@ class FarmManagementTab extends StatelessWidget {
     BuildContext context, {
     FarmPlotBed? existingBed,
   }) async {
+    if (existingBed == null && !farmController.canAddBedToActivePlot) {
+      _showMaxBedsReachedNotice(context);
+      return;
+    }
     final crops = library.crops;
     if (crops.isEmpty) return;
 
@@ -2276,7 +2707,15 @@ class FarmManagementTab extends StatelessWidget {
                         );
 
                         if (existingBed == null) {
-                          await farmController.addBedToActivePlot(bed);
+                          final added =
+                              await farmController.addBedToActivePlot(bed);
+                          if (!added) {
+                            if (ctx.mounted) Navigator.of(ctx).pop();
+                            if (context.mounted) {
+                              _showMaxBedsReachedNotice(context);
+                            }
+                            return;
+                          }
                         } else {
                           await farmController.updateBedInActivePlot(bed);
                         }
