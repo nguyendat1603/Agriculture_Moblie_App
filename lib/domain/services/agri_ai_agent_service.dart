@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/utils/ai_text_formatter.dart';
 import '../../core/utils/vietnamese_text.dart';
 import '../../core/utils/voice_assistant_helper.dart';
 import '../../data/datasources/remote/agro_api_client.dart';
@@ -428,6 +429,23 @@ class AgriAiAgentService {
     required AgriLibraryController library,
     required WeatherAdvisory weather,
   }) {
+    final raw = _answerQuestionRaw(
+      question: question,
+      plot: plot,
+      report: report,
+      library: library,
+      weather: weather,
+    );
+    return AiTextFormatter.sanitizePlainText(raw);
+  }
+
+  String _answerQuestionRaw({
+    required String question,
+    required FarmPlot plot,
+    required AiFarmReport report,
+    required AgriLibraryController library,
+    required WeatherAdvisory weather,
+  }) {
     final q = normalizeVietnamese(question);
     final opt = report.optimizationResult;
 
@@ -438,17 +456,17 @@ class AgriAiAgentService {
         q.contains('lieu')) {
       final buf = StringBuffer()
         ..writeln(
-            '📊 **Nhu cầu dinh dưỡng ước tính cho ${plot.name}** (${report.totalPlants} cây):')
+            '📊 Nhu cầu dinh dưỡng ước tính cho ${plot.name} (${report.totalPlants} cây):')
         ..writeln(
-            '- Đạm (N): **${report.totalNGrams.toStringAsFixed(0)} g** | Lân (P₂O₅): **${report.totalPGrams.toStringAsFixed(0)} g** | Kali (K₂O): **${report.totalKGrams.toStringAsFixed(0)} g**')
+            '• Đạm (N): ${report.totalNGrams.toStringAsFixed(0)} g | Lân (P₂O₅): ${report.totalPGrams.toStringAsFixed(0)} g | Kali (K₂O): ${report.totalKGrams.toStringAsFixed(0)} g')
         ..writeln(
-            '- Hữu cơ cải tạo đất: **${(report.totalOrganicGrams / 1000).toStringAsFixed(1)} kg**');
+            '• Hữu cơ cải tạo đất: ${(report.totalOrganicGrams / 1000).toStringAsFixed(1)} kg');
       if (report.fertilizerRecommendations.isNotEmpty) {
-        buf.writeln('\n🌿 **Top phân bón gợi ý tại Việt Nam:**');
+        buf.writeln('\n🌿 Top phân bón gợi ý tại Việt Nam:');
         for (final rec in report.fertilizerRecommendations) {
           final kg = (rec.recommendedGrams / 1000).toStringAsFixed(2);
           buf.writeln(
-              '• **${rec.fertilizer.name}** (${rec.fertilizer.npkLabel}): khoảng **$kg kg** — ${rec.reason}');
+              '• ${rec.fertilizer.name} (${rec.fertilizer.npkLabel}): khoảng $kg kg — ${rec.reason}');
         }
       }
       return buf.toString().trim();
@@ -460,20 +478,20 @@ class AgriAiAgentService {
         q.contains('khoi gio') ||
         q.contains('chay re')) {
       if (opt.isNightShutdown) {
-        return '🌙 **Đang ở Khối 4 (${report.timeBlock.timeRange}):** Hệ thống đưa trọng số phạt `(w_low, w_high)` về `(0, 0)`, **ngắt hoàn toàn các van 107–110** và xả sạch đường ống để tránh ngập úng rễ và nấm bệnh ban đêm.';
+        return '🌙 Đang ở Khối 4 (${report.timeBlock.timeRange}): Hệ thống đưa trọng số phạt (w_low, w_high) về (0, 0), ngắt hoàn toàn các van 107–110 và xả sạch đường ống để tránh ngập úng rễ và nấm bệnh ban đêm.';
       }
       final modeText = opt.isMultiBarycenterActive
           ? 'Đa tâm động Wasserstein (${opt.clusters.length} cụm cuốn chiếu & bơm bù vi phân)'
           : 'Đơn tâm toàn cục (1 lần pha duy nhất)';
       final clusterLines = opt.clusters
           .map((c) =>
-              '• Cụm ${c.clusterId}: pH **${c.phStar.toStringAsFixed(2)}**, EC **${c.ecStar.toStringAsFixed(2)} mS/cm** (${c.beds.length} luống)')
+              '• Cụm ${c.clusterId}: pH ${c.phStar.toStringAsFixed(2)}, EC ${c.ecStar.toStringAsFixed(2)} mS/cm (${c.beds.length} luống)')
           .join('\n');
-      return '💧 **Phối trộn tối ưu (${report.timeBlock.name} — ${report.timeBlock.timeRange}):**\n'
-          '- Chế độ: **$modeText**\n'
-          '- Hàng rào bảo vệ rễ: `w_high = ${opt.effectiveWHigh.toStringAsFixed(1)}` >> `w_low = ${opt.effectiveWLow.toStringAsFixed(1)}` (kịch bản: ${report.climate.scenario.label})\n'
+      return '💧 Phối trộn tối ưu (${report.timeBlock.name} — ${report.timeBlock.timeRange}):\n'
+          '• Chế độ: $modeText\n'
+          '• Hàng rào bảo vệ rễ: w_high = ${opt.effectiveWHigh.toStringAsFixed(1)} >> w_low = ${opt.effectiveWLow.toStringAsFixed(1)} (kịch bản: ${report.climate.scenario.label})\n'
           '$clusterLines\n'
-          '- Tiết kiệm ước tính: **${opt.costSavings.savedCleanWaterLiters.toStringAsFixed(0)} L nước** & **${opt.costSavings.savedElectricityWh.toStringAsFixed(0)} Wh điện**.';
+          '• Tiết kiệm ước tính: ${opt.costSavings.savedCleanWaterLiters.toStringAsFixed(0)} L nước & ${opt.costSavings.savedElectricityWh.toStringAsFixed(0)} Wh điện.';
     }
 
     // 3. Câu hỏi về thời tiết / mưa / nắng / phun thuốc
@@ -482,10 +500,10 @@ class AgriAiAgentService {
         q.contains('nang') ||
         q.contains('phun') ||
         q.contains('gio')) {
-      return '🌦️ **Thời tiết thực địa tại ${weather.locationName}:**\n'
-          '- Nhiệt độ: **${weather.temperatureC.toStringAsFixed(1)}°C** | Ẩm độ: **${weather.humidityPct}%** | Gió: **${weather.windSpeedKmh.toStringAsFixed(1)} km/h** | Xác suất mưa: **${weather.rainProbabilityPct}%** (${weather.conditionVi})\n'
-          '- Cửa sổ phun tưới: **${weather.sprayStatus}** — ${weather.sprayAdvice}\n'
-          '- Cảnh báo nấm bệnh (**${weather.fungalRiskLevel}**): ${weather.fungalAlert}';
+      return '🌦️ Thời tiết thực địa tại ${weather.locationName}:\n'
+          '• Nhiệt độ: ${weather.temperatureC.toStringAsFixed(1)}°C | Ẩm độ: ${weather.humidityPct}% | Gió: ${weather.windSpeedKmh.toStringAsFixed(1)} km/h | Xác suất mưa: ${weather.rainProbabilityPct}% (${weather.conditionVi})\n'
+          '• Cửa sổ phun tưới: ${weather.sprayStatus} — ${weather.sprayAdvice}\n'
+          '• Cảnh báo nấm bệnh (${weather.fungalRiskLevel}): ${weather.fungalAlert}';
     }
 
     // 4. Câu hỏi về xen canh / luân canh / trồng chung / tương thích
@@ -495,12 +513,12 @@ class AgriAiAgentService {
         q.contains('tuong thich') ||
         q.contains('xung dot')) {
       if (report.compatibilityAlerts.isEmpty) {
-        return '🌱 Mảnh vườn **${plot.name}** hiện chưa phát hiện xung đột xen canh hoặc luân canh nào. Bạn nên duy trì luân canh với cây họ Đậu sau mỗi vụ cây ăn quả để phục hồi đạm tự nhiên cho đất.';
+        return '🌱 Mảnh vườn ${plot.name} hiện chưa phát hiện xung đột xen canh hoặc luân canh nào. Bạn nên duy trì luân canh với cây họ Đậu sau mỗi vụ cây ăn quả để phục hồi đạm tự nhiên cho đất.';
       }
       final lines = report.compatibilityAlerts
-          .map((a) => '${a.severity == 'warning' ? '⚠️' : '✅'} **${a.title}:** ${a.detail}')
+          .map((a) => '${a.severity == 'warning' ? '⚠️' : '✅'} ${a.title}: ${a.detail}')
           .join('\n');
-      return '🔄 **Đánh giá Xen canh & Luân canh (${plot.cultivationMode.labelVi}):**\n$lines';
+      return '🔄 Đánh giá Xen canh & Luân canh (${plot.cultivationMode.labelVi}):\n$lines';
     }
 
     // 5. Câu hỏi về sâu bệnh / phòng bệnh
@@ -512,24 +530,24 @@ class AgriAiAgentService {
       for (final bed in plot.beds) {
         for (final entry in bed.allCrops) {
           for (final d in library.diseasesForCrop(entry.cropId).take(2)) {
-            relatedDiseases.add('• **${d.nameVi}** (${d.agentType}): ${d.shortSymptom}');
+            relatedDiseases.add('• ${d.nameVi} (${d.agentType}): ${d.shortSymptom}');
           }
         }
       }
       final diseaseText = relatedDiseases.isNotEmpty
           ? relatedDiseases.take(4).join('\n')
           : '• Hiện chưa có cảnh báo dịch hại đặc thù; duy trì kiểm tra mặt dưới lá vào sáng sớm.';
-      return '🛡️ **Phòng trừ sâu bệnh cho ${plot.name}** (Nguy cơ nấm: **${weather.fungalRiskLevel}**):\n'
+      return '🛡️ Phòng trừ sâu bệnh cho ${plot.name} (Nguy cơ nấm: ${weather.fungalRiskLevel}):\n'
           '$diseaseText\n'
           '👉 Khuyến nghị: ${weather.fungalAlert}';
     }
 
     // Mặc định: Tóm tắt toàn cảnh mảnh vườn
-    return '🤖 **Tóm tắt nhanh cho ${plot.name}** (${plot.areaM2.toStringAsFixed(0)} m², ${report.totalPlants} cây, ${plot.cultivationMode.labelVi}):\n'
-        '- **Dinh dưỡng tối ưu:** ${report.summaryHeadline}\n'
-        '- **Tổng NPK ước tính:** N ${report.totalNGrams.toStringAsFixed(0)}g • P ${report.totalPGrams.toStringAsFixed(0)}g • K ${report.totalKGrams.toStringAsFixed(0)}g\n'
-        '- **Thời tiết:** ${weather.temperatureC.toStringAsFixed(1)}°C, ẩm ${weather.humidityPct}%, phun tưới **${weather.sprayStatus}**.\n'
-        'Bạn có thể hỏi sâu hơn về: *liều lượng phân bón*, *pH & EC theo khối giờ*, *xen canh/luân canh*, *thời tiết phun thuốc*, hoặc *phòng sâu bệnh*.';
+    return '🤖 Tóm tắt nhanh cho ${plot.name} (${plot.areaM2.toStringAsFixed(0)} m², ${report.totalPlants} cây, ${plot.cultivationMode.labelVi}):\n'
+        '• Dinh dưỡng tối ưu: ${report.summaryHeadline}\n'
+        '• Tổng NPK ước tính: N ${report.totalNGrams.toStringAsFixed(0)}g · P ${report.totalPGrams.toStringAsFixed(0)}g · K ${report.totalKGrams.toStringAsFixed(0)}g\n'
+        '• Thời tiết: ${weather.temperatureC.toStringAsFixed(1)}°C, ẩm ${weather.humidityPct}%, phun tưới ${weather.sprayStatus}.\n'
+        'Bạn có thể hỏi sâu hơn về: liều lượng phân bón, pH & EC theo khối giờ, xen canh/luân canh, thời tiết phun thuốc, hoặc phòng sâu bệnh.';
   }
 
   /// Xử lý tin nhắn người dùng theo kiến trúc **Hybrid Local-First (3 Tầng, tối ưu quota 0đ)**:
@@ -601,7 +619,7 @@ class AgriAiAgentService {
         onNavigateScreen: onNavigateScreen,
       );
       if (localResp != null) {
-        return localResp;
+        return _sanitizeResponse(localResp);
       }
     }
 
@@ -624,7 +642,7 @@ class AgriAiAgentService {
       if (remoteRes != null &&
           remoteRes['requiresLocalFallback'] != true &&
           remoteRes['provider'] == 'gemini') {
-        return _executeGeminiResponse(
+        final geminiResp = await _executeGeminiResponse(
           remoteRes: remoteRes,
           plot: plot,
           farmController: farmController,
@@ -636,19 +654,21 @@ class AgriAiAgentService {
           onChangeTimeBlock: onChangeTimeBlock,
           onNavigateScreen: onNavigateScreen,
         );
+        return _sanitizeResponse(geminiResp);
       }
     }
 
     // TẦNG 3: Offline Fallback (0đ)
     // 3A. Nếu phát hiện sự cố lệch dinh dưỡng -> chạy phác đồ phục hồi định lượng + ghi chú có Hoàn tác
     if (deviation != null) {
-      return _deviationEngine.buildOfflineRecoveryResponse(
+      final recoveryResp = await _deviationEngine.buildOfflineRecoveryResponse(
         analysis: deviation,
         plot: plot,
         farmController: farmController,
         weather: weather,
         timeBlock: report.timeBlock,
       );
+      return _sanitizeResponse(recoveryResp);
     }
 
     // 3B. Thử chạy lệnh nội bộ (nếu câu đa ý định/phức tạp bị rơi về ngoại tuyến)
@@ -665,7 +685,7 @@ class AgriAiAgentService {
       onNavigateScreen: onNavigateScreen,
     );
     if (fallbackLocalCmd != null) {
-      return fallbackLocalCmd;
+      return _sanitizeResponse(fallbackLocalCmd);
     }
 
     // 3C. Fallback về hỏi đáp nông học chuyên sâu nội bộ
@@ -679,6 +699,39 @@ class AgriAiAgentService {
     return AiAgentResponse(
       replyText: answer,
       providerLabel: localProviderLabel,
+    );
+  }
+
+  /// Làm sạch triệt để mọi văn bản trong [AiAgentResponse] để không bao giờ
+  /// xuất hiện ký tự markdown thô (`***`, `**`, `*`, `###`, `---`, `` ` ``).
+  AiAgentResponse _sanitizeResponse(AiAgentResponse response) {
+    final cleanReply = AiTextFormatter.sanitizePlainText(response.replyText);
+    final cleanActions = response.executedActions
+        .map(
+          (a) => AiExecutedAction(
+            actionId: a.actionId,
+            label: AiTextFormatter.sanitizePlainText(a.label),
+            undo: a.undo,
+            actionButtonLabel: a.actionButtonLabel,
+            isNavigation: a.isNavigation,
+          ),
+        )
+        .toList(growable: false);
+    final conf = response.pendingConfirmation;
+    final cleanConf = conf == null
+        ? null
+        : AiPendingConfirmation(
+            title: AiTextFormatter.sanitizePlainText(conf.title),
+            detail: AiTextFormatter.sanitizePlainText(conf.detail),
+            confirmLabel: conf.confirmLabel,
+            onConfirm: conf.onConfirm,
+          );
+    return AiAgentResponse(
+      replyText: cleanReply,
+      executedActions: cleanActions,
+      pendingConfirmation: cleanConf,
+      providerLabel: response.providerLabel,
+      navigatedScreenLabel: response.navigatedScreenLabel,
     );
   }
 
@@ -827,7 +880,7 @@ class AgriAiAgentService {
             : '${targetBed.emoji} ${targetBed.cropNameVi}';
         return AiAgentResponse(
           replyText:
-              '⚠️ Bạn yêu cầu xóa luống **$bedTitle** (${targetBed.totalPlantsInBed} cây) khỏi **${plot.name}**. Vui lòng bấm xác nhận bên dưới để thực hiện an toàn.',
+              '⚠️ Bạn yêu cầu xóa luống $bedTitle (${targetBed.totalPlantsInBed} cây) khỏi ${plot.name}. Vui lòng bấm xác nhận bên dưới để thực hiện an toàn.',
           pendingConfirmation: AiPendingConfirmation(
             title: 'Xác nhận xóa luống',
             detail:
@@ -841,7 +894,7 @@ class AgriAiAgentService {
 
       return AiAgentResponse(
         replyText:
-            '⚠️ Thao tác xóa mảnh vườn **${plot.name}** sẽ xóa toàn bộ luống cây và nhật ký chăm sóc của vườn này. Vui lòng bấm xác nhận bên dưới nếu bạn chắc chắn.',
+            '⚠️ Thao tác xóa mảnh vườn ${plot.name} sẽ xóa toàn bộ luống cây và nhật ký chăm sóc của vườn này. Vui lòng bấm xác nhận bên dưới nếu bạn chắc chắn.',
         pendingConfirmation: AiPendingConfirmation(
           title: 'Xác nhận xóa mảnh vườn',
           detail:
@@ -879,7 +932,7 @@ class AgriAiAgentService {
         );
         return AiAgentResponse(
           replyText:
-              '✅ Đã cộng thêm **$count cây ${matchedCrop.nameVi}** (${matchedCrop.emoji}) vào luống hiện có trên **${plot.name}** (tổng luống: **${updatedBed.totalPlantsInBed} cây**).',
+              '✅ Đã cộng thêm $count cây ${matchedCrop.nameVi} (${matchedCrop.emoji}) vào luống hiện có trên ${plot.name} (tổng luống: ${updatedBed.totalPlantsInBed} cây).',
           executedActions: [action],
           providerLabel: localProviderLabel,
         );
@@ -909,7 +962,7 @@ class AgriAiAgentService {
         );
         return AiAgentResponse(
           replyText:
-              '✅ Đã tạo luống mới với **$count cây ${matchedCrop.nameVi}** (${matchedCrop.emoji}, ước tính ${suggestedArea.toStringAsFixed(1)} m²) trong **${plot.name}**.',
+              '✅ Đã tạo luống mới với $count cây ${matchedCrop.nameVi} (${matchedCrop.emoji}, ước tính ${suggestedArea.toStringAsFixed(1)} m²) trong ${plot.name}.',
           executedActions: [action],
           providerLabel: localProviderLabel,
         );
@@ -929,7 +982,7 @@ class AgriAiAgentService {
       );
       return AiAgentResponse(
         replyText:
-            '🔄 Đã chuyển chế độ canh tác của **${plot.name}** sang **${targetMode.labelVi}** (${targetMode.descriptionVi}).',
+            '🔄 Đã chuyển chế độ canh tác của ${plot.name} sang ${targetMode.labelVi} (${targetMode.descriptionVi}).',
         executedActions: [action],
         providerLabel: localProviderLabel,
       );
@@ -948,7 +1001,7 @@ class AgriAiAgentService {
       );
       return AiAgentResponse(
         replyText:
-            '⏱️ Đã chuyển sang **${blockConfig.name}** (${blockConfig.timeRange}) để tính toán lại độ đo dinh dưỡng tối ưu cho **${plot.name}**.',
+            '⏱️ Đã chuyển sang ${blockConfig.name} (${blockConfig.timeRange}) để tính toán lại độ đo dinh dưỡng tối ưu cho ${plot.name}.',
         executedActions: [action],
         providerLabel: localProviderLabel,
       );
@@ -974,7 +1027,7 @@ class AgriAiAgentService {
           ),
         );
         updatedDescriptions.add(
-          '${nextDone ? '✅' : '↩️'} **${task.labelVi}**: ${nextDone ? 'Đã hoàn thành' : 'Chưa làm'}',
+          '${nextDone ? '✅' : '↩️'} ${task.labelVi}: ${nextDone ? 'Đã hoàn thành' : 'Chưa làm'}',
         );
       }
 
@@ -990,15 +1043,15 @@ class AgriAiAgentService {
 
       final buf = StringBuffer()
         ..writeln(
-            '📝 Đã cập nhật nhật ký chăm sóc hôm nay cho **${activePlotNow.name}**:')
+            '📝 Đã cập nhật nhật ký chăm sóc hôm nay cho ${activePlotNow.name}:')
         ..writeln(updatedDescriptions.join('\n'));
 
       if (remaining.isEmpty) {
         buf.writeln(
-            '\n🎉 Tuyệt vời! Bạn đã hoàn thành đủ **4/4 hạng mục** chăm sóc hôm nay.');
+            '\n🎉 Tuyệt vời! Bạn đã hoàn thành đủ 4/4 hạng mục chăm sóc hôm nay.');
       } else {
         buf.writeln(
-            '\n📋 **Còn ${remaining.length} việc chưa làm hôm nay:** ${remaining.map((t) => t.shortLabelVi).join(', ')}.');
+            '\n📋 Còn ${remaining.length} việc chưa làm hôm nay: ${remaining.map((t) => t.shortLabelVi).join(', ')}.');
         buf.writeln(
             '👉 Gợi ý tiếp theo: ${_adviceForCareTask(remaining.first, freshReport, weather)}');
       }
@@ -1016,20 +1069,20 @@ class AgriAiAgentService {
       final remaining = log.remainingTasks;
       final buf = StringBuffer()
         ..writeln(
-            '📋 **Tiến độ chăm sóc hôm nay (${log.completedCount}/4 việc) — ${plot.name}:**');
+            '📋 Tiến độ chăm sóc hôm nay (${log.completedCount}/4 việc) — ${plot.name}:');
       for (final task in CareTaskType.values) {
         final done = log.isDone(task);
         buf.writeln(
-            '${done ? '✅' : '⬜'} **${task.labelVi}**${done ? ' (Đã xong)' : ''}');
+            '${done ? '✅' : '⬜'} ${task.labelVi}${done ? ' (Đã xong)' : ''}');
       }
       if (remaining.isEmpty) {
         buf.writeln(
             '\n🎉 Mảnh vườn đã hoàn tất toàn bộ hạng mục hôm nay! Bạn chỉ cần theo dõi thời tiết (${weather.temperatureC.toStringAsFixed(1)}°C, ẩm ${weather.humidityPct}%).');
       } else {
-        buf.writeln('\n💡 **Giải pháp gợi ý cho các việc còn lại:**');
+        buf.writeln('\n💡 Giải pháp gợi ý cho các việc còn lại:');
         for (final task in remaining) {
           buf.writeln(
-              '• **${task.shortLabelVi}:** ${_adviceForCareTask(task, report, weather)}');
+              '• ${task.shortLabelVi}: ${_adviceForCareTask(task, report, weather)}');
         }
       }
       return AiAgentResponse(
@@ -1054,7 +1107,7 @@ class AgriAiAgentService {
       );
       return AiAgentResponse(
         replyText:
-            '🧭 Đang mở **$screenLabel** cho bạn ngay bây giờ. Bạn có thể bấm **Mở lại** bên dưới bất cứ lúc nào.',
+            '🧭 Đang mở $screenLabel cho bạn ngay bây giờ. Bạn có thể bấm Mở lại bên dưới bất cứ lúc nào.',
         executedActions: [action],
         providerLabel: localProviderLabel,
         navigatedScreenLabel: screenLabel,
@@ -1361,6 +1414,7 @@ class AgriAiAgentService {
         'Luôn dùng chính xác các con số đã tính sẵn trong appContext (nutritionDeviation, optimalTransport, weather), không tự nhẩm sai lệch; '
         'tuyệt đối không khuyên bón gấp đôi khi quên lịch. '
         'Khi phát hiện sự cố lệch dinh dưỡng hãy gọi tool log_nutrition_deviation và trả lời súc tích từng bước bằng tiếng Việt. '
+        'Định dạng văn bản thuần gọn gàng, dùng gạch đầu dòng (-) hoặc đánh số (1., 2.), TUYỆT ĐỐI KHÔNG dùng ký tự markdown thô như ***, **, *, ###, --- hay dấu nháy ngược. '
         'Chẩn đoán bệnh qua ảnh để riêng cho giai đoạn sau; nếu hỏi sâu về bệnh lá hãy hướng dẫn mở màn hình symptom_checker.';
     if (compactCtxJson.isEmpty || compactCtxJson == '{}') {
       return baseInstruction;
@@ -1507,13 +1561,16 @@ class AgriAiAgentService {
 
     if (textParts.isEmpty && actions.isEmpty) return null;
 
+    final cleanReplyText =
+        AiTextFormatter.sanitizePlainText(textParts.join('\n\n').trim());
+
     return {
       'provider': 'gemini',
       'model': model,
       'usedFallbackModel': usedFallbackModel,
       'cached': false,
       'requiresLocalFallback': false,
-      'replyText': textParts.join('\n\n').trim(),
+      'replyText': cleanReplyText,
       'actions': actions,
     };
   }
@@ -1929,11 +1986,13 @@ class AgriAiAgentService {
                     'moderate')
                 .toString()
                 .trim();
-            final summary = (args['summary'] ??
-                    deviationAnalysis?.incidentSummary ??
-                    '')
-                .toString()
-                .trim();
+            final summary = AiTextFormatter.sanitizePlainText(
+              (args['summary'] ??
+                      deviationAnalysis?.incidentSummary ??
+                      '')
+                  .toString()
+                  .trim(),
+            );
             final pauseDays = (args['pause_fertilizing_days'] as num?)?.toInt() ??
                 deviationAnalysis?.recommendedPauseDays ??
                 0;
