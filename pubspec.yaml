@@ -29,5 +29,6 @@ flutter:
   assets:
     - assets/images/3d/
     - assets/images/diseases/
+    - assets/images/tips/
     - assets/icons/
     - assets/presets/
