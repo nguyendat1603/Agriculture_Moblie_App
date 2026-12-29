@@ -8,6 +8,9 @@ import '../../data/repositories/farm_plot_repository.dart';
 /// Bộ điều khiển quản lý danh sách mảnh vườn, chế độ canh tác (Đơn canh / Xen canh / Luân canh)
 /// và tự động tải thời tiết thực địa Open-Meteo theo đúng tọa độ tâm (centroid) của mảnh vườn đang chọn.
 class FarmPlotController extends ChangeNotifier {
+  /// Số luống / loại cây tối đa hiển thị đồng thời trên 1 ruộng 3D (lưới 3×3).
+  static const int maxBedsPerPlot = 9;
+
   final FarmPlotRepository _repo;
   final AgroApiClient _apiClient;
   final bool _autoFetchWeather;
@@ -34,6 +37,24 @@ class FarmPlotController extends ChangeNotifier {
   List<FarmPlot> get plots => List.unmodifiable(_plots);
   WeatherAdvisory get activeWeather => _activeWeather;
 
+  bool get canAddBedToActivePlot {
+    final current = activePlot;
+    return current != null && current.beds.length < maxBedsPerPlot;
+  }
+
+  int get remainingBedSlots {
+    final current = activePlot;
+    if (current == null) return 0;
+    return (maxBedsPerPlot - current.beds.length).clamp(0, maxBedsPerPlot);
+  }
+
+  FarmPlot _clampBedsToLimit(FarmPlot plot) {
+    if (plot.beds.length <= maxBedsPerPlot) return plot;
+    return plot.copyWith(
+      beds: plot.beds.take(maxBedsPerPlot).toList(growable: false),
+    );
+  }
+
   FarmPlot? get activePlot {
     if (_plots.isEmpty) return null;
     if (_activePlotId != null) {
@@ -45,7 +66,8 @@ class FarmPlotController extends ChangeNotifier {
   }
 
   Future<void> _initialize() async {
-    _plots = await _repo.loadPlots();
+    final loaded = await _repo.loadPlots();
+    _plots = loaded.map(_clampBedsToLimit).toList();
     if (_plots.isNotEmpty) {
       _activePlotId = _plots.first.id;
       _activeWeather = WeatherAdvisory.fallback(_plots.first.locationLabel);
@@ -73,9 +95,10 @@ class FarmPlotController extends ChangeNotifier {
   }
 
   Future<void> addPlot(FarmPlot plot) async {
-    _plots = [plot, ..._plots];
-    _activePlotId = plot.id;
-    _activeWeather = WeatherAdvisory.fallback(plot.locationLabel);
+    final safePlot = _clampBedsToLimit(plot);
+    _plots = [safePlot, ..._plots];
+    _activePlotId = safePlot.id;
+    _activeWeather = WeatherAdvisory.fallback(safePlot.locationLabel);
     notifyListeners();
     await _repo.savePlots(_plots);
     if (_autoFetchWeather) {
@@ -84,21 +107,22 @@ class FarmPlotController extends ChangeNotifier {
   }
 
   Future<void> updatePlot(FarmPlot plot) async {
+    final safePlot = _clampBedsToLimit(plot);
     FarmPlot? previous;
     for (final p in _plots) {
-      if (p.id == plot.id) {
+      if (p.id == safePlot.id) {
         previous = p;
         break;
       }
     }
-    _plots = _plots.map((p) => p.id == plot.id ? plot : p).toList();
+    _plots = _plots.map((p) => p.id == safePlot.id ? safePlot : p).toList();
     notifyListeners();
     await _repo.savePlots(_plots);
     final locationChanged = previous == null ||
-        previous.centroidLat != plot.centroidLat ||
-        previous.centroidLng != plot.centroidLng ||
-        previous.locationLabel != plot.locationLabel;
-    if (_autoFetchWeather && _activePlotId == plot.id && locationChanged) {
+        previous.centroidLat != safePlot.centroidLat ||
+        previous.centroidLng != safePlot.centroidLng ||
+        previous.locationLabel != safePlot.locationLabel;
+    if (_autoFetchWeather && _activePlotId == safePlot.id && locationChanged) {
       await refreshActivePlotWeather();
     }
   }
@@ -187,11 +211,16 @@ class FarmPlotController extends ChangeNotifier {
     await updatePlot(current.copyWith(beds: updatedBeds));
   }
 
-  Future<void> addBedToActivePlot(FarmPlotBed bed) async {
+  /// Thêm một luống cây mới vào thửa ruộng đang chọn.
+  /// Trả về `false` nếu thửa ruộng đã đạt giới hạn tối đa [maxBedsPerPlot] (9 loại cây).
+  Future<bool> addBedToActivePlot(FarmPlotBed bed) async {
     final current = activePlot;
-    if (current == null) return;
+    if (current == null || current.beds.length >= maxBedsPerPlot) {
+      return false;
+    }
     final updated = current.copyWith(beds: [...current.beds, bed]);
     await updatePlot(updated);
+    return true;
   }
 
   Future<void> removeBedFromActivePlot(String bedId) async {
