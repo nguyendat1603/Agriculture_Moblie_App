@@ -15,6 +15,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -57,7 +58,9 @@ SYSTEM_INSTRUCTION = (
     "chủ động gợi ý hoặc gọi `open_app_screen` tới `fertilizer_sub` (quy đổi phân ở nhà), `tank_mix` (kiểm tra tương kỵ), "
     "hoặc `feeding_calendar` (xem lịch bón co giãn 14 ngày) khi phù hợp.\n"
     "5. Phần chẩn đoán bệnh qua ảnh được để riêng cho giai đoạn sau; nếu người dùng hỏi sâu về bệnh lá, "
-    "chỉ hướng dẫn mở màn hình `symptom_checker` thay vì bịa đơn thuốc."
+    "chỉ hướng dẫn mở màn hình symptom_checker thay vì bịa đơn thuốc.\n"
+    "6. ĐỊNH DẠNG VĂN BẢN SẠCH: Trả lời bằng văn bản thuần tiếng Việt gọn gàng, dùng gạch đầu dòng (-) "
+    "hoặc đánh số (1., 2.), TUYỆT ĐỐI KHÔNG dùng ký tự markdown thô như ***, **, *, ###, ---, ___ hay dấu nháy ngược."
 )
 
 GEMINI_TOOL_DECLARATIONS: list[dict[str, Any]] = [
@@ -420,6 +423,111 @@ def _call_gemini_model(
         return json.loads(resp.read().decode("utf-8"))
 
 
+_RE_CODE_FENCE = re.compile(r"^\s*```[a-zA-Z0-9_-]*\s*$")
+_RE_DIVIDER_LINE = re.compile(r"^\s*(?:[-*_]\s*){3,}$")
+_RE_TABLE_SEP = re.compile(r"^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$")
+_RE_HEADING = re.compile(r"^\s*(#{1,6})\s*(.+?)\s*#*$")
+_RE_BULLET = re.compile(r"^\s*(?:[-+•▪▸►➤→–—]|\*(?!\*))\s+(.+)$")
+_RE_NUMBERED = re.compile(r"^\s*(\d{1,2})[.)]\s+(.+)$")
+_RE_BLOCKQUOTE = re.compile(r"^\s*>\s*(.*)$")
+_RE_IMAGE_MD = re.compile(r"!\[([^\]]*)\]\([^)\s]+\)")
+_RE_LINK_MD = re.compile(r"\[([^\]]+)\]\([^)\s]+\)")
+_RE_METRIC_STAR = re.compile(r"\b(pH|EC)\*(?!\w)")
+_RE_DIGIT_MULT = re.compile(r"(\d)\s*\*\s*(\d)")
+_RE_INLINE_RULE = re.compile(r"(?:^|\s)(?:-{3,}|_{3,}|\*{3,})(?=\s|$)")
+_RE_STRAY_HASHES = re.compile(r"(^|\s)#{2,6}(?=\s|$|[^\d\s])")
+_RE_LONE_HASH = re.compile(r"(^|\s)#(?=\s|$)")
+_RE_UNDERSCORE_EMPH = re.compile(r"(?<!\w)_{1,3}(.+?)_{1,3}(?!\w)")
+
+
+def _sanitize_inline_text(line: str) -> str:
+    text = _RE_IMAGE_MD.sub(lambda m: m.group(1).strip(), line)
+    text = _RE_LINK_MD.sub(lambda m: m.group(1).strip(), text)
+    text = _RE_METRIC_STAR.sub(r"\1", text)
+    text = _RE_DIGIT_MULT.sub(r"\1 × \2", text)
+    text = text.replace("~~", "")
+    # Gỡ nhấn mạnh gạch dưới ở ranh giới từ (giữ nguyên w_high, w_low, fertilizer_sub)
+    text = _RE_UNDERSCORE_EMPH.sub(r"\1", text)
+    text = _RE_INLINE_RULE.sub(" ", text)
+    text = _RE_STRAY_HASHES.sub(r"\1", text)
+    text = _RE_LONE_HASH.sub(r"\1", text)
+    text = text.replace("```", "").replace("`", "").replace("*", "")
+    text = re.sub(r"_{2,}", "", text)
+    text = re.sub(r"-{3,}", "—", text)
+    text = re.sub(r"[ \t]{2,}", " ", text)
+    return text.strip()
+
+
+def sanitize_ai_text(raw: str) -> str:
+    """Làm sạch triệt để mọi ký tự markdown thô (***, **, *, ###, ---, `) trong phản hồi AI."""
+    if not raw:
+        return ""
+    normalized = raw.replace("\r\n", "\n").replace("\r", "\n").strip()
+    if not normalized:
+        return ""
+
+    out_lines: list[str] = []
+    last_was_empty = False
+
+    for raw_line in normalized.split("\n"):
+        if _RE_CODE_FENCE.match(raw_line):
+            continue
+        trimmed = raw_line.strip()
+        if not trimmed:
+            if out_lines and not last_was_empty:
+                out_lines.append("")
+                last_was_empty = True
+            continue
+        if _RE_DIVIDER_LINE.match(trimmed) or _RE_TABLE_SEP.match(trimmed):
+            if out_lines and not last_was_empty:
+                out_lines.append("")
+                last_was_empty = True
+            continue
+
+        formatted: str | None = None
+        if trimmed.startswith("|") and trimmed.endswith("|") and trimmed.count("|") >= 2:
+            cells = [_sanitize_inline_text(c) for c in trimmed.strip("|").split("|")]
+            cells = [c for c in cells if c]
+            if len(cells) == 2:
+                formatted = f"• {cells[0]}: {cells[1]}"
+            elif cells:
+                formatted = "• " + " · ".join(cells)
+        else:
+            heading = _RE_HEADING.match(trimmed)
+            if (
+                heading
+                and not re.match(r"^#\d+\b", trimmed)
+                and (len(heading.group(1)) > 1 or trimmed.startswith("# "))
+            ):
+                formatted = _sanitize_inline_text(heading.group(2))
+            else:
+                quote = _RE_BLOCKQUOTE.match(trimmed)
+                if quote:
+                    formatted = _sanitize_inline_text(quote.group(1))
+                else:
+                    num = _RE_NUMBERED.match(raw_line)
+                    if num:
+                        body = _sanitize_inline_text(num.group(2))
+                        if body:
+                            formatted = f"{num.group(1)}. {body}"
+                    else:
+                        bul = _RE_BULLET.match(raw_line)
+                        if bul:
+                            body = _sanitize_inline_text(bul.group(1))
+                            if body:
+                                formatted = f"• {body}"
+                        else:
+                            formatted = _sanitize_inline_text(trimmed)
+
+        if formatted:
+            out_lines.append(formatted)
+            last_was_empty = False
+
+    while out_lines and not out_lines[-1]:
+        out_lines.pop()
+    return "\n".join(out_lines).strip()
+
+
 def _parse_gemini_response(
     data: dict[str, Any],
     *,
@@ -445,21 +553,25 @@ def _parse_gemini_response(
                 fc = part["functionCall"]
                 name = str(fc.get("name") or "").strip()
                 if name:
-                    args = fc.get("args")
+                    raw_args = fc.get("args")
+                    args = dict(raw_args) if isinstance(raw_args, dict) else {}
+                    if name == "log_nutrition_deviation" and isinstance(args.get("summary"), str):
+                        args["summary"] = sanitize_ai_text(args["summary"])
                     actions.append(
                         {
                             "name": name,
-                            "args": args if isinstance(args, dict) else {},
+                            "args": args,
                         }
                     )
 
+    clean_reply = sanitize_ai_text("\n".join(text_parts).strip())
     return {
         "provider": "gemini",
         "model": model,
         "usedFallbackModel": used_fallback_model,
         "cached": False,
         "requiresLocalFallback": False,
-        "replyText": "\n".join(text_parts).strip(),
+        "replyText": clean_reply,
         "actions": actions,
     }
 

@@ -129,6 +129,35 @@ def _serialize_disease_row(row: Any, affected_crops: list[str]) -> dict[str, Any
     }
 
 
+def _serialize_tip_row(t: Any) -> dict[str, Any]:
+    keys = t.keys()
+    image_asset = (t["image_asset"] if "image_asset" in keys else "") or None
+    applicable_crop_ids = (
+        json.loads(t["applicable_crop_ids_json"])
+        if "applicable_crop_ids_json" in keys and t["applicable_crop_ids_json"]
+        else []
+    )
+    applicable_families = (
+        json.loads(t["applicable_families_json"])
+        if "applicable_families_json" in keys and t["applicable_families_json"]
+        else []
+    )
+    return {
+        "id": t["id"],
+        "cropId": t["crop_id"],
+        "topic": t["topic"],
+        "title": t["title"],
+        "subtitle": t["subtitle"],
+        "details": json.loads(t["details_json"]),
+        "iconKey": t["icon_key"],
+        "colorHex": t["color_hex"],
+        "tintHex": t["tint_hex"],
+        "imageAsset": image_asset,
+        "applicableCropIds": applicable_crop_ids,
+        "applicableFamilies": applicable_families,
+    }
+
+
 def _serialize_crop_row(
     row: Any,
     *,
@@ -343,17 +372,7 @@ def make_handler(
                             for r in crop_rows
                         ]
                         tips = [
-                            {
-                                "id": t["id"],
-                                "cropId": t["crop_id"],
-                                "topic": t["topic"],
-                                "title": t["title"],
-                                "subtitle": t["subtitle"],
-                                "details": json.loads(t["details_json"]),
-                                "iconKey": t["icon_key"],
-                                "colorHex": t["color_hex"],
-                                "tintHex": t["tint_hex"],
-                            }
+                            _serialize_tip_row(t)
                             for t in conn.execute("SELECT * FROM cultivation_tips").fetchall()
                         ]
                     return self._send_json(
@@ -540,27 +559,18 @@ def make_handler(
                 if path == "/api/v1/tips":
                     crop_id = (qs.get("crop_id") or [""])[0].strip()
                     with db.connect() as conn:
+                        rows = conn.execute("SELECT * FROM cultivation_tips").fetchall()
+                        items = [_serialize_tip_row(t) for t in rows]
                         if crop_id:
-                            rows = conn.execute(
-                                "SELECT * FROM cultivation_tips WHERE crop_id = ? OR crop_id IS NULL",
-                                (crop_id,),
-                            ).fetchall()
-                        else:
-                            rows = conn.execute("SELECT * FROM cultivation_tips").fetchall()
-                        items = [
-                            {
-                                "id": t["id"],
-                                "cropId": t["crop_id"],
-                                "topic": t["topic"],
-                                "title": t["title"],
-                                "subtitle": t["subtitle"],
-                                "details": json.loads(t["details_json"]),
-                                "iconKey": t["icon_key"],
-                                "colorHex": t["color_hex"],
-                                "tintHex": t["tint_hex"],
-                            }
-                            for t in rows
-                        ]
+                            items = [
+                                item
+                                for item in items
+                                if (
+                                    crop_id in item["applicableCropIds"]
+                                    if item["applicableCropIds"]
+                                    else (item["cropId"] is None or item["cropId"] == crop_id)
+                                )
+                            ]
                     return self._send_json({"count": len(items), "items": items})
 
                 if path == "/api/v1/diagnose/history":

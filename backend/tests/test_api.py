@@ -844,7 +844,17 @@ class AgroRestApiTests(unittest.TestCase):
         self.assertIn("syncedAt", sync_data)
         self.assertEqual(len(sync_data["crops"]), 25)
         self.assertEqual(len(sync_data["diseases"]), 40)
-        self.assertEqual(len(sync_data["tips"]), 12)
+        self.assertEqual(len(sync_data["tips"]), 24)
+        self.assertTrue(
+            all(
+                isinstance(t.get("applicableCropIds"), list)
+                and len(t["applicableCropIds"]) >= 5
+                and isinstance(t.get("applicableFamilies"), list)
+                and len(t["applicableFamilies"]) >= 1
+                and bool(t.get("imageAsset"))
+                for t in sync_data["tips"]
+            )
+        )
         tomato = next(c for c in sync_data["crops"] if c["id"] == "tomato")
         self.assertEqual(len(tomato["stages"]), 4)
         self.assertGreater(len(tomato["relatedDiseases"]), 3)
@@ -925,6 +935,57 @@ class AgroRestApiTests(unittest.TestCase):
                     f"Bình luận 2 cho bài {idx + 1}",
                 ],
             )
+
+    def test_16_gemini_response_sanitizes_raw_markdown_and_triple_asterisks(self) -> None:
+        raw_md = (
+            "### Phác đồ phục hồi\n"
+            "***Lưu ý khẩn cấp***: **Không bón gấp đôi** khi quên lịch.\n"
+            "***\n"
+            "* **Bước 1:** Tưới xả loãng ngay với `EC 1.2 mS/cm` (giữ `w_high = 15.0`).\n"
+            "- *Bước 2:* Theo dõi pH* **6.10** lần gọi #1.\n"
+            "---\n"
+            "**Unclosed bold warning"
+        )
+        parsed = gemini_service._parse_gemini_response(
+            {
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {"text": raw_md},
+                                {
+                                    "functionCall": {
+                                        "name": "log_nutrition_deviation",
+                                        "args": {
+                                            "deviation_type": "overdose",
+                                            "severity": "high",
+                                            "summary": "***Quá liều*** **NPK** cần `xả nước` ngay",
+                                        },
+                                    }
+                                },
+                            ]
+                        }
+                    }
+                ]
+            },
+            model="gemini-4-hydrogen",
+            used_fallback_model=False,
+        )
+        reply = parsed["replyText"]
+        for forbidden in ("***", "**", "*", "###", "---", "`"):
+            self.assertNotIn(forbidden, reply)
+        self.assertIn("Phác đồ phục hồi", reply)
+        self.assertIn("Lưu ý khẩn cấp", reply)
+        self.assertIn("Không bón gấp đôi", reply)
+        self.assertIn("w_high = 15.0", reply)
+        self.assertIn("#1", reply)
+        self.assertIn("Unclosed bold warning", reply)
+
+        summary = parsed["actions"][0]["args"]["summary"]
+        for forbidden in ("***", "**", "*", "`"):
+            self.assertNotIn(forbidden, summary)
+        self.assertIn("Quá liều", summary)
+        self.assertIn("xả nước", summary)
 
 
 if __name__ == "__main__":

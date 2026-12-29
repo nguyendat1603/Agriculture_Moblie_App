@@ -1,7 +1,7 @@
 """
 Lớp quản lý Database cục bộ (SQLite) phản chiếu đầy đủ 12 bảng chuẩn hóa
 của `supabase/migrations/001_initial_schema.sql`.
-Tự động nạp bộ dữ liệu mở (25 cây, 100 giai đoạn, 40 bệnh, 12 mẹo, cộng đồng mẫu).
+Tự động nạp bộ dữ liệu mở (25 cây, 100 giai đoạn, 40 bệnh, 24 mẹo, cộng đồng mẫu).
 """
 
 from __future__ import annotations
@@ -199,6 +199,9 @@ class Database:
                     icon_key TEXT NOT NULL,
                     color_hex TEXT NOT NULL,
                     tint_hex TEXT NOT NULL,
+                    image_asset TEXT NOT NULL DEFAULT '',
+                    applicable_crop_ids_json TEXT NOT NULL DEFAULT '[]',
+                    applicable_families_json TEXT NOT NULL DEFAULT '[]',
                     updated_at TEXT NOT NULL
                 );
 
@@ -296,6 +299,22 @@ class Database:
                 );
                 """
             )
+            tip_cols = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(cultivation_tips)").fetchall()
+            }
+            if "image_asset" not in tip_cols:
+                conn.execute(
+                    "ALTER TABLE cultivation_tips ADD COLUMN image_asset TEXT NOT NULL DEFAULT ''"
+                )
+            if "applicable_crop_ids_json" not in tip_cols:
+                conn.execute(
+                    "ALTER TABLE cultivation_tips ADD COLUMN applicable_crop_ids_json TEXT NOT NULL DEFAULT '[]'"
+                )
+            if "applicable_families_json" not in tip_cols:
+                conn.execute(
+                    "ALTER TABLE cultivation_tips ADD COLUMN applicable_families_json TEXT NOT NULL DEFAULT '[]'"
+                )
 
     def _seed_if_empty(self) -> None:
         with self.connect() as conn:
@@ -406,13 +425,19 @@ class Database:
                     """
                     INSERT INTO cultivation_tips (
                         id, crop_id, topic, title, subtitle, details_json,
-                        icon_key, color_hex, tint_hex, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        icon_key, color_hex, tint_hex,
+                        image_asset, applicable_crop_ids_json, applicable_families_json,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         t["id"], cid, t["topic"], t["title"], t["subtitle"],
                         json.dumps(t["details"], ensure_ascii=False),
-                        t["iconKey"], t["colorHex"], t["tintHex"], now,
+                        t["iconKey"], t["colorHex"], t["tintHex"],
+                        t.get("imageAsset", "") or "",
+                        json.dumps(t.get("applicableCropIds", []), ensure_ascii=False),
+                        json.dumps(t.get("applicableFamilies", []), ensure_ascii=False),
+                        now,
                     ),
                 )
 
