@@ -35,6 +35,69 @@ class PlantixTheme {
   static const Color emeraldSurface = Color(0xFFF3F8F5);
   static const Color emeraldBorder = Color(0xFFCDE1D5);
 
+  // Translucent Watery Liquid-Green Glass Tokens
+  static const Color liquidEmerald = Color(0xFF1FAF68);
+  static const Color liquidJade = Color(0xFF34D399);
+  static const Color liquidAqua = Color(0xFF2DD4BF);
+  static const Color liquidDeep = Color(0xFF0E6B42);
+  static const Color liquidSurfaceTint = Color(0xFFDDF6E8);
+  static const Color liquidFoam = Color(0xFFE9FFF3);
+  static const Color liquidGlassBorder = Color(0x88FFFFFF);
+  static const Color liquidGreenBorder = Color(0xFF9ADDC0);
+
+  // Translucent Watery Liquid-Green Gradients (WCAG contrast-safe)
+  static const LinearGradient liquidGreenHeroGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xEB104B30),
+      Color(0xE6186A42),
+      Color(0xE01F8855),
+    ],
+    stops: [0.0, 0.52, 1.0],
+  );
+
+  static const LinearGradient liquidGreenGlassGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xDDF1FBF5),
+      Color(0xD1DCF6E7),
+      Color(0xCAE7F9EF),
+    ],
+    stops: [0.0, 0.55, 1.0],
+  );
+
+  static const LinearGradient liquidWaterTubeGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      Color(0xCC5EEAD4),
+      Color(0xDD22C579),
+      Color(0xEC14804D),
+    ],
+    stops: [0.0, 0.45, 1.0],
+  );
+
+  // Sky / Ocean Blue Gentle-Wave Progress Tokens (xanh nước da trời)
+  static const Color liquidOceanBlue = Color(0xFF0EA5E9);
+  static const Color liquidSkyCrest = Color(0xFF7DD3FC);
+  static const Color liquidOceanDeep = Color(0xFF0284C7);
+  static const Color liquidOceanFoam = Color(0xFFE0F2FE);
+  static const Color liquidOceanBorder = Color(0xFF93D8FA);
+  static const Color liquidOceanInk = Color(0xFF075985);
+
+  static const LinearGradient liquidOceanTubeGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      Color(0xD97DD3FC),
+      Color(0xEB0EA5E9),
+      Color(0xF20284C7),
+    ],
+    stops: [0.0, 0.48, 1.0],
+  );
+
   // Hero Gradients (sculpted deep forest tones with emerald light lift)
   static const LinearGradient heroGradient = LinearGradient(
     begin: Alignment.topLeft,
@@ -239,6 +302,57 @@ class PlantixTheme {
         color: Colors.white.withValues(alpha: 0.30),
         width: 1,
       ),
+    );
+  }
+
+  /// Bóng đổ trong suốt ánh ngọc lục bảo cho bề mặt kính nước Liquid Green
+  static List<BoxShadow> liquidGreenShadows({
+    bool elevated = false,
+    bool dark = false,
+    Color? tint,
+  }) {
+    final glowColor = tint ?? (dark ? liquidDeep : liquidEmerald);
+    return [
+      BoxShadow(
+        color: glowColor.withValues(alpha: dark ? (elevated ? 0.28 : 0.20) : (elevated ? 0.16 : 0.10)),
+        blurRadius: elevated ? 24 : 16,
+        spreadRadius: elevated ? -3 : -2,
+        offset: Offset(0, elevated ? 10 : 6),
+      ),
+      BoxShadow(
+        color: const Color(0xFF0E2B1C).withValues(alpha: dark ? 0.12 : 0.045),
+        blurRadius: 6,
+        offset: const Offset(0, 2),
+      ),
+      BoxShadow(
+        color: (dark ? liquidJade : liquidGreenBorder)
+            .withValues(alpha: dark ? 0.22 : 0.45),
+        blurRadius: 0,
+        offset: Offset(0, elevated ? 2.0 : 1.5),
+      ),
+    ];
+  }
+
+  /// Trang trí tĩnh cho bề mặt kính xanh lá trong suốt dạng nước (Liquid Green Glass)
+  static BoxDecoration liquidGreenDecoration({
+    double radius = 22,
+    bool dark = false,
+    bool elevated = false,
+    Color? borderColor,
+    Gradient? gradient,
+  }) {
+    return BoxDecoration(
+      gradient: gradient ??
+          (dark ? liquidGreenHeroGradient : liquidGreenGlassGradient),
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: borderColor ??
+            (dark
+                ? Colors.white.withValues(alpha: 0.28)
+                : liquidGreenBorder.withValues(alpha: 0.85)),
+        width: 1.15,
+      ),
+      boxShadow: liquidGreenShadows(elevated: elevated, dark: dark),
     );
   }
 
