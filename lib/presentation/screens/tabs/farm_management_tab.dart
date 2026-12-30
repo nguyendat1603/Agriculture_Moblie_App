@@ -18,6 +18,7 @@ import '../tools/dosage_sprayer_calculator_screen.dart';
 import '../tools/farm_economics_calculator_screen.dart';
 import '../tools/fertilizer_substitution_screen.dart';
 import '../tools/map_area_picker_screen.dart';
+import '../tools/season_journal_screen.dart';
 import '../tools/symptom_checker_screen.dart';
 import '../tools/tank_mix_checker_screen.dart';
 
@@ -172,10 +173,10 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
 
                     const SizedBox(height: 14),
 
-                    // 3.5. Smart Nutrition Tools (Substitution, Tank-Mix, Adaptive Calendar)
+                    // 3.5. Smart Nutrition Tools (Substitution, Tank-Mix, Adaptive Calendar, Season Journal)
                     StaggeredFadeSlide(
                       index: 2,
-                      child: _buildNutritionToolsCard(context),
+                      child: _buildNutritionToolsCard(context, activePlot),
                     ),
 
                     const SizedBox(height: 14),
@@ -1099,7 +1100,23 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
     );
   }
 
-  Widget _buildNutritionToolsCard(BuildContext context) {
+  void _openSeasonJournal(BuildContext context) {
+    Navigator.of(context).push(
+      SmoothPageRoute<void>(
+        builder: (_) => SeasonJournalScreen(
+          farmController: widget.farmController,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNutritionToolsCard(BuildContext context, FarmPlot activePlot) {
+    final hasJournalData =
+        activePlot.harvests.isNotEmpty || activePlot.expenses.isNotEmpty;
+    final journalSubtitle = hasJournalData
+        ? 'Thu ${formatSeasonVnd(activePlot.totalRevenueVnd)} · Lãi ${formatSeasonVnd(activePlot.netProfitVnd, showPlusSign: true)}'
+        : 'Ghi thu hoạch, chi phí & lãi/lỗ thực tế của vườn';
+
     return Clay3DCard(
       padding: const EdgeInsets.fromLTRB(14, 13, 14, 6),
       child: Column(
@@ -1145,6 +1162,16 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
           ),
           const SizedBox(height: 6),
           _buildNutritionToolTile(
+            key: const ValueKey<String>('farm_open_season_journal_tile'),
+            icon: Icons.menu_book_rounded,
+            iconColor: PlantixTheme.healthy,
+            iconBg: PlantixTheme.healthyTint,
+            title: 'Nhật ký mùa vụ & Thu hoạch',
+            subtitle: journalSubtitle,
+            onTap: () => _openSeasonJournal(context),
+          ),
+          const Divider(height: 1, color: PlantixTheme.border),
+          _buildNutritionToolTile(
             icon: Icons.swap_horiz_rounded,
             iconColor: PlantixTheme.primary,
             iconBg: PlantixTheme.primaryTint,
@@ -1176,6 +1203,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
   }
 
   Widget _buildNutritionToolTile({
+    Key? key,
     required IconData icon,
     required Color iconColor,
     required Color iconBg,
@@ -1184,6 +1212,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
     required VoidCallback onTap,
   }) {
     return Material(
+      key: key,
       type: MaterialType.transparency,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),

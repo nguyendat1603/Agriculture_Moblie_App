@@ -17,6 +17,7 @@ class FarmPlotController extends ChangeNotifier {
 
   bool _isReady = false;
   bool _isLoadingWeather = false;
+  bool _replacedFromBackup = false;
   List<FarmPlot> _plots = const [];
   String? _activePlotId;
   WeatherAdvisory _activeWeather =
@@ -67,6 +68,7 @@ class FarmPlotController extends ChangeNotifier {
 
   Future<void> _initialize() async {
     final loaded = await _repo.loadPlots();
+    if (_replacedFromBackup) return;
     _plots = loaded.map(_clampBedsToLimit).toList();
     if (_plots.isNotEmpty) {
       _activePlotId = _plots.first.id;
@@ -246,6 +248,72 @@ class FarmPlotController extends ChangeNotifier {
     if (current == null) return;
     final updated = current.copyWith(cultivationMode: mode);
     await updatePlot(updated);
+  }
+
+  /// Thêm khoản chi phí mùa vụ vào mảnh vườn đang chọn và lưu cục bộ.
+  Future<void> addExpenseToActivePlot(SeasonExpenseEntry entry) async {
+    final current = activePlot;
+    if (current == null) return;
+    final updated = current.copyWith(
+      expenses: [entry, ...current.expenses],
+    );
+    await updatePlot(updated);
+  }
+
+  /// Xóa một khoản chi phí mùa vụ khỏi mảnh vườn đang chọn và lưu cục bộ.
+  Future<void> removeExpenseFromActivePlot(String expenseId) async {
+    final current = activePlot;
+    if (current == null) return;
+    final updated = current.copyWith(
+      expenses: current.expenses.where((e) => e.id != expenseId).toList(),
+    );
+    await updatePlot(updated);
+  }
+
+  /// Thêm đợt thu hoạch nông sản vào mảnh vườn đang chọn và lưu cục bộ.
+  Future<void> addHarvestToActivePlot(HarvestLogEntry entry) async {
+    final current = activePlot;
+    if (current == null) return;
+    final updated = current.copyWith(
+      harvests: [entry, ...current.harvests],
+    );
+    await updatePlot(updated);
+  }
+
+  /// Xóa một đợt thu hoạch khỏi mảnh vườn đang chọn và lưu cục bộ.
+  Future<void> removeHarvestFromActivePlot(String harvestId) async {
+    final current = activePlot;
+    if (current == null) return;
+    final updated = current.copyWith(
+      harvests: current.harvests.where((h) => h.id != harvestId).toList(),
+    );
+    await updatePlot(updated);
+  }
+
+  /// Thay thế toàn bộ danh sách mảnh vườn khi khôi phục từ bản sao lưu JSON và lưu cục bộ.
+  Future<void> replacePlotsFromBackup(
+    List<FarmPlot> plots, {
+    String? activePlotId,
+  }) async {
+    _replacedFromBackup = true;
+    _plots = plots.map(_clampBedsToLimit).toList();
+    if (_plots.isEmpty) {
+      _activePlotId = null;
+      _activeWeather = WeatherAdvisory.fallback('Chưa chọn mảnh vườn');
+    } else if (activePlotId != null &&
+        _plots.any((p) => p.id == activePlotId)) {
+      _activePlotId = activePlotId;
+      _activeWeather = WeatherAdvisory.fallback(activePlot!.locationLabel);
+    } else {
+      _activePlotId = _plots.first.id;
+      _activeWeather = WeatherAdvisory.fallback(_plots.first.locationLabel);
+    }
+    _isReady = true;
+    notifyListeners();
+    await _repo.savePlots(_plots);
+    if (_autoFetchWeather && activePlot != null) {
+      await refreshActivePlotWeather();
+    }
   }
 
   /// Gọi trực tiếp Open-Meteo theo tọa độ tâm mảnh vườn đang chọn, có fallback ngoại tuyến an toàn.

@@ -399,6 +399,244 @@ class RotationSeasonStep {
   }
 }
 
+/// Một khoản chi phí canh tác trong mùa vụ của mảnh vườn.
+class SeasonExpenseEntry {
+  static const List<String> validCategories = <String>[
+    'fertilizer',
+    'pesticide',
+    'seed',
+    'labor',
+    'other',
+  ];
+
+  final String id;
+  final String category; // 'fertilizer' | 'pesticide' | 'seed' | 'labor' | 'other'
+  final String title;
+  final double amountVnd;
+  final DateTime date;
+  final String? bedId;
+  final String note;
+
+  const SeasonExpenseEntry({
+    required this.id,
+    required this.category,
+    required this.title,
+    required this.amountVnd,
+    required this.date,
+    this.bedId,
+    this.note = '',
+  });
+
+  static String normalizeCategory(String? raw) {
+    final code = (raw ?? '').trim().toLowerCase();
+    if (validCategories.contains(code)) return code;
+    return 'other';
+  }
+
+  static String labelForCategory(String category) {
+    switch (normalizeCategory(category)) {
+      case 'fertilizer':
+        return 'Phân bón';
+      case 'pesticide':
+        return 'Thuốc BVTV';
+      case 'seed':
+        return 'Giống cây';
+      case 'labor':
+        return 'Nhân công';
+      case 'other':
+      default:
+        return 'Chi phí khác';
+    }
+  }
+
+  String get categoryLabelVi => labelForCategory(category);
+
+  SeasonExpenseEntry copyWith({
+    String? id,
+    String? category,
+    String? title,
+    double? amountVnd,
+    DateTime? date,
+    String? bedId,
+    bool clearBedId = false,
+    String? note,
+  }) {
+    return SeasonExpenseEntry(
+      id: id ?? this.id,
+      category: category ?? this.category,
+      title: title ?? this.title,
+      amountVnd: amountVnd ?? this.amountVnd,
+      date: date ?? this.date,
+      bedId: clearBedId ? null : (bedId ?? this.bedId),
+      note: note ?? this.note,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'category': normalizeCategory(category),
+        'title': title,
+        'amountVnd': amountVnd,
+        'date': date.toIso8601String(),
+        if (bedId != null && bedId!.isNotEmpty) 'bedId': bedId,
+        'note': note,
+      };
+
+  factory SeasonExpenseEntry.fromJson(Map<String, dynamic> json) {
+    final rawAmount = (json['amountVnd'] as num?)?.toDouble() ?? 0.0;
+    final rawBedId = json['bedId']?.toString().trim();
+    return SeasonExpenseEntry(
+      id: (json['id'] ?? '').toString(),
+      category: normalizeCategory(json['category']?.toString()),
+      title: (json['title'] ?? '').toString(),
+      amountVnd: rawAmount < 0 ? 0.0 : rawAmount,
+      date: DateTime.tryParse((json['date'] ?? '').toString()) ??
+          DateTime.now(),
+      bedId: (rawBedId == null || rawBedId.isEmpty) ? null : rawBedId,
+      note: (json['note'] ?? '').toString(),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SeasonExpenseEntry &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          category == other.category &&
+          title == other.title &&
+          amountVnd == other.amountVnd &&
+          date == other.date &&
+          bedId == other.bedId &&
+          note == other.note;
+
+  @override
+  int get hashCode =>
+      Object.hash(id, category, title, amountVnd, date, bedId, note);
+}
+
+/// Một đợt thu hoạch nông sản trong mùa vụ của mảnh vườn.
+class HarvestLogEntry {
+  static const List<String> validQualityGrades = <String>[
+    'Loại 1',
+    'Loại 2',
+    'Tiêu chuẩn',
+  ];
+
+  final String id;
+  final String cropId;
+  final String cropName;
+  final double quantityKg;
+  final double unitPriceVnd;
+  final DateTime date;
+  final String qualityGrade; // 'Loại 1' | 'Loại 2' | 'Tiêu chuẩn'
+  final String? bedId;
+  final String note;
+
+  const HarvestLogEntry({
+    required this.id,
+    required this.cropId,
+    required this.cropName,
+    required this.quantityKg,
+    required this.unitPriceVnd,
+    required this.date,
+    this.qualityGrade = 'Loại 1',
+    this.bedId,
+    this.note = '',
+  });
+
+  static String normalizeQualityGrade(String? raw) {
+    final val = (raw ?? '').trim();
+    if (validQualityGrades.contains(val)) return val;
+    return 'Tiêu chuẩn';
+  }
+
+  double get revenueVnd => quantityKg * unitPriceVnd;
+
+  HarvestLogEntry copyWith({
+    String? id,
+    String? cropId,
+    String? cropName,
+    double? quantityKg,
+    double? unitPriceVnd,
+    DateTime? date,
+    String? qualityGrade,
+    String? bedId,
+    bool clearBedId = false,
+    String? note,
+  }) {
+    return HarvestLogEntry(
+      id: id ?? this.id,
+      cropId: cropId ?? this.cropId,
+      cropName: cropName ?? this.cropName,
+      quantityKg: quantityKg ?? this.quantityKg,
+      unitPriceVnd: unitPriceVnd ?? this.unitPriceVnd,
+      date: date ?? this.date,
+      qualityGrade: qualityGrade ?? this.qualityGrade,
+      bedId: clearBedId ? null : (bedId ?? this.bedId),
+      note: note ?? this.note,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'cropId': cropId,
+        'cropName': cropName,
+        'quantityKg': quantityKg,
+        'unitPriceVnd': unitPriceVnd,
+        'date': date.toIso8601String(),
+        'qualityGrade': normalizeQualityGrade(qualityGrade),
+        if (bedId != null && bedId!.isNotEmpty) 'bedId': bedId,
+        'note': note,
+      };
+
+  factory HarvestLogEntry.fromJson(Map<String, dynamic> json) {
+    final rawQty = (json['quantityKg'] as num?)?.toDouble() ?? 0.0;
+    final rawPrice = (json['unitPriceVnd'] as num?)?.toDouble() ?? 0.0;
+    final rawBedId = json['bedId']?.toString().trim();
+    return HarvestLogEntry(
+      id: (json['id'] ?? '').toString(),
+      cropId: (json['cropId'] ?? '').toString(),
+      cropName: (json['cropName'] ?? '').toString(),
+      quantityKg: rawQty < 0 ? 0.0 : rawQty,
+      unitPriceVnd: rawPrice < 0 ? 0.0 : rawPrice,
+      date: DateTime.tryParse((json['date'] ?? '').toString()) ??
+          DateTime.now(),
+      qualityGrade: normalizeQualityGrade(json['qualityGrade']?.toString()),
+      bedId: (rawBedId == null || rawBedId.isEmpty) ? null : rawBedId,
+      note: (json['note'] ?? '').toString(),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HarvestLogEntry &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          cropId == other.cropId &&
+          cropName == other.cropName &&
+          quantityKg == other.quantityKg &&
+          unitPriceVnd == other.unitPriceVnd &&
+          date == other.date &&
+          qualityGrade == other.qualityGrade &&
+          bedId == other.bedId &&
+          note == other.note;
+
+  @override
+  int get hashCode => Object.hash(
+        id,
+        cropId,
+        cropName,
+        quantityKg,
+        unitPriceVnd,
+        date,
+        qualityGrade,
+        bedId,
+        note,
+      );
+}
+
 /// Tính diện tích đa giác cầu (m²) theo công thức trắc địa (Chamberlain & Duquette / WGS84).
 double computeGeodesicAreaM2(List<LatLngPoint> polygon) {
   if (polygon.length < 3) return 0.0;
@@ -443,6 +681,8 @@ class FarmPlot {
   final List<FarmPlotBed> beds;
   final List<RotationSeasonStep> rotationPlan;
   final Map<String, DailyCareLog> careLogs;
+  final List<SeasonExpenseEntry> expenses;
+  final List<HarvestLogEntry> harvests;
   final DateTime createdAt;
 
   const FarmPlot({
@@ -457,6 +697,8 @@ class FarmPlot {
     this.beds = const [],
     this.rotationPlan = const [],
     this.careLogs = const {},
+    this.expenses = const [],
+    this.harvests = const [],
     required this.createdAt,
   });
 
@@ -483,6 +725,8 @@ class FarmPlot {
     List<FarmPlotBed> beds = const [],
     List<RotationSeasonStep> rotationPlan = const [],
     Map<String, DailyCareLog> careLogs = const {},
+    List<SeasonExpenseEntry> expenses = const [],
+    List<HarvestLogEntry> harvests = const [],
     DateTime? createdAt,
   }) {
     final area = computeGeodesicAreaM2(polygon);
@@ -499,6 +743,8 @@ class FarmPlot {
       beds: beds,
       rotationPlan: rotationPlan,
       careLogs: careLogs,
+      expenses: expenses,
+      harvests: harvests,
       createdAt: createdAt ?? DateTime.now(),
     );
   }
@@ -506,6 +752,20 @@ class FarmPlot {
   int get totalPlants => beds.fold(0, (sum, b) => sum + b.totalPlantsInBed);
 
   double get usedBedAreaM2 => beds.fold(0.0, (sum, b) => sum + b.bedAreaM2);
+
+  double get totalExpensesVnd =>
+      expenses.fold(0.0, (sum, e) => sum + e.amountVnd);
+
+  double get totalHarvestKg =>
+      harvests.fold(0.0, (sum, h) => sum + h.quantityKg);
+
+  double get totalRevenueVnd =>
+      harvests.fold(0.0, (sum, h) => sum + h.revenueVnd);
+
+  double get netProfitVnd => totalRevenueVnd - totalExpensesVnd;
+
+  double get roiPercent =>
+      totalExpensesVnd > 0 ? (netProfitVnd / totalExpensesVnd) * 100.0 : 0.0;
 
   FarmPlot copyWith({
     String? id,
@@ -519,6 +779,8 @@ class FarmPlot {
     List<FarmPlotBed>? beds,
     List<RotationSeasonStep>? rotationPlan,
     Map<String, DailyCareLog>? careLogs,
+    List<SeasonExpenseEntry>? expenses,
+    List<HarvestLogEntry>? harvests,
     DateTime? createdAt,
   }) {
     final nextPolygon = polygon ?? this.polygon;
@@ -540,6 +802,8 @@ class FarmPlot {
       beds: beds ?? this.beds,
       rotationPlan: rotationPlan ?? this.rotationPlan,
       careLogs: careLogs ?? this.careLogs,
+      expenses: expenses ?? this.expenses,
+      harvests: harvests ?? this.harvests,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -556,13 +820,15 @@ class FarmPlot {
         'beds': beds.map((b) => b.toJson()).toList(),
         'rotationPlan': rotationPlan.map((r) => r.toJson()).toList(),
         'careLogs': careLogs.map((k, v) => MapEntry(k, v.toJson())),
+        'expenses': expenses.map((e) => e.toJson()).toList(),
+        'harvests': harvests.map((h) => h.toJson()).toList(),
         'createdAt': createdAt.toIso8601String(),
       };
 
   factory FarmPlot.fromJson(Map<String, dynamic> json) {
     final poly = (json['polygon'] as List<dynamic>? ?? const [])
-        .whereType<Map<String, dynamic>>()
-        .map(LatLngPoint.fromJson)
+        .whereType<Map<Object?, Object?>>()
+        .map((m) => LatLngPoint.fromJson(Map<String, dynamic>.from(m)))
         .toList();
     final computedArea = poly.length >= 3
         ? computeGeodesicAreaM2(poly)
@@ -571,12 +837,15 @@ class FarmPlot {
 
     final parsedCareLogs = <String, DailyCareLog>{};
     final rawLogs = json['careLogs'];
-    if (rawLogs is Map<String, dynamic>) {
+    if (rawLogs is Map<Object?, Object?>) {
       for (final entry in rawLogs.entries) {
-        if (entry.value is Map<String, dynamic>) {
-          final log =
-              DailyCareLog.fromJson(entry.value as Map<String, dynamic>);
-          final key = log.dateKey.isNotEmpty ? log.dateKey : entry.key;
+        final rawVal = entry.value;
+        if (rawVal is Map<Object?, Object?>) {
+          final log = DailyCareLog.fromJson(
+            Map<String, dynamic>.from(rawVal),
+          );
+          final key =
+              log.dateKey.isNotEmpty ? log.dateKey : entry.key.toString();
           parsedCareLogs[key] = DailyCareLog(
             dateKey: key,
             wateringDone: log.wateringDone,
@@ -589,6 +858,16 @@ class FarmPlot {
       }
     }
 
+    final parsedExpenses = (json['expenses'] as List<dynamic>? ?? const [])
+        .whereType<Map<Object?, Object?>>()
+        .map((m) => SeasonExpenseEntry.fromJson(Map<String, dynamic>.from(m)))
+        .toList();
+
+    final parsedHarvests = (json['harvests'] as List<dynamic>? ?? const [])
+        .whereType<Map<Object?, Object?>>()
+        .map((m) => HarvestLogEntry.fromJson(Map<String, dynamic>.from(m)))
+        .toList();
+
     return FarmPlot(
       id: (json['id'] ?? '').toString(),
       name: (json['name'] ?? 'Vườn của tôi').toString(),
@@ -600,14 +879,16 @@ class FarmPlot {
       cultivationMode:
           CultivationMode.fromCode(json['cultivationMode']?.toString()),
       beds: (json['beds'] as List<dynamic>? ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .map(FarmPlotBed.fromJson)
+          .whereType<Map<Object?, Object?>>()
+          .map((m) => FarmPlotBed.fromJson(Map<String, dynamic>.from(m)))
           .toList(),
       rotationPlan: (json['rotationPlan'] as List<dynamic>? ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .map(RotationSeasonStep.fromJson)
+          .whereType<Map<Object?, Object?>>()
+          .map((m) => RotationSeasonStep.fromJson(Map<String, dynamic>.from(m)))
           .toList(),
       careLogs: parsedCareLogs,
+      expenses: parsedExpenses,
+      harvests: parsedHarvests,
       createdAt:
           DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
               DateTime.now(),

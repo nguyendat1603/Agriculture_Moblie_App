@@ -5,12 +5,14 @@ import '../../../core/theme/plantix_theme.dart';
 import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_nutrition_controller.dart';
+import '../../state/farm_plot_controller.dart';
 import '../../widgets/mam_xanh_logo.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 import '../details/crop_detail_screen.dart';
 import '../tools/dosage_sprayer_calculator_screen.dart';
 import '../tools/farm_economics_calculator_screen.dart';
 import '../tools/nutrition_calculator_screen.dart';
+import '../tools/season_journal_screen.dart';
 import '../tools/symptom_checker_screen.dart';
 
 /// Tab 5: Cá nhân — Hồ sơ nông hộ (Liquid Glass + thanh tiến trình ống nước),
@@ -19,18 +21,24 @@ class ProfileTab extends StatelessWidget {
   final FarmNutritionController nutritionController;
   final AgriLibraryController library;
   final VoidCallback onOpenLibraryTab;
+  final FarmPlotController? farmController;
 
   const ProfileTab({
     super.key,
     required this.nutritionController,
     required this.library,
     required this.onOpenLibraryTab,
+    this.farmController,
   });
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: Listenable.merge([library, nutritionController]),
+      animation: Listenable.merge([
+        library,
+        nutritionController,
+        if (farmController != null) farmController!,
+      ]),
       builder: (context, _) {
         final online = library.isBackendOnline;
         return Scaffold(
@@ -150,6 +158,33 @@ class ProfileTab extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Column(
                     children: [
+                      _TactileSettingsRow(
+                        key: const ValueKey<String>(
+                          'profile_season_journal_row',
+                        ),
+                        leading: _iconBadge(
+                          icon: Icons.menu_book_rounded,
+                          iconColor: PlantixTheme.healthy,
+                          fill: PlantixTheme.healthyTint,
+                          border: PlantixTheme.primaryBorder,
+                        ),
+                        title: 'Nhật ký mùa vụ & Thu hoạch',
+                        onTap: () => _openSeasonJournal(context),
+                      ),
+                      const Divider(indent: 64, endIndent: 14),
+                      _TactileSettingsRow(
+                        key: const ValueKey<String>('profile_json_backup_row'),
+                        leading: _iconBadge(
+                          icon: Icons.backup_outlined,
+                          iconColor: PlantixTheme.skyBlue,
+                          fill: PlantixTheme.skyTint,
+                          border: const Color(0xFFBFDBFE),
+                        ),
+                        title: 'Sao lưu / Khôi phục JSON',
+                        trailingText: 'Offline',
+                        onTap: () => _openJsonBackupSheet(context),
+                      ),
+                      const Divider(indent: 64, endIndent: 14),
                       _TactileSettingsRow(
                         leading: const Clay3DIcon(
                           'economics_3d.png',
@@ -1025,6 +1060,58 @@ class ProfileTab extends StatelessWidget {
     );
   }
 
+  Future<void> _openSeasonJournal(BuildContext context) async {
+    final existing = farmController;
+    if (existing != null) {
+      await Navigator.of(context).push(
+        SmoothPageRoute<void>(
+          builder: (_) => SeasonJournalScreen(farmController: existing),
+        ),
+      );
+      return;
+    }
+
+    final tempCtrl = FarmPlotController(autoFetchWeather: false);
+    for (var i = 0; i < 30 && !tempCtrl.isReady; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 15));
+    }
+    if (!context.mounted) {
+      tempCtrl.dispose();
+      return;
+    }
+    await Navigator.of(context).push(
+      SmoothPageRoute<void>(
+        builder: (_) => SeasonJournalScreen(farmController: tempCtrl),
+      ),
+    );
+    tempCtrl.dispose();
+  }
+
+  Future<void> _openJsonBackupSheet(BuildContext context) async {
+    final existing = farmController;
+    if (existing != null) {
+      await showJsonBackupRestoreSheet(
+        context,
+        farmController: existing,
+      );
+      return;
+    }
+
+    final tempCtrl = FarmPlotController(autoFetchWeather: false);
+    for (var i = 0; i < 30 && !tempCtrl.isReady; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 15));
+    }
+    if (!context.mounted) {
+      tempCtrl.dispose();
+      return;
+    }
+    await showJsonBackupRestoreSheet(
+      context,
+      farmController: tempCtrl,
+    );
+    tempCtrl.dispose();
+  }
+
   void _showEditProfileSheet(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
@@ -1219,6 +1306,7 @@ class _TactileSettingsRow extends StatefulWidget {
   final VoidCallback onTap;
 
   const _TactileSettingsRow({
+    super.key,
     required this.leading,
     required this.title,
     this.trailingBadge,

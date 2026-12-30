@@ -416,6 +416,7 @@ class _MainShellScreenState extends State<MainShellScreen>
           nutritionController: widget.controller,
           library: widget.library,
           onOpenLibraryTab: () => _selectTab(2),
+          farmController: widget.farmController,
         );
     }
   }
