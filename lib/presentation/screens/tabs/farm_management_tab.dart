@@ -58,14 +58,13 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
 
   FarmPlotController get farmController => widget.farmController;
   AgriLibraryController get library => widget.library;
-  FarmNutritionController get nutritionController => widget.nutritionController;
   VoidCallback get onOpenAiTab => widget.onOpenAiTab;
   VoidCallback get onOpenLibraryTab => widget.onOpenLibraryTab;
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: Listenable.merge([farmController, library, nutritionController]),
+      animation: Listenable.merge([farmController, library]),
       builder: (context, _) {
         final plots = farmController.plots;
         final activePlot = farmController.activePlot;
@@ -91,7 +90,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
             title: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                MamXanhLogo(size: 30, borderRadius: 10),
+                MamXanhLogo(size: 30, borderRadius: PlantixTheme.radiusControl),
                 SizedBox(width: 9),
                 Flexible(
                   child: Text(
@@ -110,7 +109,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                     label: 'Tạo ruộng',
                     icon: Icons.add_rounded,
                     compact: true,
-                    borderRadius: 999,
+                    borderRadius: PlantixTheme.radiusControl,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 7,
@@ -123,107 +122,106 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
           ),
           body: activePlot == null
               ? _buildEmptyState(context)
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-                  children: [
-                    // 1. Plot switcher chips (Tactile3DPillChip)
-                    if (plots.isNotEmpty) ...[
-                      SizedBox(
-                        height: 44,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          clipBehavior: Clip.none,
-                          itemCount: plots.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
-                          itemBuilder: (context, idx) {
-                            final plot = plots[idx];
-                            final selected = plot.id == activePlot.id;
-                            return Center(
-                              child: ConstrainedBox(
-                                constraints:
-                                    const BoxConstraints(maxWidth: 220),
-                                child: Tactile3DPillChip(
-                                  label: plot.name,
-                                  selected: selected,
-                                  compact: true,
-                                  icon: selected
-                                      ? Icons.eco_rounded
-                                      : Icons.grass_rounded,
-                                  onTap: () =>
-                                      farmController.selectPlot(plot.id),
+              : CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        4,
+                        16,
+                        activePlot.beds.isEmpty ? 28 : 0,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // 1. Plot switcher chips (Tactile3DPillChip)
+                            if (plots.isNotEmpty) ...[
+                              SizedBox(
+                                height: 44,
+                                child: ListView.separated(
+                                  scrollDirection: Axis.horizontal,
+                                  clipBehavior: Clip.none,
+                                  itemCount: plots.length,
+                                  separatorBuilder: (_, __) =>
+                                      const SizedBox(width: 8),
+                                  itemBuilder: (context, idx) {
+                                    final plot = plots[idx];
+                                    final selected = plot.id == activePlot.id;
+                                    return Center(
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          maxWidth: 220,
+                                        ),
+                                        child: Tactile3DPillChip(
+                                          label: plot.name,
+                                          selected: selected,
+                                          compact: true,
+                                          icon: selected
+                                              ? Icons.eco_rounded
+                                              : Icons.grass_rounded,
+                                          onTap: () => farmController
+                                              .selectPlot(plot.id),
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
                               ),
+                              const SizedBox(height: 10),
+                            ],
+
+                            // 2. Hero: Interactive IsometricFarmStage3D + Weather + KPIs
+                            _buildActiveFarmHero(context, activePlot, weather),
+
+                            const SizedBox(height: 14),
+
+                            // 3. Quick 3D Action Dock
+                            _buildQuickActionDock(context, activePlot),
+
+                            const SizedBox(height: 14),
+
+                            // 3.5. Smart Nutrition Tools (Substitution, Tank-Mix, Adaptive Calendar, Season Journal)
+                            _buildNutritionToolsCard(context, activePlot),
+
+                            const SizedBox(height: 14),
+
+                            // 4. Daily Checklist ("Hôm nay")
+                            if (aiReport != null) ...[
+                              _buildDailyCareChecklistCard(
+                                aiReport,
+                                weather,
+                              ),
+                              const SizedBox(height: 14),
+                            ],
+
+                            // 5. Compact Cultivation Mode Switcher
+                            _buildCultivationModeSection(activePlot),
+
+                            const SizedBox(height: 18),
+
+                            // 6. Beds & Intercropping List
+                            _buildBedsHeader(context, activePlot),
+                            const SizedBox(height: 10),
+                            if (activePlot.beds.isEmpty)
+                              _buildEmptyBedsCard(context),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (activePlot.beds.isNotEmpty)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+                        sliver: SliverList.builder(
+                          itemCount: activePlot.beds.length,
+                          itemBuilder: (context, i) {
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: _buildBedCard(context, activePlot.beds[i]),
                             );
                           },
                         ),
                       ),
-                      const SizedBox(height: 10),
-                    ],
-
-                    // 2. Hero: Interactive IsometricFarmStage3D + Floating Weather + KPIs
-                    StaggeredFadeSlide(
-                      index: 0,
-                      child: _buildActiveFarmHero(context, activePlot, weather),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // 3. Quick 3D Action Dock
-                    StaggeredFadeSlide(
-                      index: 1,
-                      child: _buildQuickActionDock(context, activePlot),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // 3.5. Smart Nutrition Tools (Substitution, Tank-Mix, Adaptive Calendar, Season Journal)
-                    StaggeredFadeSlide(
-                      index: 2,
-                      child: _buildNutritionToolsCard(context, activePlot),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // 4. Daily Checklist ("Hôm nay")
-                    if (aiReport != null) ...[
-                      StaggeredFadeSlide(
-                        index: 3,
-                        child: _buildDailyCareChecklistCard(
-                          aiReport,
-                          weather,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                    ],
-
-                    // 5. Compact Cultivation Mode Switcher
-                    StaggeredFadeSlide(
-                      index: 4,
-                      child: _buildCultivationModeSection(activePlot),
-                    ),
-
-                    const SizedBox(height: 18),
-
-                    // 6. Beds & Intercropping List
-                    StaggeredFadeSlide(
-                      index: 5,
-                      child: _buildBedsHeader(context, activePlot),
-                    ),
-                    const SizedBox(height: 10),
-                    if (activePlot.beds.isEmpty)
-                      StaggeredFadeSlide(
-                        index: 6,
-                        child: _buildEmptyBedsCard(context),
-                      )
-                    else
-                      for (var i = 0; i < activePlot.beds.length; i++)
-                        StaggeredFadeSlide(
-                          index: 6 + i,
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: _buildBedCard(context, activePlot.beds[i]),
-                          ),
-                        ),
                   ],
                 ),
         );
@@ -244,8 +242,8 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
               const Clay3DIcon(
                 'farm_plot_3d.png',
                 size: 86,
-                borderRadius: 24,
-                float: true,
+                borderRadius: PlantixTheme.radiusCard,
+                float: false,
               ),
               const SizedBox(height: 16),
               const Text(
@@ -287,7 +285,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
       builder: (dialogCtx) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(PlantixTheme.radiusCard),
           ),
           title: const Text(
             'Xóa thửa ruộng?',
@@ -455,7 +453,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
 
     return Clay3DCard(
       elevated: true,
-      borderRadius: 24,
+      borderRadius: PlantixTheme.radiusCard,
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -528,19 +526,20 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
             duration: const Duration(milliseconds: 280),
             curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
               border: Border.all(
                 color: isDarkStage && !_showSatelliteMapView
                     ? const Color(0xFF475569).withValues(alpha: 0.72)
                     : PlantixTheme.inputBorder,
                 width: 1,
               ),
-              boxShadow: PlantixTheme.clayCardShadows(),
             ),
             child: Stack(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(
+                    PlantixTheme.radiusControl - 1,
+                  ),
                   child: _showSatelliteMapView
                       ? _buildSatelliteFieldPreview(context, plot)
                       : IsometricFarmStage3D(
@@ -745,13 +744,13 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
           const SizedBox(height: 10),
 
           // Live GPS / Preview Weather Metrics + Agronomic Status Pill + 1-Tap GPS Reset / Refresh
-          LiquidGlassSurface(
-            tone: LiquidGlassTone.light,
-            borderRadius: 15,
-            enableBlur: false,
-            animate: false,
-            showBubbles: false,
+          Container(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+            decoration: BoxDecoration(
+              color: PlantixTheme.surfaceSubtle,
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
+              border: Border.all(color: PlantixTheme.border, width: 1),
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -774,7 +773,9 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                                 decoration: BoxDecoration(
                                   color: activeWeatherMode.accentColor
                                       .withValues(alpha: 0.14),
-                                  borderRadius: BorderRadius.circular(999),
+                                  borderRadius: BorderRadius.circular(
+                                    PlantixTheme.radiusBadge,
+                                  ),
                                   border: Border.all(
                                     color: activeWeatherMode.accentColor
                                         .withValues(alpha: 0.35),
@@ -877,8 +878,10 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.94),
-                        borderRadius: BorderRadius.circular(999),
+                        color: PlantixTheme.surface,
+                        borderRadius: BorderRadius.circular(
+                          PlantixTheme.radiusBadge,
+                        ),
                         border: Border.all(
                           color: sprayDotColor.withValues(alpha: 0.38),
                         ),
@@ -977,13 +980,15 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
               builder: (_) {
                 final focusBed = _focusBedForPlot(plot)!;
                 final cycle = _bedCycleProgress(focusBed);
-                return LiquidGlassSurface(
-                  tone: LiquidGlassTone.light,
-                  borderRadius: 16,
-                  enableBlur: false,
-                  animate: false,
-                  showBubbles: false,
+                return Container(
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  decoration: BoxDecoration(
+                    color: PlantixTheme.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(
+                      PlantixTheme.radiusControl,
+                    ),
+                    border: Border.all(color: PlantixTheme.border, width: 1),
+                  ),
                   child: LiquidGlassProgressBar(
                     progress: cycle.progress,
                     height: 18,
@@ -1067,10 +1072,10 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
           return SilkySpringPress(
             onTap: item.onTap,
             pressedScale: 0.92,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(PlantixTheme.radiusCard),
             child: Clay3DCard(
               width: 76,
-              borderRadius: 18,
+              borderRadius: PlantixTheme.radiusCard,
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -1078,7 +1083,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                   Clay3DIcon(
                     item.asset,
                     size: 44,
-                    borderRadius: 13,
+                    borderRadius: PlantixTheme.radiusControl,
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -1166,16 +1171,16 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Clay3DIcon(
+              const Clay3DIcon(
                 'fertilizer_npk_3d.png',
                 size: 28,
-                borderRadius: 9,
+                borderRadius: PlantixTheme.radiusControl,
                 showFrame: false,
               ),
-              SizedBox(width: 8),
-              Expanded(
+              const SizedBox(width: 8),
+              const Expanded(
                 child: Text(
                   'Công cụ dinh dưỡng',
                   maxLines: 1,
@@ -1188,12 +1193,18 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                   ),
                 ),
               ),
-              SizedBox(width: 8),
-              LiquidGlassSurface.badge(
-                enableBlur: false,
-                animate: false,
-                padding: EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                child: Text(
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(
+                  color: PlantixTheme.primaryTint,
+                  borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
+                  border: Border.all(
+                    color: PlantixTheme.primaryBorder,
+                    width: 1,
+                  ),
+                ),
+                child: const Text(
                   '0đ Offline',
                   style: TextStyle(
                     fontSize: 11,
@@ -1259,7 +1270,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
       key: key,
       type: MaterialType.transparency,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 2),
@@ -1270,7 +1281,9 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                 height: 38,
                 decoration: BoxDecoration(
                   color: iconBg,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(
+                    PlantixTheme.radiusControl,
+                  ),
                   border: Border.all(
                     color: iconColor.withValues(alpha: 0.18),
                     width: 1,
@@ -1331,9 +1344,8 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
     final progress = totalCount > 0 ? doneCount / totalCount : 0.0;
 
     return Clay3DCard(
-      isLiquidGreen: allDone,
-      liquidTone: LiquidGlassTone.light,
-      enableLiquidBlur: false,
+      color: allDone ? PlantixTheme.primaryTint : PlantixTheme.surface,
+      borderColor: allDone ? PlantixTheme.primary : null,
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1353,14 +1365,23 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                   ),
                 ),
               ),
-              LiquidGlassSurface.badge(
-                enableBlur: false,
-                animate: false,
+              Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 3.5,
                 ),
-                tintColor: allDone ? PlantixTheme.liquidEmerald : null,
+                decoration: BoxDecoration(
+                  color: allDone
+                      ? PlantixTheme.surface
+                      : PlantixTheme.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
+                  border: Border.all(
+                    color: allDone
+                        ? PlantixTheme.primaryBorder
+                        : PlantixTheme.border,
+                    width: 1,
+                  ),
+                ),
                 child: SmoothMetricText(
                   '$doneCount/$totalCount',
                   style: TextStyle(
@@ -1484,14 +1505,14 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
             }).toList(),
           ),
           const SizedBox(height: 10),
-          LiquidGlassSurface(
-            tone: LiquidGlassTone.light,
-            borderRadius: 14,
-            enableBlur: false,
-            animate: false,
-            showBubbles: false,
+          Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: PlantixTheme.surfaceSubtle,
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
+              border: Border.all(color: PlantixTheme.border, width: 1),
+            ),
             child: _buildModeGuidanceContent(plot),
           ),
         ],
@@ -1613,7 +1634,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
           behavior: SnackBarBehavior.floating,
           backgroundColor: PlantixTheme.textPrimary,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
           ),
           content: const Row(
             children: [
@@ -1679,7 +1700,9 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                       color: isAtMaxBeds
                           ? PlantixTheme.amberTint
                           : PlantixTheme.primaryTint,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(
+                        PlantixTheme.radiusBadge,
+                      ),
                       border: Border.all(
                         color: isAtMaxBeds
                             ? PlantixTheme.amber.withValues(alpha: 0.45)
@@ -1722,7 +1745,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
               ? TactileButtonVariant.surface
               : TactileButtonVariant.tonal,
           compact: true,
-          borderRadius: 999,
+          borderRadius: PlantixTheme.radiusControl,
           onPressed: () {
             if (isAtMaxBeds) {
               _showMaxBedsReachedNotice(context);
@@ -1770,9 +1793,8 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
     final isSelectedBed = _selectedBedId == bed.id;
 
     return Clay3DCard(
-      isLiquidGreen: isSelectedBed,
-      liquidTone: LiquidGlassTone.light,
-      enableLiquidBlur: false,
+      color: isSelectedBed ? PlantixTheme.primaryTint : PlantixTheme.surface,
+      borderColor: isSelectedBed ? PlantixTheme.primary : null,
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1784,7 +1806,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
               SilkySpringPress(
                 onTap: () => setState(() => _selectedBedId = bed.id),
                 pressedScale: 0.90,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
                 child: Crop3DThumbnailBadge(
                   cropId: bed.cropId,
                   stageCode: bed.stageCode,
@@ -1825,7 +1847,15 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                             color: isIntercrop
                                 ? PlantixTheme.primaryTint
                                 : PlantixTheme.surfaceSubtle,
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: BorderRadius.circular(
+                              PlantixTheme.radiusBadge,
+                            ),
+                            border: Border.all(
+                              color: isIntercrop
+                                  ? PlantixTheme.primaryBorder
+                                  : PlantixTheme.border,
+                              width: 1,
+                            ),
                           ),
                           child: Text(
                             isIntercrop
@@ -1859,16 +1889,18 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                 ),
               ),
               const SizedBox(width: 8),
-              // Big tabular plant count liquid-glass pill (animate: false for smooth 9-bed scroll FPS)
-              LiquidGlassSurface(
-                tone: LiquidGlassTone.light,
-                borderRadius: 14,
-                enableBlur: false,
-                animate: false,
-                showBubbles: false,
+              // Big tabular plant count flat badge (0 animations for 120fps bed scrolling)
+              Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: PlantixTheme.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(
+                    PlantixTheme.radiusControl,
+                  ),
+                  border: Border.all(color: PlantixTheme.border, width: 1),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -1951,7 +1983,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                 icon: Icons.add_rounded,
                 variant: TactileButtonVariant.tonal,
                 compact: true,
-                borderRadius: 12,
+                borderRadius: PlantixTheme.radiusControl,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 11,
                   vertical: 7,
@@ -2040,7 +2072,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
             decoration: BoxDecoration(
               color: PlantixTheme.surfaceSubtle,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
             ),
             child: Text(
               stageLabel,
@@ -2055,7 +2087,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
             const SizedBox(width: 4),
             InkWell(
               onTap: onRemove,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
               child: const Tooltip(
                 message: 'Gỡ cây xen canh',
                 child: Padding(
@@ -2194,7 +2226,9 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: PlantixTheme.coralTint,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(
+                            PlantixTheme.radiusControl,
+                          ),
                           border: Border.all(
                             color: PlantixTheme.coral.withValues(alpha: 0.45),
                           ),
@@ -2227,7 +2261,9 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: PlantixTheme.emeraldTint,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(
+                            PlantixTheme.radiusControl,
+                          ),
                           border: Border.all(
                             color: PlantixTheme.emerald.withValues(alpha: 0.4),
                           ),
@@ -2735,7 +2771,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                           label: 'Dùng gợi ý',
                           variant: TactileButtonVariant.tonal,
                           compact: true,
-                          borderRadius: 10,
+                          borderRadius: PlantixTheme.radiusControl,
                           onPressed: () {
                             setSheetState(() {
                               manualPlantCountOverride = false;
