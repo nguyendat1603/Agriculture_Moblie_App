@@ -103,127 +103,251 @@ class _NewsScreenState extends State<NewsScreen> {
                 ),
               ],
             ),
-          ),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-            children: [
-              // 1. Soft 3D Search Pill
-              Clay3DCard(
-                borderRadius: 18,
-                padding: EdgeInsets.zero,
-                borderColor: PlantixTheme.inputBorder,
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (value) => setState(() => _query = value),
-                  textInputAction: TextInputAction.search,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: PlantixTheme.textPrimary,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'Tìm tin tức, giá nông sản...',
-                    hintStyle: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w500,
-                      color: PlantixTheme.textMuted,
-                    ),
-                    prefixIcon: const Icon(
-                      Icons.search_rounded,
-                      color: PlantixTheme.primary,
-                      size: 21,
-                    ),
-                    suffixIcon: _query.isNotEmpty
-                        ? IconButton(
-                            tooltip: 'Xóa tìm kiếm',
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _query = '');
-                            },
-                            icon: const Icon(
-                              Icons.close_rounded,
-                              color: PlantixTheme.textMuted,
-                              size: 19,
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Center(
+                  child: widget.library.isNewsRefreshing
+                      ? Container(
+                          key: const ValueKey<String>('news_refresh_button'),
+                          width: 38,
+                          height: 38,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: PlantixTheme.surface,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: PlantixTheme.border),
+                          ),
+                          child: const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: PlantixTheme.primary,
                             ),
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: Colors.transparent,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
+                          ),
+                        )
+                      : Tactile3DIconButton(
+                          key: const ValueKey<String>('news_refresh_button'),
+                          tooltip: 'Làm mới bản tin',
+                          size: 38,
+                          iconSize: 19,
+                          lipHeight: 2.5,
+                          icon: Icons.refresh_rounded,
+                          onPressed: () =>
+                              widget.library.refreshNews(forceRefresh: true),
+                        ),
+                ),
+              ),
+            ],
+          ),
+          body: RefreshIndicator(
+            color: PlantixTheme.primary,
+            onRefresh: () => widget.library.refreshNews(forceRefresh: true),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+              children: [
+                // 1. Soft 3D Search Pill
+                Clay3DCard(
+                  borderRadius: 18,
+                  padding: EdgeInsets.zero,
+                  borderColor: PlantixTheme.inputBorder,
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (value) => setState(() => _query = value),
+                    textInputAction: TextInputAction.search,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: PlantixTheme.textPrimary,
                     ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
+                    decoration: InputDecoration(
+                      hintText: 'Tìm tin tức, giá nông sản...',
+                      hintStyle: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                        color: PlantixTheme.textMuted,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
+                        color: PlantixTheme.primary,
+                        size: 21,
+                      ),
+                      suffixIcon: _query.isNotEmpty
+                          ? IconButton(
+                              tooltip: 'Xóa tìm kiếm',
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _query = '');
+                              },
+                              icon: const Icon(
+                                Icons.close_rounded,
+                                color: PlantixTheme.textMuted,
+                                size: 19,
+                              ),
+                            )
+                          : null,
+                      filled: true,
+                      fillColor: Colors.transparent,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                    ),
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 12),
+                const SizedBox(height: 12),
 
-              // 2. Tactile 3D Category Pills
-              SizedBox(
-                height: 44,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  clipBehavior: Clip.none,
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  itemCount: _categories.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final category = _categories[index];
-                    return Tactile3DPillChip(
-                      label: category,
-                      selected: _selectedCategory == category,
-                      compact: true,
-                      onTap: () => setState(() => _selectedCategory = category),
-                    );
-                  },
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              if (heroArticle == null)
-                _buildEmptyState()
-              else ...[
-                // 3. Featured Hero News Clay3DCard
-                StaggeredFadeSlide(
-                  index: 0,
-                  child: _buildHeroCard(heroArticle),
+                // 2. Tactile 3D Category Pills
+                SizedBox(
+                  height: 44,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    itemCount: _categories.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (context, index) {
+                      final category = _categories[index];
+                      return Tactile3DPillChip(
+                        label: category,
+                        selected: _selectedCategory == category,
+                        compact: true,
+                        onTap: () =>
+                            setState(() => _selectedCategory = category),
+                      );
+                    },
+                  ),
                 ),
 
-                if (remainingArticles.isNotEmpty) ...[
-                  const SizedBox(height: 18),
-                  const Padding(
-                    padding: EdgeInsets.only(left: 2, bottom: 10),
-                    child: Text(
-                      'Mới cập nhật',
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.2,
-                        color: PlantixTheme.textPrimary,
+                const SizedBox(height: 10),
+
+                // 2.5 Subtle RSS / Offline Source Status Pill
+                _buildSourceStatusStrip(articles.length),
+
+                const SizedBox(height: 10),
+
+                if (heroArticle == null)
+                  _buildEmptyState()
+                else ...[
+                  // 3. Featured Hero News Clay3DCard
+                  StaggeredFadeSlide(
+                    index: 0,
+                    child: _buildHeroCard(heroArticle),
+                  ),
+
+                  if (remainingArticles.isNotEmpty) ...[
+                    const SizedBox(height: 18),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 2, bottom: 10),
+                      child: Text(
+                        'Mới cập nhật',
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
+                          color: PlantixTheme.textPrimary,
+                        ),
                       ),
                     ),
-                  ),
-                  // 4. Staggered Clay3DCard article list
-                  for (var index = 0;
-                      index < remainingArticles.length;
-                      index++) ...[
-                    if (index > 0) const SizedBox(height: 12),
-                    StaggeredFadeSlide(
-                      index: index + 1,
-                      child: _buildEditorialCard(remainingArticles[index]),
-                    ),
+                    // 4. Staggered Clay3DCard article list
+                    for (var index = 0;
+                        index < remainingArticles.length;
+                        index++) ...[
+                      if (index > 0) const SizedBox(height: 12),
+                      StaggeredFadeSlide(
+                        index: index + 1,
+                        child: _buildEditorialCard(remainingArticles[index]),
+                      ),
+                    ],
                   ],
                 ],
               ],
-            ],
+            ),
           ),
         );
       },
+    );
+  }
+
+  Widget _buildSourceStatusStrip(int visibleCount) {
+    final isLive = widget.library.newsSourceMode == 'rss_live';
+    final isRefreshing = widget.library.isNewsRefreshing;
+    final cachedDate = widget.library.newsCachedDate;
+
+    final Color pillBg =
+        isLive ? PlantixTheme.emeraldTint : PlantixTheme.surfaceSubtle;
+    final Color pillBorder =
+        isLive ? PlantixTheme.sageBorder : PlantixTheme.border;
+    final Color pillFg =
+        isLive ? PlantixTheme.emerald : PlantixTheme.textSecondary;
+    final String pillLabel = isLive ? 'RSS hôm nay' : 'Bản tin ngoại tuyến';
+    final String trailingText = isRefreshing
+        ? 'Đang cập nhật...'
+        : (cachedDate != null && cachedDate.isNotEmpty)
+            ? 'Cập nhật ${_formatNewsDate(cachedDate)}'
+            : '$visibleCount bản tin';
+
+    return Row(
+      children: [
+        Flexible(
+          child: Container(
+            key: const ValueKey<String>('news_source_pill'),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: pillBg,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: pillBorder),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isLive
+                      ? Icons.rss_feed_rounded
+                      : Icons.cloud_off_rounded,
+                  size: 13.5,
+                  color: pillFg,
+                ),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    pillLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: pillFg,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              trailingText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: PlantixTheme.textMuted,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -244,18 +368,10 @@ class _NewsScreenState extends State<NewsScreen> {
             children: [
               AspectRatio(
                 aspectRatio: 16 / 9,
-                child: Image.asset(
+                child: _buildNewsImage(
                   article.localImageAsset,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    color: PlantixTheme.sageBg,
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.agriculture_rounded,
-                      size: 40,
-                      color: PlantixTheme.primary,
-                    ),
-                  ),
+                  iconSize: 40,
+                  fallbackIcon: Icons.agriculture_rounded,
                 ),
               ),
               Positioned(
@@ -445,18 +561,10 @@ class _NewsScreenState extends State<NewsScreen> {
             child: SizedBox(
               width: 88,
               height: 88,
-              child: Image.asset(
+              child: _buildNewsImage(
                 article.localImageAsset,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  color: PlantixTheme.sageBg,
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.article_outlined,
-                    color: PlantixTheme.primary,
-                    size: 26,
-                  ),
-                ),
+                iconSize: 26,
+                fallbackIcon: Icons.article_outlined,
               ),
             ),
           ),
@@ -592,18 +700,10 @@ class NewsDetailScreen extends StatelessWidget {
             children: [
               AspectRatio(
                 aspectRatio: 16 / 9,
-                child: Image.asset(
+                child: _buildNewsImage(
                   article.localImageAsset,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    color: PlantixTheme.sageBg,
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.agriculture_rounded,
-                      size: 44,
-                      color: PlantixTheme.primary,
-                    ),
-                  ),
+                  iconSize: 44,
+                  fallbackIcon: Icons.agriculture_rounded,
                 ),
               ),
               Padding(
@@ -750,6 +850,31 @@ class NewsDetailScreen extends StatelessWidget {
       },
     );
   }
+}
+
+Widget _buildNewsImage(
+  String localImageAsset, {
+  required double iconSize,
+  required IconData fallbackIcon,
+}) {
+  Widget fallback() => Container(
+        color: PlantixTheme.sageBg,
+        alignment: Alignment.center,
+        child: Icon(
+          fallbackIcon,
+          size: iconSize,
+          color: PlantixTheme.primary,
+        ),
+      );
+
+  if (localImageAsset.trim().isEmpty) {
+    return fallback();
+  }
+  return Image.asset(
+    localImageAsset,
+    fit: BoxFit.cover,
+    errorBuilder: (_, __, ___) => fallback(),
+  );
 }
 
 ({Color fg, Color bg}) _categoryColors(String category) {

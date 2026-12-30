@@ -11,6 +11,10 @@ class AgriLibraryController extends ChangeNotifier {
 
   bool _isReady = false;
   bool _isBackendOnline = false;
+  bool _isDisposed = false;
+  bool _isNewsRefreshing = false;
+  String _newsSourceMode = 'preset_fallback';
+  String? _newsCachedDate;
 
   List<AgriCrop> _crops = const [];
   List<AgriDisease> _diseases = const [];
@@ -39,6 +43,9 @@ class AgriLibraryController extends ChangeNotifier {
 
   bool get isReady => _isReady;
   bool get isBackendOnline => _isBackendOnline;
+  bool get isNewsRefreshing => _isNewsRefreshing;
+  String get newsSourceMode => _newsSourceMode;
+  String? get newsCachedDate => _newsCachedDate;
 
   List<AgriCrop> get crops => List.unmodifiable(_crops);
   List<AgriDisease> get diseases => List.unmodifiable(_diseases);
@@ -82,26 +89,64 @@ class AgriLibraryController extends ChangeNotifier {
 
       _trackedCrops = await _repo.loadTrackedCrops();
       _bookmarkedDiseaseIds = await _repo.loadBookmarkedDiseases();
-      _newsArticles = await _repo.loadNewsArticles();
+      final newsState = await _repo.loadCachedNewsState();
+      _newsArticles = newsState.items;
+      _newsSourceMode = newsState.sourceMode;
+      _newsCachedDate = newsState.cachedDate;
       _bookmarkedNewsIds = await _repo.loadBookmarkedNewsIds();
       _diagnosisHistory = await _repo.loadDiagnosisHistory();
       _savedRecipes = await _repo.loadSavedRecipes();
       _recentCalculations = await _repo.loadRecentCalculations();
       _isReady = true;
-      notifyListeners();
+      _safeNotifyListeners();
 
-      // Đồng bộ nền: kiểm tra REST API và tải cộng đồng
+      // Đồng bộ nền: kiểm tra REST API, tải cộng đồng và đồng bộ tin tức RSS
       _syncBackground();
     } catch (_) {
       _isReady = true;
+      _safeNotifyListeners();
+    }
+  }
+
+  void _safeNotifyListeners() {
+    if (!_isDisposed) {
       notifyListeners();
     }
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
   }
 
   Future<void> _syncBackground() async {
     _isBackendOnline = await _repo.apiClient.checkHealth();
     _communityPosts = await _repo.loadCommunityPosts();
-    notifyListeners();
+    _safeNotifyListeners();
+    if (_isBackendOnline) {
+      await refreshNews(forceRefresh: false);
+    }
+  }
+
+  Future<void> refreshNews({bool forceRefresh = false}) async {
+    if (_isNewsRefreshing) return;
+    _isNewsRefreshing = true;
+    _safeNotifyListeners();
+    try {
+      final synced = await _repo.syncNewsFromBackend(
+        forceRefresh: forceRefresh,
+      );
+      _newsArticles = synced.items;
+      _newsSourceMode = synced.sourceMode;
+      _newsCachedDate = synced.cachedDate;
+      if (synced.syncedFromRemote) {
+        _isBackendOnline = true;
+      }
+    } finally {
+      _isNewsRefreshing = false;
+      _safeNotifyListeners();
+    }
   }
 
   AgriCrop? findCropById(String id) {

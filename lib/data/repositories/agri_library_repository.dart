@@ -20,11 +20,15 @@ class AgriLibraryRepository {
   static const _kRecentCalcsKey = 'agro_recent_calculations_v1';
   static const _kCommunityPostsKey = 'agro_community_posts_v1';
   static const _kBookmarkedNewsKey = 'agro_bookmarked_news_v1';
+  static const _kCachedNewsKey = 'agro_cached_news_v1';
+  static const _kCachedNewsDateKey = 'agro_cached_news_date_v1';
+  static const _kCachedNewsModeKey = 'agro_cached_news_mode_v1';
   static const _kUserDisplayNameKey = 'agro_user_display_name_v1';
   static const _kUserLocationNameKey = 'agro_user_location_name_v1';
 
   static const String defaultUserDisplayName = 'Người làm vườn';
   static const String defaultUserLocationName = 'Đà Lạt, Lâm Đồng';
+  static List<AgriNewsArticle>? _presetNewsCache;
 
   final AgroApiClient apiClient;
 
@@ -468,15 +472,150 @@ class AgriLibraryRepository {
     );
   }
 
-  Future<List<AgriNewsArticle>> loadNewsArticles() async {
+  Map<String, dynamic> _newsArticleToJson(AgriNewsArticle article) => {
+        'id': article.id,
+        'title': article.title,
+        'summary': article.summary,
+        'content': article.content,
+        'category': article.category,
+        'source': article.source,
+        'publishedAt': article.publishedAt,
+        'readMinutes': article.readMinutes,
+        'localImageAsset': article.localImageAsset,
+        'tags': article.tags,
+        'isFeatured': article.isFeatured,
+      };
+
+  List<AgriNewsArticle> _mergeNewsArticles(
+    List<AgriNewsArticle> primary,
+    List<AgriNewsArticle> fallback,
+  ) {
+    final merged = <AgriNewsArticle>[];
+    final seenIds = <String>{};
+    for (final article in primary) {
+      if (article.id.isEmpty || !seenIds.add(article.id)) continue;
+      merged.add(article);
+    }
+    for (final article in fallback) {
+      if (article.id.isEmpty || !seenIds.add(article.id)) continue;
+      merged.add(article);
+    }
+    return merged;
+  }
+
+  Future<List<AgriNewsArticle>> _loadPresetNewsArticles() async {
+    final cached = _presetNewsCache;
+    if (cached != null) return cached;
     final raw =
         await rootBundle.loadString('assets/presets/news_library.json');
     final list =
         (jsonDecode(raw) as Map<String, dynamic>)['items'] as List<dynamic>;
-    return list
-        .whereType<Map<String, dynamic>>()
-        .map(AgriNewsArticle.fromJson)
-        .toList();
+    final parsed = List<AgriNewsArticle>.unmodifiable(
+      list
+          .whereType<Map<String, dynamic>>()
+          .map(AgriNewsArticle.fromJson)
+          .toList(),
+    );
+    _presetNewsCache = parsed;
+    return parsed;
+  }
+
+  Future<
+      ({
+        List<AgriNewsArticle> items,
+        String sourceMode,
+        String? cachedDate,
+      })> loadCachedNewsState() async {
+    final presets = await _loadPresetNewsArticles();
+    final cachedList = _decodeJsonList(await _safeGetString(_kCachedNewsKey));
+    final savedDate = (await _safeGetString(_kCachedNewsDateKey))?.trim();
+    final savedMode = (await _safeGetString(_kCachedNewsModeKey))?.trim();
+
+    if (cachedList != null) {
+      final cachedArticles = cachedList
+          .whereType<Map<String, dynamic>>()
+          .map(AgriNewsArticle.fromJson)
+          .where((a) => a.id.isNotEmpty && a.title.isNotEmpty)
+          .toList();
+      if (cachedArticles.isNotEmpty) {
+        final merged = _mergeNewsArticles(cachedArticles, presets);
+        final resolvedMode = savedMode == 'rss_live' ||
+                (savedMode == null &&
+                    cachedArticles.any((a) => a.id.startsWith('rss_')))
+            ? 'rss_live'
+            : 'preset_fallback';
+        return (
+          items: merged,
+          sourceMode: resolvedMode,
+          cachedDate:
+              (savedDate != null && savedDate.isNotEmpty) ? savedDate : null,
+        );
+      }
+    }
+
+    return (
+      items: presets,
+      sourceMode: 'preset_fallback',
+      cachedDate: null,
+    );
+  }
+
+  Future<List<AgriNewsArticle>> loadNewsArticles() async {
+    final state = await loadCachedNewsState();
+    return state.items;
+  }
+
+  Future<void> _saveCachedNews({
+    required List<AgriNewsArticle> items,
+    required String sourceMode,
+    required String cachedDate,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _kCachedNewsKey,
+      jsonEncode(items.take(32).map(_newsArticleToJson).toList()),
+    );
+    await prefs.setString(_kCachedNewsDateKey, cachedDate);
+    await prefs.setString(_kCachedNewsModeKey, sourceMode);
+  }
+
+  /// Đồng bộ tin tức nông nghiệp từ backend (ưu tiên RSS theo ngày) và lưu cache vào SharedPreferences.
+  /// Nếu ngoại tuyến hoặc lỗi mạng sẽ tự rơi về cache gần nhất hoặc 12 bài tuyển chọn.
+  Future<
+      ({
+        List<AgriNewsArticle> items,
+        String sourceMode,
+        String? cachedDate,
+        bool syncedFromRemote,
+      })> syncNewsFromBackend({bool forceRefresh = false}) async {
+    final remote = await apiClient.fetchNewsArticles(
+      forceRefresh: forceRefresh,
+    );
+    if (remote != null && remote.items.isNotEmpty) {
+      final presets = await _loadPresetNewsArticles();
+      final merged = _mergeNewsArticles(remote.items, presets);
+      final resolvedDate = remote.cachedDate ??
+          DateTime.now().toIso8601String().split('T').first;
+      await _saveCachedNews(
+        items: merged,
+        sourceMode: remote.sourceMode,
+        cachedDate: resolvedDate,
+      );
+      return (
+        items: merged,
+        sourceMode: remote.sourceMode,
+        cachedDate: resolvedDate,
+        syncedFromRemote: true,
+      );
+    }
+
+    final fallback = await loadCachedNewsState();
+    return (
+      items: fallback.items,
+      sourceMode: fallback.sourceMode,
+      cachedDate: fallback.cachedDate,
+      syncedFromRemote: false,
+    );
   }
 
   Future<Set<String>> loadBookmarkedNewsIds() async {

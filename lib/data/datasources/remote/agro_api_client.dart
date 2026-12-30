@@ -76,6 +76,41 @@ class AgroApiClient {
     );
   }
 
+  /// Tải bản tin nông nghiệp trực tuyến từ backend (`GET /api/v1/news`).
+  /// Khi [forceRefresh] là true sẽ gửi `?refresh=true` để làm mới cache RSS trong ngày.
+  Future<
+      ({
+        List<AgriNewsArticle> items,
+        String sourceMode,
+        String? cachedDate,
+      })?> fetchNewsArticles({bool forceRefresh = false}) async {
+    if (!hasBackend) return null;
+    final url = forceRefresh
+        ? '$_resolvedBaseUrl/api/v1/news?refresh=true'
+        : '$_resolvedBaseUrl/api/v1/news';
+    final res = await httpRequestJson(
+      method: 'GET',
+      url: url,
+      timeout: const Duration(milliseconds: 6500),
+    );
+    if (res == null || res['items'] is! List) return null;
+    final items = (res['items'] as List<dynamic>)
+        .whereType<Map<String, dynamic>>()
+        .map(AgriNewsArticle.fromJson)
+        .where((article) => article.id.isNotEmpty && article.title.isNotEmpty)
+        .toList();
+    if (items.isEmpty) return null;
+
+    final rawMode = (res['sourceMode'] as String?)?.trim() ?? '';
+    final sourceMode = rawMode == 'rss_live' ? 'rss_live' : 'preset_fallback';
+    final rawDate = (res['cachedDate'] as String?)?.trim();
+    return (
+      items: items,
+      sourceMode: sourceMode,
+      cachedDate: (rawDate != null && rawDate.isNotEmpty) ? rawDate : null,
+    );
+  }
+
   /// Gọi trực tiếp Open-Meteo theo tọa độ (lat, lon) với múi giờ Việt Nam (Asia/Bangkok),
   /// lấy đúng xác suất mưa ở giờ hiện tại và có fallback ngoại tuyến mượt.
   Future<WeatherAdvisory> fetchWeatherByCoordinates({

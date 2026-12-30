@@ -83,6 +83,7 @@ from services.gemini_service import (
     get_gemini_model,
     is_gemini_configured,
 )
+from services.news_rss_service import fetch_daily_news
 
 
 def _serialize_stage_row(s: Any) -> dict[str, Any]:
@@ -387,11 +388,21 @@ def make_handler(
                 if path == "/api/v1/news":
                     q = strip_vn_accents((qs.get("q") or [""])[0]).strip()
                     category = (qs.get("category") or [""])[0].strip()
+                    force_refresh = (qs.get("refresh") or [""])[0].strip().lower() in {
+                        "1",
+                        "true",
+                        "yes",
+                    }
+                    allow_live_rss = (
+                        os.environ.get("AGRO_ALLOW_LIVE_RSS", "1").strip() != "0"
+                    )
                     news_path = BACKEND_DIR.parent / "assets" / "presets" / "news_library.json"
-                    raw_items: list[dict[str, Any]] = []
-                    if news_path.exists():
-                        data = json.loads(news_path.read_text(encoding="utf-8"))
-                        raw_items = data.get("items", [])
+                    news_payload = fetch_daily_news(
+                        news_path,
+                        allow_network=allow_live_rss,
+                        force_refresh=force_refresh,
+                    )
+                    raw_items: list[dict[str, Any]] = news_payload.get("items", [])
                     items = []
                     for item in raw_items:
                         if category and category != "Tất cả":
@@ -415,7 +426,16 @@ def make_handler(
                             if q not in hay:
                                 continue
                         items.append(item)
-                    return self._send_json({"count": len(items), "items": items})
+                    return self._send_json(
+                        {
+                            "count": len(items),
+                            "sourceMode": news_payload.get("sourceMode", "preset_fallback"),
+                            "cachedDate": news_payload.get("cachedDate"),
+                            "liveCount": news_payload.get("liveCount", 0),
+                            "presetCount": news_payload.get("presetCount", len(raw_items)),
+                            "items": items,
+                        }
+                    )
 
                 if path == "/api/v1/crops":
                     q = strip_vn_accents((qs.get("q") or [""])[0])

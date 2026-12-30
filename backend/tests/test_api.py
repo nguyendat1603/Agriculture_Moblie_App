@@ -17,7 +17,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from db import Database, hash_password, verify_password
 from server import MAX_BODY_BYTES, create_server
-from services import gemini_service
+from services import gemini_service, news_rss_service
 from services.gemini_service import (
     GEMINI_TOOL_DECLARATIONS,
     MAX_HISTORY_TEXT_CHARS,
@@ -26,11 +26,18 @@ from services.gemini_service import (
     chat_with_gemini,
     clear_gemini_cache,
 )
+from services.news_rss_service import (
+    clear_news_cache,
+    fetch_daily_news,
+    parse_rss_xml,
+)
 
 
 class AgroRestApiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        cls._prev_allow_live_rss = os.environ.get("AGRO_ALLOW_LIVE_RSS")
+        os.environ["AGRO_ALLOW_LIVE_RSS"] = "0"
         cls._tmpdir = tempfile.TemporaryDirectory()
         cls.db = Database(Path(cls._tmpdir.name) / "test.db")
         cls.server = create_server(
@@ -46,6 +53,10 @@ class AgroRestApiTests(unittest.TestCase):
         cls.server.shutdown()
         cls.server.server_close()
         cls._tmpdir.cleanup()
+        if cls._prev_allow_live_rss is None:
+            os.environ.pop("AGRO_ALLOW_LIVE_RSS", None)
+        else:
+            os.environ["AGRO_ALLOW_LIVE_RSS"] = cls._prev_allow_live_rss
 
     def _request(
         self, method: str, path: str, body: dict | None = None, token: str | None = None
@@ -197,6 +208,8 @@ class AgroRestApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(all_news["count"], 12)
         self.assertEqual(len(all_news["items"]), 12)
+        self.assertEqual(all_news["sourceMode"], "preset_fallback")
+        self.assertRegex(str(all_news["cachedDate"]), r"^\d{4}-\d{2}-\d{2}$")
 
         status, search_news = self._request("GET", "/api/v1/news?q=moc+suong")
         self.assertEqual(status, 200)
@@ -1041,6 +1054,194 @@ class AgroRestApiTests(unittest.TestCase):
         self.assertEqual(len(matched["comments"]), 2)
         self.assertEqual(matched["comments"][0]["imageBase64"], sample_b64)
         self.assertEqual(matched["comments"][1]["imageBase64"], sample_b64)
+
+    def test_18_news_rss_parser_daily_cache_and_fallback(self) -> None:
+        sample_rss = """<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0">
+          <channel>
+            <title>Báo Nông nghiệp Việt Nam</title>
+            <item>
+              <title><![CDATA[Giá cà phê &amp; sầu riêng xuất khẩu tăng mạnh cuối tuần]]></title>
+              <link>https://nongnghiep.vn/gia-ca-phe-sau-rieng-tang-manh.html</link>
+              <description><![CDATA[<p>Giá thu mua tại vườn <b>tăng 10%</b> &quot;vượt kỳ vọng&quot; nhờ đơn hàng xuất khẩu.</p>]]></description>
+              <pubDate>Tue, 29 Dec 2026 07:30:00 +0700</pubDate>
+              <category>Thị trường</category>
+            </item>
+            <item>
+              <title>Cảnh báo sâu bệnh mốc sương hại cà chua tại Lâm Đồng</title>
+              <link>https://nongnghiep.vn/canh-bao-moc-suong-ca-chua.html</link>
+              <description><![CDATA[<div>Độ ẩm cao làm nấm bệnh lây lan nhanh trên lá non.<br/>Cần phun phòng sớm.</div>]]></description>
+              <pubDate>Tue, 29 Dec 2026 06:15:00 +0700</pubDate>
+            </item>
+            <item>
+              <title>Dự báo không khí lạnh tăng cường ảnh hưởng lịch thời vụ gieo trồng</title>
+              <link>https://nongnghiep.vn/du-bao-khong-khi-lanh-mua-vu.html</link>
+              <description>Nhiệt độ đêm giảm sâu, nhà vườn cần giữ ấm gốc.</description>
+              <pubDate>Mon, 28 Dec 2026 18:00:00 +0700</pubDate>
+            </item>
+            <item>
+              <title>Mô hình tưới nhỏ giọt nhà màng chuẩn VietGAP tiết kiệm phân bón</title>
+              <link>https://nongnghiep.vn/tuoi-nho-giot-nha-mang-vietgap.html</link>
+              <description>Ứng dụng cảm biến pH và EC giúp canh tác hữu cơ bền vững.</description>
+              <pubDate>Mon, 28 Dec 2026 10:00:00 +0700</pubDate>
+            </item>
+          </channel>
+        </rss>
+        """
+        sample_atom = """<?xml version="1.0" encoding="utf-8"?>
+        <feed xmlns="http://www.w3.org/2005/Atom">
+          <title>VnExpress Khoa học</title>
+          <entry>
+            <title>Kỹ thuật ủ phân hữu cơ Trichoderma cải tạo đất trồng rau</title>
+            <link rel="alternate" href="https://vnexpress.net/trichoderma-cai-tao-dat.html" />
+            <updated>2026-12-29T09:00:00+07:00</updated>
+            <summary type="html">&lt;p&gt;Nấm đối kháng giúp giảm thối rễ hiệu quả.&lt;/p&gt;</summary>
+          </entry>
+        </feed>
+        """
+
+        # 1. parse_rss_xml handles RSS 2.0 + Atom, strips HTML/entities, auto-categorizes all 4 groups
+        rss_items = parse_rss_xml(sample_rss, source="Báo Nông nghiệp Việt Nam")
+        self.assertEqual(len(rss_items), 4)
+        self.assertEqual(rss_items[0]["title"], "Giá cà phê & sầu riêng xuất khẩu tăng mạnh cuối tuần")
+        self.assertNotIn("<p>", rss_items[0]["summary"])
+        self.assertNotIn("<b>", rss_items[0]["summary"])
+        self.assertIn('"vượt kỳ vọng"', rss_items[0]["summary"])
+        self.assertEqual(rss_items[0]["category"], "Giá nông sản")
+        self.assertEqual(rss_items[0]["publishedDate"], "2026-12-29")
+        self.assertEqual(rss_items[0]["publishedAt"], "2026-12-29")
+        self.assertEqual(rss_items[0]["url"], "https://nongnghiep.vn/gia-ca-phe-sau-rieng-tang-manh.html")
+        self.assertTrue(rss_items[0]["tags"])
+
+        categories_found = {item["category"] for item in rss_items}
+        self.assertEqual(
+            categories_found,
+            {
+                "Giá nông sản",
+                "Cảnh báo dịch hại",
+                "Thời tiết mùa vụ",
+                "Kỹ thuật mới",
+            },
+        )
+
+        atom_items = parse_rss_xml(sample_atom, source="VnExpress Khoa học")
+        self.assertEqual(len(atom_items), 1)
+        self.assertEqual(atom_items[0]["category"], "Kỹ thuật mới")
+        self.assertEqual(atom_items[0]["publishedDate"], "2026-12-29")
+        self.assertEqual(atom_items[0]["url"], "https://vnexpress.net/trichoderma-cai-tao-dat.html")
+        self.assertNotIn("<p>", atom_items[0]["summary"])
+
+        # 2. Daily cache: 1st call fetches, 2nd call hits RAM cache, 3rd hits disk cache, force_refresh refetches
+        preset_path = BACKEND_DIR.parent / "assets" / "presets" / "news_library.json"
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_file = Path(tmpdir) / "news_rss_cache.json"
+            clear_news_cache()
+            fetch_calls: list[str] = []
+
+            def _fake_fetcher(url: str, timeout: float = 5.0) -> str:
+                fetch_calls.append(url)
+                if "nongnghiep" in url:
+                    return sample_rss
+                return sample_atom
+
+            custom_feeds = [
+                {"source": "Báo Nông nghiệp Việt Nam", "url": "https://nongnghiep.vn/rss/nong-nghiep.rss", "filter_agri": False},
+                {"source": "VnExpress Khoa học", "url": "https://vnexpress.net/rss/khoa-hoc.rss", "filter_agri": True},
+            ]
+
+            res1 = fetch_daily_news(
+                preset_path,
+                cache_path=cache_file,
+                allow_network=True,
+                force_refresh=False,
+                fetcher=_fake_fetcher,
+                today="2026-12-29",
+                feeds=custom_feeds,
+            )
+            self.assertEqual(res1["sourceMode"], "rss_live")
+            self.assertEqual(res1["cachedDate"], "2026-12-29")
+            self.assertEqual(res1["liveCount"], 5)
+            self.assertEqual(res1["presetCount"], 12)
+            self.assertEqual(len(res1["items"]), 17)
+            self.assertEqual(len(fetch_calls), 2)
+            self.assertTrue(cache_file.is_file())
+
+            # Second call on the same day -> in-memory cache hit (zero new network calls)
+            res2 = fetch_daily_news(
+                preset_path,
+                cache_path=cache_file,
+                allow_network=True,
+                force_refresh=False,
+                fetcher=_fake_fetcher,
+                today="2026-12-29",
+                feeds=custom_feeds,
+            )
+            self.assertEqual(len(fetch_calls), 2)
+            self.assertEqual(res2["sourceMode"], "rss_live")
+            self.assertEqual(res2["liveCount"], 5)
+
+            # Clear RAM cache -> still hits disk cache for the same day
+            clear_news_cache()
+            res3 = fetch_daily_news(
+                preset_path,
+                cache_path=cache_file,
+                allow_network=True,
+                force_refresh=False,
+                fetcher=_fake_fetcher,
+                today="2026-12-29",
+                feeds=custom_feeds,
+            )
+            self.assertEqual(len(fetch_calls), 2)
+            self.assertEqual(res3["sourceMode"], "rss_live")
+
+            # force_refresh=True bypasses daily cache and fetches again
+            res4 = fetch_daily_news(
+                preset_path,
+                cache_path=cache_file,
+                allow_network=True,
+                force_refresh=True,
+                fetcher=_fake_fetcher,
+                today="2026-12-29",
+                feeds=custom_feeds,
+            )
+            self.assertEqual(len(fetch_calls), 4)
+            self.assertEqual(res4["sourceMode"], "rss_live")
+
+            # 3. Graceful fallback to 12 curated presets on network error
+            clear_news_cache()
+            err_cache = Path(tmpdir) / "news_rss_err_cache.json"
+
+            def _failing_fetcher(url: str, timeout: float = 5.0) -> str:
+                raise urllib.error.URLError("offline")
+
+            res_fallback = fetch_daily_news(
+                preset_path,
+                cache_path=err_cache,
+                allow_network=True,
+                force_refresh=False,
+                fetcher=_failing_fetcher,
+                today="2026-12-29",
+                feeds=custom_feeds,
+            )
+            self.assertEqual(res_fallback["sourceMode"], "preset_fallback")
+            self.assertEqual(res_fallback["liveCount"], 0)
+            self.assertEqual(res_fallback["presetCount"], 12)
+            self.assertEqual(len(res_fallback["items"]), 12)
+
+            # 4. HTTP GET /api/v1/news?refresh=true with live RSS enabled returns sourceMode & cachedDate
+            clear_news_cache()
+            http_cache = Path(tmpdir) / "http_rss_cache.json"
+            with mock.patch.dict(os.environ, {"AGRO_ALLOW_LIVE_RSS": "1"}, clear=False), \
+                 mock.patch.object(news_rss_service, "DEFAULT_CACHE_PATH", http_cache), \
+                 mock.patch.object(news_rss_service, "_default_fetch_url", side_effect=_fake_fetcher):
+                st_live, live_data = self._request("GET", "/api/v1/news?refresh=true")
+                self.assertEqual(st_live, 200)
+                self.assertEqual(live_data["sourceMode"], "rss_live")
+                self.assertRegex(str(live_data["cachedDate"]), r"^\d{4}-\d{2}-\d{2}$")
+                self.assertGreater(live_data["count"], 12)
+                self.assertTrue(
+                    any("sầu riêng" in item["title"].lower() for item in live_data["items"])
+                )
 
 
 if __name__ == "__main__":
