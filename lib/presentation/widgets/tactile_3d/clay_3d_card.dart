@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -35,12 +33,12 @@ class Clay3DCard extends StatefulWidget {
     this.onTap,
     this.padding = const EdgeInsets.all(16),
     this.margin,
-    this.borderRadius = 22.0,
+    this.borderRadius = PlantixTheme.radiusCard,
     this.color = PlantixTheme.surface,
     this.borderColor,
     this.gradient,
     this.elevated = false,
-    this.showTopBevel = true,
+    this.showTopBevel = false,
     this.isLiquidGreen = false,
     this.liquidTone = LiquidGlassTone.light,
     this.liquidTintColor,
@@ -57,23 +55,9 @@ class Clay3DCard extends StatefulWidget {
 
 class _Clay3DCardState extends State<Clay3DCard> {
   bool _isPressed = false;
-  double _normX = 0.0;
-  double _normY = 0.0;
 
-  void _handleTapDown(TapDownDetails details) {
+  void _handleTapDown(TapDownDetails _) {
     if (widget.onTap == null) return;
-    final renderBox = context.findRenderObject();
-    if (renderBox is RenderBox &&
-        renderBox.hasSize &&
-        renderBox.size.width > 0 &&
-        renderBox.size.height > 0) {
-      final pos = details.localPosition;
-      _normX = ((pos.dx / renderBox.size.width) * 2.0 - 1.0).clamp(-1.0, 1.0);
-      _normY = ((pos.dy / renderBox.size.height) * 2.0 - 1.0).clamp(-1.0, 1.0);
-    } else {
-      _normX = 0.0;
-      _normY = 0.0;
-    }
     HapticFeedback.selectionClick();
     setState(() => _isPressed = true);
   }
@@ -84,13 +68,15 @@ class _Clay3DCardState extends State<Clay3DCard> {
   }
 
   Widget _buildSurface(double pressT) {
+    final crispRadius = PlantixTheme.sharpenCardRadius(widget.borderRadius);
+
     if (widget.isLiquidGreen) {
       return LiquidGlassSurface(
         width: widget.width,
         height: widget.height,
         margin: widget.margin,
         padding: widget.padding,
-        borderRadius: widget.borderRadius,
+        borderRadius: crispRadius,
         tone: widget.liquidTone,
         tintColor: widget.liquidTintColor,
         secondaryTintColor: widget.liquidSecondaryTintColor,
@@ -127,46 +113,15 @@ class _Clay3DCardState extends State<Clay3DCard> {
             .toList(growable: false);
 
     final decoration = PlantixTheme.soft3DDecoration(
-      radius: widget.borderRadius,
+      radius: crispRadius,
       color: widget.color,
-      borderColor: widget.borderColor,
+      borderColor: pressT > 0.25
+          ? PlantixTheme.primaryBorder
+          : widget.borderColor,
       elevated: widget.elevated,
       gradient: widget.gradient,
       shadows: shadows,
     );
-
-    final Widget paddedChild = Padding(
-      padding: widget.padding,
-      child: widget.child,
-    );
-
-    final Widget body = widget.showTopBevel
-        ? Stack(
-            children: [
-              paddedChild,
-              Positioned(
-                top: 0.5,
-                left: widget.borderRadius * 0.75,
-                right: widget.borderRadius * 0.75,
-                child: IgnorePointer(
-                  child: Container(
-                    height: 1.5,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(999),
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.white.withValues(alpha: 0.0),
-                          Colors.white.withValues(alpha: 0.85),
-                          Colors.white.withValues(alpha: 0.0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          )
-        : paddedChild;
 
     return Container(
       width: widget.width,
@@ -174,8 +129,14 @@ class _Clay3DCardState extends State<Clay3DCard> {
       margin: widget.margin,
       decoration: decoration,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(widget.borderRadius),
-        child: body,
+        borderRadius: BorderRadius.circular(crispRadius),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Padding(
+            padding: widget.padding,
+            child: widget.child,
+          ),
+        ),
       ),
     );
   }
@@ -201,19 +162,10 @@ class _Clay3DCardState extends State<Clay3DCard> {
               : PlantixTheme.fastSpringDuration,
           curve: PlantixTheme.smoothCurve,
           builder: (context, t, _) {
-            final scale = 1.0 - (0.015 * t);
-            final tiltMatrix = Matrix4.identity()
-              ..setEntry(3, 2, 0.0011)
-              ..rotateX(-_normY * 0.032 * t)
-              ..rotateY(_normX * 0.032 * t);
-
-            return Transform(
-              alignment: Alignment.center,
-              transform: tiltMatrix,
-              child: Transform.scale(
-                scale: scale,
-                child: _buildSurface(t),
-              ),
+            final scale = 1.0 - (0.012 * t);
+            return Transform.scale(
+              scale: scale,
+              child: _buildSurface(t),
             );
           },
         ),
@@ -254,179 +206,83 @@ class Clay3DIcon extends StatefulWidget {
   State<Clay3DIcon> createState() => _Clay3DIconState();
 }
 
-class _Clay3DIconState extends State<Clay3DIcon>
-    with SingleTickerProviderStateMixin {
-  AnimationController? _floatController;
-
-  String get _resolvedAssetPath {
-    if (widget.assetName.startsWith('assets/')) return widget.assetName;
-    final fileName = widget.assetName.endsWith('.png')
-        ? widget.assetName
-        : '${widget.assetName}.png';
-    return 'assets/images/3d/$fileName';
-  }
-
-  (IconData, Color) _defaultFallback() {
+class _Clay3DIconState extends State<Clay3DIcon> {
+  (IconData, Color) _resolveTechnicalIcon() {
     final lower = widget.assetName.toLowerCase();
     if (lower.contains('weather_sun') || lower.contains('sun')) {
-      return (Icons.wb_sunny_rounded, PlantixTheme.amber);
+      return (Icons.wb_sunny_outlined, PlantixTheme.amber);
     }
     if (lower.contains('weather_rain') || lower.contains('rain')) {
-      return (Icons.water_drop_rounded, PlantixTheme.skyBlue);
+      return (Icons.water_drop_outlined, PlantixTheme.skyBlue);
     }
     if (lower.contains('ai_sprout') || lower.contains('sprout')) {
-      return (Icons.auto_awesome_rounded, PlantixTheme.emeraldGlow);
+      return (Icons.auto_awesome_outlined, PlantixTheme.emeraldGlow);
     }
     if (lower.contains('fertilizer') || lower.contains('npk')) {
-      return (Icons.science_rounded, PlantixTheme.primary);
+      return (Icons.science_outlined, PlantixTheme.primary);
     }
     if (lower.contains('sprayer')) {
-      return (Icons.opacity_rounded, const Color(0xFF0E7490));
+      return (Icons.opacity_outlined, const Color(0xFF0E7490));
     }
     if (lower.contains('economics') || lower.contains('coin')) {
-      return (Icons.payments_rounded, PlantixTheme.amber);
+      return (Icons.analytics_outlined, PlantixTheme.amber);
     }
     if (lower.contains('leaf_scan') || lower.contains('scan')) {
-      return (Icons.document_scanner_rounded, PlantixTheme.coral);
+      return (Icons.document_scanner_outlined, PlantixTheme.coral);
     }
     if (lower.contains('care_book') || lower.contains('book')) {
-      return (Icons.menu_book_rounded, PlantixTheme.primary);
+      return (Icons.menu_book_outlined, PlantixTheme.primary);
     }
     if (lower.contains('farm_plot') || lower.contains('plot')) {
-      return (Icons.landscape_rounded, PlantixTheme.emeraldGlow);
+      return (Icons.grid_view_outlined, PlantixTheme.primary);
     }
-    return (Icons.eco_rounded, PlantixTheme.primary);
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _syncFloatController();
-  }
-
-  @override
-  void didUpdateWidget(covariant Clay3DIcon oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.float != widget.float) {
-      _syncFloatController();
-    }
-  }
-
-  void _syncFloatController() {
-    if (widget.float) {
-      _floatController ??= AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 2400),
-      )..repeat();
-    } else {
-      _floatController?.dispose();
-      _floatController = null;
-    }
-  }
-
-  @override
-  void dispose() {
-    _floatController?.dispose();
-    super.dispose();
+    return (Icons.eco_outlined, PlantixTheme.primary);
   }
 
   @override
   Widget build(BuildContext context) {
-    final (defaultIcon, defaultColor) = _defaultFallback();
-    final effectiveFallbackIcon = widget.fallbackIcon ?? defaultIcon;
-    final effectiveFallbackColor = widget.fallbackColor ?? defaultColor;
+    final (defaultIcon, defaultColor) = _resolveTechnicalIcon();
+    final effectiveIcon = widget.fallbackIcon ?? defaultIcon;
+    final effectiveColor = widget.fallbackColor ?? defaultColor;
     final resolvedRadius = widget.circular
-        ? widget.size / 2
-        : (widget.borderRadius ?? (widget.size * 0.28).clamp(10.0, 20.0));
-    final resolvedPadding =
-        widget.padding ?? EdgeInsets.all((widget.size * 0.08).clamp(2.5, 8.0));
-
-    final imageWidget = Image.asset(
-      _resolvedAssetPath,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.medium,
-      errorBuilder: (context, error, stackTrace) {
-        return Container(
-          decoration: BoxDecoration(
-            color: effectiveFallbackColor.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(
-              (resolvedRadius - 3).clamp(6.0, 999.0),
-            ),
-          ),
-          alignment: Alignment.center,
-          child: Icon(
-            effectiveFallbackIcon,
-            size: widget.size * 0.50,
-            color: effectiveFallbackColor,
-          ),
-        );
-      },
-    );
-
-    final Widget framed = widget.showFrame
-        ? Container(
-            width: widget.size,
-            height: widget.size,
-            padding: resolvedPadding,
-            decoration: BoxDecoration(
-              color: widget.backgroundColor ?? Colors.white,
-              borderRadius: BorderRadius.circular(resolvedRadius),
-              border: Border.all(
-                color: widget.backgroundColor != null
-                    ? PlantixTheme.border
-                    : const Color(0xFFE4ECE6),
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF12261A).withValues(alpha: 0.065),
-                  blurRadius: 12,
-                  spreadRadius: -2,
-                  offset: const Offset(0, 5),
-                ),
-                BoxShadow(
-                  color: const Color(0xFFD5E0D8).withValues(alpha: 0.55),
-                  blurRadius: 0,
-                  offset: const Offset(0, 1.5),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(
-                (resolvedRadius - 3).clamp(6.0, 999.0),
-              ),
-              child: ColoredBox(
-                color: Colors.white,
-                child: imageWidget,
-              ),
-            ),
-          )
-        : SizedBox(
-            width: widget.size,
-            height: widget.size,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(resolvedRadius),
-              child: imageWidget,
-            ),
+        ? PlantixTheme.radiusControl + 2.0
+        : PlantixTheme.sharpenControlRadius(
+            widget.borderRadius ?? PlantixTheme.radiusControl,
           );
 
-    final disableAnimations =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final controller = _floatController;
-    if (!widget.float || controller == null || disableAnimations) {
-      return framed;
+    if (!widget.showFrame) {
+      return SizedBox(
+        width: widget.size,
+        height: widget.size,
+        child: Center(
+          child: Icon(
+            effectiveIcon,
+            size: widget.size * 0.62,
+            color: effectiveColor,
+          ),
+        ),
+      );
     }
 
-    return AnimatedBuilder(
-      animation: controller,
-      child: framed,
-      builder: (context, child) {
-        final dy = math.sin(controller.value * math.pi * 2.0) * 2.6;
-        return Transform.translate(
-          offset: Offset(0, dy),
-          child: child,
-        );
-      },
+    final fill = widget.backgroundColor ??
+        Color.lerp(Colors.white, effectiveColor, 0.10)!;
+    final borderCol = Color.lerp(PlantixTheme.border, effectiveColor, 0.25)!;
+
+    return Container(
+      width: widget.size,
+      height: widget.size,
+      padding: widget.padding,
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(resolvedRadius),
+        border: Border.all(color: borderCol, width: 1),
+      ),
+      alignment: Alignment.center,
+      child: Icon(
+        effectiveIcon,
+        size: (widget.size * 0.50).clamp(16.0, 34.0),
+        color: effectiveColor,
+      ),
     );
   }
 }

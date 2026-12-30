@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../core/theme/plantix_theme.dart';
 import '../../../core/utils/vietnamese_text.dart';
@@ -52,6 +54,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
   int _wateringPulseToken = 0;
   String? _selectedBedId;
   String? _lastPlotId;
+  bool _showSatelliteMapView = false;
 
   FarmPlotController get farmController => widget.farmController;
   AgriLibraryController get library => widget.library;
@@ -520,58 +523,52 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
 
           const SizedBox(height: 10),
 
-          // Interactive 3D Isometric Farm Stage (25 crop models + 4-phase Day/Night + live misting + 8 weather modes)
+          // Interactive Digital Twin 2.5D Farm Stage or Live Satellite Polygon View
           AnimatedContainer(
-            duration: const Duration(milliseconds: 340),
+            duration: const Duration(milliseconds: 280),
             curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: isDarkStage
+                color: isDarkStage && !_showSatelliteMapView
                     ? const Color(0xFF475569).withValues(alpha: 0.72)
-                    : PlantixTheme.primaryBorder.withValues(alpha: 0.85),
+                    : PlantixTheme.inputBorder,
                 width: 1,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: (isDarkStage
-                          ? const Color(0xFF0F172A)
-                          : PlantixTheme.primaryDark)
-                      .withValues(alpha: 0.08),
-                  blurRadius: 14,
-                  offset: const Offset(0, 5),
-                ),
-              ],
+              boxShadow: PlantixTheme.clayCardShadows(),
             ),
             child: Stack(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(17),
-                  child: IsometricFarmStage3D(
-                    plot: plot,
-                    wateringDone: careLog.wateringDone,
-                    fertilizingDone: careLog.fertilizingDone,
-                    isRaining: activeWeatherMode.isPrecipitation,
-                    weatherMode: activeWeatherMode,
-                    windSpeedKmh: effectiveWindKmh,
-                    wateringPulseToken: _wateringPulseToken,
-                    onDayPhaseChanged: (phase) {
-                      if (_activeDayPhase != phase) {
-                        setState(() => _activeDayPhase = phase);
-                      }
-                    },
-                    selectedBedId: _selectedBedId,
-                    onBedSelected: (bed) {
-                      setState(() => _selectedBedId = bed?.id);
-                    },
-                    showInlineBedInspector: false,
-                    bedInspectorResolver: _inspectorInfoForBed,
-                    onOpenBedDetail: (bed) => _openCropDetailForBed(context, bed),
-                    height: 204,
-                    expandedHeight: 328,
-                  ),
+                  borderRadius: BorderRadius.circular(9),
+                  child: _showSatelliteMapView
+                      ? _buildSatelliteFieldPreview(context, plot)
+                      : IsometricFarmStage3D(
+                          plot: plot,
+                          wateringDone: careLog.wateringDone,
+                          fertilizingDone: careLog.fertilizingDone,
+                          isRaining: activeWeatherMode.isPrecipitation,
+                          weatherMode: activeWeatherMode,
+                          windSpeedKmh: effectiveWindKmh,
+                          wateringPulseToken: _wateringPulseToken,
+                          onDayPhaseChanged: (phase) {
+                            if (_activeDayPhase != phase) {
+                              setState(() => _activeDayPhase = phase);
+                            }
+                          },
+                          selectedBedId: _selectedBedId,
+                          onBedSelected: (bed) {
+                            setState(() => _selectedBedId = bed?.id);
+                          },
+                          showInlineBedInspector: false,
+                          bedInspectorResolver: _inspectorInfoForBed,
+                          onOpenBedDetail: (bed) =>
+                              _openCropDetailForBed(context, bed),
+                          height: 204,
+                          expandedHeight: 328,
+                        ),
                 ),
-                // Minimal area & bed/plant floating chips along bottom edge (zero overlap)
+                // Minimal area & bed/plant telemetry badges along bottom edge (crisp architectural 6px corners)
                 Positioned(
                   left: 8,
                   right: 8,
@@ -582,29 +579,30 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                       children: [
                         Flexible(
                           child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 280),
+                            duration: const Duration(milliseconds: 240),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
+                              horizontal: 8,
+                              vertical: 3.5,
                             ),
                             decoration: BoxDecoration(
-                              color: isDarkStage
+                              color: (isDarkStage || _showSatelliteMapView)
                                   ? const Color(0xFF0F172A)
-                                      .withValues(alpha: 0.78)
-                                  : Colors.white.withValues(alpha: 0.92),
-                              borderRadius: BorderRadius.circular(999),
+                                      .withValues(alpha: 0.84)
+                                  : Colors.white.withValues(alpha: 0.94),
+                              borderRadius: BorderRadius.circular(
+                                PlantixTheme.radiusBadge,
+                              ),
                               border: Border.all(
-                                color: isDarkStage
+                                color: (isDarkStage || _showSatelliteMapView)
                                     ? Colors.white.withValues(alpha: 0.22)
-                                    : PlantixTheme.border,
+                                    : PlantixTheme.inputBorder,
                               ),
                             ),
                             child: SmoothMetricText(
                               '${plot.areaM2.toStringAsFixed(0)} m² · ${areaHa.toStringAsFixed(2)} ha',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                                color: isDarkStage
+                              style: PlantixTheme.tabularValueStyle(
+                                fontSize: 11,
+                                color: (isDarkStage || _showSatelliteMapView)
                                     ? const Color(0xFF86EFAC)
                                     : PlantixTheme.primary,
                               ),
@@ -614,29 +612,31 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                         const SizedBox(width: 6),
                         Flexible(
                           child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 280),
+                            duration: const Duration(milliseconds: 240),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
+                              horizontal: 8,
+                              vertical: 3.5,
                             ),
                             decoration: BoxDecoration(
-                              color: isDarkStage
+                              color: (isDarkStage || _showSatelliteMapView)
                                   ? const Color(0xFF0F172A)
-                                      .withValues(alpha: 0.78)
-                                  : Colors.white.withValues(alpha: 0.92),
-                              borderRadius: BorderRadius.circular(999),
+                                      .withValues(alpha: 0.84)
+                                  : Colors.white.withValues(alpha: 0.94),
+                              borderRadius: BorderRadius.circular(
+                                PlantixTheme.radiusBadge,
+                              ),
                               border: Border.all(
-                                color: isDarkStage
+                                color: (isDarkStage || _showSatelliteMapView)
                                     ? Colors.white.withValues(alpha: 0.22)
-                                    : PlantixTheme.border,
+                                    : PlantixTheme.inputBorder,
                               ),
                             ),
                             child: SmoothMetricText(
                               '${plot.beds.length}/${FarmPlotController.maxBedsPerPlot} luống · ${plot.totalPlants} cây',
-                              style: TextStyle(
-                                fontSize: 11.5,
+                              style: PlantixTheme.tabularValueStyle(
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: isDarkStage
+                                color: (isDarkStage || _showSatelliteMapView)
                                     ? Colors.white
                                     : PlantixTheme.textPrimary,
                               ),
@@ -645,6 +645,50 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                         ),
                       ],
                     ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          // Precision Mode Switcher: Digital Twin 2.5D <-> Bản đồ vệ tinh thực địa
+          Container(
+            height: 32,
+            padding: const EdgeInsets.all(2.5),
+            decoration: BoxDecoration(
+              color: PlantixTheme.surfaceSubtle,
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
+              border: Border.all(color: PlantixTheme.inputBorder, width: 1),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _StageModeSegmentButton(
+                    key: const ValueKey<String>('farm_stage_mode_25d'),
+                    icon: Icons.view_in_ar_outlined,
+                    label: 'Mô hình 2.5D',
+                    selected: !_showSatelliteMapView,
+                    onTap: () {
+                      if (_showSatelliteMapView) {
+                        setState(() => _showSatelliteMapView = false);
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: 3),
+                Expanded(
+                  child: _StageModeSegmentButton(
+                    key: const ValueKey<String>('farm_stage_mode_satellite'),
+                    icon: Icons.satellite_alt_outlined,
+                    label: 'Bản đồ vệ tinh',
+                    selected: _showSatelliteMapView,
+                    onTap: () {
+                      if (!_showSatelliteMapView) {
+                        setState(() => _showSatelliteMapView = true);
+                      }
+                    },
                   ),
                 ),
               ],
@@ -2761,11 +2805,212 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
     );
   }
 
+  Widget _buildSatelliteFieldPreview(BuildContext context, FarmPlot plot) {
+    final center = LatLng(plot.centroidLat, plot.centroidLng);
+    final polygonPoints = plot.polygon
+        .map((p) => LatLng(p.lat, p.lng))
+        .toList(growable: false);
+
+    return SizedBox(
+      height: 204,
+      width: double.infinity,
+      child: Stack(
+        children: [
+          ColoredBox(
+            color: const Color(0xFF13221C),
+            child: FlutterMap(
+              key: ValueKey<String>('farm_satellite_map_${plot.id}'),
+              options: MapOptions(
+                initialCenter: center,
+                initialZoom: polygonPoints.length >= 3 ? 17.2 : 16.0,
+                interactionOptions: const InteractionOptions(
+                  flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
+                ),
+              ),
+              children: [
+                TileLayer(
+                  urlTemplate:
+                      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                  userAgentPackageName: 'vn.mamxanh.agro_ot_mobile',
+                ),
+                if (polygonPoints.length >= 3)
+                  PolygonLayer(
+                    polygons: [
+                      Polygon(
+                        points: polygonPoints,
+                        color: const Color(0xFF22C55E).withValues(alpha: 0.24),
+                        borderColor: const Color(0xFF86EFAC),
+                        borderStrokeWidth: 2.2,
+                      ),
+                    ],
+                  ),
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: center,
+                      width: 28,
+                      height: 28,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0F172A).withValues(alpha: 0.86),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: const Color(0xFF86EFAC),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.my_location_rounded,
+                          size: 14,
+                          color: Color(0xFF86EFAC),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          // Top-left GPS coordinate telemetry badge
+          Positioned(
+            top: 8,
+            left: 8,
+            child: IgnorePointer(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.84),
+                  borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.20),
+                  ),
+                ),
+                child: Text(
+                  'GPS ${plot.centroidLat.toStringAsFixed(4)}, ${plot.centroidLng.toStringAsFixed(4)}',
+                  style: PlantixTheme.tabularValueStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFFE2E8F0),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // Top-right button to open full MapAreaPickerScreen
+          Positioned(
+            top: 8,
+            right: 8,
+            child: Material(
+              color: const Color(0xFF0F172A).withValues(alpha: 0.86),
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
+                onTap: () => _remeasurePlotOnMap(context, plot),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8.5,
+                    vertical: 4.5,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
+                    border: Border.all(
+                      color: const Color(0xFF86EFAC).withValues(alpha: 0.55),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.crop_free_rounded,
+                        size: 13,
+                        color: Color(0xFF86EFAC),
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        'Đo lại GPS',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   static double _parseFirstDouble(String raw, double fallback) {
     final match = RegExp(r'(\d+(?:[.,]\d+)?)').firstMatch(raw);
     if (match == null) return fallback;
     final normalized = match.group(1)!.replaceAll(',', '.');
     return double.tryParse(normalized) ?? fallback;
+  }
+}
+
+class _StageModeSegmentButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _StageModeSegmentButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: PlantixTheme.fastSpringDuration,
+        curve: PlantixTheme.smoothCurve,
+        decoration: BoxDecoration(
+          color: selected ? PlantixTheme.surface : Colors.transparent,
+          borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
+          border: selected
+              ? Border.all(color: PlantixTheme.primaryBorder, width: 1)
+              : null,
+        ),
+        alignment: Alignment.center,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 14,
+              color: selected ? PlantixTheme.primary : PlantixTheme.textMuted,
+            ),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  color: selected
+                      ? PlantixTheme.primaryDark
+                      : PlantixTheme.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -2820,22 +3065,13 @@ class _TactileCareTaskRowState extends State<_TactileCareTaskRow> {
                   color: widget.isDone
                       ? PlantixTheme.primary
                       : PlantixTheme.surface,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
                   border: Border.all(
                     color: widget.isDone
-                        ? PlantixTheme.primaryLip
+                        ? PlantixTheme.primaryDark
                         : PlantixTheme.inputBorder,
-                    width: 1.5,
+                    width: 1.4,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: widget.isDone
-                          ? PlantixTheme.primaryLip.withValues(alpha: 0.45)
-                          : PlantixTheme.surfaceLip.withValues(alpha: 0.8),
-                      blurRadius: 0,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
                 ),
                 alignment: Alignment.center,
                 child: AnimatedScale(

@@ -213,104 +213,7 @@ mixin _TactileSpringMixin<T extends StatefulWidget>
   }
 }
 
-/// Vẽ viền bóng kính phía trên và dải ánh bóng lỏng (liquid sheen sweep)
-/// lướt chéo mượt mà trên mặt nút khi nhấn mà không ảnh hưởng bố cục.
-class _TactileLiquidSheenPainter extends CustomPainter {
-  final double sheenProgress;
-  final double pressT;
-  final double borderRadius;
-  final double sheenStrength;
-  final bool hovered;
-  final bool enabled;
-
-  const _TactileLiquidSheenPainter({
-    required this.sheenProgress,
-    required this.pressT,
-    required this.borderRadius,
-    required this.sheenStrength,
-    required this.hovered,
-    required this.enabled,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (!enabled || size.isEmpty || sheenStrength <= 0.001) return;
-
-    // 1. Đường viền sáng bóng nhẹ dọc mép trên mặt nút.
-    final double inset = (borderRadius * 0.48).clamp(6.0, size.width * 0.32);
-    final double topGlossAlpha =
-        (sheenStrength * (0.72 - 0.25 * pressT + (hovered ? 0.16 : 0.0)))
-            .clamp(0.0, 0.65);
-    if (size.width > inset * 2.0 + 4.0) {
-      final Rect topRim = Rect.fromLTWH(
-        inset,
-        1.0,
-        size.width - inset * 2.0,
-        1.6,
-      );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(topRim, const Radius.circular(999)),
-        Paint()
-          ..shader = LinearGradient(
-            colors: [
-              Colors.white.withValues(alpha: 0.0),
-              Colors.white.withValues(alpha: topGlossAlpha),
-              Colors.white.withValues(alpha: 0.0),
-            ],
-          ).createShader(topRim),
-      );
-    }
-
-    // 2. Ánh phủ lỏng lướt chéo mềm khi nhấn hoặc thả.
-    if (sheenProgress > 0.001 && sheenProgress < 0.999) {
-      final double eased = Curves.easeInOutCubic.transform(sheenProgress);
-      final double envelope = math.sin(sheenProgress * math.pi);
-      final double sweepAlpha = (sheenStrength * 0.92 * envelope).clamp(0.0, 0.45);
-      final double bandWidth = math.max(size.width * 0.44, 28.0);
-      final double travel = size.width + bandWidth * 2.0;
-      final double centerX = -bandWidth + travel * eased;
-
-      canvas.save();
-      canvas.translate(centerX, size.height * 0.5);
-      canvas.rotate(-0.34);
-      final Rect bandRect = Rect.fromCenter(
-        center: Offset.zero,
-        width: bandWidth,
-        height: size.height * 2.6,
-      );
-      canvas.drawRect(
-        bandRect,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [
-              Colors.white.withValues(alpha: 0.0),
-              Colors.white.withValues(alpha: sweepAlpha * 0.65),
-              Colors.white.withValues(alpha: sweepAlpha),
-              Colors.white.withValues(alpha: 0.0),
-            ],
-            stops: const [0.0, 0.35, 0.55, 1.0],
-          ).createShader(bandRect),
-      );
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _TactileLiquidSheenPainter oldDelegate) {
-    return oldDelegate.sheenProgress != sheenProgress ||
-        oldDelegate.pressT != pressT ||
-        oldDelegate.borderRadius != borderRadius ||
-        oldDelegate.sheenStrength != sheenStrength ||
-        oldDelegate.hovered != hovered ||
-        oldDelegate.enabled != enabled;
-  }
-}
-
-/// Nút bấm 3D vật lý kiểu Duolingo/Planta có gờ đáy thật (lipHeight: 4.0).
-/// Sử dụng mô phỏng lò xo vật lý (SpringSimulation) cho hiệu ứng nén êm,
-/// nén bóng đổ chiều sâu, ánh bóng lỏng lướt nhẹ và bật đàn hồi mượt mà.
+/// Nút bấm Precision AgriTech sắc cạnh với phản hồi lò xo mượt mà.
 class Tactile3DButton extends StatefulWidget {
   final String? label;
   final Widget? child;
@@ -419,17 +322,15 @@ class _Tactile3DButtonState extends State<Tactile3DButton>
       customForegroundColor: widget.customForegroundColor,
     );
 
-    final effectiveLip = widget.compact
-        ? (widget.lipHeight * 0.75).clamp(2.5, 4.0)
-        : widget.lipHeight;
-    final depressTravel = (effectiveLip - 0.45).clamp(0.0, effectiveLip);
     final resolvedPadding = widget.padding ??
         (widget.compact
-            ? const EdgeInsets.symmetric(horizontal: 13, vertical: 8.5)
-            : const EdgeInsets.symmetric(horizontal: 18, vertical: 12.5));
-    final radius = widget.compact
-        ? (widget.borderRadius - 2).clamp(10.0, 24.0)
-        : widget.borderRadius;
+            ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
+            : const EdgeInsets.symmetric(horizontal: 16, vertical: 12));
+    final radius = PlantixTheme.sharpenControlRadius(
+      widget.compact
+          ? (widget.borderRadius - 2).clamp(6.0, 10.0)
+          : widget.borderRadius,
+    );
 
     final Widget faceContent = widget.child ??
         Row(
@@ -505,107 +406,49 @@ class _Tactile3DButtonState extends State<Tactile3DButton>
             child: faceContent,
             builder: (context, child) {
               final double rawT = _pressSpring.value;
-              final double pressT = rawT.clamp(0.0, 1.12);
-              final double rebound = (-rawT).clamp(0.0, 0.25);
+              final double pressT = rawT.clamp(0.0, 1.0);
+              final double scale = 1.0 - (0.016 * pressT);
 
-              final double topOffset =
-                  (depressTravel * rawT).clamp(0.0, effectiveLip);
-              final double remainingLip =
-                  (effectiveLip - topOffset).clamp(0.0, effectiveLip);
+              final Color resolvedFace = _isHovered && _isInteractive
+                  ? Color.lerp(palette.faceBottom, Colors.white, 0.06)!
+                  : (pressT > 0.25 && _isInteractive
+                      ? Color.lerp(palette.faceBottom, Colors.black, 0.05)!
+                      : palette.faceBottom);
 
-              // Squash-and-stretch đàn hồi tinh tế không gây nhảy bố cục.
-              final double scaleX =
-                  1.0 + (0.015 * pressT) - (0.014 * rebound);
-              final double scaleY =
-                  1.0 - (0.026 * pressT) + (0.028 * rebound);
-              final double hoverLift =
-                  (_isHovered && !_isPressed && _isInteractive) ? -0.9 : 0.0;
-              final double liftY = (-rebound * 3.8) + hoverLift;
-
-              final double ambientAlpha = _isInteractive
-                  ? (0.17 * (1.0 - 0.62 * pressT + 0.25 * rebound) +
-                          (_isHovered ? 0.03 : 0.0))
-                      .clamp(0.03, 0.28)
-                  : 0.04;
-              final double contactAlpha = _isInteractive
-                  ? (0.09 * (1.0 - 0.55 * pressT)).clamp(0.02, 0.14)
-                  : 0.02;
-              final double blurRadius =
-                  (14.0 - (9.2 * pressT) + (3.6 * rebound)).clamp(2.5, 22.0);
-              final double shadowOffsetY =
-                  (5.5 - (4.4 * pressT) + (1.6 * rebound)).clamp(0.5, 10.0);
-
-              final Color resolvedFaceTop = _isHovered && _isInteractive
-                  ? Color.lerp(palette.faceTop, Colors.white, 0.06)!
-                  : palette.faceTop;
-
-              return Transform.translate(
-                offset: Offset(0, liftY),
-                child: Transform(
-                  alignment: Alignment.center,
-                  transform: Matrix4.diagonal3Values(scaleX, scaleY, 1.0),
-                  child: Padding(
-                    padding: EdgeInsets.only(top: topOffset),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: palette.lip,
-                        borderRadius: BorderRadius.circular(radius),
-                        boxShadow: [
-                          BoxShadow(
-                            color:
-                                palette.shadow.withValues(alpha: ambientAlpha),
-                            blurRadius: blurRadius,
-                            spreadRadius: -2,
-                            offset: Offset(0, shadowOffsetY),
-                          ),
-                          BoxShadow(
-                            color:
-                                palette.shadow.withValues(alpha: contactAlpha),
-                            blurRadius: (4.0 - 2.5 * pressT).clamp(1.0, 5.0),
-                            offset: Offset(
-                              0,
-                              (2.0 - 1.5 * pressT).clamp(0.3, 3.0),
-                            ),
-                          ),
-                        ],
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.only(bottom: remainingLip),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(radius),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [resolvedFaceTop, palette.faceBottom],
-                              ),
-                              borderRadius: BorderRadius.circular(radius),
-                              border: Border.all(
-                                color: palette.border,
-                                width: 1,
-                              ),
-                            ),
-                            child: CustomPaint(
-                              foregroundPainter: _TactileLiquidSheenPainter(
-                                sheenProgress: widget.enableSheen
-                                    ? _sheenController.value
-                                    : 0.0,
-                                pressT: pressT,
-                                borderRadius: radius,
-                                sheenStrength: palette.sheenStrength,
-                                hovered: _isHovered && _isInteractive,
-                                enabled: _isInteractive,
-                              ),
-                              child: Padding(
-                                padding: resolvedPadding,
-                                child: child,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+              return Transform.scale(
+                scale: scale,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: resolvedFace,
+                    borderRadius: BorderRadius.circular(radius),
+                    border: Border.all(
+                      color: widget.variant == TactileButtonVariant.primary ||
+                              widget.variant == TactileButtonVariant.danger
+                          ? Colors.black.withValues(alpha: 0.08)
+                          : palette.border,
+                      width: 1,
                     ),
+                    boxShadow: _isInteractive &&
+                            (widget.variant == TactileButtonVariant.primary ||
+                                widget.variant == TactileButtonVariant.danger)
+                        ? [
+                            BoxShadow(
+                              color: palette.shadow.withValues(
+                                alpha: (0.14 * (1.0 - 0.6 * pressT))
+                                    .clamp(0.02, 0.16),
+                              ),
+                              blurRadius: (8.0 - 4.0 * pressT).clamp(2.0, 10.0),
+                              offset: Offset(
+                                0,
+                                (2.5 - 1.5 * pressT).clamp(0.5, 3.0),
+                              ),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Padding(
+                    padding: resolvedPadding,
+                    child: child,
                   ),
                 ),
               );
@@ -704,10 +547,9 @@ class _Tactile3DIconButtonState extends State<Tactile3DIconButton>
       customForegroundColor: widget.customIconColor,
     );
 
-    final radius = widget.circular ? widget.size : widget.size * 0.32;
-    final depressTravel =
-        (widget.lipHeight - 0.45).clamp(0.0, widget.lipHeight);
-    final resolvedIconSize = widget.iconSize ?? (widget.size * 0.46);
+    final radius =
+        widget.circular ? PlantixTheme.radiusControl + 2.0 : PlantixTheme.radiusControl;
+    final resolvedIconSize = widget.iconSize ?? (widget.size * 0.48);
 
     Widget button = Semantics(
       button: true,
@@ -728,7 +570,7 @@ class _Tactile3DIconButtonState extends State<Tactile3DIconButton>
             if (widget.enableHaptics) {
               HapticFeedback.lightImpact();
             }
-            pressDownSpring(triggerSheen: widget.enableSheen);
+            pressDownSpring(triggerSheen: false);
           },
           onTapUp: (_) => releaseSpring(fromTapUp: true),
           onTapCancel: () => releaseSpring(fromTapUp: false),
@@ -738,7 +580,7 @@ class _Tactile3DIconButtonState extends State<Tactile3DIconButton>
           },
           child: SizedBox(
             width: widget.size,
-            height: widget.size + widget.lipHeight,
+            height: widget.size,
             child: AnimatedBuilder(
               animation: _combinedAnimation,
               child: Icon(
@@ -747,89 +589,27 @@ class _Tactile3DIconButtonState extends State<Tactile3DIconButton>
                 color: palette.foreground,
               ),
               builder: (context, child) {
-                final double rawT = _pressSpring.value;
-                final double pressT = rawT.clamp(0.0, 1.12);
-                final double rebound = (-rawT).clamp(0.0, 0.25);
+                final double pressT = _pressSpring.value.clamp(0.0, 1.0);
+                final double scale = 1.0 - (0.025 * pressT);
+                final Color face = _isHovered && _isInteractive
+                    ? Color.lerp(palette.faceBottom, Colors.white, 0.06)!
+                    : palette.faceBottom;
 
-                final double topOffset =
-                    (depressTravel * rawT).clamp(0.0, widget.lipHeight);
-                final double remainingLip =
-                    (widget.lipHeight - topOffset).clamp(0.0, widget.lipHeight);
-
-                final double scaleX =
-                    1.0 + (0.022 * pressT) - (0.018 * rebound);
-                final double scaleY =
-                    1.0 - (0.032 * pressT) + (0.032 * rebound);
-                final double liftY = (-rebound * 3.2) +
-                    ((_isHovered && !_isPressed && _isInteractive) ? -0.8 : 0.0);
-
-                final double shadowAlpha = _isInteractive
-                    ? (0.15 * (1.0 - 0.62 * pressT + 0.24 * rebound))
-                        .clamp(0.03, 0.22)
-                    : 0.03;
-
-                return Transform.translate(
-                  offset: Offset(0, liftY),
-                  child: Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.diagonal3Values(scaleX, scaleY, 1.0),
-                    child: Padding(
-                      padding: EdgeInsets.only(top: topOffset),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: palette.lip,
-                          borderRadius: BorderRadius.circular(radius),
-                          boxShadow: [
-                            BoxShadow(
-                              color:
-                                  palette.shadow.withValues(alpha: shadowAlpha),
-                              blurRadius:
-                                  (11.0 - (6.8 * pressT) + (3.0 * rebound))
-                                      .clamp(2.0, 18.0),
-                              spreadRadius: -1,
-                              offset: Offset(
-                                0,
-                                (4.2 - (3.2 * pressT) + (1.2 * rebound))
-                                    .clamp(0.5, 8.0),
-                              ),
-                            ),
-                          ],
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.only(bottom: remainingLip),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(radius),
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [palette.faceTop, palette.faceBottom],
-                                ),
-                                borderRadius: BorderRadius.circular(radius),
-                                border: Border.all(
-                                  color: palette.border,
-                                  width: 1,
-                                ),
-                              ),
-                              child: CustomPaint(
-                                foregroundPainter: _TactileLiquidSheenPainter(
-                                  sheenProgress: widget.enableSheen
-                                      ? _sheenController.value
-                                      : 0.0,
-                                  pressT: pressT,
-                                  borderRadius: radius,
-                                  sheenStrength: palette.sheenStrength,
-                                  hovered: _isHovered && _isInteractive,
-                                  enabled: _isInteractive,
-                                ),
-                                child: Center(child: child),
-                              ),
-                            ),
-                          ),
-                        ),
+                return Transform.scale(
+                  scale: scale,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: face,
+                      borderRadius: BorderRadius.circular(radius),
+                      border: Border.all(
+                        color: resolvedVariant == TactileButtonVariant.primary ||
+                                resolvedVariant == TactileButtonVariant.danger
+                            ? Colors.black.withValues(alpha: 0.08)
+                            : palette.border,
+                        width: 1,
                       ),
                     ),
+                    child: Center(child: child),
                   ),
                 );
               },
@@ -910,27 +690,16 @@ class _Tactile3DPillChipState extends State<Tactile3DPillChip>
   @override
   Widget build(BuildContext context) {
     final activeFace = widget.selectedColor ?? PlantixTheme.primary;
-    final activeLip = widget.selectedLipColor ??
-        PlantixTheme.clayButtonLipColor(activeFace);
-
-    final faceTop = widget.selected
-        ? Color.lerp(activeFace, Colors.white, 0.10)!
-        : const Color(0xFFFFFFFF);
-    final faceBottom =
-        widget.selected ? activeFace : const Color(0xFFF8FAF8);
-    final lipColor = widget.selected ? activeLip : PlantixTheme.surfaceLip;
+    final faceColor = widget.selected ? activeFace : PlantixTheme.surface;
     final fgColor =
         widget.selected ? Colors.white : PlantixTheme.textSecondary;
     final borderColor = widget.selected
-        ? Colors.white.withValues(alpha: 0.18)
-        : PlantixTheme.border;
+        ? Color.lerp(activeFace, Colors.black, 0.12)!
+        : PlantixTheme.inputBorder;
+    const double chipRadius = 7.0;
 
-    final maxLip = widget.selected ? 3.0 : 2.0;
-    const totalSlotLip = 3.0;
-    final depressTravel = (maxLip - 0.45).clamp(0.0, maxLip);
-
-    final padH = widget.compact ? 11.0 : 14.0;
-    final padV = widget.compact ? 6.5 : 8.5;
+    final padH = widget.compact ? 10.5 : 13.0;
+    final padV = widget.compact ? 6.5 : 8.0;
     final isInteractive = widget.onTap != null;
 
     return Semantics(
@@ -951,7 +720,7 @@ class _Tactile3DPillChipState extends State<Tactile3DPillChip>
             if (widget.enableHaptics) {
               HapticFeedback.selectionClick();
             }
-            pressDownSpring(triggerSheen: widget.enableSheen);
+            pressDownSpring(triggerSheen: false);
           },
           onTapUp: (_) => releaseSpring(fromTapUp: true),
           onTapCancel: () => releaseSpring(fromTapUp: false),
@@ -996,102 +765,26 @@ class _Tactile3DPillChipState extends State<Tactile3DPillChip>
               ],
             ),
             builder: (context, child) {
-              final double rawT = _pressSpring.value;
-              final double pressT = rawT.clamp(0.0, 1.12);
-              final double rebound = (-rawT).clamp(0.0, 0.24);
+              final double pressT = _pressSpring.value.clamp(0.0, 1.0);
+              final double scale = 1.0 - (0.018 * pressT);
 
-              final double restTopSpacer = totalSlotLip - maxLip;
-              final double depressed = (depressTravel * rawT).clamp(0.0, maxLip);
-              final double topOffset = restTopSpacer + depressed;
-              final double remainingLip = (maxLip - depressed).clamp(0.0, maxLip);
-
-              final double scaleX =
-                  1.0 + (0.015 * pressT) - (0.014 * rebound);
-              final double scaleY =
-                  1.0 - (0.024 * pressT) + (0.026 * rebound);
-              final double liftY = (-rebound * 2.8) +
-                  ((_isHovered && !_isPressed && isInteractive) ? -0.6 : 0.0);
-
-              return Transform.translate(
-                offset: Offset(0, liftY),
-                child: Transform(
-                  alignment: Alignment.center,
-                  transform: Matrix4.diagonal3Values(scaleX, scaleY, 1.0),
-                  child: Padding(
-                    padding: EdgeInsets.only(top: topOffset),
-                    child: AnimatedContainer(
-                      duration: PlantixTheme.fastSpringDuration,
-                      curve: PlantixTheme.smoothCurve,
-                      decoration: BoxDecoration(
-                        color: lipColor,
-                        borderRadius: BorderRadius.circular(999),
-                        boxShadow: [
-                          BoxShadow(
-                            color: (widget.selected
-                                    ? activeFace
-                                    : const Color(0xFF16221B))
-                                .withValues(
-                              alpha: widget.selected
-                                  ? (0.19 *
-                                          (1.0 -
-                                              0.58 * pressT +
-                                              0.22 * rebound))
-                                      .clamp(0.04, 0.28)
-                                  : (0.05 * (1.0 - 0.50 * pressT))
-                                      .clamp(0.01, 0.10),
-                            ),
-                            blurRadius: widget.selected
-                                ? (10.5 - 5.5 * pressT + 2.5 * rebound)
-                                    .clamp(3.0, 16.0)
-                                : (6.0 - 3.0 * pressT).clamp(2.0, 10.0),
-                            offset: Offset(
-                              0,
-                              widget.selected
-                                  ? (3.5 - 2.5 * pressT + 1.0 * rebound)
-                                      .clamp(0.5, 6.0)
-                                  : (2.0 - 1.2 * pressT).clamp(0.4, 4.0),
-                            ),
-                          ),
-                        ],
-                      ),
-                      padding: EdgeInsets.only(bottom: remainingLip),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(999),
-                        child: AnimatedContainer(
-                          duration: PlantixTheme.fastSpringDuration,
-                          curve: PlantixTheme.smoothCurve,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [faceTop, faceBottom],
-                            ),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: borderColor, width: 1),
-                          ),
-                          child: CustomPaint(
-                            foregroundPainter: _TactileLiquidSheenPainter(
-                              sheenProgress: widget.enableSheen
-                                  ? _sheenController.value
-                                  : 0.0,
-                              pressT: pressT,
-                              borderRadius: 18.0,
-                              sheenStrength: widget.selected ? 0.34 : 0.22,
-                              hovered: _isHovered && isInteractive,
-                              enabled: isInteractive,
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: padH,
-                                vertical: padV,
-                              ),
-                              child: child,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+              return Transform.scale(
+                scale: scale,
+                child: AnimatedContainer(
+                  duration: PlantixTheme.fastSpringDuration,
+                  curve: PlantixTheme.smoothCurve,
+                  decoration: BoxDecoration(
+                    color: _isHovered && !widget.selected && isInteractive
+                        ? PlantixTheme.surfaceSubtle
+                        : faceColor,
+                    borderRadius: BorderRadius.circular(chipRadius),
+                    border: Border.all(color: borderColor, width: 1),
                   ),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: padH,
+                    vertical: padV,
+                  ),
+                  child: child,
                 ),
               );
             },

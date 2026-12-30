@@ -91,7 +91,7 @@ class Crop3DTurntable extends StatefulWidget {
     this.onStageChanged,
     this.stageLabels,
     this.height = 228.0,
-    this.borderRadius = 22.0,
+    this.borderRadius = PlantixTheme.radiusCard,
     this.showStagePills = true,
     this.showTopControls = true,
     this.initialAutoRotate = true,

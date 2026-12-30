@@ -922,13 +922,15 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
                         const SizedBox(height: 6),
                         Container(
                           decoration: PlantixTheme.soft3DDecoration(
-                            radius: 20,
+                            radius: PlantixTheme.radiusCard,
                             elevated: true,
                           ),
                           clipBehavior: Clip.antiAlias,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxHeight: 220),
-                            child: ListView.separated(
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxHeight: 220),
+                              child: ListView.separated(
                               shrinkWrap: true,
                               padding: const EdgeInsets.symmetric(vertical: 4),
                               itemCount: _searchResults.length,
@@ -1032,6 +1034,7 @@ class _MapAreaPickerScreenState extends State<MapAreaPickerScreen> {
                                   onTap: () => _selectSearchResult(item),
                                 );
                               },
+                            ),
                             ),
                           ),
                         ),

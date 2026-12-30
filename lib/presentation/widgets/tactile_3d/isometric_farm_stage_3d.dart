@@ -1947,12 +1947,12 @@ class _IsometricFarmDioramaPainter extends CustomPainter {
     double islandExtent,
   ) {
     final e = islandExtent;
-    const grassLip = 0.09;
-    const loamDepth = 0.26;
-    const bedrockDepth = 0.38;
-    const taper = 0.91; // Vát nhẹ tầng đáy cho dáng đảo 3D điêu khắc
+    const curbLip = 0.055;
+    const loamDepth = 0.22;
+    const bedrockDepth = 0.34;
+    const taper = 0.985; // Mặt cắt địa tầng vuông vức kiến trúc (Digital Twin)
 
-    // 4 cạnh bên của khối đảo: chỉ vẽ các mặt hướng về phía camera (360° back-face culling)
+    // 4 cạnh bên của khối mặt bằng: chỉ vẽ các mặt hướng về phía camera (360° back-face culling)
     final faces = <(double uA, double vA, double uB, double vB, double nx, double ny)>[
       (-e, e, e, e, 0.0, 1.0), // mặt +v
       (e, e, e, -e, 1.0, 0.0), // mặt +u
@@ -1964,21 +1964,20 @@ class _IsometricFarmDioramaPainter extends CustomPainter {
       final viewDot = nx * proj.sinYaw + ny * proj.cosYaw;
       if (viewDot <= -0.02) continue;
 
-      // Cường độ ánh sáng xoay theo pha Sáng / Trưa / Hoàng hôn / Đêm
       final lightDot =
           (nx * lighting.lightDirU + ny * lighting.lightDirV).clamp(-1.0, 1.0);
       final shadeT = ((lightDot + 1.0) * 0.5).clamp(0.0, 1.0);
 
       final tA = proj.project(uA, vA, 0.0);
       final tB = proj.project(uB, vB, 0.0);
-      final gA = proj.project(uA, vA, -grassLip);
-      final gB = proj.project(uB, vB, -grassLip);
+      final gA = proj.project(uA, vA, -curbLip);
+      final gB = proj.project(uB, vB, -curbLip);
       final lA = proj.project(uA, vA, -loamDepth);
       final lB = proj.project(uB, vB, -loamDepth);
       final bA = proj.project(uA * taper, vA * taper, -bedrockDepth);
       final bB = proj.project(uB * taper, vB * taper, -bedrockDepth);
 
-      // Tầng đá gốc vát đáy
+      // Tầng nền đá bazan / bê tông kiến trúc sắc cạnh
       final rockPath = Path()
         ..moveTo(lA.dx, lA.dy)
         ..lineTo(lB.dx, lB.dy)
@@ -1986,8 +1985,8 @@ class _IsometricFarmDioramaPainter extends CustomPainter {
         ..lineTo(bA.dx, bA.dy)
         ..close();
       final baseRock = Color.lerp(
-        const Color(0xFF473324),
-        const Color(0xFF6B503B),
+        const Color(0xFF232D2A),
+        const Color(0xFF36443F),
         shadeT,
       )!;
       canvas.drawPath(
@@ -1995,12 +1994,12 @@ class _IsometricFarmDioramaPainter extends CustomPainter {
         Paint()
           ..color = Color.lerp(
             baseRock,
-            const Color(0xFF1A2036),
+            const Color(0xFF141B2D),
             lighting.nightStrength * 0.45,
           )!,
       );
 
-      // Tầng đất thịt nâu ấm có vệt địa tầng
+      // Tầng đất canh tác màu trầm chân thực
       final loamPath = Path()
         ..moveTo(gA.dx, gA.dy)
         ..lineTo(gB.dx, gB.dy)
@@ -2009,20 +2008,20 @@ class _IsometricFarmDioramaPainter extends CustomPainter {
         ..close();
       final loamTop = Color.lerp(
         Color.lerp(
-          const Color(0xFF7B573A),
-          const Color(0xFFA77E58),
+          const Color(0xFF5A4435),
+          const Color(0xFF7B604C),
           shadeT,
         )!,
         lighting.grassTint,
-        lighting.grassTintStrength * 0.45,
+        lighting.grassTintStrength * 0.35,
       )!;
       final loamBot = Color.lerp(
         Color.lerp(
-          const Color(0xFF593D28),
-          const Color(0xFF835E3F),
+          const Color(0xFF3E2E23),
+          const Color(0xFF5B4535),
           shadeT,
         )!,
-        const Color(0xFF1B2338),
+        const Color(0xFF171E30),
         lighting.nightStrength * 0.45,
       )!;
       canvas.drawPath(
@@ -2035,149 +2034,146 @@ class _IsometricFarmDioramaPainter extends CustomPainter {
           ).createShader(loamPath.getBounds()),
       );
 
-      // Viền cỏ xanh tràn mép
-      final grassEdgePath = Path()
+      // Gờ bó vỉa kỹ thuật (slate/stone border curb) sắc nét thay cho viền cỏ rủ kiểu game
+      final curbEdgePath = Path()
         ..moveTo(tA.dx, tA.dy)
         ..lineTo(tB.dx, tB.dy)
         ..lineTo(gB.dx, gB.dy)
         ..lineTo(gA.dx, gA.dy)
         ..close();
-      final baseEdgeGrass = Color.lerp(
-        const Color(0xFF3E7E38),
-        const Color(0xFF68B654),
+      final baseCurb = Color.lerp(
+        const Color(0xFF5B6B63),
+        const Color(0xFF83958B),
         shadeT,
       )!;
       canvas.drawPath(
-        grassEdgePath,
+        curbEdgePath,
         Paint()
           ..color = Color.lerp(
-            baseEdgeGrass,
+            baseCurb,
             lighting.grassTint,
-            lighting.grassTintStrength * 0.72,
+            lighting.grassTintStrength * 0.40,
           )!,
+      );
+
+      // Đường cạnh đứng sắc nét giữa các mặt cắt khối
+      canvas.drawLine(
+        tA,
+        bA,
+        Paint()
+          ..color = Colors.black.withValues(alpha: 0.22)
+          ..strokeWidth = 0.8,
       );
     }
 
-    // Mặt đồng cỏ chính của đảo
+    // Mặt bằng thửa ruộng chuẩn nông nghiệp chính xác (tông xanh thực địa trầm, không chói pastel)
     final p00 = proj.project(-e, -e, 0.0);
     final p10 = proj.project(e, -e, 0.0);
     final p11 = proj.project(e, e, 0.0);
     final p01 = proj.project(-e, e, 0.0);
-    final topGrass = Path()
+    final topField = Path()
       ..moveTo(p00.dx, p00.dy)
       ..lineTo(p10.dx, p10.dy)
       ..lineTo(p11.dx, p11.dy)
       ..lineTo(p01.dx, p01.dy)
       ..close();
 
-    final baseGrassColors = weatherMode == FarmWeatherMode.hotSunny
-        ? const [Color(0xFFB3DF72), Color(0xFF88C257), Color(0xFF66A043)]
+    final baseFieldColors = weatherMode == FarmWeatherMode.hotSunny
+        ? const [Color(0xFF6E8956), Color(0xFF557044), Color(0xFF435B37)]
         : weatherMode.isDarkSky
-            ? const [Color(0xFF66A562), Color(0xFF4B8A4B), Color(0xFF356B39)]
+            ? const [Color(0xFF44644B), Color(0xFF33503B), Color(0xFF263E2E)]
             : _effectiveWetness > 0.35
-                ? const [Color(0xFF8AD170), Color(0xFF5EB04D), Color(0xFF428B3B)]
-                : const [Color(0xFFA7E382), Color(0xFF77C45E), Color(0xFF539E46)];
-    final grassColors = [
-      for (final c in baseGrassColors)
+                ? const [Color(0xFF4E744B), Color(0xFF3D603D), Color(0xFF2F4C31)]
+                : const [Color(0xFF5E8259), Color(0xFF496C46), Color(0xFF385638)];
+    final fieldColors = [
+      for (final c in baseFieldColors)
         Color.lerp(c, lighting.grassTint, lighting.grassTintStrength)!,
     ];
     canvas.drawPath(
-      topGrass,
+      topField,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: grassColors,
-        ).createShader(topGrass.getBounds()),
+          colors: fieldColors,
+        ).createShader(topField.getBounds()),
     );
 
-    // Sọc thảm cỏ vườn cắt tỉa tinh tế (mowed grass stripes)
+    // Lưới tọa độ đo đạc kỹ thuật (Precision CAD Survey Grid) trên mặt bằng thửa ruộng
     canvas.save();
-    canvas.clipPath(topGrass);
-    final stripePaint = Paint()
+    canvas.clipPath(topField);
+    final gridPaint = Paint()
       ..color = Colors.white
-          .withValues(alpha: 0.075 * (1.0 - lighting.nightStrength * 0.55));
-    for (var s = -e + 0.15; s <= e - 0.15; s += 0.34) {
-      final sp = Path()
-        ..moveTo(proj.project(s, -e, 0.0).dx, proj.project(s, -e, 0.0).dy)
-        ..lineTo(proj.project(s + 0.16, -e, 0.0).dx, proj.project(s + 0.16, -e, 0.0).dy)
-        ..lineTo(proj.project(s + 0.16, e, 0.0).dx, proj.project(s + 0.16, e, 0.0).dy)
-        ..lineTo(proj.project(s, e, 0.0).dx, proj.project(s, e, 0.0).dy)
-        ..close();
-      canvas.drawPath(sp, stripePaint);
+          .withValues(alpha: 0.10 * (1.0 - lighting.nightStrength * 0.45))
+      ..strokeWidth = 0.65;
+    const gridSteps = 6;
+    for (var i = 1; i < gridSteps; i++) {
+      final t = -e + (2.0 * e * i / gridSteps);
+      final a1 = proj.project(t, -e, 0.002);
+      final a2 = proj.project(t, e, 0.002);
+      canvas.drawLine(a1, a2, gridPaint);
+      final b1 = proj.project(-e, t, 0.002);
+      final b2 = proj.project(e, t, 0.002);
+      canvas.drawLine(b1, b2, gridPaint);
     }
+
+    // Dải hành lang kỹ thuật mảnh quanh mép trong thửa đất
+    final innerE = e * 0.92;
+    final i00 = proj.project(-innerE, -innerE, 0.003);
+    final i10 = proj.project(innerE, -innerE, 0.003);
+    final i11 = proj.project(innerE, innerE, 0.003);
+    final i01 = proj.project(-innerE, innerE, 0.003);
+    final innerBorder = Path()
+      ..moveTo(i00.dx, i00.dy)
+      ..lineTo(i10.dx, i10.dy)
+      ..lineTo(i11.dx, i11.dy)
+      ..lineTo(i01.dx, i01.dy)
+      ..close();
+    canvas.drawPath(
+      innerBorder,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.14)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.85,
+    );
     canvas.restore();
 
-    // Viền sáng mảnh chạy quanh bờ trên đảo cỏ (ánh vàng cam lúc hoàng hôn, trăng bạc lúc đêm)
+    // Đường biên bao ngoài sắc nét + dấu định vị (+) tại 4 góc tọa độ mảnh ruộng
     final rimColor = Color.lerp(
       Color.lerp(
-        const Color(0xFFDCFAC3),
+        const Color(0xFFDCE7DF),
         const Color(0xFFFDE68A),
-        (lighting.morningStrength * 0.4 + lighting.sunsetStrength * 0.85)
+        (lighting.morningStrength * 0.35 + lighting.sunsetStrength * 0.75)
             .clamp(0.0, 1.0),
       )!,
       const Color(0xFF93C5FD),
       lighting.nightStrength * 0.65,
     )!;
-    final rimPaint = Paint()
-      ..color = rimColor.withValues(
-        alpha: (weatherMode.isDarkSky || lighting.nightStrength > 0.5)
-            ? 0.30
-            : 0.72,
-      )
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = (proj.scale * 0.018).clamp(1.0, 2.0)
-      ..strokeCap = StrokeCap.round;
-    canvas.drawPath(topGrass, rimPaint);
+    canvas.drawPath(
+      topField,
+      Paint()
+        ..color = rimColor.withValues(
+          alpha: (weatherMode.isDarkSky || lighting.nightStrength > 0.5)
+              ? 0.38
+              : 0.72,
+        )
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.25
+        ..strokeJoin = StrokeJoin.miter,
+    );
 
-    // Các viên đá bước dạo ven lối đi góc vườn
-    final stoneScale = e;
-    const steppingStones = [
-      (0.86, 0.86, 0.11),
-      (0.68, 0.90, 0.095),
-      (0.90, 0.66, 0.09),
-      (-0.86, 0.86, 0.10),
-    ];
-    for (final (su, sv, sr) in steppingStones) {
-      final sc = proj.project(su * stoneScale, sv * stoneScale, 0.008);
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(sc.dx, sc.dy + 1.2),
-          width: proj.scale * sr * 1.4,
-          height: proj.scale * sr * 0.72,
-        ),
-        Paint()..color = const Color(0xFF284F27).withValues(alpha: 0.22),
-      );
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: sc,
-          width: proj.scale * sr * 1.32,
-          height: proj.scale * sr * 0.65,
-        ),
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.lerp(
-                const Color(0xFFF3F6F1),
-                lighting.grassTint,
-                lighting.grassTintStrength * 0.45,
-              )!,
-              Color.lerp(
-                const Color(0xFFD2DDD1),
-                lighting.grassTint,
-                lighting.grassTintStrength * 0.52,
-              )!,
-            ],
-          ).createShader(
-            Rect.fromCenter(
-              center: sc,
-              width: proj.scale * sr * 1.32,
-              height: proj.scale * sr * 0.65,
-            ),
-          ),
-      );
+    final tickPaint = Paint()
+      ..color = rimColor.withValues(alpha: 0.82)
+      ..strokeWidth = 1.1;
+    const tickLen = 0.065;
+    for (final (cu, cv) in [(-e, -e), (e, -e), (e, e), (-e, e)]) {
+      final du = cu < 0 ? tickLen : -tickLen;
+      final dv = cv < 0 ? tickLen : -tickLen;
+      final cPt = proj.project(cu, cv, 0.008);
+      final uPt = proj.project(cu + du, cv, 0.008);
+      final vPt = proj.project(cu, cv + dv, 0.008);
+      canvas.drawLine(cPt, uPt, tickPaint);
+      canvas.drawLine(cPt, vPt, tickPaint);
     }
 
     // Cụm hộp phân phối & ống trục tưới nhỏ giọt (drip irrigation manifold cấp đủ 1..3 hàng luống)
@@ -3002,38 +2998,28 @@ class SilkySpringIconButton extends StatelessWidget {
         child: SilkySpringPress(
           onTap: onPressed,
           pressedScale: 0.88,
-          borderRadius: BorderRadius.circular(size),
+          borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 280),
+            duration: const Duration(milliseconds: 240),
             curve: Curves.easeOutCubic,
             width: size,
             height: size,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: darkGlass
-                    ? [
-                        const Color(0xFF334155).withValues(alpha: 0.86),
-                        const Color(0xFF1E293B).withValues(alpha: 0.90),
-                      ]
-                    : [
-                        Colors.white.withValues(alpha: 0.95),
-                        const Color(0xFFF1F7F3).withValues(alpha: 0.90),
-                      ],
-              ),
-              shape: BoxShape.circle,
+              color: darkGlass
+                  ? const Color(0xFF1E293B).withValues(alpha: 0.88)
+                  : Colors.white.withValues(alpha: 0.94),
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
               border: Border.all(
                 color: darkGlass
-                    ? Colors.white.withValues(alpha: 0.24)
-                    : PlantixTheme.primaryBorder.withValues(alpha: 0.90),
+                    ? Colors.white.withValues(alpha: 0.22)
+                    : PlantixTheme.inputBorder,
                 width: 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF0F261A).withValues(alpha: 0.14),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
+                  color: const Color(0xFF0F261A).withValues(alpha: 0.10),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
@@ -3067,22 +3053,22 @@ class _StageGlassBadge extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4.5),
       decoration: BoxDecoration(
         color: darkSurface
-            ? const Color(0xFF1E293B).withValues(alpha: 0.80)
-            : Colors.white.withValues(alpha: 0.90),
-        borderRadius: BorderRadius.circular(999),
+            ? const Color(0xFF1E293B).withValues(alpha: 0.84)
+            : Colors.white.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
         border: Border.all(
           color: darkSurface
-              ? Colors.white.withValues(alpha: 0.22)
-              : PlantixTheme.primaryBorder.withValues(alpha: 0.85),
+              ? Colors.white.withValues(alpha: 0.20)
+              : PlantixTheme.inputBorder,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F261A).withValues(alpha: 0.10),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: const Color(0xFF0F261A).withValues(alpha: 0.08),
+            blurRadius: 6,
+            offset: const Offset(0, 1.5),
           ),
         ],
       ),
@@ -3151,26 +3137,16 @@ class _DayPhaseCyclePill extends StatelessWidget {
             height: 26,
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: darkSurface
-                    ? [
-                        const Color(0xFF334155).withValues(alpha: 0.86),
-                        const Color(0xFF1E293B).withValues(alpha: 0.90),
-                      ]
-                    : [
-                        Colors.white.withValues(alpha: 0.94),
-                        const Color(0xFFF1F7F3).withValues(alpha: 0.88),
-                      ],
-              ),
-              borderRadius: BorderRadius.circular(999),
+              color: darkSurface
+                  ? const Color(0xFF1E293B).withValues(alpha: 0.88)
+                  : Colors.white.withValues(alpha: 0.94),
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
               border: Border.all(
                 color: darkSurface
-                    ? Colors.white.withValues(alpha: 0.24)
+                    ? Colors.white.withValues(alpha: 0.22)
                     : (isAuto
-                        ? PlantixTheme.primaryBorder.withValues(alpha: 0.88)
-                        : phase.accentColor.withValues(alpha: 0.45)),
+                        ? PlantixTheme.inputBorder
+                        : phase.accentColor.withValues(alpha: 0.55)),
                 width: 1,
               ),
               boxShadow: [
@@ -3230,36 +3206,26 @@ class _WateringHudButton extends StatelessWidget {
         child: SilkySpringPress(
           onTap: onPressed,
           pressedScale: 0.86,
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 260),
+            duration: const Duration(milliseconds: 240),
             curve: Curves.easeOutCubic,
             width: 26,
             height: 26,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: active
-                    ? const [Color(0xFF38BDF8), Color(0xFF0284C7)]
-                    : darkGlass
-                        ? [
-                            const Color(0xFF334155).withValues(alpha: 0.86),
-                            const Color(0xFF1E293B).withValues(alpha: 0.90),
-                          ]
-                        : [
-                            Colors.white.withValues(alpha: 0.95),
-                            const Color(0xFFEFF8FF).withValues(alpha: 0.92),
-                          ],
-              ),
-              shape: BoxShape.circle,
+              color: active
+                  ? const Color(0xFF0284C7)
+                  : darkGlass
+                      ? const Color(0xFF1E293B).withValues(alpha: 0.88)
+                      : Colors.white.withValues(alpha: 0.95),
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
               border: Border.all(
                 color: active
                     ? const Color(0xFFBAE6FD)
                     : darkGlass
-                        ? Colors.white.withValues(alpha: 0.24)
+                        ? Colors.white.withValues(alpha: 0.22)
                         : const Color(0xFF7DD3FC).withValues(alpha: 0.85),
-                width: active ? 1.3 : 1.0,
+                width: 1,
               ),
               boxShadow: [
                 BoxShadow(
@@ -3325,25 +3291,15 @@ class FarmBedInspectorCard extends StatelessWidget {
         compact ? 6 : 8,
       ),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: darkGlass
-              ? [
-                  const Color(0xFF0F172A).withValues(alpha: 0.90),
-                  const Color(0xFF1E293B).withValues(alpha: 0.88),
-                ]
-              : [
-                  const Color(0xFFF6FDF8).withValues(alpha: 0.97),
-                  const Color(0xFFEAF7EF).withValues(alpha: 0.94),
-                ],
-        ),
-        borderRadius: BorderRadius.circular(16),
+        color: darkGlass
+            ? const Color(0xFF0F172A).withValues(alpha: 0.92)
+            : Colors.white.withValues(alpha: 0.97),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: darkGlass
-              ? const Color(0xFF34D399).withValues(alpha: 0.55)
+              ? const Color(0xFF34D399).withValues(alpha: 0.50)
               : PlantixTheme.primaryBorder,
-          width: 1.1,
+          width: 1,
         ),
         boxShadow: [
           BoxShadow(
@@ -3414,19 +3370,8 @@ class FarmBedInspectorCard extends StatelessWidget {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFF16A34A), PlantixTheme.primary],
-                      ),
-                      borderRadius: BorderRadius.circular(999),
-                      boxShadow: [
-                        BoxShadow(
-                          color: PlantixTheme.primary.withValues(alpha: 0.25),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      color: PlantixTheme.primary,
+                      borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
@@ -3539,7 +3484,7 @@ class _InspectorMetricPill extends StatelessWidget {
         color: darkGlass
             ? Colors.white.withValues(alpha: 0.10)
             : Colors.white.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(5),
         border: Border.all(
           color: accent.withValues(alpha: darkGlass ? 0.35 : 0.28),
         ),
@@ -3660,43 +3605,16 @@ class _WeatherModeChip extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 240),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 10.5, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 9.5, vertical: 5.5),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: selected
-                  ? [
-                      Color.lerp(accent, Colors.white, 0.12)!,
-                      accent,
-                    ]
-                  : [
-                      Colors.white,
-                      PlantixTheme.surfaceSubtle,
-                    ],
-            ),
-            borderRadius: BorderRadius.circular(999),
+            color: selected ? accent : PlantixTheme.surface,
+            borderRadius: BorderRadius.circular(7),
             border: Border.all(
               color: selected
-                  ? accent.withValues(alpha: 0.9)
-                  : PlantixTheme.border,
+                  ? Color.lerp(accent, Colors.black, 0.12)!
+                  : PlantixTheme.inputBorder,
               width: 1,
             ),
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: accent.withValues(alpha: 0.30),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ]
-                : [
-                    BoxShadow(
-                      color: const Color(0xFF16221B).withValues(alpha: 0.045),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1.5),
-                    ),
-                  ],
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -3765,27 +3683,18 @@ class FarmBed3DChipStrip extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
-                padding: const EdgeInsets.fromLTRB(4, 3.5, 9, 3.5),
+                padding: const EdgeInsets.fromLTRB(5, 3.5, 9, 3.5),
                 decoration: BoxDecoration(
                   color: selected
                       ? PlantixTheme.primaryTint
                       : Colors.white,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(7),
                   border: Border.all(
                     color: selected
                         ? PlantixTheme.primary
-                        : PlantixTheme.border,
+                        : PlantixTheme.inputBorder,
                     width: selected ? 1.25 : 1.0,
                   ),
-                  boxShadow: selected
-                      ? [
-                          BoxShadow(
-                            color: PlantixTheme.primary.withValues(alpha: 0.16),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2.5),
-                          ),
-                        ]
-                      : null,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

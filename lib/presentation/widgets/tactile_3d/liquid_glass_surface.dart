@@ -54,7 +54,7 @@ class LiquidGlassSurface extends StatefulWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.margin,
-    this.borderRadius = 22.0,
+    this.borderRadius = PlantixTheme.radiusCard,
     this.tone = LiquidGlassTone.light,
     this.tintColor,
     this.secondaryTintColor,
@@ -72,13 +72,13 @@ class LiquidGlassSurface extends StatefulWidget {
     this.onTap,
   });
 
-  /// Biến thể nhỏ gọn hình viên thuốc cho nhãn / badge kính mờ siêu nhẹ (0 Ticker).
+  /// Biến thể nhỏ gọn hình nhãn kỹ thuật bo sắc (0 Ticker).
   const LiquidGlassSurface.badge({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    this.padding = const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
     this.margin,
-    this.borderRadius = 999.0,
+    this.borderRadius = PlantixTheme.radiusBadge,
     this.tone = LiquidGlassTone.light,
     this.tintColor,
     this.secondaryTintColor,
@@ -244,15 +244,18 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface>
 
   Widget _buildSurface() {
     final isDeep = widget.tone == LiquidGlassTone.deep;
-    final radius = BorderRadius.circular(widget.borderRadius);
+    final crispRadius = widget.borderRadius >= 900.0
+        ? PlantixTheme.radiusControl + 2.0
+        : PlantixTheme.sharpenCardRadius(widget.borderRadius);
+    final radius = BorderRadius.circular(crispRadius);
     final waveTint = widget.tintColor ??
         (isDeep ? PlantixTheme.liquidJade : PlantixTheme.liquidEmerald);
     final secondaryWaveTint = widget.secondaryTintColor ??
         (isDeep ? PlantixTheme.liquidAqua : PlantixTheme.liquidJade);
     final borderColor = widget.borderColor ??
         (isDeep
-            ? Colors.white.withValues(alpha: 0.30)
-            : PlantixTheme.liquidGreenBorder.withValues(alpha: 0.86));
+            ? Colors.white.withValues(alpha: 0.24)
+            : PlantixTheme.primaryBorder);
 
     Widget glassBody = Stack(
       children: [

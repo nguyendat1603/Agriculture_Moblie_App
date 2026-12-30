@@ -603,159 +603,85 @@ class _FloatingClayNavDock extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-          child: DecoratedBox(
+          child: Container(
+            height: 60,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             decoration: BoxDecoration(
-              color: PlantixTheme.surfaceLip,
-              borderRadius: BorderRadius.circular(24),
+              color: PlantixTheme.surface,
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusCard),
+              border: Border.all(
+                color: PlantixTheme.border,
+                width: 1,
+              ),
               boxShadow: PlantixTheme.clayElevatedShadows(),
             ),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 2.5),
-              child: Container(
-                height: 62,
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFFFFFFFF), Color(0xFFF8FBF8)],
-                  ),
-                  borderRadius: BorderRadius.circular(23),
-                  border: Border.all(
-                    color: const Color(0xFFDCE6DF),
-                    width: 1,
-                  ),
-                ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final double slotWidth = constraints.maxWidth / tabs.length;
-                    return AnimatedBuilder(
-                      animation: pageListenable,
-                      builder: (context, _) {
-                        final double pagePos = readPagePosition()
-                            .clamp(0.0, (tabs.length - 1).toDouble());
-                        final double frac = (pagePos - pagePos.floor()).abs();
-                        final double midGlide = math.sin(frac * math.pi);
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final double slotWidth = constraints.maxWidth / tabs.length;
+                return AnimatedBuilder(
+                  animation: pageListenable,
+                  builder: (context, _) {
+                    final double pagePos = readPagePosition()
+                        .clamp(0.0, (tabs.length - 1).toDouble());
+                    final double frac = (pagePos - pagePos.floor()).abs();
+                    final double midGlide = math.sin(frac * math.pi);
 
-                        final double baseWidth =
-                            (slotWidth - 4.0).clamp(24.0, double.infinity);
-                        final double stretch =
-                            (midGlide * 8.0).clamp(0.0, slotWidth * 0.16);
-                        final double pillWidth = (baseWidth + stretch)
-                            .clamp(24.0, constraints.maxWidth - 4.0);
-                        final double maxLeft =
-                            (constraints.maxWidth - pillWidth - 2.0)
-                                .clamp(2.0, double.infinity);
-                        final double pillLeft =
-                            ((pagePos * slotWidth) + 2.0 - (stretch * 0.5))
-                                .clamp(2.0, maxLeft);
+                    final double baseWidth =
+                        (slotWidth - 4.0).clamp(24.0, double.infinity);
+                    final double stretch =
+                        (midGlide * 6.0).clamp(0.0, slotWidth * 0.12);
+                    final double pillWidth = (baseWidth + stretch)
+                        .clamp(24.0, constraints.maxWidth - 4.0);
+                    final double maxLeft =
+                        (constraints.maxWidth - pillWidth - 2.0)
+                            .clamp(2.0, double.infinity);
+                    final double pillLeft =
+                        ((pagePos * slotWidth) + 2.0 - (stretch * 0.5))
+                            .clamp(2.0, maxLeft);
 
-                        return Stack(
-                          children: [
-                            // Viên thuốc chỉ báo 3D trượt liên tục theo PageController.page
-                            Positioned(
-                              left: pillLeft,
-                              top: 1,
-                              bottom: 1,
-                              width: pillWidth,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: PlantixTheme.tonalLip,
-                                  borderRadius: BorderRadius.circular(18),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: PlantixTheme.emeraldGlow
-                                          .withValues(
-                                        alpha: 0.11 + (0.11 * midGlide),
-                                      ),
-                                      blurRadius: 10.0 + (4.0 * midGlide),
-                                      spreadRadius: -2.0,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(bottom: 2),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(17),
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: [
-                                            Color.lerp(
-                                              const Color(0xFFF2FAF5),
-                                              const Color(0xFFE7F9EE),
-                                              midGlide,
-                                            )!,
-                                            Color.lerp(
-                                              const Color(0xFFE1F2E8),
-                                              const Color(0xFFD2EEDF),
-                                              midGlide,
-                                            )!,
-                                          ],
-                                        ),
-                                        borderRadius: BorderRadius.circular(17),
-                                        border: Border.all(
-                                          color: const Color(0xFFC8E2D2),
-                                          width: 1,
-                                        ),
-                                      ),
-                                      child: Align(
-                                        alignment: Alignment.topCenter,
-                                        child: Container(
-                                          height: 2.0,
-                                          margin: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 1.5,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(999),
-                                            gradient: LinearGradient(
-                                              colors: [
-                                                Colors.white
-                                                    .withValues(alpha: 0.0),
-                                                Colors.white.withValues(
-                                                  alpha: 0.80 + 0.15 * midGlide,
-                                                ),
-                                                Colors.white
-                                                    .withValues(alpha: 0.0),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                    return Stack(
+                      children: [
+                        // Khối chỉ báo trượt sắc gọn theo PageController.page
+                        Positioned(
+                          left: pillLeft,
+                          top: 1,
+                          bottom: 1,
+                          width: pillWidth,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: PlantixTheme.primaryTint,
+                              borderRadius: BorderRadius.circular(
+                                PlantixTheme.radiusControl,
+                              ),
+                              border: Border.all(
+                                color: PlantixTheme.primaryBorder,
+                                width: 1,
                               ),
                             ),
-                            Row(
-                              children: List<Widget>.generate(tabs.length, (idx) {
-                                final tab = tabs[idx];
-                                final bool isSelected = idx == selectedIndex;
-                                final double selectionWeight =
-                                    (1.0 - (idx - pagePos).abs())
-                                        .clamp(0.0, 1.0);
-                                return Expanded(
-                                  child: _FloatingDockTabButton(
-                                    tab: tab,
-                                    isSelected: isSelected,
-                                    selectionWeight: selectionWeight,
-                                    onTap: () => onSelect(idx),
-                                  ),
-                                );
-                              }),
-                            ),
-                          ],
-                        );
-                      },
+                          ),
+                        ),
+                        Row(
+                          children: List<Widget>.generate(tabs.length, (idx) {
+                            final tab = tabs[idx];
+                            final bool isSelected = idx == selectedIndex;
+                            final double selectionWeight =
+                                (1.0 - (idx - pagePos).abs())
+                                    .clamp(0.0, 1.0);
+                            return Expanded(
+                              child: _FloatingDockTabButton(
+                                tab: tab,
+                                isSelected: isSelected,
+                                selectionWeight: selectionWeight,
+                                onTap: () => onSelect(idx),
+                              ),
+                            );
+                          }),
+                        ),
+                      ],
                     );
                   },
-                ),
-              ),
+                );
+              },
             ),
           ),
         ),

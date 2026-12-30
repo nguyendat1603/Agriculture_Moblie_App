@@ -1,27 +1,47 @@
 import 'package:flutter/material.dart';
 
-/// Hệ thống thiết kế Soft 3D Clay & Botanical Depth — Mầm Xanh (Material Design 3):
-/// - Primary: Deep Botanical Green (#1F5E3B), Deep 3D Lip (#123C25), Emerald Glow (#2B8A57)
-/// - Canvas & Surface: Clean Botanical Canvas (#F7F9F5) -> Clay Surface (#FFFFFF) -> Subtle (#EFF3EE)
-/// - Hairline Borders: Crisp (#E3EAE4) & Input (#D6E0D8)
-/// - Accents: Warm Amber (#D97706), Coral (#C62828), Charcoal Ink (#16221B)
+/// Hệ thống thiết kế Precision AgriTech & Architectural Digital Twin — Mầm Xanh (Material Design 3):
+/// - Primary: Deep Forest Green (#1B5435), Deep Slate Edge (#103722), Emerald Accent (#267B4D)
+/// - Canvas & Surface: Architectural Off-White (#F4F6F4) -> Crisp White (#FFFFFF) -> Slate Subtle (#EDF1EE)
+/// - Hairline Borders: Precision (#D6E0D9) & Input (#C5D2C9)
+/// - Crisp Radii: Card 12px, Control/Input 8px, Badge/Tag 6px, Sheet 16px (bỏ bo tròn kiểu trò chơi)
 class PlantixTheme {
   PlantixTheme._();
 
-  // Brand Greens (Soft 3D Clay Botanical)
-  static const Color primary = Color(0xFF1F5E3B);
-  static const Color primaryDark = Color(0xFF123C25);
-  static const Color primaryLip = Color(0xFF123C25);
-  static const Color emeraldGlow = Color(0xFF2B8A57);
+  // Precision Architectural Radii Tokens
+  static const double radiusCard = 12.0;
+  static const double radiusControl = 8.0;
+  static const double radiusBadge = 6.0;
+  static const double radiusSheet = 16.0;
+
+  /// Chuẩn hóa bo góc về hệ kiến trúc sắc nét (tránh bo quá tròn 22-28px giống game),
+  /// vẫn giữ nguyên giá trị nhỏ (<= 12) hoặc khung tròn avatar có chủ đích (>= 900).
+  static double sharpenCardRadius(double radius) {
+    if (radius >= 900.0) return 10.0;
+    if (radius <= radiusCard) return radius.clamp(4.0, radiusCard);
+    return radiusCard;
+  }
+
+  static double sharpenControlRadius(double radius) {
+    if (radius >= 900.0) return radiusControl;
+    if (radius <= radiusControl) return radius.clamp(4.0, radiusControl);
+    return radiusControl;
+  }
+
+  // Brand Greens (Precision AgriTech)
+  static const Color primary = Color(0xFF1B5435);
+  static const Color primaryDark = Color(0xFF103722);
+  static const Color primaryLip = Color(0xFF103722);
+  static const Color emeraldGlow = Color(0xFF267B4D);
   static const Color primaryLeaf = emeraldGlow;
   static const Color primaryLight = emeraldGlow;
-  static const Color primaryTint = Color(0xFFECF4EF);
-  static const Color primaryBorder = Color(0xFFCDE1D5);
-  static const Color onPrimaryContainer = Color(0xFF0F2D1C);
+  static const Color primaryTint = Color(0xFFEAF3ED);
+  static const Color primaryBorder = Color(0xFFC5DACD);
+  static const Color onPrimaryContainer = Color(0xFF0D2819);
 
-  // Tactile 3D Clay Lip Tokens
-  static const Color tonalLip = Color(0xFFC6DFD0);
-  static const Color surfaceLip = Color(0xFFD8E2DB);
+  // Subtle Edge Tokens (hairline borders replacing thick cartoon clay lips)
+  static const Color tonalLip = Color(0xFFBCD5C5);
+  static const Color surfaceLip = Color(0xFFD2DDD6);
   static const Color dangerLip = Color(0xFF8E1B1B);
   static const Color amberLip = Color(0xFFA35504);
 
@@ -119,19 +139,19 @@ class PlantixTheme {
     ],
   );
 
-  // Material 3 & Clay Surface Hierarchy
-  static const Color background = Color(0xFFF7F9F5);
+  // Precision Surface Hierarchy (Crisp Architectural Slate-Botanical)
+  static const Color background = Color(0xFFF4F6F4);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceSubtle = Color(0xFFEFF3EE);
-  static const Color surfaceMuted = Color(0xFFE7EDE6);
-  static const Color surfaceContainer = Color(0xFFE3EAE4);
-  static const Color border = Color(0xFFE3EAE4);
-  static const Color inputBorder = Color(0xFFD6E0D8);
+  static const Color surfaceSubtle = Color(0xFFEDF1EE);
+  static const Color surfaceMuted = Color(0xFFE4EAE5);
+  static const Color surfaceContainer = Color(0xFFDFE6E1);
+  static const Color border = Color(0xFFD6E0D9);
+  static const Color inputBorder = Color(0xFFC5D2C9);
 
   // Text Hierarchy (Crisp Charcoal Ink)
-  static const Color textPrimary = Color(0xFF16221B);
-  static const Color textSecondary = Color(0xFF4B5B51);
-  static const Color textMuted = Color(0xFF7A8A80);
+  static const Color textPrimary = Color(0xFF111C16);
+  static const Color textSecondary = Color(0xFF43534A);
+  static const Color textMuted = Color(0xFF6B7C72);
 
   // Semantic & Earthy Status Pairs
   static const Color healthy = Color(0xFF1F7A47);
@@ -160,50 +180,34 @@ class PlantixTheme {
   static const Curve springCurve = Curves.easeOutBack;
   static const Curve smoothCurve = Curves.easeOutCubic;
 
-  /// Bóng đổ mềm Soft 3D Clay (ambient + contact + viền đáy đất sét nhẹ)
+  /// Bóng đổ phẳng sắc nét Precision AgriTech (loại bỏ gờ đáy đất sét dày kiểu game)
   static List<BoxShadow> clayCardShadows({
-    Color tint = const Color(0xFF12261A),
+    Color tint = const Color(0xFF102017),
   }) {
     return [
       BoxShadow(
-        color: tint.withValues(alpha: 0.055),
-        blurRadius: 18,
-        spreadRadius: -2,
-        offset: const Offset(0, 7),
-      ),
-      BoxShadow(
-        color: tint.withValues(alpha: 0.035),
-        blurRadius: 5,
-        offset: const Offset(0, 2),
-      ),
-      BoxShadow(
-        color: const Color(0xFFD5E0D8).withValues(alpha: 0.55),
-        blurRadius: 0,
+        color: tint.withValues(alpha: 0.04),
+        blurRadius: 8,
         offset: const Offset(0, 2),
       ),
     ];
   }
 
-  /// Bóng đổ nổi cao Soft 3D Clay cho thanh điều hướng nổi / thanh công cụ / hộp nổi
+  /// Bóng đổ nổi sắc gọn cho thanh điều hướng / hộp nổi kỹ thuật
   static List<BoxShadow> clayElevatedShadows({
-    Color tint = const Color(0xFF12261A),
+    Color tint = const Color(0xFF102017),
   }) {
     return [
       BoxShadow(
-        color: tint.withValues(alpha: 0.095),
-        blurRadius: 26,
-        spreadRadius: -4,
-        offset: const Offset(0, 12),
+        color: tint.withValues(alpha: 0.075),
+        blurRadius: 16,
+        spreadRadius: -2,
+        offset: const Offset(0, 6),
       ),
       BoxShadow(
-        color: tint.withValues(alpha: 0.045),
-        blurRadius: 8,
-        offset: const Offset(0, 3),
-      ),
-      BoxShadow(
-        color: const Color(0xFFCEDBD2).withValues(alpha: 0.65),
-        blurRadius: 0,
-        offset: const Offset(0, 2.5),
+        color: tint.withValues(alpha: 0.035),
+        blurRadius: 3,
+        offset: const Offset(0, 1),
       ),
     ];
   }
@@ -225,31 +229,20 @@ class PlantixTheme {
         .toColor();
   }
 
-  /// Trang trí thẻ Soft 3D Clay: mặt sáng nhẹ phía trên + viền mảnh + bóng 3D nhiều lớp
+  /// Trang trí thẻ phẳng sắc nét Precision AgriTech: nền trắng tinh + viền hairline 1px + bóng mảnh
   static BoxDecoration soft3DDecoration({
-    double radius = 22,
+    double radius = radiusCard,
     Color color = surface,
     Color? borderColor,
     bool elevated = false,
     Gradient? gradient,
     List<BoxShadow>? shadows,
   }) {
-    final resolvedGradient = gradient ??
-        (color == surface
-            ? const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFFFFFFFF),
-                  Color(0xFFFAFDFB),
-                ],
-              )
-            : null);
-
+    final crispRadius = sharpenCardRadius(radius);
     return BoxDecoration(
-      color: resolvedGradient == null ? color : null,
-      gradient: resolvedGradient,
-      borderRadius: BorderRadius.circular(radius),
+      color: gradient == null ? color : null,
+      gradient: gradient,
+      borderRadius: BorderRadius.circular(crispRadius),
       border: Border.all(
         color: borderColor ?? border,
         width: 1,
@@ -259,83 +252,66 @@ class PlantixTheme {
     );
   }
 
-  /// Bóng đổ mềm chuẩn Mầm Xanh cho thẻ nổi (tương thích ngược)
+  /// Bóng đổ chuẩn Mầm Xanh cho thẻ nổi (tương thích ngược)
   static List<BoxShadow> get cardShadow => clayCardShadows();
 
-  /// Thẻ trắng viền hairline 1px + bóng đổ Soft 3D nhẹ (radius 20 mặc định)
+  /// Thẻ trắng viền hairline 1px sắc gọn (radius 12 mặc định)
   static BoxDecoration cardDecoration({
-    double radius = 20,
+    double radius = radiusCard,
     Color color = surface,
     Color borderColor = border,
     bool elevated = true,
   }) {
     return BoxDecoration(
       color: color,
-      borderRadius: BorderRadius.circular(radius),
+      borderRadius: BorderRadius.circular(sharpenCardRadius(radius)),
       border: Border.all(color: borderColor, width: 1),
       boxShadow: elevated ? clayCardShadows() : null,
     );
   }
 
-  /// Thẻ nông học nổi bật nền sage (#ECF4EF) + viền #CDE1D5 + bóng mềm nhẹ
-  static BoxDecoration sageCardDecoration({double radius = 18}) {
+  /// Thẻ nông học nổi bật nền sage (#ECF4EF) + viền sắc #C5DACD
+  static BoxDecoration sageCardDecoration({double radius = 10}) {
     return BoxDecoration(
       color: sageBg,
-      borderRadius: BorderRadius.circular(radius),
+      borderRadius: BorderRadius.circular(sharpenCardRadius(radius)),
       border: Border.all(color: sageBorder, width: 1),
-      boxShadow: [
-        BoxShadow(
-          color: const Color(0xFF1F5E3B).withValues(alpha: 0.045),
-          blurRadius: 12,
-          offset: const Offset(0, 4),
-        ),
-      ],
     );
   }
 
-  /// Viên thuốc kính mờ đặt trên nền hero gradient
-  static BoxDecoration glassPillDecoration({double radius = 999}) {
+  /// Nhãn kính mờ sắc gọn đặt trên nền hero
+  static BoxDecoration glassPillDecoration({double radius = radiusBadge}) {
     return BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.17),
-      borderRadius: BorderRadius.circular(radius),
+      color: Colors.white.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(sharpenControlRadius(radius)),
       border: Border.all(
-        color: Colors.white.withValues(alpha: 0.30),
+        color: Colors.white.withValues(alpha: 0.26),
         width: 1,
       ),
     );
   }
 
-  /// Bóng đổ trong suốt ánh ngọc lục bảo cho bề mặt kính nước Liquid Green
+  /// Bóng đổ sắc gọn cho thẻ telemetry kính mờ
   static List<BoxShadow> liquidGreenShadows({
     bool elevated = false,
     bool dark = false,
     Color? tint,
   }) {
-    final glowColor = tint ?? (dark ? liquidDeep : liquidEmerald);
+    final glowColor = tint ?? (dark ? const Color(0xFF0B2518) : primaryDark);
     return [
       BoxShadow(
-        color: glowColor.withValues(alpha: dark ? (elevated ? 0.28 : 0.20) : (elevated ? 0.16 : 0.10)),
-        blurRadius: elevated ? 24 : 16,
-        spreadRadius: elevated ? -3 : -2,
-        offset: Offset(0, elevated ? 10 : 6),
-      ),
-      BoxShadow(
-        color: const Color(0xFF0E2B1C).withValues(alpha: dark ? 0.12 : 0.045),
-        blurRadius: 6,
-        offset: const Offset(0, 2),
-      ),
-      BoxShadow(
-        color: (dark ? liquidJade : liquidGreenBorder)
-            .withValues(alpha: dark ? 0.22 : 0.45),
-        blurRadius: 0,
-        offset: Offset(0, elevated ? 2.0 : 1.5),
+        color: glowColor.withValues(
+            alpha: dark ? (elevated ? 0.18 : 0.12) : (elevated ? 0.08 : 0.045)),
+        blurRadius: elevated ? 16 : 10,
+        spreadRadius: -2,
+        offset: Offset(0, elevated ? 6 : 3),
       ),
     ];
   }
 
-  /// Trang trí tĩnh cho bề mặt kính xanh lá trong suốt dạng nước (Liquid Green Glass)
+  /// Trang trí tĩnh cho bề mặt kính kỹ thuật (Architectural Matte Glass)
   static BoxDecoration liquidGreenDecoration({
-    double radius = 22,
+    double radius = radiusCard,
     bool dark = false,
     bool elevated = false,
     Color? borderColor,
@@ -344,35 +320,28 @@ class PlantixTheme {
     return BoxDecoration(
       gradient: gradient ??
           (dark ? liquidGreenHeroGradient : liquidGreenGlassGradient),
-      borderRadius: BorderRadius.circular(radius),
+      borderRadius: BorderRadius.circular(sharpenCardRadius(radius)),
       border: Border.all(
         color: borderColor ??
             (dark
-                ? Colors.white.withValues(alpha: 0.28)
-                : liquidGreenBorder.withValues(alpha: 0.85)),
-        width: 1.15,
+                ? Colors.white.withValues(alpha: 0.22)
+                : primaryBorder),
+        width: 1,
       ),
       boxShadow: liquidGreenShadows(elevated: elevated, dark: dark),
     );
   }
 
-  /// Khung biểu tượng squircle/circle 40-44px có viền đồng màu
+  /// Khung biểu tượng vuông bo sắc (8px) có viền đồng màu
   static BoxDecoration iconBadgeDecoration({
     Color fill = emeraldTint,
     Color borderColor = emeraldBorder,
-    double radius = 14,
+    double radius = radiusControl,
   }) {
     return BoxDecoration(
       color: fill,
-      borderRadius: BorderRadius.circular(radius),
+      borderRadius: BorderRadius.circular(sharpenControlRadius(radius)),
       border: Border.all(color: borderColor, width: 1),
-      boxShadow: [
-        BoxShadow(
-          color: const Color(0xFF12261A).withValues(alpha: 0.04),
-          blurRadius: 8,
-          offset: const Offset(0, 3),
-        ),
-      ],
     );
   }
 
@@ -510,7 +479,7 @@ class PlantixTheme {
         surfaceTintColor: Colors.transparent,
         indicatorColor: primaryTint,
         indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(radiusControl),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
@@ -536,7 +505,7 @@ class PlantixTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(radiusCard),
           side: const BorderSide(color: border, width: 1),
         ),
       ),
@@ -547,7 +516,7 @@ class PlantixTheme {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(radiusControl),
           ),
           textStyle: const TextStyle(
             fontSize: 14.5,
@@ -563,7 +532,7 @@ class PlantixTheme {
           side: const BorderSide(color: inputBorder, width: 1.2),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(radiusControl),
           ),
           textStyle: const TextStyle(
             fontSize: 13.5,
@@ -577,9 +546,9 @@ class PlantixTheme {
         secondarySelectedColor: primary,
         checkmarkColor: Colors.white,
         side: const BorderSide(color: inputBorder, width: 1),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(radiusBadge),
         ),
         labelStyle: const TextStyle(
           fontSize: 12.5,
@@ -611,7 +580,7 @@ class PlantixTheme {
           ),
           shape: WidgetStateProperty.all(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(radiusControl),
             ),
           ),
           textStyle: WidgetStateProperty.all(
@@ -631,40 +600,40 @@ class PlantixTheme {
           fontWeight: FontWeight.w500,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(radiusControl),
           borderSide: const BorderSide(color: inputBorder, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(radiusControl),
           borderSide: const BorderSide(color: inputBorder, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: emeraldGlow, width: 1.6),
+          borderRadius: BorderRadius.circular(radiusControl),
+          borderSide: const BorderSide(color: emeraldGlow, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(radiusControl),
           borderSide: const BorderSide(color: coral, width: 1.2),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(radiusControl),
           borderSide: const BorderSide(color: coral, width: 1.5),
         ),
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: emeraldGlow,
         inactiveTrackColor: surfaceMuted,
         thumbColor: primary,
         overlayColor: emeraldGlow.withValues(alpha: 0.14),
-        trackHeight: 4.5,
+        trackHeight: 4.0,
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(radiusSheet)),
         ),
       ),
       dividerTheme: const DividerThemeData(
