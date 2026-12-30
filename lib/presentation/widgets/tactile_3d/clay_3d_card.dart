@@ -24,6 +24,7 @@ class Clay3DCard extends StatefulWidget {
   final Color? liquidSecondaryTintColor;
   final double liquidWaveIntensity;
   final bool enableLiquidBlur;
+  final bool clipContent;
   final double? width;
   final double? height;
 
@@ -45,6 +46,7 @@ class Clay3DCard extends StatefulWidget {
     this.liquidSecondaryTintColor,
     this.liquidWaveIntensity = 1.0,
     this.enableLiquidBlur = false,
+    this.clipContent = false,
     this.width,
     this.height,
   });
@@ -123,21 +125,26 @@ class _Clay3DCardState extends State<Clay3DCard> {
       shadows: shadows,
     );
 
+    final Widget innerContent = Material(
+      type: MaterialType.transparency,
+      child: Padding(
+        padding: widget.padding,
+        child: widget.child,
+      ),
+    );
+    final bool needsClip = widget.clipContent || widget.padding == EdgeInsets.zero;
+
     return Container(
       width: widget.width,
       height: widget.height,
       margin: widget.margin,
       decoration: decoration,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(crispRadius),
-        child: Material(
-          type: MaterialType.transparency,
-          child: Padding(
-            padding: widget.padding,
-            child: widget.child,
-          ),
-        ),
-      ),
+      child: needsClip
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(crispRadius),
+              child: innerContent,
+            )
+          : innerContent,
     );
   }
 
@@ -287,8 +294,9 @@ class _Clay3DIconState extends State<Clay3DIcon> {
   }
 }
 
-/// Hiệu ứng xuất hiện mượt (mờ dần + trượt lên 12px) không rò rỉ Ticker.
-/// Dùng `index` để tạo độ trễ so le nhẹ cho các thẻ trong danh sách.
+/// Hiển thị tức thì, sắc nét, không khởi tạo chuỗi Fade/Slide `Opacity` saveLayer
+/// gây tốn GPU và làm chậm cảm giác phản hồi khi mở màn hình.
+/// Giữ nguyên chữ ký constructor để tương thích ngược 100% với mọi màn hình hiện có.
 class StaggeredFadeSlide extends StatelessWidget {
   final Widget child;
   final int index;
@@ -306,38 +314,7 @@ class StaggeredFadeSlide extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final disableAnimations =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (disableAnimations) {
-      return child;
-    }
-
-    final clampedIndex = index.clamp(0, 6);
-    final delayMs = clampedIndex * 40;
-    final baseMs = duration.inMilliseconds.clamp(120, 800);
-    final totalMs = baseMs + delayMs;
-    final startFraction = delayMs / totalMs;
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0.0, end: 1.0),
-      duration: Duration(milliseconds: totalMs),
-      child: child,
-      builder: (context, rawT, builtChild) {
-        final normalized = rawT <= startFraction
-            ? 0.0
-            : ((rawT - startFraction) / (1.0 - startFraction)).clamp(0.0, 1.0);
-        final eased = curve.transform(normalized);
-        return Opacity(
-          opacity: eased.clamp(0.0, 1.0),
-          child: Transform.translate(
-            offset: Offset(0, offsetY * (1.0 - eased)),
-            child: builtChild,
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => child;
 }
 
 /// Hiển thị chỉ số (`m²`, số cây, `°C`, `pH*`, `EC*`, gram NPK, VND)

@@ -54,6 +54,7 @@ class _MainShellScreenState extends State<MainShellScreen>
   late final AnimationController _dockJumpController;
   late final AnimationController _jumpTransitionController;
   late final Listenable _dockPageListenable;
+  final GlobalKey _pageViewHostKey = GlobalKey();
 
   bool _isDockJumpActive = false;
   double _dockJumpFrom = 0.0;
@@ -428,6 +429,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       body: AnimatedBuilder(
         animation: _jumpTransitionController,
         child: NotificationListener<ScrollNotification>(
+          key: _pageViewHostKey,
           onNotification: _handlePageScrollNotification,
           child: PageView.builder(
             controller: _pageController,
@@ -449,8 +451,10 @@ class _MainShellScreenState extends State<MainShellScreen>
         ),
         builder: (context, child) {
           final double raw = _jumpTransitionController.value;
-          final double t =
-              raw >= 0.999 ? 1.0 : Curves.easeOutCubic.transform(raw);
+          if (raw >= 0.999) {
+            return child!;
+          }
+          final double t = Curves.easeOutCubic.transform(raw);
           final double slideX = -_jumpDirection * 22.0 * (1.0 - t);
           final double scale = 0.978 + (0.022 * t);
           final double opacity = (0.45 + (0.55 * t)).clamp(0.0, 1.0);
@@ -519,6 +523,8 @@ class _ParallaxKeepAliveTabPage extends StatefulWidget {
 
 class _ParallaxKeepAliveTabPageState extends State<_ParallaxKeepAliveTabPage>
     with AutomaticKeepAliveClientMixin<_ParallaxKeepAliveTabPage> {
+  final GlobalKey _childKey = GlobalKey();
+
   @override
   bool get wantKeepAlive => true;
 
@@ -539,29 +545,47 @@ class _ParallaxKeepAliveTabPageState extends State<_ParallaxKeepAliveTabPage>
 
     return AnimatedBuilder(
       animation: widget.pageController,
-      child: widget.child,
+      child: KeyedSubtree(
+        key: _childKey,
+        child: RepaintBoundary(child: widget.child),
+      ),
       builder: (context, cachedChild) {
         final double currentPage = _readCurrentPage();
+        final double distance = (widget.index - currentPage).abs();
+        final bool isActiveOrAdjacent = distance < 1.05;
         final double delta = reduceMotion
             ? 0.0
             : (widget.index - currentPage).clamp(-1.0, 1.0);
-        final double absDelta = delta.abs() < 0.001 ? 0.0 : delta.abs();
+        final double absDelta = delta.abs();
 
-        final double scale = 1.0 - (0.032 * absDelta);
-        final double parallaxX = absDelta == 0.0 ? 0.0 : -delta * 14.0;
-        final double opacity = (1.0 - (0.14 * absDelta)).clamp(0.84, 1.0);
-
-        return Opacity(
-          opacity: opacity,
-          child: Transform.translate(
-            offset: Offset(parallaxX, 0),
-            child: Transform.scale(
-              scale: scale,
-              alignment:
-                  delta > 0 ? Alignment.centerLeft : Alignment.centerRight,
-              child: cachedChild,
+        final Widget pageBody;
+        if (absDelta < 0.001 || !isActiveOrAdjacent) {
+          // Ngắn mạch khi tab đang đứng yên hoặc ẩn xa: bỏ hoàn toàn Opacity/Transform
+          // để tránh tạo full-screen GPU saveLayer trên mỗi khung hình tĩnh.
+          pageBody = cachedChild!;
+        } else {
+          final double scale = 1.0 - (0.032 * absDelta);
+          final double parallaxX = -delta * 14.0;
+          final double opacity = (1.0 - (0.14 * absDelta)).clamp(0.84, 1.0);
+          pageBody = Opacity(
+            opacity: opacity,
+            child: Transform.translate(
+              offset: Offset(parallaxX, 0),
+              child: Transform.scale(
+                scale: scale,
+                alignment:
+                    delta > 0 ? Alignment.centerLeft : Alignment.centerRight,
+                child: cachedChild,
+              ),
             ),
-          ),
+          );
+        }
+
+        // Tạm ngắt toàn bộ Ticker ở các tab không hoạt động/không liền kề
+        // để sân khấu 3D & hiệu ứng thời tiết dùng 0% CPU/GPU khi người dùng ở tab khác.
+        return TickerMode(
+          enabled: isActiveOrAdjacent,
+          child: pageBody,
         );
       },
     );

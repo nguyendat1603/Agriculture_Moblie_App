@@ -63,8 +63,8 @@ class LiquidGlassSurface extends StatefulWidget {
     this.blurSigma = 8.0,
     this.enableBlur = false,
     this.elevated = false,
-    this.animate = true,
-    this.showWaves = true,
+    this.animate = false,
+    this.showWaves = false,
     this.showBubbles = false,
     this.waveIntensity = 1.0,
     this.width,
@@ -257,9 +257,14 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface>
             ? Colors.white.withValues(alpha: 0.24)
             : PlantixTheme.primaryBorder);
 
+    final bool hasDecorativeOverlay = widget.showWaves || widget.showBubbles;
+    final Color topHairlineColor = isDeep
+        ? Colors.white.withValues(alpha: 0.18)
+        : Colors.white.withValues(alpha: 0.72);
+
     Widget glassBody = Stack(
       children: [
-        // 1. Nền kính xanh lá trong suốt nhiều lớp
+        // 1. Nền bề mặt đo đạc kiến trúc mờ sắc nét (không bóng lóa quá mức)
         Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -267,18 +272,30 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface>
             ),
           ),
         ),
-        // 2. Lớp sóng nước nhẹ & vệt sáng thủy tinh pha lê (RepaintBoundary cô lập)
-        Positioned.fill(
-          child: IgnorePointer(
-            child: RepaintBoundary(
-              child: _buildPainterLayer(
-                isDeep: isDeep,
-                waveTint: waveTint,
-                secondaryWaveTint: secondaryWaveTint,
+        // 2. Lớp sóng nước chỉ vẽ khi caller chủ động bật showWaves/showBubbles;
+        //    mặc định dùng 1px viền mảnh trên đỉnh để giữ 0 Ticker & 0 CustomPaint trên thẻ tĩnh.
+        if (hasDecorativeOverlay)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: _buildPainterLayer(
+                  isDeep: isDeep,
+                  waveTint: waveTint,
+                  secondaryWaveTint: secondaryWaveTint,
+                ),
               ),
             ),
+          )
+        else
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 1.0,
+            child: IgnorePointer(
+              child: ColoredBox(color: topHairlineColor),
+            ),
           ),
-        ),
         // 3. Nội dung chính với độ tương phản rõ nét
         Padding(
           padding: widget.padding,
@@ -303,7 +320,7 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface>
       margin: widget.margin,
       decoration: BoxDecoration(
         borderRadius: radius,
-        border: Border.all(color: borderColor, width: 1.15),
+        border: Border.all(color: borderColor, width: 1.0),
         boxShadow: PlantixTheme.liquidGreenShadows(
           elevated: widget.elevated,
           dark: isDeep,
@@ -560,59 +577,16 @@ class _LiquidGlassSurfacePainter extends CustomPainter {
   }
 
   void _paintGlassSpecularRim(Canvas canvas, double w, double h) {
-    // Vệt sáng phản chiếu thủy tinh dọc mép trên
-    final inset = (borderRadius * 0.48).clamp(8.0, w * 0.24);
-    final sheenHeight = (h * 0.16).clamp(3.0, 14.0);
-    final topSheenRect = Rect.fromLTWH(
-      inset,
-      1.0,
-      math.max(0.0, w - inset * 2.0),
-      sheenHeight,
+    // Đường viền sáng mảnh 1px chuẩn kiến trúc dọc mép trên (thay cho vệt bóng cong quá lớn)
+    final hairlinePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..color = Colors.white.withValues(alpha: isDeep ? 0.18 : 0.62);
+    canvas.drawLine(
+      const Offset(0.0, 0.5),
+      Offset(w, 0.5),
+      hairlinePaint,
     );
-    if (topSheenRect.width > 4) {
-      final sheenPaint = Paint()
-        ..shader = ui.Gradient.linear(
-          topSheenRect.topCenter,
-          topSheenRect.bottomCenter,
-          [
-            Colors.white.withValues(alpha: isDeep ? 0.24 : 0.70),
-            Colors.white.withValues(alpha: 0.0),
-          ],
-        );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          topSheenRect,
-          Radius.circular(sheenHeight),
-        ),
-        sheenPaint,
-      );
-    }
-
-    // Dải sáng khúc xạ mảnh phía đáy bề mặt kính
-    final bottomGlowRect = Rect.fromLTWH(
-      inset * 1.15,
-      h - 3.0,
-      math.max(0.0, w - inset * 2.3),
-      2.2,
-    );
-    if (bottomGlowRect.width > 4) {
-      final bottomPaint = Paint()
-        ..shader = ui.Gradient.linear(
-          bottomGlowRect.centerLeft,
-          bottomGlowRect.centerRight,
-          [
-            Colors.transparent,
-            (isDeep ? PlantixTheme.liquidJade : PlantixTheme.liquidEmerald)
-                .withValues(alpha: isDeep ? 0.34 : 0.22),
-            Colors.transparent,
-          ],
-          const [0.0, 0.5, 1.0],
-        );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(bottomGlowRect, const Radius.circular(999)),
-        bottomPaint,
-      );
-    }
   }
 
   @override

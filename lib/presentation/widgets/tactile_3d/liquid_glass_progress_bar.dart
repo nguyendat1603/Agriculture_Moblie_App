@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 
 import '../../../core/theme/plantix_theme.dart';
 
+double _tubeCornerRadius(double height) => (height * 0.36).clamp(5.0, 9.0);
+
 /// Thanh tiến trình dạng ống nước thủy tinh trong suốt (`LiquidGlassProgressBar`)
 /// chứa nước xanh da trời / xanh đại dương với chuyển động sóng biển nhẹ nhàng:
 /// - Thân ống thủy tinh trụ tròn trong suốt với viền pha lê, bóng lõm bên trong
@@ -289,28 +291,30 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
                 _buildHeaderRow(pctInt: pctInt, primaryColor: primaryColor),
                 const SizedBox(height: 5),
               ],
-              // Thân ống thủy tinh trụ tròn + bóng khúc xạ ánh xanh đại dương phía dưới
+              // Thân ống thủy tinh bo sắc tỷ lệ chuẩn kỹ thuật + bóng khúc xạ ánh xanh đại dương
               Container(
                 height: clampedHeight,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(clampedHeight / 2),
+                  borderRadius: BorderRadius.circular(
+                    _tubeCornerRadius(clampedHeight),
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: primaryColor.withValues(
                         alpha: widget.onDarkSurface
-                            ? (0.16 + 0.20 * animProgress)
-                            : (0.10 + 0.16 * animProgress),
+                            ? (0.14 + 0.16 * animProgress)
+                            : (0.08 + 0.12 * animProgress),
                       ),
-                      blurRadius: 12,
+                      blurRadius: 10,
                       spreadRadius: -2,
-                      offset: const Offset(0, 4),
+                      offset: const Offset(0, 3),
                     ),
                     BoxShadow(
                       color: const Color(0xFF082F49).withValues(
-                        alpha: widget.onDarkSurface ? 0.24 : 0.06,
+                        alpha: widget.onDarkSurface ? 0.22 : 0.05,
                       ),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1.5),
+                      blurRadius: 3,
+                      offset: const Offset(0, 1),
                     ),
                   ],
                 ),
@@ -410,11 +414,11 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
         if (widget.showPercentage) ...[
           const SizedBox(width: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8.5, vertical: 2.5),
+            padding: const EdgeInsets.symmetric(horizontal: 7.5, vertical: 2.5),
             decoration: BoxDecoration(
               color: pillBg,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: pillBorder, width: 1),
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
+              border: Border.all(color: pillBorder, width: 1.0),
             ),
             child: Text(
               '$pctInt%',
@@ -497,7 +501,7 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              height: 15,
+              height: 14,
               child: Center(
                 child: AnimatedContainer(
                   duration: PlantixTheme.fastSpringDuration,
@@ -505,37 +509,24 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
                   width: dropletSize,
                   height: dropletSize,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(isCurrent ? 3.5 : 3.0),
                     gradient: dropletFill,
                     border: Border.all(
                       color: dropletBorder,
-                      width: isCurrent ? 1.6 : 1.0,
+                      width: isCurrent ? 1.4 : 1.0,
                     ),
                     boxShadow: isCurrent
                         ? [
                             BoxShadow(
                               color: primaryColor.withValues(
-                                alpha: widget.onDarkSurface ? 0.60 : 0.38,
+                                alpha: widget.onDarkSurface ? 0.42 : 0.24,
                               ),
-                              blurRadius: 8,
-                              spreadRadius: 1,
+                              blurRadius: 5,
+                              spreadRadius: 0,
                             ),
                           ]
                         : null,
                   ),
-                  child: (isCurrent || isCompleted)
-                      ? Align(
-                          alignment: const Alignment(-0.35, -0.35),
-                          child: Container(
-                            width: isCurrent ? 3.5 : 2.6,
-                            height: isCurrent ? 3.5 : 2.6,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white.withValues(alpha: 0.92),
-                            ),
-                          ),
-                        )
-                      : null,
                 ),
               ),
             ),
@@ -615,7 +606,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
 
     final w = size.width;
     final h = size.height;
-    final radius = Radius.circular(h / 2);
+    final radius = Radius.circular(_tubeCornerRadius(h));
     final tubeRect = Offset.zero & size;
     final tubeRRect = RRect.fromRectAndRadius(tubeRect, radius);
     final theta = phase * math.pi * 2.0;
@@ -937,35 +928,35 @@ class _LiquidGlassTubePainter extends CustomPainter {
   }
 
   void _paintGlassOverlayReflections(Canvas canvas, double w, double h) {
-    // Dải phản chiếu thủy tinh cong sắc nét dọc mép trên
-    final topInset = (h * 0.34).clamp(6.0, 16.0);
+    // Viền sáng mảnh tiết chế dọc mép trên thành ống thủy tinh sắc nét
+    final topInset = (h * 0.24).clamp(4.0, 10.0);
     final streakW = math.max(0.0, w - topInset * 2.0);
-    final streakH = (h * 0.24).clamp(2.4, 6.5);
+    final streakH = (h * 0.13).clamp(1.5, 3.0);
     if (streakW > 6.0) {
-      final streakRect = Rect.fromLTWH(topInset, h * 0.11, streakW, streakH);
+      final streakRect = Rect.fromLTWH(topInset, 1.5, streakW, streakH);
       final streakPaint = Paint()
         ..shader = ui.Gradient.linear(
           streakRect.centerLeft,
           streakRect.centerRight,
           [
-            Colors.white.withValues(alpha: 0.10),
-            Colors.white.withValues(alpha: onDarkSurface ? 0.60 : 0.78),
-            Colors.white.withValues(alpha: onDarkSurface ? 0.40 : 0.54),
-            Colors.white.withValues(alpha: 0.10),
+            Colors.white.withValues(alpha: 0.06),
+            Colors.white.withValues(alpha: onDarkSurface ? 0.36 : 0.56),
+            Colors.white.withValues(alpha: onDarkSurface ? 0.26 : 0.40),
+            Colors.white.withValues(alpha: 0.06),
           ],
-          const [0.0, 0.22, 0.78, 1.0],
+          const [0.0, 0.20, 0.80, 1.0],
         );
       canvas.drawRRect(
-        RRect.fromRectAndRadius(streakRect, Radius.circular(streakH)),
+        RRect.fromRectAndRadius(streakRect, Radius.circular(streakH * 0.5)),
         streakPaint,
       );
     }
 
-    // Vệt sáng phản xạ mảnh ở cạnh đáy ống thủy tinh
-    final bottomInset = (h * 0.46).clamp(8.0, 20.0);
+    // Dải sáng khúc xạ mảnh ở cạnh đáy
+    final bottomInset = (h * 0.32).clamp(6.0, 14.0);
     final bottomW = math.max(0.0, w - bottomInset * 2.0);
     if (bottomW > 6.0) {
-      final bottomRect = Rect.fromLTWH(bottomInset, h * 0.81, bottomW, 1.6);
+      final bottomRect = Rect.fromLTWH(bottomInset, h - 2.2, bottomW, 1.2);
       final bottomPaint = Paint()
         ..shader = ui.Gradient.linear(
           bottomRect.centerLeft,
@@ -973,13 +964,13 @@ class _LiquidGlassTubePainter extends CustomPainter {
           [
             Colors.transparent,
             PlantixTheme.liquidOceanFoam
-                .withValues(alpha: onDarkSurface ? 0.45 : 0.58),
+                .withValues(alpha: onDarkSurface ? 0.32 : 0.44),
             Colors.transparent,
           ],
           const [0.0, 0.5, 1.0],
         );
       canvas.drawRRect(
-        RRect.fromRectAndRadius(bottomRect, const Radius.circular(999)),
+        RRect.fromRectAndRadius(bottomRect, const Radius.circular(1.0)),
         bottomPaint,
       );
     }
@@ -988,24 +979,24 @@ class _LiquidGlassTubePainter extends CustomPainter {
   void _paintOuterCrystalRim(Canvas canvas, RRect rrect) {
     final rimPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.25
+      ..strokeWidth = 1.0
       ..shader = ui.Gradient.linear(
         Offset(0, rrect.top),
         Offset(0, rrect.bottom),
         onDarkSurface
             ? [
-                Colors.white.withValues(alpha: 0.68),
-                Colors.white.withValues(alpha: 0.24),
-                PlantixTheme.liquidSkyCrest.withValues(alpha: 0.52),
+                Colors.white.withValues(alpha: 0.56),
+                Colors.white.withValues(alpha: 0.22),
+                PlantixTheme.liquidSkyCrest.withValues(alpha: 0.42),
               ]
             : [
-                Colors.white.withValues(alpha: 0.96),
-                PlantixTheme.liquidOceanBorder.withValues(alpha: 0.78),
-                primaryColor.withValues(alpha: 0.38),
+                Colors.white.withValues(alpha: 0.88),
+                PlantixTheme.liquidOceanBorder.withValues(alpha: 0.82),
+                primaryColor.withValues(alpha: 0.34),
               ],
         const [0.0, 0.55, 1.0],
       );
-    canvas.drawRRect(rrect.deflate(0.6), rimPaint);
+    canvas.drawRRect(rrect.deflate(0.5), rimPaint);
   }
 
   @override
