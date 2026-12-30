@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/plantix_theme.dart';
+import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_nutrition_controller.dart';
 import '../../widgets/mam_xanh_logo.dart';
@@ -303,22 +304,24 @@ class ProfileTab extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'HỒ SƠ NÔNG HỘ',
+                      'HỒ SƠ · ${library.userLocationName}',
+                      key: const ValueKey<String>('profile_location_name_text'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: 0.7,
-                        color: PlantixTheme.liquidFoam.withValues(alpha: 0.84),
+                        letterSpacing: 0.4,
+                        color: PlantixTheme.liquidFoam.withValues(alpha: 0.9),
                       ),
                     ),
                     const SizedBox(height: 2),
-                    const Text(
-                      'Người làm vườn',
+                    Text(
+                      library.userDisplayName,
+                      key: const ValueKey<String>('profile_display_name_text'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.3,
@@ -328,6 +331,26 @@ class ProfileTab extends StatelessWidget {
                     const SizedBox(height: 6),
                     _buildConnectionStatusBadge(online),
                   ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Material(
+                color: Colors.white.withValues(alpha: 0.16),
+                shape: const CircleBorder(),
+                child: SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: IconButton(
+                    key: const ValueKey<String>('profile_edit_button'),
+                    padding: EdgeInsets.zero,
+                    tooltip: 'Chỉnh sửa hồ sơ nông hộ',
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      size: 18,
+                      color: Colors.white,
+                    ),
+                    onPressed: () => _showEditProfileSheet(context),
+                  ),
                 ),
               ),
             ],
@@ -999,6 +1022,191 @@ class ProfileTab extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  void _showEditProfileSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: PlantixTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (_) => _EditProfileSheet(library: library),
+    );
+  }
+}
+
+class _EditProfileSheet extends StatefulWidget {
+  final AgriLibraryController library;
+
+  const _EditProfileSheet({required this.library});
+
+  @override
+  State<_EditProfileSheet> createState() => _EditProfileSheetState();
+}
+
+class _EditProfileSheetState extends State<_EditProfileSheet> {
+  late final TextEditingController _nameController;
+  late final TextEditingController _locationController;
+  String? _errorText;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController =
+        TextEditingController(text: widget.library.userDisplayName);
+    _locationController =
+        TextEditingController(text: widget.library.userLocationName);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _locationController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final name = _nameController.text.trim();
+    final location = _locationController.text.trim();
+    if (name.isEmpty) {
+      setState(() => _errorText = 'Vui lòng nhập tên nhà vườn');
+      return;
+    }
+    await widget.library.updateUserProfile(
+      displayName: name,
+      locationName: location.isNotEmpty
+          ? location
+          : widget.library.userLocationName,
+    );
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Đã cập nhật hồ sơ nông hộ'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        14,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 24,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 38,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: PlantixTheme.inputBorder,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Chỉnh sửa hồ sơ nông hộ',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.25,
+                color: PlantixTheme.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Tên và vùng trồng sẽ hiển thị khi bạn đăng câu hỏi hoặc bình luận trong Cộng đồng.',
+              style: TextStyle(
+                fontSize: 12.5,
+                color: PlantixTheme.textMuted,
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              key: const ValueKey<String>('profile_name_input'),
+              controller: _nameController,
+              maxLength: 50,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                labelText: 'Tên hiển thị',
+                hintText: 'VD: Nguyễn Văn Hùng',
+                errorText: _errorText,
+                prefixIcon: const Icon(Icons.person_outline_rounded),
+                filled: true,
+                fillColor: PlantixTheme.surfaceSubtle,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide:
+                      const BorderSide(color: PlantixTheme.inputBorder),
+                ),
+              ),
+              onChanged: (_) {
+                if (_errorText != null) {
+                  setState(() => _errorText = null);
+                }
+              },
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              key: const ValueKey<String>('profile_location_input'),
+              controller: _locationController,
+              maxLength: 60,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                labelText: 'Địa phương / Vùng trồng',
+                hintText: 'VD: Đà Lạt, Lâm Đồng',
+                prefixIcon: const Icon(Icons.location_on_outlined),
+                filled: true,
+                fillColor: PlantixTheme.surfaceSubtle,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide:
+                      const BorderSide(color: PlantixTheme.inputBorder),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: WeatherCity.presets.map((city) {
+                final selected =
+                    _locationController.text.trim() == city.name;
+                return Tactile3DPillChip(
+                  label: city.name,
+                  selected: selected,
+                  compact: true,
+                  onTap: () {
+                    setState(() {
+                      _locationController.text = city.name;
+                    });
+                  },
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 18),
+            Tactile3DButton(
+              key: const ValueKey<String>('profile_save_button'),
+              label: 'Lưu hồ sơ',
+              icon: Icons.check_rounded,
+              fullWidth: true,
+              onPressed: _save,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -6,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/theme/plantix_theme.dart';
 import '../../../core/utils/image_attachment.dart';
+import '../../../core/utils/local_image_store.dart';
 import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/community_reaction_controller.dart';
@@ -2155,11 +2155,9 @@ class _TactileFeedActionState extends State<_TactileFeedAction> {
   }
 }
 
-Widget _memImage(String b64, {BoxFit fit = BoxFit.cover}) {
-  Uint8List bytes;
-  try {
-    bytes = base64Decode(b64);
-  } catch (_) {
+Widget _memImage(String refOrBase64, {BoxFit fit = BoxFit.cover}) {
+  final bytes = readImageRefBytesSync(refOrBase64);
+  if (bytes == null || bytes.isEmpty) {
     return const ColoredBox(
       color: PlantixTheme.surfaceMuted,
       child: Center(child: Icon(Icons.broken_image_outlined)),

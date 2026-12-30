@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/plantix_theme.dart';
-import '../../../data/datasources/presets/plantix_crop_library.dart';
 import '../../../data/models/agri_models.dart';
+import '../../../data/repositories/agri_library_repository.dart';
 import '../../../domain/entities/climate_condition.dart';
 import '../../../domain/entities/crop_bed.dart';
 import '../../../domain/entities/optimization_result.dart';
@@ -34,14 +34,61 @@ class NutritionCalculatorScreen extends StatefulWidget {
 class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
   int _resultTab = 0; // 0: Phân bón NPK | 1: Pha tưới pH & EC
   bool _showChart = false;
+  List<AgriCrop> _fallbackFaoCrops = const [];
+
+  List<AgriCrop> get _faoCrops {
+    final libCrops = widget.library?.crops ?? const <AgriCrop>[];
+    if (libCrops.isNotEmpty) return libCrops;
+    if (widget.controller.faoCatalog.isNotEmpty) {
+      return widget.controller.faoCatalog;
+    }
+    return _fallbackFaoCrops;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _syncFaoCatalog();
+    widget.library?.addListener(_syncFaoCatalog);
+    if (widget.library == null && widget.controller.faoCatalog.isEmpty) {
+      _loadFaoFallback();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.library?.removeListener(_syncFaoCatalog);
+    super.dispose();
+  }
+
+  void _syncFaoCatalog() {
+    final crops = widget.library?.crops ?? const <AgriCrop>[];
+    if (crops.isNotEmpty) {
+      widget.controller.syncFaoCropCatalog(crops);
+    }
+  }
+
+  Future<void> _loadFaoFallback() async {
+    try {
+      final local = await const AgriLibraryRepository().loadLocalOpenLibrary();
+      widget.controller.syncFaoCropCatalog(local.crops);
+      if (mounted) {
+        setState(() => _fallbackFaoCrops = local.crops);
+      }
+    } catch (_) {}
+  }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: widget.controller,
+      animation: Listenable.merge([
+        widget.controller,
+        if (widget.library != null) widget.library!,
+      ]),
       builder: (context, _) {
         final ctrl = widget.controller;
         final result = ctrl.result;
+        final faoCrops = _faoCrops;
         final selectedTypes = ctrl.beds.map((b) => b.cropType).toSet();
         final isPlantCountWeighted =
             ctrl.weightingMode == WeightingMode.areaAndSensitivity;
@@ -156,12 +203,22 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                       const SizedBox(height: 10),
                       SizedBox(
                         height: 44,
-                        child: ListView(
-                          scrollDirection: Axis.horizontal,
-                          clipBehavior: Clip.none,
-                          children: (widget.library != null &&
-                                  widget.library!.crops.isNotEmpty)
-                              ? widget.library!.crops.map((crop) {
+                        child: faoCrops.isEmpty
+                            ? const Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  'Đang tải danh mục 25 cây chuẩn FAO EcoCrop...',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: PlantixTheme.textMuted,
+                                  ),
+                                ),
+                              )
+                            : ListView(
+                                scrollDirection: Axis.horizontal,
+                                clipBehavior: Clip.none,
+                                children: faoCrops.map((crop) {
                                   final isSelected =
                                       selectedTypes.contains(crop.nameVi);
                                   return Padding(
@@ -191,39 +248,8 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                                       },
                                     ),
                                   );
-                                }).toList()
-                              : PlantixCropLibrary.presets.map((preset) {
-                                  final isSelected =
-                                      selectedTypes.contains(preset.cropType);
-                                  return Padding(
-                                    padding: const EdgeInsets.only(right: 8),
-                                    child: Tactile3DPillChip(
-                                      emoji: preset.icon,
-                                      label: preset.cropType,
-                                      selected: isSelected,
-                                      compact: true,
-                                      onTap: () {
-                                        if (!isSelected) {
-                                          ctrl.addCropBedFromPreset(
-                                            preset: preset,
-                                            stage: GrowthStage.vegetative,
-                                            plantCount: 10,
-                                          );
-                                        } else {
-                                          final target = ctrl.beds
-                                              .where((b) =>
-                                                  b.cropType == preset.cropType)
-                                              .toList();
-                                          if (target.isNotEmpty &&
-                                              ctrl.beds.length > 1) {
-                                            ctrl.removeCropBed(target.first.id);
-                                          }
-                                        }
-                                      },
-                                    ),
-                                  );
                                 }).toList(),
-                        ),
+                              ),
                       ),
                     ],
                   ),
@@ -1269,9 +1295,9 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
   }
 
   void _showAddGroupSheet(BuildContext context, FarmNutritionController ctrl) {
-    final openCrops = widget.library?.crops ?? const <AgriCrop>[];
-    AgriCrop? selectedOpenCrop = openCrops.isNotEmpty ? openCrops.first : null;
-    CropPresetTemplate selectedPreset = PlantixCropLibrary.presets.first;
+    final openCrops = _faoCrops;
+    if (openCrops.isEmpty) return;
+    AgriCrop selectedOpenCrop = openCrops.first;
     GrowthStage selectedStage = GrowthStage.vegetative;
     final countCtrl = TextEditingController(text: '10');
 
@@ -1322,30 +1348,17 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                       child: Wrap(
                         spacing: 8,
                         runSpacing: 8,
-                        children: openCrops.isNotEmpty
-                            ? openCrops.map((c) {
-                                final active = selectedOpenCrop?.id == c.id;
-                                return Tactile3DPillChip(
-                                  emoji: c.emoji,
-                                  label: c.nameVi,
-                                  selected: active,
-                                  compact: true,
-                                  onTap: () => setModalState(
-                                      () => selectedOpenCrop = c),
-                                );
-                              }).toList()
-                            : PlantixCropLibrary.presets.map((p) {
-                                final active =
-                                    p.cropType == selectedPreset.cropType;
-                                return Tactile3DPillChip(
-                                  emoji: p.icon,
-                                  label: p.cropType,
-                                  selected: active,
-                                  compact: true,
-                                  onTap: () =>
-                                      setModalState(() => selectedPreset = p),
-                                );
-                              }).toList(),
+                        children: openCrops.map((c) {
+                          final active = selectedOpenCrop.id == c.id;
+                          return Tactile3DPillChip(
+                            emoji: c.emoji,
+                            label: c.nameVi,
+                            selected: active,
+                            compact: true,
+                            onTap: () =>
+                                setModalState(() => selectedOpenCrop = c),
+                          );
+                        }).toList(),
                       ),
                     ),
                   ),
@@ -1421,19 +1434,11 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                       final parsed =
                           (int.tryParse(countCtrl.text.trim()) ?? 10)
                               .clamp(1, 100000);
-                      if (selectedOpenCrop != null) {
-                        ctrl.addCropBedFromAgriCrop(
-                          crop: selectedOpenCrop!,
-                          stage: selectedStage,
-                          plantCount: parsed,
-                        );
-                      } else {
-                        ctrl.addCropBedFromPreset(
-                          preset: selectedPreset,
-                          stage: selectedStage,
-                          plantCount: parsed,
-                        );
-                      }
+                      ctrl.addCropBedFromAgriCrop(
+                        crop: selectedOpenCrop,
+                        stage: selectedStage,
+                        plantCount: parsed,
+                      );
                       Navigator.of(ctx).pop();
                     },
                   ),

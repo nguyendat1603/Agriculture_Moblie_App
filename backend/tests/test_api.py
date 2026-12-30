@@ -315,7 +315,7 @@ class AgroRestApiTests(unittest.TestCase):
 
         def _fake_urlopen(req, timeout=20.0):
             called_urls.append(req.full_url)
-            if "gemini-4-hydrogen:generateContent" in req.full_url:
+            if "gemini-2.5-flash:generateContent" in req.full_url:
                 raise urllib.error.HTTPError(
                     req.full_url,
                     429,
@@ -356,8 +356,8 @@ class AgroRestApiTests(unittest.TestCase):
             os.environ,
             {
                 "GEMINI_API_KEY": "test-dummy-key",
-                "GEMINI_MODEL": "gemini-4-hydrogen",
-                "GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+                "GEMINI_MODEL": "gemini-2.5-flash",
+                "GEMINI_FALLBACK_MODEL": "gemini-2.5-flash-lite",
             },
             clear=False,
         ), mock.patch.object(gemini_service.urllib.request, "urlopen", side_effect=_fake_urlopen):
@@ -369,10 +369,10 @@ class AgroRestApiTests(unittest.TestCase):
             )
 
         self.assertEqual(len(called_urls), 2)
-        self.assertIn("gemini-4-hydrogen:generateContent", called_urls[0])
-        self.assertIn("gemini-3.5-flash-lite:generateContent", called_urls[1])
+        self.assertIn("gemini-2.5-flash:generateContent", called_urls[0])
+        self.assertIn("gemini-2.5-flash-lite:generateContent", called_urls[1])
         self.assertEqual(res["provider"], "gemini")
-        self.assertEqual(res["model"], "gemini-3.5-flash-lite")
+        self.assertEqual(res["model"], "gemini-2.5-flash-lite")
         self.assertTrue(res["usedFallbackModel"])
         self.assertFalse(res["cached"])
         self.assertFalse(res["requiresLocalFallback"])
@@ -415,8 +415,8 @@ class AgroRestApiTests(unittest.TestCase):
             os.environ,
             {
                 "GEMINI_API_KEY": "test-dummy-key",
-                "GEMINI_MODEL": "gemini-4-hydrogen",
-                "GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+                "GEMINI_MODEL": "gemini-2.5-flash",
+                "GEMINI_FALLBACK_MODEL": "gemini-2.5-flash-lite",
             },
             clear=False,
         ), mock.patch.object(gemini_service.urllib.request, "urlopen", side_effect=_fake_urlopen):
@@ -461,8 +461,8 @@ class AgroRestApiTests(unittest.TestCase):
             os.environ,
             {
                 "GEMINI_API_KEY": "test-dummy-key",
-                "GEMINI_MODEL": "gemini-4-hydrogen",
-                "GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+                "GEMINI_MODEL": "gemini-2.5-flash",
+                "GEMINI_FALLBACK_MODEL": "gemini-2.5-flash-lite",
             },
             clear=False,
         ), mock.patch.object(gemini_service.urllib.request, "urlopen", side_effect=_fake_urlopen):
@@ -503,7 +503,7 @@ class AgroRestApiTests(unittest.TestCase):
 
         def _fake_urlopen(req, timeout=20.0):
             called_urls.append(req.full_url)
-            if "gemini-4-hydrogen:generateContent" in req.full_url:
+            if "gemini-2.5-flash:generateContent" in req.full_url:
                 return _FakeResponse({"candidates": [{"content": {"parts": []}}]})
             return _FakeResponse(
                 {"candidates": [{"content": {"parts": [{"text": "Fallback trả lời thành công."}]}}]}
@@ -513,8 +513,8 @@ class AgroRestApiTests(unittest.TestCase):
             os.environ,
             {
                 "GEMINI_API_KEY": "test-dummy-key",
-                "GEMINI_MODEL": "gemini-4-hydrogen",
-                "GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+                "GEMINI_MODEL": "gemini-2.5-flash",
+                "GEMINI_FALLBACK_MODEL": "gemini-2.5-flash-lite",
             },
             clear=False,
         ), mock.patch.object(gemini_service.urllib.request, "urlopen", side_effect=_fake_urlopen):
@@ -527,7 +527,7 @@ class AgroRestApiTests(unittest.TestCase):
 
         self.assertEqual(len(called_urls), 2)
         self.assertEqual(res["provider"], "gemini")
-        self.assertEqual(res["model"], "gemini-3.5-flash-lite")
+        self.assertEqual(res["model"], "gemini-2.5-flash-lite")
         self.assertTrue(res["usedFallbackModel"])
         self.assertIn("Fallback", res["replyText"])
 
@@ -588,8 +588,8 @@ class AgroRestApiTests(unittest.TestCase):
             os.environ,
             {
                 "GEMINI_API_KEY": "test-dummy-key",
-                "GEMINI_MODEL": "gemini-4-hydrogen",
-                "GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+                "GEMINI_MODEL": "gemini-2.5-flash",
+                "GEMINI_FALLBACK_MODEL": "gemini-2.5-flash-lite",
             },
             clear=False,
         ), mock.patch.object(gemini_service.urllib.request, "urlopen", side_effect=_fake_urlopen):
@@ -644,7 +644,7 @@ class AgroRestApiTests(unittest.TestCase):
                     }
                 ]
             },
-            model="gemini-4-hydrogen",
+            model="gemini-2.5-flash",
             used_fallback_model=False,
         )
         self.assertEqual(parsed["replyText"], "Đã thêm 25 cây cà chua vào luống.")
@@ -672,7 +672,7 @@ class AgroRestApiTests(unittest.TestCase):
 
         def _fake_urlopen(req, timeout=20.0):
             called_urls.append(req.full_url)
-            if "gemini-4-hydrogen:generateContent" in req.full_url:
+            if "gemini-2.5-flash:generateContent" in req.full_url:
                 return _FakeResponse(
                     {
                         "candidates": [
@@ -705,8 +705,8 @@ class AgroRestApiTests(unittest.TestCase):
             os.environ,
             {
                 "GEMINI_API_KEY": "test-dummy-key",
-                "GEMINI_MODEL": "gemini-4-hydrogen",
-                "GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+                "GEMINI_MODEL": "gemini-2.5-flash",
+                "GEMINI_FALLBACK_MODEL": "gemini-2.5-flash-lite",
             },
             clear=False,
         ), mock.patch.object(gemini_service.urllib.request, "urlopen", side_effect=_fake_urlopen):
@@ -968,7 +968,7 @@ class AgroRestApiTests(unittest.TestCase):
                     }
                 ]
             },
-            model="gemini-4-hydrogen",
+            model="gemini-2.5-flash",
             used_fallback_model=False,
         )
         reply = parsed["replyText"]
@@ -986,6 +986,61 @@ class AgroRestApiTests(unittest.TestCase):
             self.assertNotIn(forbidden, summary)
         self.assertIn("Quá liều", summary)
         self.assertIn("xả nước", summary)
+
+    def test_17_community_comment_image_roundtrip_and_tips_webp(self) -> None:
+        # 1. Tips seeded in SQLite use lightweight .webp assets
+        st, tips = self._request("GET", "/api/v1/tips")
+        self.assertEqual(st, 200)
+        self.assertEqual(tips["count"], 24)
+        for item in tips["items"]:
+            self.assertTrue(
+                item["imageAsset"].endswith(".webp"),
+                f"Expected .webp tip asset, got {item['imageAsset']}",
+            )
+
+        # 2. Community post + comment with imageBase64 round-trips cleanly
+        sample_b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6x8AAAAASUVORK5CYII="
+        st, created_post = self._request(
+            "POST",
+            "/api/v1/community/posts",
+            {
+                "cropId": "tomato",
+                "location": "Đà Lạt",
+                "content": "Lá cà chua bị xoăn nhẹ, nhờ xem giúp ảnh bình luận",
+            },
+        )
+        self.assertEqual(st, 201)
+        post_id = created_post["id"]
+
+        st, created_cmt = self._request(
+            "POST",
+            f"/api/v1/community/posts/{post_id}/comments",
+            {
+                "content": "Mặt dưới lá như hình này ạ",
+                "imageBase64": sample_b64,
+            },
+        )
+        self.assertEqual(st, 201)
+        self.assertEqual(created_cmt["imageBase64"], sample_b64)
+
+        # Image-only comment (empty text) must also be accepted
+        st, img_only_cmt = self._request(
+            "POST",
+            f"/api/v1/community/posts/{post_id}/comments",
+            {
+                "content": "",
+                "imageBase64": sample_b64,
+            },
+        )
+        self.assertEqual(st, 201)
+        self.assertEqual(img_only_cmt["imageBase64"], sample_b64)
+
+        st, feed = self._request("GET", "/api/v1/community/posts")
+        self.assertEqual(st, 200)
+        matched = next(p for p in feed["items"] if p["id"] == post_id)
+        self.assertEqual(len(matched["comments"]), 2)
+        self.assertEqual(matched["comments"][0]["imageBase64"], sample_b64)
+        self.assertEqual(matched["comments"][1]["imageBase64"], sample_b64)
 
 
 if __name__ == "__main__":

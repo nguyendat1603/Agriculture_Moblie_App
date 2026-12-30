@@ -3,12 +3,14 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/utils/local_image_store.dart';
 import '../models/agri_models.dart';
 import '../datasources/remote/agro_api_client.dart';
 
 /// Repository Offline-First:
-/// - Nạp ngay bộ thư viện mở 25 cây + 40 sâu bệnh + 12 mẹo từ `assets/presets/*.json`.
-/// - Lưu bền vững dữ liệu người dùng (Cây theo dõi, Đánh dấu, Lịch sử chẩn đoán, Công thức pH/EC, Cộng đồng) vào SharedPreferences.
+/// - Nạp ngay bộ thư viện mở 25 cây + 40 sâu bệnh + 24 mẹo từ `assets/presets/*.json`.
+/// - Lưu bền vững dữ liệu người dùng (Hồ sơ nông hộ, Cây theo dõi, Đánh dấu, Lịch sử chẩn đoán, Công thức pH/EC, Cộng đồng) vào SharedPreferences,
+///   riêng ảnh cộng đồng được tách lưu ra tệp cục bộ gọn nhẹ thay vì nhét base64 vào SharedPreferences.
 /// - Tự đồng bộ nền với Backend REST API (`/api/v1`) khi có mạng.
 class AgriLibraryRepository {
   static const _kTrackedCropsKey = 'agro_tracked_crops_v1';
@@ -18,6 +20,11 @@ class AgriLibraryRepository {
   static const _kRecentCalcsKey = 'agro_recent_calculations_v1';
   static const _kCommunityPostsKey = 'agro_community_posts_v1';
   static const _kBookmarkedNewsKey = 'agro_bookmarked_news_v1';
+  static const _kUserDisplayNameKey = 'agro_user_display_name_v1';
+  static const _kUserLocationNameKey = 'agro_user_location_name_v1';
+
+  static const String defaultUserDisplayName = 'Người làm vườn';
+  static const String defaultUserLocationName = 'Đà Lạt, Lâm Đồng';
 
   final AgroApiClient apiClient;
 
@@ -401,11 +408,63 @@ class AgriLibraryRepository {
     ];
   }
 
+  Future<({String displayName, String locationName})> loadUserProfile() async {
+    final savedName = (await _safeGetString(_kUserDisplayNameKey))?.trim();
+    final savedLocation = (await _safeGetString(_kUserLocationNameKey))?.trim();
+    return (
+      displayName: (savedName != null && savedName.isNotEmpty)
+          ? savedName
+          : defaultUserDisplayName,
+      locationName: (savedLocation != null && savedLocation.isNotEmpty)
+          ? savedLocation
+          : defaultUserLocationName,
+    );
+  }
+
+  Future<void> saveUserProfile({
+    required String displayName,
+    required String locationName,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kUserDisplayNameKey, displayName.trim());
+    await prefs.setString(_kUserLocationNameKey, locationName.trim());
+  }
+
+  Future<List<CommunityPostModel>> offloadCommunityImages(
+    List<CommunityPostModel> items,
+  ) async {
+    final out = <CommunityPostModel>[];
+    for (final post in items.take(50)) {
+      final compactPostImgs = <String>[];
+      for (final img in post.imagesBase64.take(3)) {
+        compactPostImgs.add(await persistImageBase64ToLocalFile(img));
+      }
+      final compactComments = <CommunityCommentModel>[];
+      for (final cm in post.comments) {
+        final rawImg = cm.imageBase64;
+        if (rawImg != null && rawImg.isNotEmpty) {
+          final storedRef = await persistImageBase64ToLocalFile(rawImg);
+          compactComments.add(cm.copyWith(imageBase64: storedRef));
+        } else {
+          compactComments.add(cm);
+        }
+      }
+      out.add(
+        post.copyWith(
+          imagesBase64: compactPostImgs,
+          comments: compactComments,
+        ),
+      );
+    }
+    return out;
+  }
+
   Future<void> saveCommunityPosts(List<CommunityPostModel> items) async {
+    final compactItems = await offloadCommunityImages(items);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       _kCommunityPostsKey,
-      jsonEncode(items.take(50).map((e) => e.toJson()).toList()),
+      jsonEncode(compactItems.map((e) => e.toJson()).toList()),
     );
   }
 

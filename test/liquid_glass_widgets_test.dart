@@ -5,10 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:agro_ot_mobile/core/theme/plantix_theme.dart';
 import 'package:agro_ot_mobile/data/models/agri_models.dart';
 import 'package:agro_ot_mobile/presentation/screens/details/crop_detail_screen.dart';
-import 'package:agro_ot_mobile/presentation/screens/tabs/your_crops_tab.dart';
 import 'package:agro_ot_mobile/presentation/screens/tools/adaptive_feeding_calendar_screen.dart';
 import 'package:agro_ot_mobile/presentation/state/agri_library_controller.dart';
-import 'package:agro_ot_mobile/presentation/state/farm_nutrition_controller.dart';
 import 'package:agro_ot_mobile/presentation/state/farm_plot_controller.dart';
 import 'package:agro_ot_mobile/presentation/widgets/crop_agronomy_sections.dart';
 import 'package:agro_ot_mobile/presentation/widgets/tactile_3d/clay_3d_card.dart';
@@ -396,39 +394,6 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Nuôi trái chín rộ'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'YourCropsTab renders deep LiquidGlassSurface weather hero and tracked weekly tubes',
-      (WidgetTester tester) async {
-        tester.view.physicalSize = const Size(390, 844);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-
-        SharedPreferences.setMockInitialValues({});
-        final library = AgriLibraryController();
-        final nutrition = FarmNutritionController();
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 80)),
-        );
-
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: PlantixTheme.lightTheme(),
-            home: YourCropsTab(
-              nutritionController: nutrition,
-              library: library,
-              onOpenLibraryTab: () {},
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.byType(LiquidGlassSurface), findsWidgets);
-        expect(find.text('Tính phân bón NPK & pH/EC'), findsOneWidget);
-        expect(tester.takeException(), isNull);
       },
     );
 

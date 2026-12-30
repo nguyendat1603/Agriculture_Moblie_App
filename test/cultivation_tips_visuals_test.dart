@@ -19,7 +19,7 @@ void main() {
     });
 
     test(
-      'all 24 tips load with valid multi-crop & family metadata, existing PNG assets, and >= 8 tips per crop',
+      'all 24 tips load with valid multi-crop & family metadata, existing WebP assets, and >= 8 tips per crop',
       () async {
         const repo = AgriLibraryRepository();
         final local = await repo.loadLocalOpenLibrary();
@@ -63,6 +63,7 @@ void main() {
           expect(tip.title, isNotEmpty);
           expect(tip.subtitle, isNotEmpty);
           expect(tip.imageAsset, startsWith('assets/images/tips/'));
+          expect(tip.imageAsset, endsWith('.webp'));
           expect(tip.cropFocus, isNotEmpty);
           expect(tip.cropEmoji, isNotEmpty);
           expect(tip.actionLabel, isNotEmpty);
@@ -165,7 +166,7 @@ void main() {
           'iconKey': 'content_cut',
           'colorHex': '#7C3AED',
           'tintHex': '#F3EEFF',
-          'imageAsset': 'assets/images/tips/tip_prune_lower.png',
+          'imageAsset': 'assets/images/tips/tip_prune_lower.webp',
           'cropFocus': 'Họ Cà & Họ Bầu bí',
           'cropEmoji': '🍅',
           'actionLabel': 'Cắt lá già dưới chùm quả',
@@ -191,7 +192,7 @@ void main() {
         final roundTrip = CultivationTip.fromJson(rich.toJson());
         expect(roundTrip.id, rich.id);
         expect(roundTrip.cropId, 'tomato');
-        expect(roundTrip.imageAsset, 'assets/images/tips/tip_prune_lower.png');
+        expect(roundTrip.imageAsset, 'assets/images/tips/tip_prune_lower.webp');
         expect(roundTrip.cropFocus, 'Họ Cà & Họ Bầu bí');
         expect(roundTrip.cropEmoji, '🍅');
         expect(roundTrip.actionLabel, 'Cắt lá già dưới chùm quả');

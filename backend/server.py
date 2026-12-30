@@ -764,17 +764,19 @@ def make_handler(
                                 post_ids,
                             ).fetchall()
                             for cm in comment_rows:
-                                comments_by_post.setdefault(cm["post_id"], []).append(
-                                    {
-                                        "id": cm["id"],
-                                        "author": cm["display_name"],
-                                        "content": cm["content"],
-                                        "isExpertAnswer": bool(
-                                            cm["is_expert_answer"] or cm["is_verified_expert"]
-                                        ),
-                                        "createdAt": cm["created_at"],
-                                    }
-                                )
+                                img_b64 = cm["image_base64"] or ""
+                                cm_payload: dict[str, Any] = {
+                                    "id": cm["id"],
+                                    "author": cm["display_name"],
+                                    "content": cm["content"],
+                                    "isExpertAnswer": bool(
+                                        cm["is_expert_answer"] or cm["is_verified_expert"]
+                                    ),
+                                    "createdAt": cm["created_at"],
+                                }
+                                if img_b64:
+                                    cm_payload["imageBase64"] = img_b64
+                                comments_by_post.setdefault(cm["post_id"], []).append(cm_payload)
                         items = []
                         for r in filtered_rows:
                             comments = comments_by_post.get(r["id"], [])
@@ -1006,7 +1008,14 @@ def make_handler(
                 if path.startswith("/api/v1/community/posts/") and path.endswith("/comments"):
                     post_id = path.split("/")[-2]
                     content = (body.get("content") or "").strip()
-                    if not content:
+                    raw_img = body.get("imageBase64")
+                    image_base64 = raw_img.strip() if isinstance(raw_img, str) else ""
+                    if len(image_base64) > 2_000_000:
+                        return self._send_json(
+                            {"error": "Ảnh bình luận vượt quá giới hạn 2MB"},
+                            HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                        )
+                    if not content and not image_base64:
                         return self._send_json({"error": "Nội dung bình luận trống"}, HTTPStatus.BAD_REQUEST)
                     cid = str(uuid.uuid4())
                     now = utc_now_iso()
@@ -1023,10 +1032,10 @@ def make_handler(
                         conn.execute(
                             """
                             INSERT INTO community_comments (
-                                id, post_id, user_id, content, is_expert_answer, is_accepted, created_at
-                            ) VALUES (?, ?, ?, ?, ?, 0, ?)
+                                id, post_id, user_id, content, image_base64, is_expert_answer, is_accepted, created_at
+                            ) VALUES (?, ?, ?, ?, ?, ?, 0, ?)
                             """,
-                            (cid, post_id, uid, content, is_expert, now),
+                            (cid, post_id, uid, content, image_base64, is_expert, now),
                         )
                         conn.execute(
                             """
@@ -1037,7 +1046,15 @@ def make_handler(
                             """,
                             (is_expert, post_id),
                         )
-                    return self._send_json({"id": cid, "postId": post_id, "content": content}, HTTPStatus.CREATED)
+                    resp_payload: dict[str, Any] = {
+                        "id": cid,
+                        "postId": post_id,
+                        "content": content,
+                        "createdAt": now,
+                    }
+                    if image_base64:
+                        resp_payload["imageBase64"] = image_base64
+                    return self._send_json(resp_payload, HTTPStatus.CREATED)
 
                 if path.startswith("/api/v1/community/posts/") and path.endswith("/like"):
                     post_id = path.split("/")[-2]

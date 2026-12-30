@@ -50,7 +50,7 @@ class _RecordingBackendApiClient extends AgroApiClient {
     postAiChatCalls++;
     return const {
       'provider': 'gemini',
-      'model': 'gemini-4-hydrogen',
+      'model': 'gemini-2.5-flash',
       'usedFallbackModel': false,
       'cached': false,
       'requiresLocalFallback': false,
@@ -668,7 +668,7 @@ void main() {
             // Simulate live Gemini returning functionCall with EMPTY replyText (integration note #5/#6)
             return {
               'provider': 'gemini',
-              'model': 'gemini-4-hydrogen',
+              'model': 'gemini-2.5-flash',
               'usedFallbackModel': false,
               'cached': false,
               'requiresLocalFallback': false,
@@ -693,7 +693,7 @@ void main() {
           // Second call: missed schedule with cached flag
           return {
             'provider': 'gemini',
-            'model': 'gemini-4-hydrogen',
+            'model': 'gemini-2.5-flash',
             'usedFallbackModel': false,
             'cached': true,
             'requiresLocalFallback': false,
@@ -944,7 +944,7 @@ void main() {
     });
 
     test(
-        'Standalone direct Gemini mode skips localhost backend and runs 2-tier model fallback (gemini-4-hydrogen -> gemini-3.5-flash-lite)',
+        'Standalone direct Gemini mode skips localhost backend and runs 2-tier model fallback (gemini-2.5-flash -> gemini-2.5-flash-lite)',
         () async {
       AgriAiAgentService.clearDirectGeminiCache();
       SharedPreferences.setMockInitialValues({});
@@ -969,11 +969,11 @@ void main() {
           Duration timeout = const Duration(seconds: 20),
         }) async {
           requestedUrls.add(url);
-          if (url.contains('/models/gemini-4-hydrogen:generateContent')) {
+          if (url.contains('/models/gemini-2.5-flash:generateContent')) {
             // Simulate primary failure (429 / 503 / empty candidates)
             return null;
           }
-          if (url.contains('/models/gemini-3.5-flash-lite:generateContent')) {
+          if (url.contains('/models/gemini-2.5-flash-lite:generateContent')) {
             return {
               'candidates': [
                 {
@@ -1021,11 +1021,11 @@ void main() {
       expect(requestedUrls, hasLength(2));
       expect(
         requestedUrls[0],
-        contains('/models/gemini-4-hydrogen:generateContent'),
+        contains('/models/gemini-2.5-flash:generateContent'),
       );
       expect(
         requestedUrls[1],
-        contains('/models/gemini-3.5-flash-lite:generateContent'),
+        contains('/models/gemini-2.5-flash-lite:generateContent'),
       );
       expect(resp.providerLabel, 'Gemini AI (Lite)');
       expect(resp.replyText, contains('xả nước sạch'));
@@ -1049,7 +1049,7 @@ void main() {
           Duration timeout = const Duration(seconds: 20),
         }) async {
           emptyPartsUrls.add(url);
-          if (url.contains('gemini-4-hydrogen')) {
+          if (url.contains('gemini-2.5-flash:generateContent')) {
             return {
               'candidates': [
                 {
@@ -1080,7 +1080,7 @@ void main() {
       );
       expect(emptyPartsUrls, hasLength(2));
       expect(rawFallback, isNotNull);
-      expect(rawFallback!['model'], 'gemini-3.5-flash-lite');
+      expect(rawFallback!['model'], 'gemini-2.5-flash-lite');
       expect(rawFallback['usedFallbackModel'], isTrue);
       expect(rawFallback['cached'], isFalse);
 

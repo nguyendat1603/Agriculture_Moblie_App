@@ -11,7 +11,7 @@
       "iconKey": "water_drop",
       "colorHex": "#0284C7",
       "tintHex": "#EAF6FF",
-      "imageAsset": "assets/images/tips/tip_water_morning.png",
+      "imageAsset": "assets/images/tips/tip_water_morning.webp",
       "cropFocus": "Rau ăn lá, Cây ăn quả, Củ & Gia vị (25 loài)",
       "cropEmoji": "🥬",
       "applicableCropIds": [
@@ -68,7 +68,7 @@
       "iconKey": "science",
       "colorHex": "#008744",
       "tintHex": "#EAF7EF",
-      "imageAsset": "assets/images/tips/tip_ph_window.png",
+      "imageAsset": "assets/images/tips/tip_ph_window.webp",
       "cropFocus": "Ớt chuông, Cà chua, Rau ăn lá & Củ (25 loài)",
       "cropEmoji": "🌶️",
       "applicableCropIds": [
@@ -125,7 +125,7 @@
       "iconKey": "wb_sunny",
       "colorHex": "#D97706",
       "tintHex": "#FFF6E5",
-      "imageAsset": "assets/images/tips/tip_ec_sunny.png",
+      "imageAsset": "assets/images/tips/tip_ec_sunny.webp",
       "cropFocus": "Họ Bầu bí, Họ Cà, Rau ăn lá & Dâu tây (18 loài)",
       "cropEmoji": "🥒",
       "applicableCropIds": [
@@ -175,7 +175,7 @@
       "iconKey": "air",
       "colorHex": "#0D9488",
       "tintHex": "#E8FAF8",
-      "imageAsset": "assets/images/tips/tip_spray_window.png",
+      "imageAsset": "assets/images/tips/tip_spray_window.webp",
       "cropFocus": "Áp dụng toàn bộ 25 loại rau, quả, củ & dây leo",
       "cropEmoji": "🍅",
       "applicableCropIds": [
@@ -232,7 +232,7 @@
       "iconKey": "content_cut",
       "colorHex": "#7C3AED",
       "tintHex": "#F3EEFF",
-      "imageAsset": "assets/images/tips/tip_prune_lower.png",
+      "imageAsset": "assets/images/tips/tip_prune_lower.webp",
       "cropFocus": "Họ Cà, Họ Bầu bí, Đậu bắp, Chanh dây & Bắp cải (10 loài)",
       "cropEmoji": "🍅",
       "applicableCropIds": [
@@ -274,7 +274,7 @@
       "iconKey": "shield",
       "colorHex": "#15803D",
       "tintHex": "#ECFDF3",
-      "imageAsset": "assets/images/tips/tip_trichoderma.png",
+      "imageAsset": "assets/images/tips/tip_trichoderma.webp",
       "cropFocus": "Áp dụng toàn bộ 25 loài rau, quả, củ & gia vị",
       "cropEmoji": "🥬",
       "applicableCropIds": [
@@ -331,7 +331,7 @@
       "iconKey": "bug_report",
       "colorHex": "#CA8A04",
       "tintHex": "#FEF9C3",
-      "imageAsset": "assets/images/tips/tip_sticky_trap.png",
+      "imageAsset": "assets/images/tips/tip_sticky_trap.webp",
       "cropFocus": "Họ Cà, Họ Bầu bí, Rau ăn lá, Dâu tây & Họ Đậu (19 loài)",
       "cropEmoji": "🌶️",
       "applicableCropIds": [
@@ -382,7 +382,7 @@
       "iconKey": "autorenew",
       "colorHex": "#1976D2",
       "tintHex": "#EBF4FF",
-      "imageAsset": "assets/images/tips/tip_crop_rotation.png",
+      "imageAsset": "assets/images/tips/tip_crop_rotation.webp",
       "cropFocus": "Toàn bộ 25 loài (Họ Cà → Họ Hành → Họ Đậu → Họ Cải)",
       "cropEmoji": "🌿",
       "applicableCropIds": [
@@ -439,7 +439,7 @@
       "iconKey": "layers",
       "colorHex": "#B45309",
       "tintHex": "#FEF3C7",
-      "imageAsset": "assets/images/tips/tip_mulching.png",
+      "imageAsset": "assets/images/tips/tip_mulching.webp",
       "cropFocus": "Dâu tây, Họ Cà, Họ Bầu bí, Củ & Gia vị (16 loài)",
       "cropEmoji": "🍓",
       "applicableCropIds": [
@@ -487,7 +487,7 @@
       "iconKey": "opacity",
       "colorHex": "#EA580C",
       "tintHex": "#FFF7ED",
-      "imageAsset": "assets/images/tips/tip_calcium_consistency.png",
+      "imageAsset": "assets/images/tips/tip_calcium_consistency.webp",
       "cropFocus": "Họ Cà, Họ Bầu bí, Dâu tây, Xà lách & Bắp cải (12 loài)",
       "cropEmoji": "🌶️",
       "applicableCropIds": [
@@ -531,7 +531,7 @@
       "iconKey": "inventory_2",
       "colorHex": "#0F766E",
       "tintHex": "#F0FDFA",
-      "imageAsset": "assets/images/tips/tip_bagging_fruit.png",
+      "imageAsset": "assets/images/tips/tip_bagging_fruit.webp",
       "cropFocus": "Khổ qua, Dưa lưới, Dưa chuột, Cà chua, Ớt chuông, Cà tím & Chanh dây (7 loài)",
       "cropEmoji": "🥒",
       "applicableCropIds": [
@@ -568,7 +568,7 @@
       "iconKey": "eco",
       "colorHex": "#008744",
       "tintHex": "#EAF7EF",
-      "imageAsset": "assets/images/tips/tip_harvest_morning.png",
+      "imageAsset": "assets/images/tips/tip_harvest_morning.webp",
       "cropFocus": "8 loại rau ăn lá, Hành lá, Dâu tây, Dưa chuột & Đậu cô ve (14 loài)",
       "cropEmoji": "🥬",
       "applicableCropIds": [
@@ -615,7 +615,7 @@
       "iconKey": "grid_view",
       "colorHex": "#15803D",
       "tintHex": "#ECFDF3",
-      "imageAsset": "assets/images/tips/tip_trellis_setup.png",
+      "imageAsset": "assets/images/tips/tip_trellis_setup.webp",
       "cropFocus": "Dưa chuột, Dưa lưới, Khổ qua, Cà chua, Đậu cô ve & Chanh dây (8 loài)",
       "cropEmoji": "🥒",
       "applicableCropIds": [
@@ -654,7 +654,7 @@
       "iconKey": "content_cut",
       "colorHex": "#6D28D9",
       "tintHex": "#F3EEFF",
-      "imageAsset": "assets/images/tips/tip_side_shoot_pruning.png",
+      "imageAsset": "assets/images/tips/tip_side_shoot_pruning.webp",
       "cropFocus": "Cà chua, Ớt chuông, Cà tím, Dưa lưới, Dưa chuột & Khổ qua (8 loài)",
       "cropEmoji": "🍅",
       "applicableCropIds": [
@@ -692,7 +692,7 @@
       "iconKey": "yard",
       "colorHex": "#D97706",
       "tintHex": "#FFFBEB",
-      "imageAsset": "assets/images/tips/tip_hand_pollination.png",
+      "imageAsset": "assets/images/tips/tip_hand_pollination.webp",
       "cropFocus": "Dưa lưới, Dưa chuột, Khổ qua, Cà chua, Chanh dây, Ngô ngọt & Dâu tây (8 loài)",
       "cropEmoji": "🌼",
       "applicableCropIds": [
@@ -732,7 +732,7 @@
       "iconKey": "spa",
       "colorHex": "#059669",
       "tintHex": "#ECFDF5",
-      "imageAsset": "assets/images/tips/tip_seed_soaking.png",
+      "imageAsset": "assets/images/tips/tip_seed_soaking.webp",
       "cropFocus": "Hạt giống rau ăn lá, họ Cà, họ Bầu bí, đậu, củ & ngô (20 loài)",
       "cropEmoji": "🌱",
       "applicableCropIds": [
@@ -785,7 +785,7 @@
       "iconKey": "grain",
       "colorHex": "#57534E",
       "tintHex": "#F5F5F4",
-      "imageAsset": "assets/images/tips/tip_soil_lime_solarize.png",
+      "imageAsset": "assets/images/tips/tip_soil_lime_solarize.webp",
       "cropFocus": "Áp dụng toàn bộ 25 loài cây trồng trước khi xuống giống",
       "cropEmoji": "☀️",
       "applicableCropIds": [
@@ -842,7 +842,7 @@
       "iconKey": "terrain",
       "colorHex": "#0369A1",
       "tintHex": "#E0F2FE",
-      "imageAsset": "assets/images/tips/tip_raised_bed_drainage.png",
+      "imageAsset": "assets/images/tips/tip_raised_bed_drainage.webp",
       "cropFocus": "Rau ăn lá, Cây ăn quả, Củ & Gia vị nhạy úng (22 loài)",
       "cropEmoji": "🌧️",
       "applicableCropIds": [
@@ -896,7 +896,7 @@
       "iconKey": "compost",
       "colorHex": "#166534",
       "tintHex": "#DCFCE7",
-      "imageAsset": "assets/images/tips/tip_organic_compost_base.png",
+      "imageAsset": "assets/images/tips/tip_organic_compost_base.webp",
       "cropFocus": "Áp dụng toàn bộ 25 loại rau, quả, củ & gia vị",
       "cropEmoji": "🌿",
       "applicableCropIds": [
@@ -953,7 +953,7 @@
       "iconKey": "wb_shade",
       "colorHex": "#0F766E",
       "tintHex": "#CCFBF1",
-      "imageAsset": "assets/images/tips/tip_shade_net_summer.png",
+      "imageAsset": "assets/images/tips/tip_shade_net_summer.webp",
       "cropFocus": "8 loại rau ăn lá, Dâu tây, Hành lá & Gừng (11 loài)",
       "cropEmoji": "🌤️",
       "applicableCropIds": [
@@ -996,7 +996,7 @@
       "iconKey": "agriculture",
       "colorHex": "#9A3412",
       "tintHex": "#FFEDD5",
-      "imageAsset": "assets/images/tips/tip_hilling_root_zone.png",
+      "imageAsset": "assets/images/tips/tip_hilling_root_zone.webp",
       "cropFocus": "Khoai tây, Cà rốt, Củ cải, Gừng, Ngô ngọt, Đậu bắp & Cà chua (9 loài)",
       "cropEmoji": "🥔",
       "applicableCropIds": [
@@ -1037,7 +1037,7 @@
       "iconKey": "call_split",
       "colorHex": "#7E22CE",
       "tintHex": "#FAF5FF",
-      "imageAsset": "assets/images/tips/tip_pinching_branching.png",
+      "imageAsset": "assets/images/tips/tip_pinching_branching.webp",
       "cropFocus": "Ớt, Cà tím, Húng quế, Dưa chuột, Đậu cô ve, Chanh dây & Rau muống (9 loài)",
       "cropEmoji": "✂️",
       "applicableCropIds": [
@@ -1078,7 +1078,7 @@
       "iconKey": "local_florist",
       "colorHex": "#DB2777",
       "tintHex": "#FDF2F8",
-      "imageAsset": "assets/images/tips/tip_foliar_calcium_boron.png",
+      "imageAsset": "assets/images/tips/tip_foliar_calcium_boron.webp",
       "cropFocus": "Cây ăn quả, Đậu cô ve, Chanh dây, Dâu tây & Ngô ngọt (12 loài)",
       "cropEmoji": "🌸",
       "applicableCropIds": [
@@ -1123,7 +1123,7 @@
       "iconKey": "event_repeat",
       "colorHex": "#15803D",
       "tintHex": "#ECFDF3",
-      "imageAsset": "assets/images/tips/tip_staggered_harvest.png",
+      "imageAsset": "assets/images/tips/tip_staggered_harvest.webp",
       "cropFocus": "15 loài thu hoạch nhiều đợt (Quả, Đậu & Rau cắt lứa)",
       "cropEmoji": "🧺",
       "applicableCropIds": [

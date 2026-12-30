@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../../data/datasources/presets/plantix_crop_library.dart';
 import '../../data/models/agri_models.dart';
 import '../../domain/entities/climate_condition.dart';
 import '../../domain/entities/crop_bed.dart';
@@ -14,6 +13,7 @@ class FarmNutritionController extends ChangeNotifier {
 
   List<CropBed> _beds = CropBed.patentScenarioBeds();
   final Map<String, AgriCrop> _bedAgriCrops = {};
+  List<AgriCrop> _faoCatalog = const [];
   int _selectedBlockIndex = 1; // Mặc định Khối 1 (Sáng sớm 06:00 - 08:00)
   ClimateCondition _climate = ClimateCondition.mild;
   WeightingMode _weightingMode = WeightingMode.areaAndSensitivity;
@@ -80,27 +80,59 @@ class FarmNutritionController extends ChangeNotifier {
     _recalculate();
   }
 
+  List<AgriCrop> get faoCatalog => List.unmodifiable(_faoCatalog);
+
+  /// Đồng bộ danh mục cây chuẩn FAO EcoCrop từ `assets/presets/crops_library.json`
+  /// làm nguồn sự thật duy nhất (single source of truth) cho các mốc pH/EC theo giai đoạn.
+  void syncFaoCropCatalog(List<AgriCrop> crops) {
+    if (crops.isEmpty) return;
+    _faoCatalog = List<AgriCrop>.unmodifiable(crops);
+    for (final bed in _beds) {
+      if (_bedAgriCrops.containsKey(bed.id)) continue;
+      final matched = _findFaoCropByType(bed.cropType);
+      if (matched != null) {
+        _bedAgriCrops[bed.id] = matched;
+      }
+    }
+  }
+
+  AgriCrop? _findFaoCropByType(String cropType) {
+    final normalized = cropType.trim().toLowerCase();
+    final withoutPrefix = normalized.startsWith('rau ')
+        ? normalized.substring(4).trim()
+        : normalized;
+    for (final c in _faoCatalog) {
+      final name = c.nameVi.trim().toLowerCase();
+      final id = c.id.trim().toLowerCase();
+      if (name == normalized || name == withoutPrefix || id == normalized) {
+        return c;
+      }
+    }
+    for (final c in _faoCatalog) {
+      final name = c.nameVi.trim().toLowerCase();
+      if (name.isNotEmpty &&
+          (normalized.contains(name) || name.contains(withoutPrefix))) {
+        return c;
+      }
+    }
+    return null;
+  }
+
   void updateBedGrowthStage(String bedId, GrowthStage newStage) {
     _beds = _beds.map((bed) {
       if (bed.id != bedId) {
         return bed;
       }
-      final agriCrop = _bedAgriCrops[bed.id];
+      final agriCrop = _bedAgriCrops[bed.id] ?? _findFaoCropByType(bed.cropType);
       if (agriCrop != null) {
+        _bedAgriCrops[bed.id] = agriCrop;
         final targets = agriCrop.targetForStage(newStage);
         return bed.copyWith(
           growthStage: newStage,
           targetPh: targets.$1,
           targetEc: targets.$2,
-        );
-      }
-      final preset = PlantixCropLibrary.tryFindByType(bed.cropType);
-      if (preset != null) {
-        final targets = preset.targetForStage(newStage);
-        return bed.copyWith(
-          growthStage: newStage,
-          targetPh: targets.$1,
-          targetEc: targets.$2,
+          sensitivityFactor: agriCrop.sensitivityFactor,
+          expertPhHighPenalty: agriCrop.expertPhHighPenalty,
         );
       }
       return bed.copyWith(growthStage: newStage);
@@ -131,38 +163,12 @@ class FarmNutritionController extends ChangeNotifier {
     _recalculate();
   }
 
-  void addCropBedFromPreset({
-    required CropPresetTemplate preset,
-    required GrowthStage stage,
-    int plantCount = 20,
-    double areaM2 = 100.0,
-  }) {
-    final nextIndex = _beds.length + 1;
-    final targets = preset.targetForStage(stage);
-    final newBed = CropBed(
-      id: 'bed_117_${DateTime.now().millisecondsSinceEpoch}',
-      code: '117_$nextIndex',
-      name: 'Nhóm $nextIndex - ${preset.cropType}',
-      cropType: preset.cropType,
-      icon: preset.icon,
-      growthStage: stage,
-      targetPh: targets.$1,
-      targetEc: targets.$2,
-      plantCount: plantCount,
-      areaM2: areaM2,
-      sensitivityFactor: preset.sensitivityFactor,
-      expertPhHighPenalty: preset.expertPhHighPenalty,
-      agronomicNote: preset.agronomicNote,
-    );
-    _beds = [..._beds, newBed];
-    _recalculate();
-  }
-
-  /// Thêm nhóm cây trực tiếp từ bộ Thư viện Mở 25 loại cây (`AgriCrop`).
+  /// Thêm nhóm cây trực tiếp từ bộ Thư viện Mở chuẩn FAO EcoCrop 25 loại cây (`AgriCrop`).
   void addCropBedFromAgriCrop({
     required AgriCrop crop,
     required GrowthStage stage,
     int plantCount = 20,
+    double areaM2 = 100.0,
   }) {
     final nextIndex = _beds.length + 1;
     final targets = crop.targetForStage(stage);
@@ -176,6 +182,7 @@ class FarmNutritionController extends ChangeNotifier {
       targetPh: targets.$1,
       targetEc: targets.$2,
       plantCount: plantCount,
+      areaM2: areaM2,
       sensitivityFactor: crop.sensitivityFactor,
       expertPhHighPenalty: crop.expertPhHighPenalty,
       agronomicNote: crop.shortSummary,

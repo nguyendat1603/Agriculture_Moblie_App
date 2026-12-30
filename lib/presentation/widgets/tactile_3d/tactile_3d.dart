@@ -5,6 +5,5 @@ export 'isometric_farm_stage_3d.dart';
 export 'liquid_glass_progress_bar.dart';
 export 'liquid_glass_surface.dart';
 export 'smooth_route.dart';
-export 'tab_swipe_particle_overlay.dart';
 export 'tactile_3d_button.dart';
 export 'weather_effects_3d.dart';

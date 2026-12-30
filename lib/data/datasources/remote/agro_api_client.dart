@@ -224,12 +224,37 @@ class AgroApiClient {
   Future<Map<String, dynamic>?> postCommunityComment({
     required String postId,
     required String content,
+    String? imageBase64,
   }) async {
     if (!hasBackend) return null;
+    final trimmedImg = imageBase64?.trim();
     return httpRequestJson(
       method: 'POST',
       url: '$_resolvedBaseUrl/api/v1/community/posts/$postId/comments',
-      body: {'content': content},
+      body: {
+        'content': content,
+        if (trimmedImg != null && trimmedImg.isNotEmpty)
+          'imageBase64': trimmedImg,
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>?> patchUserProfile({
+    String? displayName,
+    String? locationName,
+    double? latitude,
+    double? longitude,
+  }) async {
+    if (!hasBackend) return null;
+    return httpRequestJson(
+      method: 'PATCH',
+      url: '$_resolvedBaseUrl/api/v1/me/profile',
+      body: {
+        if (displayName != null) 'displayName': displayName,
+        if (locationName != null) 'locationName': locationName,
+        if (latitude != null) 'latitude': latitude,
+        if (longitude != null) 'longitude': longitude,
+      },
     );
   }
 

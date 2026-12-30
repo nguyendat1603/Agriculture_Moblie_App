@@ -286,6 +286,7 @@ class Database:
                     post_id TEXT NOT NULL REFERENCES community_posts(id) ON DELETE CASCADE,
                     user_id TEXT NOT NULL REFERENCES users_profiles(id) ON DELETE CASCADE,
                     content TEXT NOT NULL,
+                    image_base64 TEXT NOT NULL DEFAULT '',
                     is_expert_answer INTEGER NOT NULL DEFAULT 0,
                     is_accepted INTEGER NOT NULL DEFAULT 0,
                     created_at TEXT NOT NULL
@@ -315,6 +316,21 @@ class Database:
                 conn.execute(
                     "ALTER TABLE cultivation_tips ADD COLUMN applicable_families_json TEXT NOT NULL DEFAULT '[]'"
                 )
+            comment_cols = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(community_comments)").fetchall()
+            }
+            if "image_base64" not in comment_cols:
+                conn.execute(
+                    "ALTER TABLE community_comments ADD COLUMN image_base64 TEXT NOT NULL DEFAULT ''"
+                )
+            conn.execute(
+                """
+                UPDATE cultivation_tips
+                SET image_asset = substr(image_asset, 1, length(image_asset) - 4) || '.webp'
+                WHERE image_asset LIKE 'assets/images/tips/%.png'
+                """
+            )
 
     def _seed_if_empty(self) -> None:
         with self.connect() as conn:

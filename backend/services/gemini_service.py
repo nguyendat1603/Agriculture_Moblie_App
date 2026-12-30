@@ -23,8 +23,8 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
-DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
-DEFAULT_GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_FALLBACK_MODEL = "gemini-2.5-flash-lite"
 MAX_HISTORY_TURNS = 6
 MAX_HISTORY_TEXT_CHARS = 320
 MAX_OUTPUT_TOKENS = 1024

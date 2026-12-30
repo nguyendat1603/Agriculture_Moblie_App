@@ -1120,6 +1120,24 @@ class CommunityCommentModel {
     required this.createdAt,
   });
 
+  CommunityCommentModel copyWith({
+    String? id,
+    String? author,
+    String? content,
+    bool? isExpertAnswer,
+    DateTime? createdAt,
+    String? imageBase64,
+  }) {
+    return CommunityCommentModel(
+      id: id ?? this.id,
+      author: author ?? this.author,
+      content: content ?? this.content,
+      isExpertAnswer: isExpertAnswer ?? this.isExpertAnswer,
+      createdAt: createdAt ?? this.createdAt,
+      imageBase64: imageBase64 ?? this.imageBase64,
+    );
+  }
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'author': author,
@@ -1178,15 +1196,19 @@ class CommunityPostModel {
   });
 
   CommunityPostModel copyWith({
+    String? id,
+    String? author,
+    String? location,
     int? likesCount,
     bool? likedByMe,
     bool? hasExpertReply,
     List<CommunityCommentModel>? comments,
+    List<String>? imagesBase64,
   }) {
     return CommunityPostModel(
-      id: id,
-      author: author,
-      location: location,
+      id: id ?? this.id,
+      author: author ?? this.author,
+      location: location ?? this.location,
       cropId: cropId,
       cropTag: cropTag,
       cropEmoji: cropEmoji,
@@ -1196,7 +1218,7 @@ class CommunityPostModel {
       hasExpertReply: hasExpertReply ?? this.hasExpertReply,
       comments: comments ?? this.comments,
       createdAt: createdAt,
-      imagesBase64: imagesBase64,
+      imagesBase64: imagesBase64 ?? this.imagesBase64,
     );
   }
 

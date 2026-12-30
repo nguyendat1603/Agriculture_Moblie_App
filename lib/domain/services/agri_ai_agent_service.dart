@@ -170,11 +170,11 @@ class AgriAiAgentService {
       String.fromEnvironment('GEMINI_API_KEY');
   static const String _directGeminiModel = String.fromEnvironment(
     'GEMINI_MODEL',
-    defaultValue: 'gemini-4-hydrogen',
+    defaultValue: 'gemini-2.5-flash',
   );
   static const String _directGeminiFallbackModel = String.fromEnvironment(
     'GEMINI_FALLBACK_MODEL',
-    defaultValue: 'gemini-3.5-flash-lite',
+    defaultValue: 'gemini-2.5-flash-lite',
   );
   static const Duration _directGeminiCacheTtl = Duration(seconds: 300);
   static const int _directGeminiCacheMaxEntries = 128;
@@ -241,13 +241,13 @@ class AgriAiAgentService {
 
   String get _effectiveDirectPrimaryModel {
     final model = (_directPrimaryModelOverride ?? _directGeminiModel).trim();
-    return model.isNotEmpty ? model : 'gemini-4-hydrogen';
+    return model.isNotEmpty ? model : 'gemini-2.5-flash';
   }
 
   String get _effectiveDirectFallbackModel {
     final model =
         (_directFallbackModelOverride ?? _directGeminiFallbackModel).trim();
-    return model.isNotEmpty ? model : 'gemini-3.5-flash-lite';
+    return model.isNotEmpty ? model : 'gemini-2.5-flash-lite';
   }
 
   /// Xác định khối giờ sinh học hiện tại (1..4) theo đồng hồ thực tế.

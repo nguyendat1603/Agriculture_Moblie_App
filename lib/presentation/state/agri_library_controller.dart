@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../core/utils/local_image_store.dart';
 import '../../core/utils/vietnamese_text.dart';
 import '../../data/models/agri_models.dart';
 import '../../data/repositories/agri_library_repository.dart';
@@ -27,6 +28,8 @@ class AgriLibraryController extends ChangeNotifier {
 
   WeatherCity _selectedCity = WeatherCity.presets.first;
   WeatherAdvisory _weather = WeatherAdvisory.fallback('Đà Lạt, Lâm Đồng');
+  String _userDisplayName = AgriLibraryRepository.defaultUserDisplayName;
+  String _userLocationName = AgriLibraryRepository.defaultUserLocationName;
 
   AgriLibraryController({
     AgriLibraryRepository repository = const AgriLibraryRepository(),
@@ -58,6 +61,12 @@ class AgriLibraryController extends ChangeNotifier {
 
   WeatherCity get selectedCity => _selectedCity;
   WeatherAdvisory get weather => _weather;
+  String get userDisplayName => _userDisplayName;
+  String get userLocationName => _userLocationName;
+  String get userShortLocation {
+    final first = _userLocationName.split(',').first.trim();
+    return first.isNotEmpty ? first : _selectedCity.name.split(',').first;
+  }
 
   Future<void> _initialize() async {
     try {
@@ -66,6 +75,10 @@ class AgriLibraryController extends ChangeNotifier {
       _diseases = local.diseases;
       _tips = local.tips;
       _fertilizers = local.fertilizers;
+
+      final profile = await _repo.loadUserProfile();
+      _userDisplayName = profile.displayName;
+      _userLocationName = profile.locationName;
 
       _trackedCrops = await _repo.loadTrackedCrops();
       _bookmarkedDiseaseIds = await _repo.loadBookmarkedDiseases();
@@ -378,6 +391,32 @@ class AgriLibraryController extends ChangeNotifier {
     await _repo.saveRecentCalculations(_recentCalculations);
   }
 
+  // ---- Hồ sơ nông hộ cục bộ (tên hiển thị & địa phương) ----
+
+  Future<void> updateUserProfile({
+    required String displayName,
+    required String locationName,
+  }) async {
+    final nextName = displayName.trim();
+    final nextLocation = locationName.trim();
+    if (nextName.isEmpty) return;
+    _userDisplayName = nextName;
+    if (nextLocation.isNotEmpty) {
+      _userLocationName = nextLocation;
+    }
+    notifyListeners();
+    await _repo.saveUserProfile(
+      displayName: _userDisplayName,
+      locationName: _userLocationName,
+    );
+    if (_isBackendOnline) {
+      await _repo.apiClient.patchUserProfile(
+        displayName: _userDisplayName,
+        locationName: _userLocationName,
+      );
+    }
+  }
+
   // ---- Nghiệp vụ 6: Cộng đồng hỏi đáp ----
 
   Future<void> createCommunityPost({
@@ -387,10 +426,21 @@ class AgriLibraryController extends ChangeNotifier {
   }) async {
     if (content.trim().isEmpty && imagesBase64.isEmpty) return;
     final crop = cropId != null ? findCropById(cropId) : null;
+    final rawImages = imagesBase64
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .take(3)
+        .toList();
+    final storedImages = <String>[];
+    for (final img in rawImages) {
+      storedImages.add(await persistImageBase64ToLocalFile(img));
+    }
+
+    final localId = 'post_${DateTime.now().millisecondsSinceEpoch}';
     final newPost = CommunityPostModel(
-      id: 'post_${DateTime.now().millisecondsSinceEpoch}',
-      author: 'Người làm vườn',
-      location: _selectedCity.name.split(',').first,
+      id: localId,
+      author: _userDisplayName,
+      location: userShortLocation,
       cropId: cropId,
       cropTag: crop?.nameVi ?? 'Chung',
       cropEmoji: crop?.emoji ?? '🌱',
@@ -400,19 +450,35 @@ class AgriLibraryController extends ChangeNotifier {
       hasExpertReply: false,
       comments: const [],
       createdAt: DateTime.now(),
-      imagesBase64: imagesBase64.take(3).toList(),
+      imagesBase64: storedImages,
     );
     _communityPosts = [newPost, ..._communityPosts];
     notifyListeners();
     await _repo.saveCommunityPosts(_communityPosts);
 
     if (_isBackendOnline) {
-      await _repo.apiClient.postCommunityQuestion(
+      final uploadImages = <String>[];
+      for (final img in rawImages) {
+        final b64 = await resolveImageRefToBase64(img);
+        if (b64 != null && b64.isNotEmpty) {
+          uploadImages.add(b64);
+        }
+      }
+      final res = await _repo.apiClient.postCommunityQuestion(
         cropId: cropId,
         location: newPost.location,
         content: newPost.content,
-        imagesBase64: newPost.imagesBase64,
+        imagesBase64: uploadImages,
       );
+      final serverId = res?['id']?.toString().trim();
+      if (serverId != null && serverId.isNotEmpty && serverId != localId) {
+        _communityPosts = _communityPosts.map((p) {
+          if (p.id != localId) return p;
+          return p.copyWith(id: serverId);
+        }).toList();
+        notifyListeners();
+        await _repo.saveCommunityPosts(_communityPosts);
+      }
     }
   }
 
@@ -438,14 +504,20 @@ class AgriLibraryController extends ChangeNotifier {
     String? imageBase64,
   }) async {
     final trimmed = content.trim();
-    if (trimmed.isEmpty && imageBase64 == null) return;
+    final rawImg = imageBase64?.trim();
+    final hasImage = rawImg != null && rawImg.isNotEmpty;
+    if (trimmed.isEmpty && !hasImage) return;
+
+    final storedImg =
+        hasImage ? await persistImageBase64ToLocalFile(rawImg) : null;
+    final localCommentId = 'cmt_${DateTime.now().millisecondsSinceEpoch}';
     final comment = CommunityCommentModel(
-      id: 'cmt_${DateTime.now().millisecondsSinceEpoch}',
-      author: 'Người làm vườn',
+      id: localCommentId,
+      author: _userDisplayName,
       content: trimmed,
       isExpertAnswer: false,
       createdAt: DateTime.now(),
-      imageBase64: imageBase64,
+      imageBase64: storedImg,
     );
     _communityPosts = _communityPosts.map((p) {
       if (p.id != postId) return p;
@@ -453,8 +525,31 @@ class AgriLibraryController extends ChangeNotifier {
     }).toList();
     notifyListeners();
     await _repo.saveCommunityPosts(_communityPosts);
+
     if (_isBackendOnline) {
-      _repo.apiClient.postCommunityComment(postId: postId, content: trimmed);
+      final uploadImg =
+          hasImage ? await resolveImageRefToBase64(rawImg) : null;
+      final res = await _repo.apiClient.postCommunityComment(
+        postId: postId,
+        content: trimmed,
+        imageBase64: uploadImg,
+      );
+      final serverCommentId = res?['id']?.toString().trim();
+      if (serverCommentId != null &&
+          serverCommentId.isNotEmpty &&
+          serverCommentId != localCommentId) {
+        _communityPosts = _communityPosts.map((p) {
+          if (p.id != postId) return p;
+          return p.copyWith(
+            comments: p.comments.map((c) {
+              if (c.id != localCommentId) return c;
+              return c.copyWith(id: serverCommentId);
+            }).toList(),
+          );
+        }).toList();
+        notifyListeners();
+        await _repo.saveCommunityPosts(_communityPosts);
+      }
     }
   }
 }

@@ -25,7 +25,20 @@ class _AgroOtMobileAppState extends State<AgroOtMobileApp> {
   final FarmPlotController _farmPlotController = FarmPlotController();
 
   @override
+  void initState() {
+    super.initState();
+    _libraryController.addListener(_onLibraryChanged);
+  }
+
+  void _onLibraryChanged() {
+    if (_libraryController.crops.isNotEmpty) {
+      _nutritionController.syncFaoCropCatalog(_libraryController.crops);
+    }
+  }
+
+  @override
   void dispose() {
+    _libraryController.removeListener(_onLibraryChanged);
     _nutritionController.dispose();
     _libraryController.dispose();
     _farmPlotController.dispose();
