@@ -92,7 +92,11 @@ class _NewsScreenState extends State<NewsScreen> {
             title: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Clay3DIcon('farm_plot_3d.png', size: 30, borderRadius: 9),
+                Clay3DIcon(
+                  'farm_plot_3d.png',
+                  size: 30,
+                  borderRadius: PlantixTheme.radiusControl,
+                ),
                 SizedBox(width: 9),
                 Flexible(
                   child: Text(
@@ -115,7 +119,9 @@ class _NewsScreenState extends State<NewsScreen> {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: PlantixTheme.surface,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(
+                              PlantixTheme.radiusControl,
+                            ),
                             border: Border.all(color: PlantixTheme.border),
                           ),
                           child: const SizedBox(
@@ -144,130 +150,142 @@ class _NewsScreenState extends State<NewsScreen> {
           body: RefreshIndicator(
             color: PlantixTheme.primary,
             onRefresh: () => widget.library.refreshNews(forceRefresh: true),
-            child: ListView(
+            child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-              children: [
-                // 1. Soft 3D Search Pill
-                Clay3DCard(
-                  borderRadius: 18,
-                  padding: EdgeInsets.zero,
-                  borderColor: PlantixTheme.inputBorder,
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: (value) => setState(() => _query = value),
-                    textInputAction: TextInputAction.search,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: PlantixTheme.textPrimary,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: 'Tìm tin tức, giá nông sản...',
-                      hintStyle: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w500,
-                        color: PlantixTheme.textMuted,
-                      ),
-                      prefixIcon: const Icon(
-                        Icons.search_rounded,
-                        color: PlantixTheme.primary,
-                        size: 21,
-                      ),
-                      suffixIcon: _query.isNotEmpty
-                          ? IconButton(
-                              tooltip: 'Xóa tìm kiếm',
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(() => _query = '');
-                              },
-                              icon: const Icon(
-                                Icons.close_rounded,
-                                color: PlantixTheme.textMuted,
-                                size: 19,
-                              ),
-                            )
-                          : null,
-                      filled: true,
-                      fillColor: Colors.transparent,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                // 2. Tactile 3D Category Pills
-                SizedBox(
-                  height: 44,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    clipBehavior: Clip.none,
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    itemCount: _categories.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      final category = _categories[index];
-                      return Tactile3DPillChip(
-                        label: category,
-                        selected: _selectedCategory == category,
-                        compact: true,
-                        onTap: () =>
-                            setState(() => _selectedCategory = category),
-                      );
-                    },
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                // 2.5 Subtle RSS / Offline Source Status Pill
-                _buildSourceStatusStrip(articles.length),
-
-                const SizedBox(height: 10),
-
-                if (heroArticle == null)
-                  _buildEmptyState()
-                else ...[
-                  // 3. Featured Hero News Clay3DCard
-                  StaggeredFadeSlide(
-                    index: 0,
-                    child: _buildHeroCard(heroArticle),
-                  ),
-
-                  if (remainingArticles.isNotEmpty) ...[
-                    const SizedBox(height: 18),
-                    const Padding(
-                      padding: EdgeInsets.only(left: 2, bottom: 10),
-                      child: Text(
-                        'Mới cập nhật',
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.2,
-                          color: PlantixTheme.textPrimary,
+              itemCount:
+                  heroArticle == null ? 1 : 1 + remainingArticles.length,
+              itemBuilder: (context, index) {
+                if (index == 0) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // 1. Crisp Search Input
+                      Container(
+                        decoration: BoxDecoration(
+                          color: PlantixTheme.surface,
+                          borderRadius: BorderRadius.circular(
+                            PlantixTheme.radiusControl,
+                          ),
+                          border: Border.all(
+                            color: PlantixTheme.inputBorder,
+                            width: 1,
+                          ),
+                        ),
+                        child: TextField(
+                          controller: _searchController,
+                          onChanged: (value) =>
+                              setState(() => _query = value),
+                          textInputAction: TextInputAction.search,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: PlantixTheme.textPrimary,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Tìm tin tức, giá nông sản...',
+                            hintStyle: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w500,
+                              color: PlantixTheme.textMuted,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.search_rounded,
+                              color: PlantixTheme.primary,
+                              size: 21,
+                            ),
+                            suffixIcon: _query.isNotEmpty
+                                ? IconButton(
+                                    tooltip: 'Xóa tìm kiếm',
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      setState(() => _query = '');
+                                    },
+                                    icon: const Icon(
+                                      Icons.close_rounded,
+                                      color: PlantixTheme.textMuted,
+                                      size: 19,
+                                    ),
+                                  )
+                                : null,
+                            filled: true,
+                            fillColor: Colors.transparent,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                          ),
                         ),
                       ),
-                    ),
-                    // 4. Staggered Clay3DCard article list
-                    for (var index = 0;
-                        index < remainingArticles.length;
-                        index++) ...[
-                      if (index > 0) const SizedBox(height: 12),
-                      StaggeredFadeSlide(
-                        index: index + 1,
-                        child: _buildEditorialCard(remainingArticles[index]),
+
+                      const SizedBox(height: 12),
+
+                      // 2. Tactile 3D Category Pills
+                      SizedBox(
+                        height: 44,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          clipBehavior: Clip.none,
+                          padding: const EdgeInsets.symmetric(vertical: 3),
+                          itemCount: _categories.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(width: 8),
+                          itemBuilder: (context, catIdx) {
+                            final category = _categories[catIdx];
+                            return Tactile3DPillChip(
+                              label: category,
+                              selected: _selectedCategory == category,
+                              compact: true,
+                              onTap: () => setState(
+                                () => _selectedCategory = category,
+                              ),
+                            );
+                          },
+                        ),
                       ),
+
+                      const SizedBox(height: 10),
+
+                      // 2.5 Subtle RSS / Offline Source Status Pill
+                      _buildSourceStatusStrip(articles.length),
+
+                      const SizedBox(height: 10),
+
+                      if (heroArticle == null)
+                        _buildEmptyState()
+                      else ...[
+                        // 3. Featured Hero News Clay3DCard
+                        _buildHeroCard(heroArticle),
+                        if (remainingArticles.isNotEmpty) ...[
+                          const SizedBox(height: 18),
+                          const Padding(
+                            padding: EdgeInsets.only(left: 2, bottom: 10),
+                            child: Text(
+                              'Mới cập nhật',
+                              style: TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.2,
+                                color: PlantixTheme.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ],
-                  ],
-                ],
-              ],
+                  );
+                }
+
+                final articleIdx = index - 1;
+                final isLast = articleIdx == remainingArticles.length - 1;
+                return Padding(
+                  padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+                  child: _buildEditorialCard(remainingArticles[articleIdx]),
+                );
+              },
             ),
           ),
         );
@@ -301,7 +319,7 @@ class _NewsScreenState extends State<NewsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
               color: pillBg,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
               border: Border.all(color: pillBorder),
             ),
             child: Row(
@@ -358,7 +376,7 @@ class _NewsScreenState extends State<NewsScreen> {
     return Clay3DCard(
       onTap: () => _openDetail(article),
       padding: EdgeInsets.zero,
-      borderRadius: 22,
+      borderRadius: PlantixTheme.radiusCard,
       elevated: true,
       showTopBevel: false,
       child: Column(
@@ -384,7 +402,9 @@ class _NewsScreenState extends State<NewsScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: colors.bg,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(
+                      PlantixTheme.radiusBadge,
+                    ),
                   ),
                   child: Text(
                     article.category,
@@ -475,7 +495,7 @@ class _NewsScreenState extends State<NewsScreen> {
 
     return Clay3DCard(
       onTap: () => _openDetail(article),
-      borderRadius: 20,
+      borderRadius: PlantixTheme.radiusCard,
       padding: const EdgeInsets.all(12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -557,7 +577,7 @@ class _NewsScreenState extends State<NewsScreen> {
           ),
           const SizedBox(width: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
             child: SizedBox(
               width: 88,
               height: 88,
@@ -578,7 +598,7 @@ class _NewsScreenState extends State<NewsScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 28),
       child: Clay3DCard(
-        borderRadius: 24,
+        borderRadius: PlantixTheme.radiusCard,
         padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
         child: Column(
           children: [
@@ -588,7 +608,7 @@ class _NewsScreenState extends State<NewsScreen> {
               decoration: PlantixTheme.iconBadgeDecoration(
                 fill: PlantixTheme.sageBg,
                 borderColor: PlantixTheme.sageBorder,
-                radius: 16,
+                radius: PlantixTheme.radiusControl,
               ),
               child: Icon(
                 isSavedTab
@@ -718,7 +738,9 @@ class NewsDetailScreen extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: colors.bg,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(
+                          PlantixTheme.radiusBadge,
+                        ),
                       ),
                       child: Text(
                         article.category,
@@ -823,7 +845,9 @@ class NewsDetailScreen extends StatelessWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: PlantixTheme.surfaceSubtle,
-                                  borderRadius: BorderRadius.circular(999),
+                                  borderRadius: BorderRadius.circular(
+                                    PlantixTheme.radiusBadge,
+                                  ),
                                   border: Border.all(
                                     color: PlantixTheme.border,
                                   ),

@@ -50,10 +50,7 @@ class ProfileTab extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
               // 1. Farmer Summary Liquid Glass Hero + Water-Tube Profile Progress
-              StaggeredFadeSlide(
-                index: 0,
-                child: _buildFarmerSummaryCard(context, online),
-              ),
+              _buildFarmerSummaryCard(context, online),
 
               const Padding(
                 padding: EdgeInsets.fromLTRB(4, 20, 4, 8),
@@ -69,71 +66,68 @@ class ProfileTab extends StatelessWidget {
               ),
 
               // 2. Saved Data Clay3DCard group
-              StaggeredFadeSlide(
-                index: 1,
-                child: Clay3DCard(
-                  borderRadius: 22,
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(
-                    children: [
-                      _TactileSettingsRow(
-                        leading: _iconBadge(
-                          icon: Icons.history_rounded,
-                          iconColor: PlantixTheme.primary,
-                          fill: PlantixTheme.primaryTint,
-                          border: PlantixTheme.primaryBorder,
-                        ),
-                        title: 'Lịch sử chẩn đoán',
-                        trailingBadge: '${library.diagnosisHistory.length}',
-                        onTap: () => _showDiagnosisHistorySheet(context),
+              Clay3DCard(
+                borderRadius: PlantixTheme.radiusCard,
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  children: [
+                    _TactileSettingsRow(
+                      leading: _iconBadge(
+                        icon: Icons.history_rounded,
+                        iconColor: PlantixTheme.primary,
+                        fill: PlantixTheme.primaryTint,
+                        border: PlantixTheme.primaryBorder,
                       ),
-                      const Divider(indent: 64, endIndent: 14),
-                      _TactileSettingsRow(
-                        leading: _iconBadge(
-                          icon: Icons.science_outlined,
-                          iconColor: PlantixTheme.emerald,
-                          fill: PlantixTheme.emeraldTint,
-                          border: PlantixTheme.emeraldBorder,
-                        ),
-                        title: 'Công thức pH & EC',
-                        trailingBadge: '${library.savedRecipes.length}',
-                        onTap: () => _showSavedRecipesSheet(context),
+                      title: 'Lịch sử chẩn đoán',
+                      trailingBadge: '${library.diagnosisHistory.length}',
+                      onTap: () => _showDiagnosisHistorySheet(context),
+                    ),
+                    const Divider(indent: 64, endIndent: 14),
+                    _TactileSettingsRow(
+                      leading: _iconBadge(
+                        icon: Icons.science_outlined,
+                        iconColor: PlantixTheme.emerald,
+                        fill: PlantixTheme.emeraldTint,
+                        border: PlantixTheme.emeraldBorder,
                       ),
-                      const Divider(indent: 64, endIndent: 14),
-                      _TactileSettingsRow(
-                        leading: _iconBadge(
-                          icon: Icons.receipt_long_outlined,
-                          iconColor: PlantixTheme.soilOlive,
-                          fill: PlantixTheme.soilOliveTint,
-                          border: const Color(0xFFDDE0C5),
-                        ),
-                        title: 'Tính toán gần đây',
-                        trailingBadge:
-                            '${library.recentCalculations.length}/20',
-                        onTap: () {
-                          Navigator.of(context).push(
-                            SmoothPageRoute<void>(
-                              builder: (_) => FarmEconomicsCalculatorScreen(
-                                library: library,
-                              ),
+                      title: 'Công thức pH & EC',
+                      trailingBadge: '${library.savedRecipes.length}',
+                      onTap: () => _showSavedRecipesSheet(context),
+                    ),
+                    const Divider(indent: 64, endIndent: 14),
+                    _TactileSettingsRow(
+                      leading: _iconBadge(
+                        icon: Icons.receipt_long_outlined,
+                        iconColor: PlantixTheme.soilOlive,
+                        fill: PlantixTheme.soilOliveTint,
+                        border: const Color(0xFFDDE0C5),
+                      ),
+                      title: 'Tính toán gần đây',
+                      trailingBadge:
+                          '${library.recentCalculations.length}/20',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          SmoothPageRoute<void>(
+                            builder: (_) => FarmEconomicsCalculatorScreen(
+                              library: library,
                             ),
-                          );
-                        },
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(indent: 64, endIndent: 14),
+                    _TactileSettingsRow(
+                      leading: _iconBadge(
+                        icon: Icons.bookmark_outline_rounded,
+                        iconColor: PlantixTheme.amber,
+                        fill: PlantixTheme.amberTint,
+                        border: const Color(0xFFF6D8A8),
                       ),
-                      const Divider(indent: 64, endIndent: 14),
-                      _TactileSettingsRow(
-                        leading: _iconBadge(
-                          icon: Icons.bookmark_outline_rounded,
-                          iconColor: PlantixTheme.amber,
-                          fill: PlantixTheme.amberTint,
-                          border: const Color(0xFFF6D8A8),
-                        ),
-                        title: 'Bệnh đã đánh dấu',
-                        trailingBadge: '${library.bookmarkedDiseaseIds.length}',
-                        onTap: () => _showBookmarksSheet(context),
-                      ),
-                    ],
-                  ),
+                      title: 'Bệnh đã đánh dấu',
+                      trailingBadge: '${library.bookmarkedDiseaseIds.length}',
+                      onTap: () => _showBookmarksSheet(context),
+                    ),
+                  ],
                 ),
               ),
 
@@ -151,138 +145,137 @@ class ProfileTab extends StatelessWidget {
               ),
 
               // 3. Tools Clay3DCard group
-              StaggeredFadeSlide(
-                index: 2,
-                child: Clay3DCard(
-                  borderRadius: 22,
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(
-                    children: [
-                      _TactileSettingsRow(
-                        key: const ValueKey<String>(
-                          'profile_season_journal_row',
-                        ),
-                        leading: _iconBadge(
-                          icon: Icons.menu_book_rounded,
-                          iconColor: PlantixTheme.healthy,
-                          fill: PlantixTheme.healthyTint,
-                          border: PlantixTheme.primaryBorder,
-                        ),
-                        title: 'Nhật ký mùa vụ & Thu hoạch',
-                        onTap: () => _openSeasonJournal(context),
+              Clay3DCard(
+                borderRadius: PlantixTheme.radiusCard,
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  children: [
+                    _TactileSettingsRow(
+                      key: const ValueKey<String>(
+                        'profile_season_journal_row',
                       ),
-                      const Divider(indent: 64, endIndent: 14),
-                      _TactileSettingsRow(
-                        key: const ValueKey<String>('profile_json_backup_row'),
-                        leading: _iconBadge(
-                          icon: Icons.backup_outlined,
-                          iconColor: PlantixTheme.skyBlue,
-                          fill: PlantixTheme.skyTint,
-                          border: const Color(0xFFBFDBFE),
-                        ),
-                        title: 'Sao lưu / Khôi phục JSON',
-                        trailingText: 'Offline',
-                        onTap: () => _openJsonBackupSheet(context),
+                      leading: _iconBadge(
+                        icon: Icons.menu_book_rounded,
+                        iconColor: PlantixTheme.healthy,
+                        fill: PlantixTheme.healthyTint,
+                        border: PlantixTheme.primaryBorder,
                       ),
-                      const Divider(indent: 64, endIndent: 14),
-                      _TactileSettingsRow(
-                        leading: const Clay3DIcon(
-                          'economics_3d.png',
-                          size: 38,
-                          borderRadius: 12,
-                        ),
-                        title: 'Kinh tế & lợi nhuận',
-                        onTap: () {
-                          Navigator.of(context).push(
-                            SmoothPageRoute<void>(
-                              builder: (_) => FarmEconomicsCalculatorScreen(
-                                library: library,
-                              ),
+                      title: 'Nhật ký mùa vụ & Thu hoạch',
+                      onTap: () => _openSeasonJournal(context),
+                    ),
+                    const Divider(indent: 64, endIndent: 14),
+                    _TactileSettingsRow(
+                      key: const ValueKey<String>('profile_json_backup_row'),
+                      leading: _iconBadge(
+                        icon: Icons.backup_outlined,
+                        iconColor: PlantixTheme.skyBlue,
+                        fill: PlantixTheme.skyTint,
+                        border: const Color(0xFFBFDBFE),
+                      ),
+                      title: 'Sao lưu / Khôi phục JSON',
+                      trailingText: 'Offline',
+                      onTap: () => _openJsonBackupSheet(context),
+                    ),
+                    const Divider(indent: 64, endIndent: 14),
+                    _TactileSettingsRow(
+                      leading: const Clay3DIcon(
+                        'economics_3d.png',
+                        size: 38,
+                        borderRadius: PlantixTheme.radiusControl,
+                      ),
+                      title: 'Kinh tế & lợi nhuận',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          SmoothPageRoute<void>(
+                            builder: (_) => FarmEconomicsCalculatorScreen(
+                              library: library,
                             ),
-                          );
-                        },
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(indent: 64, endIndent: 14),
+                    _TactileSettingsRow(
+                      leading: const Clay3DIcon(
+                        'sprayer_3d.png',
+                        size: 38,
+                        borderRadius: PlantixTheme.radiusControl,
                       ),
-                      const Divider(indent: 64, endIndent: 14),
-                      _TactileSettingsRow(
-                        leading: const Clay3DIcon(
-                          'sprayer_3d.png',
-                          size: 38,
-                          borderRadius: 12,
-                        ),
-                        title: 'Liều lượng & bình phun',
-                        onTap: () {
-                          Navigator.of(context).push(
-                            SmoothPageRoute<void>(
-                              builder: (_) => DosageSprayerCalculatorScreen(
-                                library: library,
-                              ),
+                      title: 'Liều lượng & bình phun',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          SmoothPageRoute<void>(
+                            builder: (_) => DosageSprayerCalculatorScreen(
+                              library: library,
                             ),
-                          );
-                        },
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(indent: 64, endIndent: 14),
+                    _TactileSettingsRow(
+                      leading: const Clay3DIcon(
+                        'fertilizer_npk_3d.png',
+                        size: 38,
+                        borderRadius: PlantixTheme.radiusControl,
                       ),
-                      const Divider(indent: 64, endIndent: 14),
-                      _TactileSettingsRow(
-                        leading: const Clay3DIcon(
-                          'fertilizer_npk_3d.png',
-                          size: 38,
-                          borderRadius: 12,
-                        ),
-                        title: 'Phân bón NPK & pH/EC',
-                        onTap: () {
-                          Navigator.of(context).push(
-                            SmoothPageRoute<void>(
-                              builder: (_) => NutritionCalculatorScreen(
-                                controller: nutritionController,
-                                library: library,
-                              ),
+                      title: 'Phân bón NPK & pH/EC',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          SmoothPageRoute<void>(
+                            builder: (_) => NutritionCalculatorScreen(
+                              controller: nutritionController,
+                              library: library,
                             ),
-                          );
-                        },
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(indent: 64, endIndent: 14),
+                    _TactileSettingsRow(
+                      leading: const Clay3DIcon(
+                        'leaf_scan_3d.png',
+                        size: 38,
+                        borderRadius: PlantixTheme.radiusControl,
                       ),
-                      const Divider(indent: 64, endIndent: 14),
-                      _TactileSettingsRow(
-                        leading: const Clay3DIcon(
-                          'leaf_scan_3d.png',
-                          size: 38,
-                          borderRadius: 12,
-                        ),
-                        title: 'Chẩn đoán triệu chứng',
-                        onTap: () {
-                          Navigator.of(context).push(
-                            SmoothPageRoute<void>(
-                              builder: (_) =>
-                                  SymptomCheckerScreen(library: library),
+                      title: 'Chẩn đoán triệu chứng',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          SmoothPageRoute<void>(
+                            builder: (_) =>
+                                SymptomCheckerScreen(library: library),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(indent: 64, endIndent: 14),
+                    _TactileSettingsRow(
+                      leading: _iconBadge(
+                        icon: Icons.info_outline_rounded,
+                        iconColor: PlantixTheme.primary,
+                        fill: PlantixTheme.primaryTint,
+                        border: PlantixTheme.primaryBorder,
+                      ),
+                      title: 'Nguồn dữ liệu',
+                      trailingText: 'FAO · EPPO · CABI',
+                      onTap: () {
+                        showAboutDialog(
+                          context: context,
+                          applicationName: 'Mầm Xanh',
+                          applicationVersion: '1.0.0',
+                          applicationIcon: const MamXanhLogo(
+                            size: 48,
+                            borderRadius: PlantixTheme.radiusCard,
+                          ),
+                          children: const [
+                            Text(
+                              'Dữ liệu 25 cây trồng & 40 sâu bệnh từ FAO EcoCrop, EPPO, CABI PlantwisePlus và Open-Meteo.',
                             ),
-                          );
-                        },
-                      ),
-                      const Divider(indent: 64, endIndent: 14),
-                      _TactileSettingsRow(
-                        leading: _iconBadge(
-                          icon: Icons.info_outline_rounded,
-                          iconColor: PlantixTheme.primary,
-                          fill: PlantixTheme.primaryTint,
-                          border: PlantixTheme.primaryBorder,
-                        ),
-                        title: 'Nguồn dữ liệu',
-                        trailingText: 'FAO · EPPO · CABI',
-                        onTap: () {
-                          showAboutDialog(
-                            context: context,
-                            applicationName: 'Mầm Xanh',
-                            applicationVersion: '1.0.0',
-                            applicationIcon:
-                                const MamXanhLogo(size: 48, borderRadius: 12),
-                            children: const [
-                              Text(
-                                'Dữ liệu 25 cây trồng & 40 sâu bệnh từ FAO EcoCrop, EPPO, CABI PlantwisePlus và Open-Meteo.',
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ],
-                  ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -320,7 +313,9 @@ class ProfileTab extends StatelessWidget {
       tone: LiquidGlassTone.deep,
       elevated: true,
       enableBlur: false,
-      borderRadius: 24,
+      animate: false,
+      showWaves: false,
+      borderRadius: PlantixTheme.radiusCard,
       padding: const EdgeInsets.all(16),
       waveIntensity: online ? 1.05 : 0.72,
       child: Column(
@@ -331,7 +326,7 @@ class ProfileTab extends StatelessWidget {
               const Clay3DIcon(
                 'farm_plot_3d.png',
                 size: 52,
-                circular: true,
+                borderRadius: PlantixTheme.radiusControl,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -424,7 +419,7 @@ class ProfileTab extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(11, 11, 11, 11),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.24),
                 width: 1,
@@ -472,7 +467,9 @@ class ProfileTab extends StatelessWidget {
                             ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: BorderRadius.circular(
+                                PlantixTheme.radiusBadge,
+                              ),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.34),
                                 width: 1,
@@ -546,23 +543,15 @@ class ProfileTab extends StatelessWidget {
     return LiquidGlassSurface.badge(
       key: const ValueKey<String>('profile_status_glass_badge'),
       tone: LiquidGlassTone.deep,
-      tintColor: online ? PlantixTheme.liquidEmerald : null,
-      secondaryTintColor: online ? PlantixTheme.liquidAqua : null,
-      gradient: online
-          ? null
-          : LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Colors.white.withValues(alpha: 0.18),
-                Colors.white.withValues(alpha: 0.09),
-              ],
-            ),
+      borderRadius: PlantixTheme.radiusBadge,
+      tintColor: online ? PlantixTheme.liquidEmerald : const Color(0xFF2C5A41),
       borderColor: online
           ? PlantixTheme.liquidFoam.withValues(alpha: 0.48)
           : Colors.white.withValues(alpha: 0.28),
       waveIntensity: online ? 0.90 : 0.45,
       enableBlur: false,
+      animate: false,
+      showWaves: false,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -595,64 +584,55 @@ class ProfileTab extends StatelessWidget {
     required String value,
     required String label,
   }) {
-    return LiquidGlassSurface.badge(
-      borderRadius: 16,
-      tone: LiquidGlassTone.deep,
-      enableBlur: false,
-      animate: false,
-      showWaves: false,
-      showBubbles: false,
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Colors.white.withValues(alpha: 0.19),
-          PlantixTheme.liquidJade.withValues(alpha: 0.15),
-        ],
-      ),
-      borderColor: Colors.white.withValues(alpha: 0.28),
+    return Container(
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
-      child: SizedBox(
-        width: double.infinity,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  icon,
-                  size: 13.5,
-                  color: PlantixTheme.liquidFoam.withValues(alpha: 0.92),
-                ),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: SmoothMetricText(
-                    value,
-                    textAlign: TextAlign.center,
-                    style: PlantixTheme.tabularValueStyle(
-                      fontSize: 16.5,
-                      color: Colors.white,
-                    ),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.22),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 13.5,
+                color: PlantixTheme.liquidFoam.withValues(alpha: 0.92),
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: SmoothMetricText(
+                  value,
+                  textAlign: TextAlign.center,
+                  style: PlantixTheme.tabularValueStyle(
+                    fontSize: 16.5,
+                    color: Colors.white,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: Colors.white.withValues(alpha: 0.88),
               ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: Colors.white.withValues(alpha: 0.88),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -711,7 +691,7 @@ class ProfileTab extends StatelessWidget {
       decoration: PlantixTheme.iconBadgeDecoration(
         fill: fill,
         borderColor: border,
-        radius: 12,
+        radius: PlantixTheme.radiusControl,
       ),
       child: Icon(icon, color: iconColor, size: 19),
     );
@@ -724,114 +704,122 @@ class ProfileTab extends StatelessWidget {
         final history = library.diagnosisHistory;
         return SafeArea(
           top: false,
-          child: ListView(
+          child: ListView.builder(
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: PlantixTheme.inputBorder,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Lịch sử chẩn đoán',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
-                  color: PlantixTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (history.isEmpty)
-                const Padding(
+            itemCount: history.isEmpty ? 2 : history.length + 1,
+            itemBuilder: (_, index) {
+              if (index == 0) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: PlantixTheme.inputBorder,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Lịch sử chẩn đoán',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                        color: PlantixTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                );
+              }
+              if (history.isEmpty) {
+                return const Padding(
                   padding: EdgeInsets.symmetric(vertical: 24),
                   child: Text(
                     'Chưa có lần chẩn đoán nào.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: PlantixTheme.textMuted),
                   ),
-                )
-              else
-                ...history.map((rec) {
-                  final top = rec.topPrediction;
-                  final dis = top != null
-                      ? library.findDiseaseById(top.diseaseId)
-                      : null;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Clay3DCard(
-                      borderRadius: 16,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                );
+              }
+              final rec = history[index - 1];
+              final top = rec.topPrediction;
+              final dis = top != null
+                  ? library.findDiseaseById(top.diseaseId)
+                  : null;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Clay3DCard(
+                  borderRadius: PlantixTheme.radiusCard,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  onTap: dis != null
+                      ? () {
+                          Navigator.of(ctx).pop();
+                          showDiseaseDetailSheet(
+                            context,
+                            disease: dis,
+                            library: library,
+                          );
+                        }
+                      : null,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: PlantixTheme.iconBadgeDecoration(
+                          fill: dis?.tintColor ?? PlantixTheme.primaryTint,
+                          borderColor: PlantixTheme.border,
+                          radius: PlantixTheme.radiusControl,
+                        ),
+                        child: Icon(
+                          dis?.icon ?? Icons.fact_check_outlined,
+                          color: dis?.accentColor ?? PlantixTheme.primary,
+                          size: 19,
+                        ),
                       ),
-                      onTap: dis != null
-                          ? () {
-                              Navigator.of(ctx).pop();
-                              showDiseaseDetailSheet(
-                                context,
-                                disease: dis,
-                                library: library,
-                              );
-                            }
-                          : null,
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 38,
-                            height: 38,
-                            decoration: PlantixTheme.iconBadgeDecoration(
-                              fill: dis?.tintColor ?? PlantixTheme.primaryTint,
-                              borderColor: PlantixTheme.border,
-                              radius: 12,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              top?.nameVi ?? 'Chưa xác định',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                                color: PlantixTheme.textPrimary,
+                              ),
                             ),
-                            child: Icon(
-                              dis?.icon ?? Icons.fact_check_outlined,
-                              color: dis?.accentColor ?? PlantixTheme.primary,
-                              size: 19,
+                            const SizedBox(height: 2),
+                            Text(
+                              '${rec.cropName} · ${rec.affectedPart} · ${top?.confidence.toStringAsFixed(0) ?? 0}%',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: PlantixTheme.textMuted,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  top?.nameVi ?? 'Chưa xác định',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 14,
-                                    color: PlantixTheme.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${rec.cropName} · ${rec.affectedPart} · ${top?.confidence.toStringAsFixed(0) ?? 0}%',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: PlantixTheme.textMuted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                }),
-            ],
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
         );
       },
@@ -848,92 +836,102 @@ class ProfileTab extends StatelessWidget {
             animation: library,
             builder: (_, __) {
               final recipes = library.savedRecipes;
-              return ListView(
+              return ListView.builder(
                 shrinkWrap: true,
                 padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: PlantixTheme.inputBorder,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Công thức pH & EC đã lưu',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2,
-                      color: PlantixTheme.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (recipes.isEmpty)
-                    const Padding(
+                itemCount: recipes.isEmpty ? 2 : recipes.length + 1,
+                itemBuilder: (_, index) {
+                  if (index == 0) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Center(
+                          child: Container(
+                            width: 36,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: PlantixTheme.inputBorder,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Công thức pH & EC đã lưu',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.2,
+                            color: PlantixTheme.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                    );
+                  }
+                  if (recipes.isEmpty) {
+                    return const Padding(
                       padding: EdgeInsets.symmetric(vertical: 24),
                       child: Text(
                         'Chưa lưu công thức nào.',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: PlantixTheme.textMuted),
                       ),
-                    )
-                  else
-                    ...recipes.map((r) {
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.all(13),
-                        decoration: PlantixTheme.sageCardDecoration(radius: 16),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    r.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 14,
-                                      color: PlantixTheme.primaryDark,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    '${r.totalPlants} cây · ${r.timeLabel} · pH ${r.ph.toStringAsFixed(2)} · EC ${r.ec.toStringAsFixed(2)}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: PlantixTheme.tabularValueStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: PlantixTheme.textSecondary,
-                                    ),
-                                  ),
-                                ],
+                    );
+                  }
+                  final r = recipes[index - 1];
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(13),
+                    decoration: PlantixTheme.sageCardDecoration(
+                      radius: PlantixTheme.radiusCard,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                r.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 14,
+                                  color: PlantixTheme.primaryDark,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Tactile3DIconButton(
-                              tooltip: 'Xóa công thức',
-                              size: 34,
-                              iconSize: 18,
-                              lipHeight: 2.5,
-                              icon: Icons.delete_outline_rounded,
-                              customIconColor: PlantixTheme.coral,
-                              onPressed: () =>
-                                  library.deleteNutritionRecipe(r.id),
-                            ),
-                          ],
+                              const SizedBox(height: 3),
+                              Text(
+                                '${r.totalPlants} cây · ${r.timeLabel} · pH ${r.ph.toStringAsFixed(2)} · EC ${r.ec.toStringAsFixed(2)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: PlantixTheme.tabularValueStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: PlantixTheme.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      );
-                    }),
-                ],
+                        const SizedBox(width: 8),
+                        Tactile3DIconButton(
+                          tooltip: 'Xóa công thức',
+                          size: 34,
+                          iconSize: 18,
+                          lipHeight: 2.5,
+                          icon: Icons.delete_outline_rounded,
+                          customIconColor: PlantixTheme.coral,
+                          onPressed: () =>
+                              library.deleteNutritionRecipe(r.id),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               );
             },
           ),
@@ -951,109 +949,117 @@ class ProfileTab extends StatelessWidget {
             .toList();
         return SafeArea(
           top: false,
-          child: ListView(
+          child: ListView.builder(
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: PlantixTheme.inputBorder,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Bệnh đã đánh dấu',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
-                  color: PlantixTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (saved.isEmpty)
-                const Padding(
+            itemCount: saved.isEmpty ? 2 : saved.length + 1,
+            itemBuilder: (_, index) {
+              if (index == 0) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: PlantixTheme.inputBorder,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Bệnh đã đánh dấu',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                        color: PlantixTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                );
+              }
+              if (saved.isEmpty) {
+                return const Padding(
                   padding: EdgeInsets.symmetric(vertical: 24),
                   child: Text(
                     'Chưa đánh dấu bệnh nào.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: PlantixTheme.textMuted),
                   ),
-                )
-              else
-                ...saved.map((d) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Clay3DCard(
-                      borderRadius: 16,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                );
+              }
+              final d = saved[index - 1];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Clay3DCard(
+                  borderRadius: PlantixTheme.radiusCard,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    showDiseaseDetailSheet(
+                      context,
+                      disease: d,
+                      library: library,
+                    );
+                  },
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: PlantixTheme.iconBadgeDecoration(
+                          fill: d.tintColor,
+                          borderColor: PlantixTheme.border,
+                          radius: PlantixTheme.radiusControl,
+                        ),
+                        child: Icon(d.icon, color: d.accentColor, size: 19),
                       ),
-                      onTap: () {
-                        Navigator.of(ctx).pop();
-                        showDiseaseDetailSheet(
-                          context,
-                          disease: d,
-                          library: library,
-                        );
-                      },
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 38,
-                            height: 38,
-                            decoration: PlantixTheme.iconBadgeDecoration(
-                              fill: d.tintColor,
-                              borderColor: PlantixTheme.border,
-                              radius: 12,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              d.nameVi,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                                color: PlantixTheme.textPrimary,
+                              ),
                             ),
-                            child: Icon(d.icon, color: d.accentColor, size: 19),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  d.nameVi,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 14,
-                                    color: PlantixTheme.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  d.shortSymptom,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: PlantixTheme.textMuted,
-                                  ),
-                                ),
-                              ],
+                            const SizedBox(height: 2),
+                            Text(
+                              d.shortSymptom,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: PlantixTheme.textMuted,
+                              ),
                             ),
-                          ),
-                          const Icon(
-                            Icons.chevron_right_rounded,
-                            size: 18,
-                            color: PlantixTheme.textMuted,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                }),
-            ],
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: PlantixTheme.textMuted,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
         );
       },
@@ -1118,7 +1124,9 @@ class ProfileTab extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: PlantixTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(PlantixTheme.radiusSheet),
+        ),
       ),
       builder: (_) => _EditProfileSheet(library: library),
     );
@@ -1234,7 +1242,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 filled: true,
                 fillColor: PlantixTheme.surfaceSubtle,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(
+                    PlantixTheme.radiusControl,
+                  ),
                   borderSide:
                       const BorderSide(color: PlantixTheme.inputBorder),
                 ),
@@ -1258,7 +1268,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 filled: true,
                 fillColor: PlantixTheme.surfaceSubtle,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(
+                    PlantixTheme.radiusControl,
+                  ),
                   borderSide:
                       const BorderSide(color: PlantixTheme.inputBorder),
                 ),
@@ -1370,7 +1382,9 @@ class _TactileSettingsRowState extends State<_TactileSettingsRow> {
                     ),
                     decoration: BoxDecoration(
                       color: PlantixTheme.surfaceSubtle,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(
+                        PlantixTheme.radiusBadge,
+                      ),
                       border: Border.all(color: PlantixTheme.border),
                     ),
                     child: SmoothMetricText(

@@ -122,91 +122,97 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
           ),
           body: activePlot == null
               ? _buildNoPlotState(context)
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
-                  children: [
-                    if (plots.length > 1) ...[
-                      SizedBox(
-                        height: 42,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          clipBehavior: Clip.none,
-                          itemCount: plots.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
-                          itemBuilder: (context, idx) {
-                            final plot = plots[idx];
-                            final selected = plot.id == activePlot.id;
-                            return Center(
-                              child: ConstrainedBox(
-                                constraints:
-                                    const BoxConstraints(maxWidth: 210),
-                                child: Tactile3DPillChip(
-                                  label: plot.name,
-                                  selected: selected,
-                                  compact: true,
-                                  icon: selected
-                                      ? Icons.eco_rounded
-                                      : Icons.grass_rounded,
-                                  onTap: () =>
-                                      widget.farmController.selectPlot(plot.id),
+              : CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (plots.length > 1) ...[
+                              SizedBox(
+                                height: 42,
+                                child: ListView.separated(
+                                  scrollDirection: Axis.horizontal,
+                                  clipBehavior: Clip.none,
+                                  itemCount: plots.length,
+                                  separatorBuilder: (_, __) =>
+                                      const SizedBox(width: 8),
+                                  itemBuilder: (context, idx) {
+                                    final plot = plots[idx];
+                                    final selected = plot.id == activePlot.id;
+                                    return Center(
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          maxWidth: 210,
+                                        ),
+                                        child: Tactile3DPillChip(
+                                          label: plot.name,
+                                          selected: selected,
+                                          compact: true,
+                                          icon: selected
+                                              ? Icons.eco_rounded
+                                              : Icons.grass_rounded,
+                                          onTap: () => widget.farmController
+                                              .selectPlot(plot.id),
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
                               ),
-                            );
-                          },
+                              const SizedBox(height: 12),
+                            ],
+
+                            // 1. P&L Liquid Glass Hero Card
+                            _buildPnlHeroCard(activePlot),
+
+                            const SizedBox(height: 14),
+
+                            // 2. Segment Toggle ("Thu hoạch" | "Chi phí")
+                            _buildSegmentControl(activePlot),
+
+                            const SizedBox(height: 12),
+
+                            // 3. Primary Add Action Button
+                            _activeTab == 0
+                                ? Tactile3DButton(
+                                    key: const ValueKey<String>(
+                                      'journal_add_harvest_btn',
+                                    ),
+                                    label: 'Ghi đợt thu hoạch',
+                                    icon: Icons.agriculture_rounded,
+                                    fullWidth: true,
+                                    onPressed: () => _openAddHarvestSheet(
+                                      context,
+                                      activePlot,
+                                    ),
+                                  )
+                                : Tactile3DButton(
+                                    key: const ValueKey<String>(
+                                      'journal_add_expense_btn',
+                                    ),
+                                    label: 'Ghi khoản chi phí',
+                                    icon: Icons.receipt_long_rounded,
+                                    fullWidth: true,
+                                    onPressed: () => _openAddExpenseSheet(
+                                      context,
+                                      activePlot,
+                                    ),
+                                  ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 12),
-                    ],
-
-                    // 1. P&L Liquid Glass Hero Card
-                    StaggeredFadeSlide(
-                      index: 0,
-                      child: _buildPnlHeroCard(activePlot),
                     ),
 
-                    const SizedBox(height: 14),
-
-                    // 2. Segment Toggle ("Thu hoạch" | "Chi phí")
-                    StaggeredFadeSlide(
-                      index: 1,
-                      child: _buildSegmentControl(activePlot),
+                    // 4. Virtualized Entries List or Empty State
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                      sliver: _activeTab == 0
+                          ? _buildHarvestSliver(context, activePlot)
+                          : _buildExpenseSliver(context, activePlot),
                     ),
-
-                    const SizedBox(height: 12),
-
-                    // 3. Primary Add Action Button
-                    StaggeredFadeSlide(
-                      index: 2,
-                      child: _activeTab == 0
-                          ? Tactile3DButton(
-                              key: const ValueKey<String>(
-                                'journal_add_harvest_btn',
-                              ),
-                              label: 'Ghi đợt thu hoạch',
-                              icon: Icons.agriculture_rounded,
-                              fullWidth: true,
-                              onPressed: () =>
-                                  _openAddHarvestSheet(context, activePlot),
-                            )
-                          : Tactile3DButton(
-                              key: const ValueKey<String>(
-                                'journal_add_expense_btn',
-                              ),
-                              label: 'Ghi khoản chi phí',
-                              icon: Icons.receipt_long_rounded,
-                              fullWidth: true,
-                              onPressed: () =>
-                                  _openAddExpenseSheet(context, activePlot),
-                            ),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // 4. Entries List or Empty State
-                    if (_activeTab == 0)
-                      ..._buildHarvestSection(context, activePlot)
-                    else
-                      ..._buildExpenseSection(context, activePlot),
                   ],
                 ),
         );
@@ -230,7 +236,7 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                 decoration: PlantixTheme.iconBadgeDecoration(
                   fill: PlantixTheme.primaryTint,
                   borderColor: PlantixTheme.primaryBorder,
-                  radius: 18,
+                  radius: PlantixTheme.radiusControl,
                 ),
                 child: const Icon(
                   Icons.menu_book_rounded,
@@ -302,7 +308,9 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
       tone: LiquidGlassTone.deep,
       elevated: true,
       enableBlur: false,
-      borderRadius: 24,
+      animate: false,
+      showWaves: false,
+      borderRadius: PlantixTheme.radiusCard,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -339,20 +347,17 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              LiquidGlassSurface.badge(
+              Container(
                 key: const ValueKey<String>('journal_roi_badge'),
-                tone: LiquidGlassTone.deep,
-                enableBlur: false,
-                animate: false,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
-                gradient: LinearGradient(
-                  colors: [
-                    profitBadgeBg,
-                    profitBadgeBg.withValues(alpha: 0.72),
-                  ],
+                decoration: BoxDecoration(
+                  color: profitBadgeBg,
+                  borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.34),
+                  ),
                 ),
-                borderColor: Colors.white.withValues(alpha: 0.34),
                 child: SmoothMetricText(
                   roiText,
                   style: PlantixTheme.tabularValueStyle(
@@ -370,7 +375,7 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
               border: Border.all(
                 color: isNegative
                     ? const Color(0xFFFFB4B4).withValues(alpha: 0.45)
@@ -403,7 +408,9 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: profitBadgeBg,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(
+                          PlantixTheme.radiusBadge,
+                        ),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.28),
                         ),
@@ -501,7 +508,7 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.13),
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.22),
         ),
@@ -549,7 +556,7 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
 
   Widget _buildSegmentControl(FarmPlot plot) {
     return Clay3DCard(
-      borderRadius: 18,
+      borderRadius: PlantixTheme.radiusCard,
       padding: const EdgeInsets.all(5),
       child: Row(
         children: [
@@ -597,16 +604,7 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         decoration: BoxDecoration(
           color: selected ? PlantixTheme.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: PlantixTheme.primaryDark.withValues(alpha: 0.20),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ]
-              : null,
+          borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -635,12 +633,12 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
     );
   }
 
-  List<Widget> _buildHarvestSection(BuildContext context, FarmPlot plot) {
+  Widget _buildHarvestSliver(BuildContext context, FarmPlot plot) {
     if (plot.harvests.isEmpty) {
-      return [
-        Clay3DCard(
+      return SliverToBoxAdapter(
+        child: Clay3DCard(
           key: const ValueKey<String>('journal_empty_harvests'),
-          borderRadius: 20,
+          borderRadius: PlantixTheme.radiusCard,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -651,7 +649,7 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                 decoration: PlantixTheme.iconBadgeDecoration(
                   fill: PlantixTheme.healthyTint,
                   borderColor: PlantixTheme.primaryBorder,
-                  radius: 16,
+                  radius: PlantixTheme.radiusControl,
                 ),
                 child: const Icon(
                   Icons.agriculture_rounded,
@@ -682,16 +680,19 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
             ],
           ),
         ),
-      ];
+      );
     }
 
-    return [
-      for (var i = 0; i < plot.harvests.length; i++)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: _buildHarvestCard(plot, plot.harvests[i]),
-        ),
-    ];
+    return SliverList.builder(
+      itemCount: plot.harvests.length,
+      itemBuilder: (_, index) {
+        final isLast = index == plot.harvests.length - 1;
+        return Padding(
+          padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
+          child: _buildHarvestCard(plot, plot.harvests[index]),
+        );
+      },
+    );
   }
 
   Widget _buildHarvestCard(FarmPlot plot, HarvestLogEntry entry) {
@@ -700,7 +701,7 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
 
     return Clay3DCard(
       key: ValueKey<String>('harvest_card_${entry.id}'),
-      borderRadius: 18,
+      borderRadius: PlantixTheme.radiusCard,
       padding: const EdgeInsets.fromLTRB(13, 12, 10, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -711,7 +712,7 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
             decoration: PlantixTheme.iconBadgeDecoration(
               fill: PlantixTheme.healthyTint,
               borderColor: PlantixTheme.primaryBorder,
-              radius: 13,
+              radius: PlantixTheme.radiusControl,
             ),
             child: const Icon(
               Icons.eco_rounded,
@@ -746,7 +747,9 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: gradeColors.$1,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(
+                          PlantixTheme.radiusBadge,
+                        ),
                         border: Border.all(
                           color: gradeColors.$2.withValues(alpha: 0.35),
                         ),
@@ -828,12 +831,12 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
     );
   }
 
-  List<Widget> _buildExpenseSection(BuildContext context, FarmPlot plot) {
+  Widget _buildExpenseSliver(BuildContext context, FarmPlot plot) {
     if (plot.expenses.isEmpty) {
-      return [
-        Clay3DCard(
+      return SliverToBoxAdapter(
+        child: Clay3DCard(
           key: const ValueKey<String>('journal_empty_expenses'),
-          borderRadius: 20,
+          borderRadius: PlantixTheme.radiusCard,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -844,7 +847,7 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                 decoration: PlantixTheme.iconBadgeDecoration(
                   fill: PlantixTheme.amberTint,
                   borderColor: const Color(0xFFF6D8A8),
-                  radius: 16,
+                  radius: PlantixTheme.radiusControl,
                 ),
                 child: const Icon(
                   Icons.receipt_long_rounded,
@@ -875,16 +878,19 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
             ],
           ),
         ),
-      ];
+      );
     }
 
-    return [
-      for (var i = 0; i < plot.expenses.length; i++)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: _buildExpenseCard(plot, plot.expenses[i]),
-        ),
-    ];
+    return SliverList.builder(
+      itemCount: plot.expenses.length,
+      itemBuilder: (_, index) {
+        final isLast = index == plot.expenses.length - 1;
+        return Padding(
+          padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
+          child: _buildExpenseCard(plot, plot.expenses[index]),
+        );
+      },
+    );
   }
 
   Widget _buildExpenseCard(FarmPlot plot, SeasonExpenseEntry entry) {
@@ -893,7 +899,7 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
 
     return Clay3DCard(
       key: ValueKey<String>('expense_card_${entry.id}'),
-      borderRadius: 18,
+      borderRadius: PlantixTheme.radiusCard,
       padding: const EdgeInsets.fromLTRB(13, 12, 10, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -904,7 +910,7 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
             decoration: PlantixTheme.iconBadgeDecoration(
               fill: style.bg,
               borderColor: style.color.withValues(alpha: 0.24),
-              radius: 13,
+              radius: PlantixTheme.radiusControl,
             ),
             child: Icon(style.icon, color: style.color, size: 20),
           ),
@@ -935,7 +941,9 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: style.bg,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(
+                          PlantixTheme.radiusBadge,
+                        ),
                         border: Border.all(
                           color: style.color.withValues(alpha: 0.25),
                         ),
@@ -1071,7 +1079,9 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
       isScrollControlled: true,
       backgroundColor: PlantixTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(PlantixTheme.radiusSheet),
+        ),
       ),
       builder: (_) => _AddHarvestSheet(
         plot: plot,
@@ -1086,7 +1096,9 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
       isScrollControlled: true,
       backgroundColor: PlantixTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(PlantixTheme.radiusSheet),
+        ),
       ),
       builder: (_) => _AddExpenseSheet(
         plot: plot,
@@ -1294,7 +1306,9 @@ class _AddHarvestSheetState extends State<_AddHarvestSheet> {
                   filled: true,
                   fillColor: PlantixTheme.surfaceSubtle,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(
+                      PlantixTheme.radiusControl,
+                    ),
                     borderSide:
                         const BorderSide(color: PlantixTheme.inputBorder),
                   ),
@@ -1317,7 +1331,9 @@ class _AddHarvestSheetState extends State<_AddHarvestSheet> {
                         filled: true,
                         fillColor: PlantixTheme.surfaceSubtle,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(
+                            PlantixTheme.radiusControl,
+                          ),
                           borderSide:
                               const BorderSide(color: PlantixTheme.inputBorder),
                         ),
@@ -1339,7 +1355,9 @@ class _AddHarvestSheetState extends State<_AddHarvestSheet> {
                         filled: true,
                         fillColor: PlantixTheme.surfaceSubtle,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(
+                            PlantixTheme.radiusControl,
+                          ),
                           borderSide:
                               const BorderSide(color: PlantixTheme.inputBorder),
                         ),
@@ -1372,12 +1390,11 @@ class _AddHarvestSheetState extends State<_AddHarvestSheet> {
                 }).toList(),
               ),
               const SizedBox(height: 12),
-              LiquidGlassSurface(
+              Container(
                 key: const ValueKey<String>('harvest_revenue_preview'),
-                tone: LiquidGlassTone.light,
-                enableBlur: false,
-                animate: false,
-                borderRadius: 16,
+                decoration: PlantixTheme.sageCardDecoration(
+                  radius: PlantixTheme.radiusControl,
+                ),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
                 child: Row(
@@ -1423,7 +1440,9 @@ class _AddHarvestSheetState extends State<_AddHarvestSheet> {
                   filled: true,
                   fillColor: PlantixTheme.surfaceSubtle,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(
+                      PlantixTheme.radiusControl,
+                    ),
                     borderSide:
                         const BorderSide(color: PlantixTheme.inputBorder),
                   ),
@@ -1593,7 +1612,9 @@ class _AddExpenseSheetState extends State<_AddExpenseSheet> {
                   filled: true,
                   fillColor: PlantixTheme.surfaceSubtle,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(
+                      PlantixTheme.radiusControl,
+                    ),
                     borderSide:
                         const BorderSide(color: PlantixTheme.inputBorder),
                   ),
@@ -1615,7 +1636,9 @@ class _AddExpenseSheetState extends State<_AddExpenseSheet> {
                   filled: true,
                   fillColor: PlantixTheme.surfaceSubtle,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(
+                      PlantixTheme.radiusControl,
+                    ),
                     borderSide:
                         const BorderSide(color: PlantixTheme.inputBorder),
                   ),
@@ -1676,7 +1699,9 @@ class _AddExpenseSheetState extends State<_AddExpenseSheet> {
                   filled: true,
                   fillColor: PlantixTheme.surfaceSubtle,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(
+                      PlantixTheme.radiusControl,
+                    ),
                     borderSide:
                         const BorderSide(color: PlantixTheme.inputBorder),
                   ),
@@ -1721,7 +1746,9 @@ Future<void> showJsonBackupRestoreSheet(
     isScrollControlled: true,
     backgroundColor: PlantixTheme.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(PlantixTheme.radiusSheet),
+      ),
     ),
     builder: (_) => _JsonBackupRestoreSheet(
       farmController: farmController,
@@ -1830,7 +1857,7 @@ class _JsonBackupRestoreSheetState extends State<_JsonBackupRestoreSheet> {
       builder: (dialogCtx) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(PlantixTheme.radiusCard),
           ),
           title: const Text(
             'Khôi phục dữ liệu từ JSON?',
@@ -1950,11 +1977,10 @@ class _JsonBackupRestoreSheetState extends State<_JsonBackupRestoreSheet> {
               const SizedBox(height: 14),
 
               // Export Section
-              LiquidGlassSurface(
-                tone: LiquidGlassTone.light,
-                enableBlur: false,
-                animate: false,
-                borderRadius: 18,
+              Container(
+                decoration: PlantixTheme.sageCardDecoration(
+                  radius: PlantixTheme.radiusControl,
+                ),
                 padding: const EdgeInsets.all(13),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2063,7 +2089,9 @@ class _JsonBackupRestoreSheetState extends State<_JsonBackupRestoreSheet> {
                   filled: true,
                   fillColor: PlantixTheme.surfaceSubtle,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(
+                      PlantixTheme.radiusControl,
+                    ),
                     borderSide:
                         const BorderSide(color: PlantixTheme.inputBorder),
                   ),
@@ -2079,7 +2107,9 @@ class _JsonBackupRestoreSheetState extends State<_JsonBackupRestoreSheet> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: PlantixTheme.coralTint,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(
+                      PlantixTheme.radiusControl,
+                    ),
                     border: Border.all(
                       color: PlantixTheme.coral.withValues(alpha: 0.35),
                     ),

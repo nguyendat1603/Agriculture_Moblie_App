@@ -354,7 +354,11 @@ class _CultivationTipsScreenState extends State<CultivationTipsScreen>
             title: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Clay3DIcon('care_book_3d.png', size: 30, borderRadius: 9),
+                Clay3DIcon(
+                  'care_book_3d.png',
+                  size: 30,
+                  borderRadius: PlantixTheme.radiusControl,
+                ),
                 SizedBox(width: 9),
                 Flexible(
                   child: Text(
@@ -379,30 +383,30 @@ class _CultivationTipsScreenState extends State<CultivationTipsScreen>
                     if (crops.isNotEmpty && activeCrop != null)
                       SizedBox(
                         height: 46,
-                        child: ListView(
+                        child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           clipBehavior: Clip.none,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 4,
                           ),
-                          children: crops.map((crop) {
+                          itemCount: crops.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 8),
+                          itemBuilder: (_, idx) {
+                            final crop = crops[idx];
                             final selected = crop.id == activeCrop.id;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: Tactile3DPillChip(
-                                emoji: crop.emoji,
-                                label: crop.nameVi,
-                                selected: selected,
-                                compact: true,
-                                onTap: () => setState(() {
-                                  _selectedCropId = crop.id;
-                                  _weekSyncedCropId = null;
-                                  _selectedWeekIndex = null;
-                                }),
-                              ),
+                            return Tactile3DPillChip(
+                              emoji: crop.emoji,
+                              label: crop.nameVi,
+                              selected: selected,
+                              compact: true,
+                              onTap: () => setState(() {
+                                _selectedCropId = crop.id;
+                                _weekSyncedCropId = null;
+                                _selectedWeekIndex = null;
+                              }),
                             );
-                          }).toList(),
+                          },
                         ),
                       ),
 
@@ -463,175 +467,193 @@ class _CultivationTipsScreenState extends State<CultivationTipsScreen>
         ? allTips.length
         : allTips.where((t) => t.appliesToCrop(crop)).length;
     final visibleTips = _orderedFilteredTips(allTips, crop);
+    final tipsSlotCount = visibleTips.isEmpty ? 1 : visibleTips.length;
+    final totalItemCount = 1 + tipsSlotCount + (crop != null ? 1 : 0);
 
-    return ListView(
+    return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 36),
-      children: [
-        // Crop match summary & toggle ("Phù hợp cây này" vs "Tất cả (24)")
-        if (crop != null && allTips.isNotEmpty) ...[
-          Clay3DCard(
-            borderRadius: 18,
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: PlantixTheme.emeraldTint,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: PlantixTheme.emeraldBorder),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        crop.emoji,
-                        style: const TextStyle(fontSize: 15),
-                      ),
-                    ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+      itemCount: totalItemCount,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Crop match summary & toggle ("Phù hợp cây này" vs "Tất cả (24)")
+              if (crop != null && allTips.isNotEmpty) ...[
+                Clay3DCard(
+                  borderRadius: PlantixTheme.radiusCard,
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          Text(
-                            '$matchingCount thao tác áp dụng cho ${crop.nameVi}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.15,
-                              color: PlantixTheme.textPrimary,
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: PlantixTheme.emeraldTint,
+                              borderRadius: BorderRadius.circular(
+                                PlantixTheme.radiusControl,
+                              ),
+                              border: Border.all(
+                                color: PlantixTheme.emeraldBorder,
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              crop.emoji,
+                              style: const TextStyle(fontSize: 15),
                             ),
                           ),
-                          const SizedBox(height: 1),
-                          const Text(
-                            'Mỗi kỹ thuật minh họa dùng chung cho nhiều loài & họ cây',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: PlantixTheme.textMuted,
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '$matchingCount thao tác áp dụng cho ${crop.nameVi}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.15,
+                                    color: PlantixTheme.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 1),
+                                const Text(
+                                  'Mỗi kỹ thuật minh họa dùng chung cho nhiều loài & họ cây',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: PlantixTheme.textMuted,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 9),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          Tactile3DPillChip(
+                            label: 'Phù hợp cây này ($matchingCount)',
+                            selected: _onlyMatchingSelectedCrop,
+                            compact: true,
+                            onTap: () => setState(() {
+                              _onlyMatchingSelectedCrop = true;
+                            }),
+                          ),
+                          Tactile3DPillChip(
+                            label: 'Tất cả (${allTips.length})',
+                            selected: !_onlyMatchingSelectedCrop,
+                            compact: true,
+                            onTap: () => setState(() {
+                              _onlyMatchingSelectedCrop = false;
+                            }),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 9),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
+                const SizedBox(height: 10),
+              ],
+
+              // Topic filter strip
+              if (topics.length > 1)
+                SizedBox(
+                  height: 42,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    itemCount: topics.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (_, idx) {
+                      final topic = topics[idx];
+                      final label =
+                          topic == 'Tất cả' ? 'Tất cả chủ đề' : topic;
+                      return Tactile3DPillChip(
+                        label: label,
+                        selected: _selectedTipTopic == topic,
+                        compact: true,
+                        onTap: () => setState(() => _selectedTipTopic = topic),
+                      );
+                    },
+                  ),
+                ),
+
+              const SizedBox(height: 12),
+            ],
+          );
+        }
+
+        if (visibleTips.isEmpty) {
+          if (index == 1) {
+            return Clay3DCard(
+              borderRadius: PlantixTheme.radiusCard,
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  Text(
+                    crop != null && _onlyMatchingSelectedCrop
+                        ? 'Chưa có thao tác thuộc mục "$_selectedTipTopic" riêng cho ${crop.nameVi}.'
+                        : 'Chưa có mẹo canh tác cho chủ đề này.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: PlantixTheme.textMuted),
+                  ),
+                  if (_onlyMatchingSelectedCrop) ...[
+                    const SizedBox(height: 10),
                     Tactile3DPillChip(
-                      label: 'Phù hợp cây này ($matchingCount)',
-                      selected: _onlyMatchingSelectedCrop,
-                      compact: true,
-                      onTap: () => setState(() {
-                        _onlyMatchingSelectedCrop = true;
-                      }),
-                    ),
-                    Tactile3DPillChip(
-                      label: 'Tất cả (${allTips.length})',
-                      selected: !_onlyMatchingSelectedCrop,
+                      label: 'Xem tất cả (${allTips.length})',
                       compact: true,
                       onTap: () => setState(() {
                         _onlyMatchingSelectedCrop = false;
                       }),
                     ),
                   ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-        ],
-
-        // Topic filter strip
-        if (topics.length > 1)
-          SizedBox(
-            height: 42,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              itemCount: topics.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (_, idx) {
-                final topic = topics[idx];
-                final label = topic == 'Tất cả'
-                    ? 'Tất cả chủ đề'
-                    : topic;
-                return Tactile3DPillChip(
-                  label: label,
-                  selected: _selectedTipTopic == topic,
-                  compact: true,
-                  onTap: () => setState(() => _selectedTipTopic = topic),
-                );
-              },
-            ),
-          ),
-
-        const SizedBox(height: 12),
-
-        // Visual Cultivation Tips cards (Crop + hands-on operation banner)
-        if (visibleTips.isEmpty)
-          Clay3DCard(
-            borderRadius: 20,
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                Text(
-                  crop != null && _onlyMatchingSelectedCrop
-                      ? 'Chưa có thao tác thuộc mục "$_selectedTipTopic" riêng cho ${crop.nameVi}.'
-                      : 'Chưa có mẹo canh tác cho chủ đề này.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: PlantixTheme.textMuted),
-                ),
-                if (_onlyMatchingSelectedCrop) ...[
-                  const SizedBox(height: 10),
-                  Tactile3DPillChip(
-                    label: 'Xem tất cả (${allTips.length})',
-                    compact: true,
-                    onTap: () => setState(() {
-                      _onlyMatchingSelectedCrop = false;
-                    }),
-                  ),
                 ],
-              ],
-            ),
-          )
-        else
-          for (var i = 0; i < visibleTips.length; i++) ...[
-            if (i > 0) const SizedBox(height: 14),
-            StaggeredFadeSlide(
-              index: i,
-              child: _CultivationTipVisualCard(
-                tip: visibleTips[i],
-                highlightedCropName: _tipMatchesCrop(visibleTips[i], crop)
-                    ? crop?.nameVi
-                    : null,
-                onTap: () => showCultivationTipDetailSheet(
-                  context,
-                  tip: visibleTips[i],
-                  library: widget.library,
-                  activeCrop: crop,
-                  onSelectCrop: _selectCrop,
-                ),
+              ),
+            );
+          }
+          return Padding(
+            padding: const EdgeInsets.only(top: 22),
+            child: _buildCropHandbookSection(context, crop!, allTips),
+          );
+        }
+
+        final tipIndex = index - 1;
+        if (tipIndex < visibleTips.length) {
+          final tip = visibleTips[tipIndex];
+          return Padding(
+            padding: EdgeInsets.only(top: tipIndex == 0 ? 0 : 14),
+            child: _CultivationTipVisualCard(
+              tip: tip,
+              highlightedCropName:
+                  _tipMatchesCrop(tip, crop) ? crop?.nameVi : null,
+              onTap: () => showCultivationTipDetailSheet(
+                context,
+                tip: tip,
+                library: widget.library,
+                activeCrop: crop,
+                onSelectCrop: _selectCrop,
               ),
             ),
-          ],
+          );
+        }
 
-        // Crop-specific 9-topic handbook section below visual cards
-        if (crop != null) ...[
-          const SizedBox(height: 22),
-          _buildCropHandbookSection(context, crop, allTips),
-        ],
-      ],
+        return Padding(
+          padding: const EdgeInsets.only(top: 22),
+          child: _buildCropHandbookSection(context, crop!, allTips),
+        );
+      },
     );
   }
 
@@ -725,7 +747,7 @@ class _CultivationTipsScreenState extends State<CultivationTipsScreen>
               height: 32,
               decoration: BoxDecoration(
                 color: PlantixTheme.emeraldTint,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
                 border: Border.all(color: PlantixTheme.emeraldBorder),
               ),
               alignment: Alignment.center,
@@ -782,7 +804,7 @@ class _CultivationTipsScreenState extends State<CultivationTipsScreen>
         for (var groupIdx = 0; groupIdx < visibleGroups.length; groupIdx++) ...[
           if (groupIdx > 0) const SizedBox(height: 12),
           Clay3DCard(
-            borderRadius: 22,
+            borderRadius: PlantixTheme.radiusCard,
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Material(
               color: Colors.transparent,
@@ -810,7 +832,7 @@ class _CultivationTipsScreenState extends State<CultivationTipsScreen>
                                 tip: visibleGroups[groupIdx].$2!,
                                 width: 44,
                                 height: 32,
-                                borderRadius: 9,
+                                borderRadius: PlantixTheme.radiusControl,
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -853,7 +875,9 @@ class _CultivationTipsScreenState extends State<CultivationTipsScreen>
                           height: 30,
                           decoration: BoxDecoration(
                             color: PlantixTheme.emeraldTint,
-                            borderRadius: BorderRadius.circular(9),
+                            borderRadius: BorderRadius.circular(
+                              PlantixTheme.radiusControl,
+                            ),
                           ),
                           alignment: Alignment.center,
                           child: Icon(
@@ -937,8 +961,10 @@ class _CultivationTipsScreenState extends State<CultivationTipsScreen>
             child: LiquidGlassSurface(
               tone: LiquidGlassTone.light,
               elevated: true,
-              borderRadius: 22,
+              borderRadius: PlantixTheme.radiusCard,
               enableBlur: false,
+              animate: false,
+              showWaves: false,
               padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1020,300 +1046,232 @@ class _CultivationTipsScreenState extends State<CultivationTipsScreen>
           idx,
         );
 
-        return StaggeredFadeSlide(
-          index: idx,
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Timeline rail
-                SizedBox(
-                  width: 28,
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 12),
-                      Container(
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          color: isSelectedWeek
-                              ? PlantixTheme.liquidEmerald
-                              : idx == 0
-                                  ? PlantixTheme.amberTint
-                                  : isCompletedWeek
-                                      ? PlantixTheme.emeraldTint
-                                      : PlantixTheme.surfaceSubtle,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelectedWeek
-                                ? PlantixTheme.primaryDark
-                                : idx == 0
-                                    ? PlantixTheme.amber
-                                    : PlantixTheme.emerald,
-                            width: isSelectedWeek ? 2.0 : 1.6,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: (isSelectedWeek
-                                      ? PlantixTheme.liquidEmerald
-                                      : idx == 0
-                                          ? PlantixTheme.amber
-                                          : PlantixTheme.emerald)
-                                  .withValues(alpha: isSelectedWeek ? 0.34 : 0.16),
-                              blurRadius: isSelectedWeek ? 8 : 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          '$idx',
-                          style: PlantixTheme.tabularValueStyle(
-                            fontSize: 11,
-                            color: isSelectedWeek
-                                ? Colors.white
-                                : idx == 0
-                                    ? PlantixTheme.amberText
-                                    : PlantixTheme.emerald,
-                          ),
+        return Stack(
+          children: [
+            // Clay3DCard content (syncs weekly LiquidGlassProgressBar on tap)
+            Padding(
+              padding: EdgeInsets.only(left: 38, bottom: isLast ? 0 : 12),
+              child: Clay3DCard(
+                color: isSelectedWeek
+                    ? PlantixTheme.primaryTint
+                    : PlantixTheme.surface,
+                borderColor: isSelectedWeek
+                    ? PlantixTheme.primary
+                    : PlantixTheme.border,
+                borderRadius: PlantixTheme.radiusCard,
+                padding: const EdgeInsets.all(14),
+                onTap: () {
+                  setState(() {
+                    _weekSyncedCropId = crop.id;
+                    _selectedWeekIndex = idx;
+                  });
+                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LiquidGlassSurface.badge(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 3,
+                      ),
+                      child: Text(
+                        step.weekLabel.toUpperCase(),
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.4,
+                          color: PlantixTheme.primaryDark,
                         ),
                       ),
-                      if (!isLast)
-                        Expanded(
-                          child: Container(
-                            width: 2,
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            color: isCompletedWeek
-                                ? PlantixTheme.liquidEmerald
-                                    .withValues(alpha: 0.6)
-                                : PlantixTheme.emeraldBorder,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                // Clay3DCard content (syncs weekly LiquidGlassProgressBar on tap)
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
-                    child: Clay3DCard(
-                      isLiquidGreen: isSelectedWeek,
-                      liquidTone: LiquidGlassTone.light,
-                      enableLiquidBlur: false,
-                      borderRadius: 20,
-                      padding: const EdgeInsets.all(14),
-                      onTap: () {
-                        setState(() {
-                          _weekSyncedCropId = crop.id;
-                          _selectedWeekIndex = idx;
-                        });
-                      },
-                      child: Column(
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      step.stageTitle,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.15,
+                        color: PlantixTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      step.advice,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        color: PlantixTheme.textSecondary,
+                        height: 1.45,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 9,
+                      ),
+                      decoration: PlantixTheme.sageCardDecoration(
+                        radius: PlantixTheme.radiusControl,
+                      ),
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          LiquidGlassSurface.badge(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 3,
-                            ),
-                            child: Text(
-                              step.weekLabel.toUpperCase(),
-                              style: const TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.4,
-                                color: PlantixTheme.primaryDark,
-                              ),
+                          const Padding(
+                            padding: EdgeInsets.only(top: 1),
+                            child: Icon(
+                              Icons.science_outlined,
+                              size: 16,
+                              color: PlantixTheme.primary,
                             ),
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            step.stageTitle,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.15,
-                              color: PlantixTheme.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            step.advice,
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              color: PlantixTheme.textSecondary,
-                              height: 1.45,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 11,
-                              vertical: 9,
-                            ),
-                            decoration: PlantixTheme.sageCardDecoration(
-                              radius: 14,
-                            ),
-                            child: Row(
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Padding(
-                                  padding: EdgeInsets.only(top: 1),
-                                  child: Icon(
-                                    Icons.science_outlined,
-                                    size: 16,
-                                    color: PlantixTheme.primary,
+                                const Text(
+                                  'Dinh dưỡng',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: PlantixTheme.primaryDark,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const Text(
-                                        'Dinh dưỡng',
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: PlantixTheme.primaryDark,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        step.fertilizing,
-                                        style: const TextStyle(
-                                          fontSize: 12.5,
-                                          color: PlantixTheme.textSecondary,
-                                          height: 1.4,
-                                        ),
-                                      ),
-                                    ],
+                                const SizedBox(height: 2),
+                                Text(
+                                  step.fertilizing,
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    color: PlantixTheme.textSecondary,
+                                    height: 1.4,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          if (matchedTips.isNotEmpty) ...[
-                            const SizedBox(height: 10),
-                            const Text(
-                              'Thao tác minh họa nên áp dụng',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                                color: PlantixTheme.textMuted,
+                        ],
+                      ),
+                    ),
+                    if (matchedTips.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Thao tác minh họa nên áp dụng',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: PlantixTheme.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Column(
+                        children: [
+                          for (var tIdx = 0;
+                              tIdx < matchedTips.length;
+                              tIdx++) ...[
+                            if (tIdx > 0) const SizedBox(height: 6),
+                            _WeeklyTipThumbnailTile(
+                              tip: matchedTips[tIdx],
+                              onTap: () => showCultivationTipDetailSheet(
+                                context,
+                                tip: matchedTips[tIdx],
+                                library: widget.library,
+                                activeCrop: crop,
+                                onSelectCrop: _selectCrop,
                               ),
-                            ),
-                            const SizedBox(height: 6),
-                            Column(
-                              children: [
-                                for (var tIdx = 0;
-                                    tIdx < matchedTips.length;
-                                    tIdx++) ...[
-                                  if (tIdx > 0) const SizedBox(height: 6),
-                                  _WeeklyTipThumbnailTile(
-                                    tip: matchedTips[tIdx],
-                                    onTap: () => showCultivationTipDetailSheet(
-                                      context,
-                                      tip: matchedTips[tIdx],
-                                      library: widget.library,
-                                      activeCrop: crop,
-                                      onSelectCrop: _selectCrop,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ],
-                          if (relatedDiseases.isNotEmpty) ...[
-                            const SizedBox(height: 10),
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 6,
-                              children: relatedDiseases.map((dis) {
-                                return Tactile3DPillChip(
-                                  leading: Icon(
-                                    dis.icon,
-                                    size: 14,
-                                    color: dis.accentColor,
-                                  ),
-                                  label: dis.nameVi,
-                                  compact: true,
-                                  onTap: () {
-                                    showDiseaseDetailSheet(
-                                      context,
-                                      disease: dis,
-                                      library: widget.library,
-                                    );
-                                  },
-                                );
-                              }).toList(),
                             ),
                           ],
                         ],
                       ),
+                    ],
+                    if (relatedDiseases.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: relatedDiseases.map((dis) {
+                          return Tactile3DPillChip(
+                            leading: Icon(
+                              dis.icon,
+                              size: 14,
+                              color: dis.accentColor,
+                            ),
+                            label: dis.nameVi,
+                            compact: true,
+                            onTap: () {
+                              showDiseaseDetailSheet(
+                                context,
+                                disease: dis,
+                                library: widget.library,
+                              );
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            // Timeline rail (single layout pass)
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: isLast ? null : 0,
+              width: 28,
+              child: Column(
+                children: [
+                  const SizedBox(height: 12),
+                  Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      color: isSelectedWeek
+                          ? PlantixTheme.liquidEmerald
+                          : idx == 0
+                              ? PlantixTheme.amberTint
+                              : isCompletedWeek
+                                  ? PlantixTheme.emeraldTint
+                                  : PlantixTheme.surfaceSubtle,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSelectedWeek
+                            ? PlantixTheme.primaryDark
+                            : idx == 0
+                                ? PlantixTheme.amber
+                                : PlantixTheme.emerald,
+                        width: isSelectedWeek ? 2.0 : 1.6,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      '$idx',
+                      style: PlantixTheme.tabularValueStyle(
+                        fontSize: 11,
+                        color: isSelectedWeek
+                            ? Colors.white
+                            : idx == 0
+                                ? PlantixTheme.amberText
+                                : PlantixTheme.emerald,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  if (!isLast)
+                    Expanded(
+                      child: Container(
+                        width: 2,
+                        margin: const EdgeInsets.symmetric(vertical: 4),
+                        color: isCompletedWeek
+                            ? PlantixTheme.liquidEmerald.withValues(alpha: 0.6)
+                            : PlantixTheme.emeraldBorder,
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
+          ],
         );
       },
     );
-  }
-}
-
-String _actionEmojiForTip(AgriTip tip) {
-  switch (tip.iconKey) {
-    case 'water_drop':
-      return '💧';
-    case 'science':
-      return '🧪';
-    case 'wb_sunny':
-      return '☀️';
-    case 'air':
-      return '💨';
-    case 'content_cut':
-      return '✂️';
-    case 'shield':
-      return '🛡️';
-    case 'bug_report':
-      return '🟡';
-    case 'autorenew':
-      return '🔄';
-    case 'layers':
-      return '🌾';
-    case 'opacity':
-      return '💦';
-    case 'inventory_2':
-      return '🛍️';
-    case 'grid_view':
-      return '🌿';
-    case 'yard':
-      return '🌼';
-    case 'spa':
-      return '🌱';
-    case 'terrain':
-      return '⛰️';
-    case 'compost':
-      return '🌿';
-    case 'wb_shade':
-      return '🌤️';
-    case 'agriculture':
-      return '🚜';
-    case 'call_split':
-      return '🌿';
-    case 'local_florist':
-      return '🌸';
-    case 'event_repeat':
-      return '🧺';
-    case 'grain':
-      return '☀️';
-    default:
-      return '🧺';
   }
 }
 
@@ -1332,13 +1290,12 @@ class _CultivationTipVisualCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final actionEmoji = _actionEmojiForTip(tip);
     final stepCount = tip.actionSteps.isNotEmpty
         ? tip.actionSteps.length
         : tip.details.length;
 
     return Clay3DCard(
-      borderRadius: 22,
+      borderRadius: PlantixTheme.radiusCard,
       padding: EdgeInsets.zero,
       showTopBevel: false,
       borderColor: highlightedCropName != null
@@ -1350,7 +1307,9 @@ class _CultivationTipVisualCard extends StatelessWidget {
         children: [
           // 16:10 Hero photo banner showing BOTH crop AND hands-on farming operation
           ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(21)),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(PlantixTheme.radiusCard - 1),
+            ),
             child: AspectRatio(
               aspectRatio: 16 / 10,
               child: Stack(
@@ -1389,17 +1348,12 @@ class _CultivationTipVisualCard extends StatelessWidget {
                             ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.94),
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: BorderRadius.circular(
+                                PlantixTheme.radiusBadge,
+                              ),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.8),
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.14),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -1433,14 +1387,9 @@ class _CultivationTipVisualCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: tip.color.withValues(alpha: 0.92),
-                            borderRadius: BorderRadius.circular(999),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.16),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
+                            borderRadius: BorderRadius.circular(
+                              PlantixTheme.radiusBadge,
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1473,16 +1422,19 @@ class _CultivationTipVisualCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: const Color(0xFF0E2619).withValues(alpha: 0.78),
-                        borderRadius: BorderRadius.circular(13),
+                        borderRadius: BorderRadius.circular(
+                          PlantixTheme.radiusControl,
+                        ),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.22),
                         ),
                       ),
                       child: Row(
                         children: [
-                          Text(
-                            actionEmoji,
-                            style: const TextStyle(fontSize: 14),
+                          Icon(
+                            tip.icon,
+                            size: 15,
+                            color: PlantixTheme.liquidFoam,
                           ),
                           const SizedBox(width: 6),
                           Expanded(
@@ -1527,7 +1479,9 @@ class _CultivationTipVisualCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: PlantixTheme.emeraldTint,
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: BorderRadius.circular(
+                              PlantixTheme.radiusBadge,
+                            ),
                             border: Border.all(
                               color: PlantixTheme.emeraldBorder,
                             ),
@@ -1549,7 +1503,9 @@ class _CultivationTipVisualCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: PlantixTheme.surfaceSubtle,
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: BorderRadius.circular(
+                              PlantixTheme.radiusBadge,
+                            ),
                             border: Border.all(color: PlantixTheme.border),
                           ),
                           child: Text(
@@ -1600,7 +1556,9 @@ class _CultivationTipVisualCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: tip.tint,
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: BorderRadius.circular(
+                              PlantixTheme.radiusBadge,
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1683,16 +1641,7 @@ class _TipHeroAssetImage extends StatelessWidget {
 
   Widget _buildFallback() {
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            tip.tint,
-            tip.color.withValues(alpha: 0.22),
-          ],
-        ),
-      ),
+      color: tip.tint,
       alignment: Alignment.center,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1716,7 +1665,7 @@ class _TipThumbnailImage extends StatelessWidget {
     required this.tip,
     this.width = 64,
     this.height = 46,
-    this.borderRadius = 11,
+    this.borderRadius = PlantixTheme.radiusControl,
   });
 
   @override
@@ -1749,14 +1698,14 @@ class _WeeklyTipThumbnailTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: PlantixTheme.surfaceSubtle,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
             border: Border.all(color: PlantixTheme.border),
           ),
           child: Row(
@@ -1765,7 +1714,7 @@ class _WeeklyTipThumbnailTile extends StatelessWidget {
                 tip: tip,
                 width: 68,
                 height: 48,
-                borderRadius: 10,
+                borderRadius: PlantixTheme.radiusControl,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -1869,7 +1818,6 @@ class _TipDetailBottomSheet extends StatelessWidget {
         ? activeCrop
         : (matchedCrop ??
             (applicableCrops.isNotEmpty ? applicableCrops.first : null));
-    final actionEmoji = _actionEmojiForTip(tip);
     final steps = tip.actionSteps.isNotEmpty ? tip.actionSteps : tip.details;
 
     return DraggableScrollableSheet(
@@ -1881,7 +1829,9 @@ class _TipDetailBottomSheet extends StatelessWidget {
         return Container(
           decoration: const BoxDecoration(
             color: PlantixTheme.surface,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(PlantixTheme.radiusSheet),
+            ),
           ),
           child: Column(
             children: [
@@ -1895,7 +1845,9 @@ class _TipDetailBottomSheet extends StatelessWidget {
                       height: 4.5,
                       decoration: BoxDecoration(
                         color: PlantixTheme.inputBorder,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(
+                          PlantixTheme.radiusBadge,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -1908,7 +1860,9 @@ class _TipDetailBottomSheet extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: tip.tint,
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: BorderRadius.circular(
+                              PlantixTheme.radiusBadge,
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1951,12 +1905,15 @@ class _TipDetailBottomSheet extends StatelessWidget {
                       onTap: () => _openFullscreenZoom(context),
                       child: Container(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(
+                            PlantixTheme.radiusCard,
+                          ),
                           border: Border.all(color: PlantixTheme.border),
-                          boxShadow: PlantixTheme.clayCardShadows(),
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(19),
+                          borderRadius: BorderRadius.circular(
+                            PlantixTheme.radiusCard - 1,
+                          ),
                           child: AspectRatio(
                             aspectRatio: 16 / 10,
                             child: Stack(
@@ -1977,7 +1934,9 @@ class _TipDetailBottomSheet extends StatelessWidget {
                                     ),
                                     decoration: BoxDecoration(
                                       color: Colors.black.withValues(alpha: 0.68),
-                                      borderRadius: BorderRadius.circular(999),
+                                      borderRadius: BorderRadius.circular(
+                                        PlantixTheme.radiusBadge,
+                                      ),
                                       border: Border.all(
                                         color:
                                             Colors.white.withValues(alpha: 0.28),
@@ -2038,7 +1997,9 @@ class _TipDetailBottomSheet extends StatelessWidget {
                     // Explicit "Cây trồng áp dụng" + "Thao tác thực hiện" visual callout
                     Container(
                       padding: const EdgeInsets.all(14),
-                      decoration: PlantixTheme.sageCardDecoration(radius: 18),
+                      decoration: PlantixTheme.sageCardDecoration(
+                        radius: PlantixTheme.radiusCard,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -2059,9 +2020,10 @@ class _TipDetailBottomSheet extends StatelessWidget {
                             ),
                           ),
                           _DetailCalloutRow(
-                            iconWidget: Text(
-                              actionEmoji,
-                              style: const TextStyle(fontSize: 18),
+                            iconWidget: Icon(
+                              tip.icon,
+                              size: 16,
+                              color: tip.color,
                             ),
                             label: 'Thao tác thực hiện',
                             value: tip.displayActionLabel,
@@ -2098,7 +2060,9 @@ class _TipDetailBottomSheet extends StatelessWidget {
                             ),
                             decoration: BoxDecoration(
                               color: PlantixTheme.emeraldTint,
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: BorderRadius.circular(
+                                PlantixTheme.radiusBadge,
+                              ),
                               border: Border.all(
                                 color: PlantixTheme.emeraldBorder,
                               ),
@@ -2119,7 +2083,9 @@ class _TipDetailBottomSheet extends StatelessWidget {
                         padding: const EdgeInsets.all(13),
                         decoration: BoxDecoration(
                           color: PlantixTheme.background,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(
+                            PlantixTheme.radiusCard,
+                          ),
                           border: Border.all(color: PlantixTheme.border),
                         ),
                         child: Column(
@@ -2138,8 +2104,9 @@ class _TipDetailBottomSheet extends StatelessWidget {
                                       ),
                                       decoration: BoxDecoration(
                                         color: tip.tint,
-                                        borderRadius:
-                                            BorderRadius.circular(999),
+                                        borderRadius: BorderRadius.circular(
+                                          PlantixTheme.radiusBadge,
+                                        ),
                                         border: Border.all(
                                           color:
                                               tip.color.withValues(alpha: 0.28),
@@ -2249,7 +2216,9 @@ class _TipDetailBottomSheet extends StatelessWidget {
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: PlantixTheme.background,
-                          borderRadius: BorderRadius.circular(15),
+                          borderRadius: BorderRadius.circular(
+                            PlantixTheme.radiusCard,
+                          ),
                           border: Border.all(color: PlantixTheme.border),
                         ),
                         child: Row(
@@ -2307,7 +2276,9 @@ class _TipDetailBottomSheet extends StatelessWidget {
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
                           color: tip.tint.withValues(alpha: 0.65),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(
+                            PlantixTheme.radiusCard,
+                          ),
                           border: Border.all(
                             color: tip.color.withValues(alpha: 0.22),
                           ),
@@ -2418,7 +2389,7 @@ class _DetailCalloutRow extends StatelessWidget {
           height: 36,
           decoration: BoxDecoration(
             color: badgeColor,
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
             border: Border.all(color: PlantixTheme.sageBorder),
           ),
           alignment: Alignment.center,
@@ -2463,7 +2434,6 @@ class _ZoomableTipImageDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final actionEmoji = _actionEmojiForTip(tip);
     return Dialog.fullscreen(
       backgroundColor: Colors.black.withValues(alpha: 0.94),
       child: SafeArea(
@@ -2478,7 +2448,9 @@ class _ZoomableTipImageDialog extends StatelessWidget {
                   child: AspectRatio(
                     aspectRatio: 16 / 10,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(
+                        PlantixTheme.radiusCard,
+                      ),
                       child: _TipHeroAssetImage(
                         tip: tip,
                         fit: BoxFit.contain,
@@ -2528,18 +2500,36 @@ class _ZoomableTipImageDialog extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(
+                    PlantixTheme.radiusControl,
+                  ),
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.22),
                   ),
                 ),
-                child: Text(
-                  '$actionEmoji Thao tác: ${tip.displayActionLabel}\nChụm hoặc kéo 2 ngón tay để phóng to chi tiết.',
-                  style: const TextStyle(
-                    fontSize: 12.8,
-                    color: Colors.white,
-                    height: 1.4,
-                  ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(
+                        tip.icon,
+                        size: 15,
+                        color: PlantixTheme.liquidFoam,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Thao tác: ${tip.displayActionLabel}\nChụm hoặc kéo 2 ngón tay để phóng to chi tiết.',
+                        style: const TextStyle(
+                          fontSize: 12.8,
+                          color: Colors.white,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -2569,7 +2559,7 @@ class _TipsSegmentBar extends StatelessWidget {
       padding: const EdgeInsets.all(3.5),
       decoration: BoxDecoration(
         color: PlantixTheme.surfaceSubtle,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
         border: Border.all(color: PlantixTheme.border, width: 1),
       ),
       child: LayoutBuilder(
@@ -2586,27 +2576,9 @@ class _TipsSegmentBar extends StatelessWidget {
                 width: slotWidth,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: PlantixTheme.primaryLip,
-                    borderRadius: BorderRadius.circular(11.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: PlantixTheme.primary.withValues(alpha: 0.16),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 2),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0xFF267247), PlantixTheme.primary],
-                        ),
-                        borderRadius: BorderRadius.circular(11),
-                      ),
+                    color: PlantixTheme.primary,
+                    borderRadius: BorderRadius.circular(
+                      PlantixTheme.radiusBadge,
                     ),
                   ),
                 ),
