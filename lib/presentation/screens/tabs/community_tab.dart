@@ -345,53 +345,56 @@ class _CommunityTabState extends State<CommunityTab> {
               children: [
                 SizedBox(
                   height: 48,
-                  child: ListView(
+                  child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     clipBehavior: Clip.none,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 5,
                     ),
-                    children: _filters.map((f) {
+                    itemCount: _filters.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (context, index) {
+                      final f = _filters[index];
                       final active = f == _selectedFilter;
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Center(
-                          child: active
-                              ? LiquidGlassSurface.badge(
-                                  key: ValueKey<String>(
-                                    'community_filter_active_$f',
-                                  ),
-                                  tone: LiquidGlassTone.deep,
-                                  enableBlur: false,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 13,
-                                    vertical: 7,
-                                  ),
-                                  waveIntensity: 0.85,
-                                  onTap: () => _selectFilter(f),
-                                  child: Text(
-                                    f,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.1,
-                                      color: Colors.white,
-                                      height: 1.15,
-                                    ),
-                                  ),
-                                )
-                              : Tactile3DPillChip(
-                                  label: f,
-                                  selected: false,
-                                  compact: true,
-                                  onTap: () => _selectFilter(f),
+                      return Center(
+                        child: active
+                            ? LiquidGlassSurface.badge(
+                                key: ValueKey<String>(
+                                  'community_filter_active_$f',
                                 ),
-                        ),
+                                borderRadius: PlantixTheme.radiusBadge,
+                                animate: false,
+                                showWaves: false,
+                                tone: LiquidGlassTone.deep,
+                                enableBlur: false,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 13,
+                                  vertical: 7,
+                                ),
+                                waveIntensity: 0.85,
+                                onTap: () => _selectFilter(f),
+                                child: Text(
+                                  f,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.1,
+                                    color: Colors.white,
+                                    height: 1.15,
+                                  ),
+                                ),
+                              )
+                            : Tactile3DPillChip(
+                                label: f,
+                                selected: false,
+                                compact: true,
+                                onTap: () => _selectFilter(f),
+                              ),
                       );
-                    }).toList(),
+                    },
                   ),
                 ),
                 Expanded(child: _buildBody(posts)),
@@ -436,7 +439,7 @@ class _CommunityTabState extends State<CommunityTab> {
                 key: const ValueKey<String>('community_fab_expanded'),
                 label: 'Đăng bài',
                 icon: Icons.edit_rounded,
-                borderRadius: 20,
+                borderRadius: PlantixTheme.radiusControl,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 11,
@@ -458,7 +461,7 @@ class _CommunityTabState extends State<CommunityTab> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Clay3DCard(
-            borderRadius: 24,
+            borderRadius: PlantixTheme.radiusCard,
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 26),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -469,7 +472,7 @@ class _CommunityTabState extends State<CommunityTab> {
                   decoration: PlantixTheme.iconBadgeDecoration(
                     fill: PlantixTheme.emeraldSurface,
                     borderColor: PlantixTheme.emeraldBorder,
-                    radius: 18,
+                    radius: PlantixTheme.radiusControl,
                   ),
                   child: const Icon(
                     Icons.forum_outlined,
@@ -505,10 +508,7 @@ class _CommunityTabState extends State<CommunityTab> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 132),
       itemCount: posts.length,
       separatorBuilder: (_, __) => const SizedBox(height: 14),
-      itemBuilder: (context, i) => StaggeredFadeSlide(
-        index: i,
-        child: _buildPostCard(posts[i]),
-      ),
+      itemBuilder: (context, i) => _buildPostCard(posts[i]),
     );
   }
 
@@ -518,7 +518,7 @@ class _CommunityTabState extends State<CommunityTab> {
 
     return Clay3DCard(
       padding: EdgeInsets.zero,
-      borderRadius: 22,
+      borderRadius: PlantixTheme.radiusCard,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -542,14 +542,6 @@ class _CommunityTabState extends State<CommunityTab> {
                             color: PlantixTheme.emeraldBorder,
                             width: 1,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF12261A)
-                                  .withValues(alpha: 0.05),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
                         ),
                         alignment: Alignment.center,
                         child: Text(
@@ -625,6 +617,9 @@ class _CommunityTabState extends State<CommunityTab> {
             Padding(
               padding: const EdgeInsets.fromLTRB(15, 2, 15, 6),
               child: LiquidGlassSurface.badge(
+                borderRadius: PlantixTheme.radiusBadge,
+                animate: false,
+                showWaves: false,
                 tone: LiquidGlassTone.light,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10.5,
@@ -762,7 +757,7 @@ class _CommunityTabState extends State<CommunityTab> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
         border: borderColor != null ? Border.all(color: borderColor) : null,
       ),
       child: Text(
@@ -775,6 +770,132 @@ class _CommunityTabState extends State<CommunityTab> {
   }
 
   // ---------------------------------------------------------------- detail
+
+  Widget _buildPostDetailHeader(
+    CommunityPostModel post,
+    CommunityReactionSummary postSummary,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: PlantixTheme.emeraldTint,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: PlantixTheme.emeraldBorder,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                post.cropEmoji,
+                style: const TextStyle(fontSize: 18),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${post.author} · ${post.location}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: PlantixTheme.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    _relativeTime(post.createdAt),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                      color: PlantixTheme.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _pill(
+              post.cropTag,
+              PlantixTheme.emeraldSurface,
+              PlantixTheme.emerald,
+              borderColor: PlantixTheme.emeraldBorder,
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (post.content.isNotEmpty)
+          Text(
+            post.content,
+            style: const TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w500,
+              color: PlantixTheme.textSecondary,
+              height: 1.45,
+            ),
+          ),
+        if (post.imagesBase64.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _PhotoGrid(images: post.imagesBase64),
+        ],
+        const SizedBox(height: 12),
+        // Thanh thả cảm xúc ngay trong chi tiết bài viết
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 10,
+            vertical: 8,
+          ),
+          decoration: BoxDecoration(
+            color: PlantixTheme.surfaceSubtle,
+            borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
+            border: Border.all(color: PlantixTheme.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildPostReactionSummaryRow(
+                post,
+                postSummary,
+              ),
+              const SizedBox(height: 8),
+              const Divider(height: 1),
+              const SizedBox(height: 4),
+              SizedBox(
+                height: 36,
+                child: Builder(
+                  builder: (sheetBtnCtx) => _ReactionActionCluster(
+                    postId: '${post.id}_sheet',
+                    activeReaction: postSummary.myReaction,
+                    onQuickTap: () => _handlePostQuickToggle(
+                      sheetBtnCtx,
+                      post,
+                    ),
+                    onOpenPicker: () => _showReactionPicker(
+                      triggerContext: sheetBtnCtx,
+                      currentReaction: postSummary.myReaction,
+                      onSelect: (type) => _handlePostSelectReaction(
+                        sheetBtnCtx,
+                        post,
+                        type,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 26),
+      ],
+    );
+  }
 
   void _showPostDetailSheet(String postId) {
     _dismissReactionPicker();
@@ -819,132 +940,21 @@ class _CommunityTabState extends State<CommunityTab> {
                             _dismissReactionPicker();
                             return false;
                           },
-                          child: ListView(
+                          child: ListView.builder(
                             padding: const EdgeInsets.all(16),
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 38,
-                                    height: 38,
-                                    decoration: BoxDecoration(
-                                      color: PlantixTheme.emeraldTint,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: PlantixTheme.emeraldBorder,
-                                      ),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      post.cropEmoji,
-                                      style: const TextStyle(fontSize: 18),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          '${post.author} · ${post.location}',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w800,
-                                            color: PlantixTheme.textPrimary,
-                                          ),
-                                        ),
-                                        Text(
-                                          _relativeTime(post.createdAt),
-                                          style: const TextStyle(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w500,
-                                            color: PlantixTheme.textMuted,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  _pill(
-                                    post.cropTag,
-                                    PlantixTheme.emeraldSurface,
-                                    PlantixTheme.emerald,
-                                    borderColor: PlantixTheme.emeraldBorder,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              if (post.content.isNotEmpty)
-                                Text(
-                                  post.content,
-                                  style: const TextStyle(
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: PlantixTheme.textSecondary,
-                                    height: 1.45,
-                                  ),
-                                ),
-                              if (post.imagesBase64.isNotEmpty) ...[
-                                const SizedBox(height: 12),
-                                _PhotoGrid(images: post.imagesBase64),
-                              ],
-                              const SizedBox(height: 12),
-                              // Thanh thả cảm xúc ngay trong chi tiết bài viết
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: PlantixTheme.surfaceSubtle,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: PlantixTheme.border),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    _buildPostReactionSummaryRow(
-                                      post,
-                                      postSummary,
-                                    ),
-                                    const SizedBox(height: 8),
-                                    const Divider(height: 1),
-                                    const SizedBox(height: 4),
-                                    SizedBox(
-                                      height: 36,
-                                      child: Builder(
-                                        builder: (sheetBtnCtx) =>
-                                            _ReactionActionCluster(
-                                          postId: '${post.id}_sheet',
-                                          activeReaction: postSummary.myReaction,
-                                          onQuickTap: () =>
-                                              _handlePostQuickToggle(
-                                            sheetBtnCtx,
-                                            post,
-                                          ),
-                                          onOpenPicker: () =>
-                                              _showReactionPicker(
-                                            triggerContext: sheetBtnCtx,
-                                            currentReaction:
-                                                postSummary.myReaction,
-                                            onSelect: (type) =>
-                                                _handlePostSelectReaction(
-                                              sheetBtnCtx,
-                                              post,
-                                              type,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Divider(height: 26),
-                              if (post.comments.isEmpty)
-                                const Padding(
+                            itemCount: 1 +
+                                (post.comments.isEmpty
+                                    ? 1
+                                    : post.comments.length),
+                            itemBuilder: (_, index) {
+                              if (index == 0) {
+                                return _buildPostDetailHeader(
+                                  post,
+                                  postSummary,
+                                );
+                              }
+                              if (post.comments.isEmpty) {
+                                return const Padding(
                                   padding: EdgeInsets.symmetric(vertical: 24),
                                   child: Center(
                                     child: Text(
@@ -955,9 +965,10 @@ class _CommunityTabState extends State<CommunityTab> {
                                       ),
                                     ),
                                   ),
-                                ),
-                              ...post.comments.map(_commentTile),
-                            ],
+                                );
+                              }
+                              return _commentTile(post.comments[index - 1]);
+                            },
                           ),
                         ),
                       ),
@@ -1026,19 +1037,25 @@ class _CommunityTabState extends State<CommunityTab> {
                                     vertical: 10,
                                   ),
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(18),
+                                    borderRadius: BorderRadius.circular(
+                                      PlantixTheme.radiusControl,
+                                    ),
                                     borderSide: const BorderSide(
                                       color: PlantixTheme.inputBorder,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(18),
+                                    borderRadius: BorderRadius.circular(
+                                      PlantixTheme.radiusControl,
+                                    ),
                                     borderSide: const BorderSide(
                                       color: PlantixTheme.inputBorder,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(18),
+                                    borderRadius: BorderRadius.circular(
+                                      PlantixTheme.radiusControl,
+                                    ),
                                     borderSide: const BorderSide(
                                       color: PlantixTheme.emeraldGlow,
                                       width: 1.5,
@@ -1095,9 +1112,9 @@ class _CommunityTabState extends State<CommunityTab> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(13, 12, 13, 10),
       decoration: expert
-          ? PlantixTheme.sageCardDecoration(radius: 16)
+          ? PlantixTheme.sageCardDecoration(radius: PlantixTheme.radiusCard)
           : PlantixTheme.soft3DDecoration(
-              radius: 16,
+              radius: PlantixTheme.radiusCard,
               color: PlantixTheme.surfaceSubtle,
               borderColor: PlantixTheme.border,
               shadows: const [],
@@ -1180,7 +1197,9 @@ class _CommunityTabState extends State<CommunityTab> {
                     type: MaterialType.transparency,
                     child: InkWell(
                       key: ValueKey<String>('comment_picker_${cm.id}'),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(
+                        PlantixTheme.radiusBadge,
+                      ),
                       onTap: () => _showReactionPicker(
                         triggerContext: pickerCtx,
                         currentReaction: activeReaction,
@@ -1194,7 +1213,9 @@ class _CommunityTabState extends State<CommunityTab> {
                         ),
                         decoration: BoxDecoration(
                           color: PlantixTheme.surface,
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.circular(
+                            PlantixTheme.radiusBadge,
+                          ),
                           border: Border.all(color: PlantixTheme.border),
                         ),
                         child: const Icon(
@@ -1494,7 +1515,7 @@ class _ReactionActionClusterState extends State<_ReactionActionCluster> {
               type: MaterialType.transparency,
               child: InkWell(
                 key: ValueKey<String>('post_picker_btn_${widget.postId}'),
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
                 onTap: widget.onOpenPicker,
                 child: AnimatedContainer(
                   duration: PlantixTheme.fastSpringDuration,
@@ -1504,7 +1525,9 @@ class _ReactionActionClusterState extends State<_ReactionActionCluster> {
                     color: active != null
                         ? active.tintColor
                         : PlantixTheme.surfaceSubtle,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(
+                      PlantixTheme.radiusBadge,
+                    ),
                     border: Border.all(
                       color: active != null
                           ? active.borderColor
@@ -1569,7 +1592,7 @@ class _CommentReactionTriggerState extends State<_CommentReactionTrigger> {
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
           decoration: BoxDecoration(
             color: active?.tintColor ?? PlantixTheme.surface,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
             border: Border.all(
               color: active?.borderColor ?? PlantixTheme.border,
               width: 1,
@@ -1649,13 +1672,6 @@ class _ReactionSummaryPill extends StatelessWidget {
                               : PlantixTheme.surface,
                           width: 1.3,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.07),
-                            blurRadius: 3,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
                       ),
                       alignment: Alignment.center,
                       child: Text(
@@ -1684,6 +1700,9 @@ class _ReactionSummaryPill extends StatelessWidget {
         ? ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 42),
             child: LiquidGlassSurface.badge(
+              borderRadius: PlantixTheme.radiusBadge,
+              animate: false,
+              showWaves: false,
               tone: LiquidGlassTone.light,
               tintColor: mine.accentColor,
               borderColor: mine.borderColor,
@@ -1704,7 +1723,7 @@ class _ReactionSummaryPill extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               color: PlantixTheme.surfaceSubtle,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
               border: Border.all(
                 color: PlantixTheme.border,
                 width: 1,
@@ -1775,6 +1794,9 @@ class _ReactionCountChipState extends State<_ReactionCountChip> {
             ? ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 42),
                 child: LiquidGlassSurface.badge(
+                  borderRadius: PlantixTheme.radiusBadge,
+                  animate: false,
+                  showWaves: false,
                   tone: LiquidGlassTone.light,
                   tintColor: widget.type.accentColor,
                   borderColor: widget.type.borderColor,
@@ -1795,7 +1817,7 @@ class _ReactionCountChipState extends State<_ReactionCountChip> {
                 ),
                 decoration: BoxDecoration(
                   color: PlantixTheme.surface,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
                   border: Border.all(
                     color: PlantixTheme.border,
                     width: 1.0,
@@ -1867,20 +1889,14 @@ class _FloatingReactionBarState extends State<_FloatingReactionBar>
           tone: LiquidGlassTone.light,
           elevated: true,
           enableBlur: false,
-          showWaves: true,
+          animate: false,
+          showWaves: false,
           showBubbles: false,
           waveIntensity: 0.72,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          borderColor: PlantixTheme.liquidGreenBorder.withValues(alpha: 0.92),
+          borderColor: PlantixTheme.primaryBorder,
           gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFAFFFFFF),
-              Color(0xF5ECFBF2),
-              Color(0xF2E2F7EB),
-            ],
-            stops: [0.0, 0.52, 1.0],
+            colors: [PlantixTheme.surface, PlantixTheme.surface],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -1943,7 +1959,7 @@ class _FloatingReactionBarState extends State<_FloatingReactionBar>
                 color: (isSelected || isHovered)
                     ? type.tintColor
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
                 border: Border.all(
                   color: isSelected
                       ? type.borderColor
@@ -2008,6 +2024,7 @@ class _ReactionParticleBurst extends StatefulWidget {
 class _ReactionParticleBurstState extends State<_ReactionParticleBurst>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  late final Animation<double> _opacityAnimation;
 
   static const List<({double dx, double dy, double scale, double spin})>
       _particles = [
@@ -2024,13 +2041,22 @@ class _ReactionParticleBurstState extends State<_ReactionParticleBurst>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 660),
-    )
-      ..addStatusListener((status) {
+    )..addStatusListener((status) {
         if (status == AnimationStatus.completed) {
           widget.onComplete();
         }
-      })
-      ..forward();
+      });
+    _opacityAnimation = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 0.0, end: 1.0),
+        weight: 20,
+      ),
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 1.0, end: 0.0),
+        weight: 80,
+      ),
+    ]).animate(_controller);
+    _controller.forward();
   }
 
   @override
@@ -2042,26 +2068,23 @@ class _ReactionParticleBurstState extends State<_ReactionParticleBurst>
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) {
-          final t = _controller.value;
-          final easeOut = Curves.easeOutCubic.transform(t);
-          final opacity = t < 0.2
-              ? (t / 0.2)
-              : (1.0 - ((t - 0.2) / 0.8)).clamp(0.0, 1.0);
+      child: FadeTransition(
+        opacity: _opacityAnimation,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            final t = _controller.value;
+            final easeOut = Curves.easeOutCubic.transform(t);
 
-          return Stack(
-            children: [
-              for (int i = 0; i < _particles.length; i++)
-                Positioned(
-                  left: widget.origin.dx + (_particles[i].dx * easeOut) - 10,
-                  top: widget.origin.dy +
-                      (_particles[i].dy * easeOut) +
-                      (14.0 * t * t) -
-                      10,
-                  child: Opacity(
-                    opacity: opacity,
+            return Stack(
+              children: [
+                for (int i = 0; i < _particles.length; i++)
+                  Positioned(
+                    left: widget.origin.dx + (_particles[i].dx * easeOut) - 10,
+                    top: widget.origin.dy +
+                        (_particles[i].dy * easeOut) +
+                        (14.0 * t * t) -
+                        10,
                     child: Transform.rotate(
                       angle: _particles[i].spin * easeOut,
                       child: Transform.scale(
@@ -2078,10 +2101,10 @@ class _ReactionParticleBurstState extends State<_ReactionParticleBurst>
                       ),
                     ),
                   ),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -2188,7 +2211,7 @@ class _Thumb extends StatelessWidget {
         children: [
           Positioned.fill(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
               child: _memImage(base64),
             ),
           ),
@@ -2229,7 +2252,7 @@ class _PhotoGrid extends StatelessWidget {
     return GestureDetector(
       onTap: () => _open(context, i),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
         child: SizedBox.expand(child: _memImage(images[i])),
       ),
     );
