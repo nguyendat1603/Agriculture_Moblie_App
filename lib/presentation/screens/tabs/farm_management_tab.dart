@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -12,21 +14,15 @@ import '../../../domain/services/agri_ai_agent_service.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_nutrition_controller.dart';
 import '../../state/farm_plot_controller.dart';
+import '../../widgets/expandable_text.dart';
 import '../../widgets/mam_xanh_logo.dart';
 import '../../widgets/scientific_source_badge.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 import '../details/crop_detail_screen.dart';
-import '../tools/adaptive_feeding_calendar_screen.dart';
-import '../tools/dosage_sprayer_calculator_screen.dart';
-import '../tools/farm_economics_calculator_screen.dart';
-import '../tools/fertilizer_substitution_screen.dart';
 import '../tools/map_area_picker_screen.dart';
-import '../tools/season_journal_screen.dart';
-import '../tools/symptom_checker_screen.dart';
-import '../tools/tank_mix_checker_screen.dart';
 
-/// Tab 0: Trang trại — Giao diện Soft 3D Clay với sân khấu vườn 3D Isometric,
-/// thời tiết 3D 8 chế độ đồng bộ GPS trực tiếp, thanh công cụ 3D, lịch chăm sóc hôm nay & luống cây.
+/// Tab 0: Trang trại — Giao diện Soft 3D Clay với sân khấu vườn 3D Isometric (tối đa 9 luống/trang),
+/// thời tiết 3D 8 chế độ đồng bộ GPS trực tiếp, lịch chăm sóc hôm nay & danh sách luống không giới hạn theo diện tích.
 class FarmManagementTab extends StatefulWidget {
   final FarmPlotController farmController;
   final AgriLibraryController library;
@@ -53,6 +49,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
   FarmWeatherMode? _manualWeatherOverride;
   FarmDayPhase _activeDayPhase = FarmDayPhase.fromDateTime();
   int _wateringPulseToken = 0;
+  int _stagePage = 0;
   String? _selectedBedId;
   String? _lastPlotId;
   bool _showSatelliteMapView = false;
@@ -72,6 +69,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
         if (activePlot?.id != _lastPlotId) {
           _lastPlotId = activePlot?.id;
           _selectedBedId = null;
+          _stagePage = 0;
         }
         final weather = farmController.activeWeather;
         final AiFarmReport? aiReport = activePlot == null
@@ -177,17 +175,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
 
                             const SizedBox(height: 14),
 
-                            // 3. Quick 3D Action Dock
-                            _buildQuickActionDock(context, activePlot),
-
-                            const SizedBox(height: 14),
-
-                            // 3.5. Smart Nutrition Tools (Substitution, Tank-Mix, Adaptive Calendar, Season Journal)
-                            _buildNutritionToolsCard(context, activePlot),
-
-                            const SizedBox(height: 14),
-
-                            // 4. Daily Checklist ("Hôm nay")
+                            // 3. Daily Checklist ("Hôm nay")
                             if (aiReport != null) ...[
                               _buildDailyCareChecklistCard(
                                 aiReport,
@@ -451,6 +439,19 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
           )
         : _sprayIndicator(weather);
     final selectedBed = _findSelectedBed(plot);
+    const maxStageBeds = FarmPlotController.maxDisplayBeds;
+    final totalStagePages =
+        plot.beds.isEmpty ? 1 : ((plot.beds.length - 1) ~/ maxStageBeds) + 1;
+    final effectiveStagePage = _stagePage.clamp(0, totalStagePages - 1);
+    if (_stagePage != effectiveStagePage) {
+      _stagePage = effectiveStagePage;
+    }
+    final stageStartIdx = effectiveStagePage * maxStageBeds;
+    final visibleStageBeds = plot.beds
+        .skip(stageStartIdx)
+        .take(maxStageBeds)
+        .toList(growable: false);
+    final stagePlot = plot.copyWith(beds: visibleStageBeds);
 
     return Clay3DCard(
       elevated: true,
@@ -459,7 +460,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top Row: Plot name + concise location/mode + Delete 3D icon button
+          // Top Row: Plot name + concise location/mode + Đo lại bản đồ + Delete 3D icon button
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -467,10 +468,11 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    PressToExpandText(
                       plot.name,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      expandOnTap: true,
+                      sheetTitle: 'Tên thửa ruộng',
                       style: const TextStyle(
                         color: PlantixTheme.textPrimary,
                         fontSize: 18.5,
@@ -489,10 +491,11 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                         ),
                         const SizedBox(width: 3),
                         Expanded(
-                          child: Text(
+                          child: PressToExpandText(
                             '${plot.locationLabel} · ${plot.cultivationMode.labelVi}',
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            expandOnTap: true,
+                            sheetTitle: 'Vị trí & chế độ canh tác',
                             style: const TextStyle(
                               color: PlantixTheme.textSecondary,
                               fontSize: 12,
@@ -505,7 +508,22 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
+              Tactile3DButton(
+                key: const Key('farm_remeasure_map_btn'),
+                label: 'Đo lại bản đồ',
+                icon: Icons.map_outlined,
+                variant: TactileButtonVariant.tonal,
+                compact: true,
+                lipHeight: 2.5,
+                borderRadius: PlantixTheme.radiusControl,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 6,
+                ),
+                onPressed: () => _remeasurePlotOnMap(context, plot),
+              ),
+              const SizedBox(width: 6),
               Tactile3DIconButton(
                 icon: Icons.delete_outline_rounded,
                 variant: TactileButtonVariant.surface,
@@ -544,7 +562,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                   child: _showSatelliteMapView
                       ? _buildSatelliteFieldPreview(context, plot)
                       : IsometricFarmStage3D(
-                          plot: plot,
+                          plot: stagePlot,
                           wateringDone: careLog.wateringDone,
                           fertilizingDone: careLog.fertilizingDone,
                           isRaining: activeWeatherMode.isPrecipitation,
@@ -632,7 +650,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                               ),
                             ),
                             child: SmoothMetricText(
-                              '${plot.beds.length}/${FarmPlotController.maxBedsPerPlot} luống · ${plot.totalPlants} cây',
+                              '${plot.beds.length} luống (3D: ${visibleStageBeds.length}/$maxStageBeds) · ${plot.totalPlants} cây',
                               style: PlantixTheme.tabularValueStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -650,6 +668,79 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
               ],
             ),
           ),
+
+          if (plot.beds.length > maxStageBeds) ...[
+            const SizedBox(height: 8),
+            Builder(
+              builder: (_) {
+                final start = stageStartIdx + 1;
+                final end = stageStartIdx + visibleStageBeds.length;
+                return Container(
+                  key: const Key('farm_stage_pagination_bar'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: PlantixTheme.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(
+                      PlantixTheme.radiusControl,
+                    ),
+                    border: Border.all(color: PlantixTheme.border, width: 1),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: PressToExpandText(
+                          'Hiển thị luống $start–$end / ${plot.beds.length} (tối đa $maxStageBeds trên 3D)',
+                          maxLines: 1,
+                          expandOnTap: true,
+                          sheetTitle: 'Phân trang sân khấu 3D',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: PlantixTheme.textSecondary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Tactile3DIconButton(
+                        key: const Key('farm_stage_prev_page_btn'),
+                        icon: Icons.chevron_left_rounded,
+                        variant: TactileButtonVariant.surface,
+                        size: 30,
+                        iconSize: 18,
+                        lipHeight: 2.0,
+                        enabled: effectiveStagePage > 0,
+                        tooltip: 'Trang 3D trước',
+                        onPressed: effectiveStagePage > 0
+                            ? () => setState(
+                                  () => _stagePage = effectiveStagePage - 1,
+                                )
+                            : null,
+                      ),
+                      const SizedBox(width: 6),
+                      Tactile3DIconButton(
+                        key: const Key('farm_stage_next_page_btn'),
+                        icon: Icons.chevron_right_rounded,
+                        variant: TactileButtonVariant.surface,
+                        size: 30,
+                        iconSize: 18,
+                        lipHeight: 2.0,
+                        enabled: effectiveStagePage < totalStagePages - 1,
+                        tooltip: 'Trang 3D tiếp',
+                        onPressed: effectiveStagePage < totalStagePages - 1
+                            ? () => setState(
+                                  () => _stagePage = effectiveStagePage + 1,
+                                )
+                            : null,
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
 
           const SizedBox(height: 8),
 
@@ -737,7 +828,15 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
               beds: plot.beds,
               selectedBedId: _selectedBedId,
               onSelectBed: (bed) {
-                setState(() => _selectedBedId = bed?.id);
+                setState(() {
+                  _selectedBedId = bed?.id;
+                  if (bed != null) {
+                    final idx = plot.beds.indexWhere((b) => b.id == bed.id);
+                    if (idx >= 0) {
+                      _stagePage = idx ~/ FarmPlotController.maxDisplayBeds;
+                    }
+                  }
+                });
               },
             ),
           ],
@@ -804,10 +903,11 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                               ),
                               const SizedBox(width: 6),
                               Expanded(
-                                child: Text(
+                                child: PressToExpandText(
                                   'Mô phỏng · ${activeWeatherMode.labelVi}',
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  expandOnTap: true,
+                                  sheetTitle: 'Chế độ thời tiết mô phỏng',
                                   style: const TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w700,
@@ -1044,313 +1144,6 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
             ),
           ],
         ],
-      ),
-    );
-  }
-
-  Widget _buildQuickActionDock(BuildContext context, FarmPlot plot) {
-    final actions = [
-      (
-        asset: 'farm_plot_3d.png',
-        label: 'Bản đồ',
-        onTap: () => _remeasurePlotOnMap(context, plot),
-      ),
-      (
-        asset: 'ai_sprout_3d.png',
-        label: 'Trợ lý AI',
-        onTap: onOpenAiTab,
-      ),
-      (
-        asset: 'economics_3d.png',
-        label: 'Kinh tế',
-        onTap: () => Navigator.of(context).push(
-          SmoothPageRoute<void>(
-            builder: (_) => FarmEconomicsCalculatorScreen(library: library),
-          ),
-        ),
-      ),
-      (
-        asset: 'sprayer_3d.png',
-        label: 'Bình phun',
-        onTap: () => Navigator.of(context).push(
-          SmoothPageRoute<void>(
-            builder: (_) => DosageSprayerCalculatorScreen(library: library),
-          ),
-        ),
-      ),
-      (
-        asset: 'leaf_scan_3d.png',
-        label: 'Bệnh hại',
-        onTap: () => Navigator.of(context).push(
-          SmoothPageRoute<void>(
-            builder: (_) => SymptomCheckerScreen(
-              library: library,
-              initialCropId:
-                  plot.beds.isNotEmpty ? plot.beds.first.cropId : null,
-            ),
-          ),
-        ),
-      ),
-    ];
-
-    return SizedBox(
-      height: 92,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        itemCount: actions.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 9),
-        itemBuilder: (context, index) {
-          final item = actions[index];
-          return SilkySpringPress(
-            onTap: item.onTap,
-            pressedScale: 0.92,
-            borderRadius: BorderRadius.circular(PlantixTheme.radiusCard),
-            child: Clay3DCard(
-              width: 76,
-              borderRadius: PlantixTheme.radiusCard,
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Clay3DIcon(
-                    item.asset,
-                    size: 44,
-                    borderRadius: PlantixTheme.radiusControl,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.1,
-                      color: PlantixTheme.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  void _openTankMix(
-    BuildContext context, {
-    List<String> initialItemIds = const [],
-  }) {
-    Navigator.of(context).push(
-      SmoothPageRoute<void>(
-        builder: (_) => TankMixCheckerScreen(
-          library: library,
-          initialItemIds: initialItemIds,
-        ),
-      ),
-    );
-  }
-
-  void _openFertilizerSubstitution(BuildContext context) {
-    Navigator.of(context).push(
-      SmoothPageRoute<void>(
-        builder: (routeCtx) => FertilizerSubstitutionScreen(
-          library: library,
-          farmController: farmController,
-          onOpenTankMix: (ids) => _openTankMix(routeCtx, initialItemIds: ids),
-        ),
-      ),
-    );
-  }
-
-  void _openAdaptiveCalendar(BuildContext context) {
-    Navigator.of(context).push(
-      SmoothPageRoute<void>(
-        builder: (routeCtx) => AdaptiveFeedingCalendarScreen(
-          farmController: farmController,
-          library: library,
-          onOpenSubstitution: () => _openFertilizerSubstitution(routeCtx),
-          onOpenAiTab: () {
-            Navigator.of(routeCtx).popUntil((route) => route.isFirst);
-            onOpenAiTab();
-          },
-        ),
-      ),
-    );
-  }
-
-  void _openSeasonJournal(BuildContext context) {
-    Navigator.of(context).push(
-      SmoothPageRoute<void>(
-        builder: (_) => SeasonJournalScreen(
-          farmController: widget.farmController,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNutritionToolsCard(BuildContext context, FarmPlot activePlot) {
-    final hasJournalData =
-        activePlot.harvests.isNotEmpty || activePlot.expenses.isNotEmpty;
-    final journalSubtitle = hasJournalData
-        ? 'Thu ${formatSeasonVnd(activePlot.totalRevenueVnd)} · Lãi ${formatSeasonVnd(activePlot.netProfitVnd, showPlusSign: true)}'
-        : 'Ghi thu hoạch, chi phí & lãi/lỗ thực tế của vườn';
-
-    return Clay3DCard(
-      padding: const EdgeInsets.fromLTRB(14, 13, 14, 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Clay3DIcon(
-                'fertilizer_npk_3d.png',
-                size: 28,
-                borderRadius: PlantixTheme.radiusControl,
-                showFrame: false,
-              ),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Công cụ dinh dưỡng',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.2,
-                    color: PlantixTheme.textPrimary,
-                  ),
-                ),
-              ),
-              SizedBox(width: 8),
-              ScientificSourceBadge(
-                source: '0đ · FAO',
-                icon: Icons.verified_outlined,
-                tintColor: PlantixTheme.pandanTint,
-                borderColor: PlantixTheme.pandanBorder,
-                foregroundColor: PlantixTheme.pandanInk,
-                iconColor: PlantixTheme.pandanDeep,
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          _buildNutritionToolTile(
-            key: const ValueKey<String>('farm_open_season_journal_tile'),
-            icon: Icons.menu_book_rounded,
-            iconColor: PlantixTheme.chlorophyllGreen,
-            iconBg: PlantixTheme.chlorophyllTint,
-            title: 'Nhật ký mùa vụ & Thu hoạch',
-            subtitle: journalSubtitle,
-            onTap: () => _openSeasonJournal(context),
-          ),
-          const Divider(height: 1, color: PlantixTheme.border),
-          _buildNutritionToolTile(
-            icon: Icons.swap_horiz_rounded,
-            iconColor: PlantixTheme.canopyGreen,
-            iconBg: PlantixTheme.canopyTint,
-            title: 'Quy đổi phân bón',
-            subtitle: 'Phối liều tối ưu từ phân sẵn có tại nhà',
-            onTap: () => _openFertilizerSubstitution(context),
-          ),
-          const Divider(height: 1, color: PlantixTheme.border),
-          _buildNutritionToolTile(
-            icon: Icons.science_rounded,
-            iconColor: PlantixTheme.mossGreen,
-            iconBg: PlantixTheme.mossTint,
-            title: 'Kiểm tra tương kỵ',
-            subtitle: 'Tránh kết tủa tắc béc, tự tách Bồn A / Bồn B',
-            onTap: () => _openTankMix(context),
-          ),
-          const Divider(height: 1, color: PlantixTheme.border),
-          _buildNutritionToolTile(
-            icon: Icons.event_repeat_rounded,
-            iconColor: PlantixTheme.pandanDeep,
-            iconBg: PlantixTheme.pandanTint,
-            title: 'Lịch bón co giãn',
-            subtitle: 'Tự dời lịch 14 ngày theo mưa, nắng & quá liều',
-            onTap: () => _openAdaptiveCalendar(context),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNutritionToolTile({
-    Key? key,
-    required IconData icon,
-    required Color iconColor,
-    required Color iconBg,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      key: key,
-      type: MaterialType.transparency,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 2),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  borderRadius: BorderRadius.circular(
-                    PlantixTheme.radiusControl,
-                  ),
-                  border: Border.all(
-                    color: iconColor.withValues(alpha: 0.18),
-                    width: 1,
-                  ),
-                ),
-                child: Icon(icon, size: 20, color: iconColor),
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
-                        color: PlantixTheme.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 1.5),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
-                        color: PlantixTheme.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 6),
-              const Icon(
-                Icons.chevron_right_rounded,
-                size: 20,
-                color: PlantixTheme.textMuted,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -1604,12 +1397,13 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            PressToExpandText(
               cropNames.length >= 2
                   ? '${cropNames.length} loại: ${cropNames.join(", ")}'
                   : 'Xen canh đa tầng',
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              expandOnTap: true,
+              sheetTitle: 'Cây trồng xen canh',
               style: const TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w800,
@@ -1618,10 +1412,11 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
             ),
             if (tips.isNotEmpty) ...[
               const SizedBox(height: 3),
-              Text(
+              PressToExpandText(
                 'Hợp: ${tips.take(2).join(' · ')}',
                 maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                expandOnTap: true,
+                sheetTitle: 'Gợi ý xen canh',
                 style: const TextStyle(
                   fontSize: 12,
                   color: PlantixTheme.textSecondary,
@@ -1660,10 +1455,11 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                     ),
                     const SizedBox(width: 7),
                     Expanded(
-                      child: Text(
+                      child: PressToExpandText(
                         '${steps[i].seasonName}: ${steps[i].cropNameVi} (${steps[i].durationDays} ngày)',
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        expandOnTap: true,
+                        sheetTitle: 'Kế hoạch luân canh',
                         style: const TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
@@ -1679,7 +1475,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
     }
   }
 
-  void _showMaxBedsReachedNotice(BuildContext context) {
+  void _showValidationNotice(BuildContext context, String message) {
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger == null) return;
     messenger
@@ -1691,18 +1487,18 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
           ),
-          content: const Row(
+          content: Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.info_outline_rounded,
                 size: 18,
                 color: Color(0xFFFDE68A),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Đã đạt tối đa 9 loại cây trên 1 ruộng 3D',
-                  style: TextStyle(
+                  message,
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
@@ -1716,12 +1512,8 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
   }
 
   Widget _buildBedsHeader(BuildContext context, FarmPlot plot) {
-    final usedPct = plot.areaM2 > 0
-        ? (plot.usedBedAreaM2 / plot.areaM2 * 100).clamp(0, 999)
-        : 0.0;
     final bedCount = plot.beds.length;
-    const maxBeds = FarmPlotController.maxBedsPerPlot;
-    final isAtMaxBeds = bedCount >= maxBeds;
+    final hasRemainingArea = plot.areaM2 <= 0 || plot.remainingAreaM2 > 0.01;
 
     return Row(
       children: [
@@ -1752,26 +1544,26 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                       vertical: 2.5,
                     ),
                     decoration: BoxDecoration(
-                      color: isAtMaxBeds
-                          ? PlantixTheme.amberTint
-                          : PlantixTheme.primaryTint,
+                      color: hasRemainingArea
+                          ? PlantixTheme.primaryTint
+                          : PlantixTheme.amberTint,
                       borderRadius: BorderRadius.circular(
                         PlantixTheme.radiusBadge,
                       ),
                       border: Border.all(
-                        color: isAtMaxBeds
-                            ? PlantixTheme.amber.withValues(alpha: 0.45)
-                            : PlantixTheme.primaryBorder,
+                        color: hasRemainingArea
+                            ? PlantixTheme.primaryBorder
+                            : PlantixTheme.amber.withValues(alpha: 0.45),
                       ),
                     ),
                     child: SmoothMetricText(
-                      '$bedCount/$maxBeds loại cây',
+                      '$bedCount luống',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
-                        color: isAtMaxBeds
-                            ? PlantixTheme.amberText
-                            : PlantixTheme.primaryDark,
+                        color: hasRemainingArea
+                            ? PlantixTheme.primaryDark
+                            : PlantixTheme.amberText,
                       ),
                     ),
                   ),
@@ -1779,7 +1571,8 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
               ),
               const SizedBox(height: 2),
               SmoothMetricText(
-                '${plot.usedBedAreaM2.toStringAsFixed(0)} / ${plot.areaM2.toStringAsFixed(0)} m² (${usedPct.toStringAsFixed(0)}%)',
+                'Đã trồng ${plot.usedBedAreaM2.toStringAsFixed(0)} / ${plot.areaM2.toStringAsFixed(0)} m² · Còn trống ${plot.remainingAreaM2.toStringAsFixed(0)} m²',
+                maxLines: 2,
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -1792,18 +1585,19 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
         const SizedBox(width: 8),
         Tactile3DButton(
           key: const Key('farm_add_bed_btn'),
-          label: isAtMaxBeds ? 'Tối đa 9/9' : 'Luống',
-          icon: isAtMaxBeds
-              ? Icons.check_circle_outline_rounded
-              : Icons.add_rounded,
-          variant: isAtMaxBeds
-              ? TactileButtonVariant.surface
-              : TactileButtonVariant.tonal,
+          label: hasRemainingArea ? 'Luống' : 'Hết chỗ',
+          icon: hasRemainingArea ? Icons.add_rounded : Icons.block_rounded,
+          variant: hasRemainingArea
+              ? TactileButtonVariant.tonal
+              : TactileButtonVariant.surface,
           compact: true,
           borderRadius: PlantixTheme.radiusControl,
           onPressed: () {
-            if (isAtMaxBeds) {
-              _showMaxBedsReachedNotice(context);
+            if (!hasRemainingArea) {
+              _showValidationNotice(
+                context,
+                'Hết diện tích trống (${plot.usedBedAreaM2.toStringAsFixed(0)} / ${plot.areaM2.toStringAsFixed(0)} m²). Hãy thu gọn hoặc xóa bớt luống để thêm mới.',
+              );
               return;
             }
             _showAddOrEditBedSheet(context);
@@ -1859,7 +1653,19 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SilkySpringPress(
-                onTap: () => setState(() => _selectedBedId = bed.id),
+                onTap: () {
+                  final active = farmController.activePlot;
+                  setState(() {
+                    _selectedBedId = bed.id;
+                    if (active != null) {
+                      final idx =
+                          active.beds.indexWhere((b) => b.id == bed.id);
+                      if (idx >= 0) {
+                        _stagePage = idx ~/ FarmPlotController.maxDisplayBeds;
+                      }
+                    }
+                  });
+                },
                 pressedScale: 0.90,
                 borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
                 child: Crop3DThumbnailBadge(
@@ -1876,10 +1682,11 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: PressToExpandText(
                             bedTitle,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            expandOnTap: true,
+                            sheetTitle: 'Tên luống',
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
@@ -1927,10 +1734,11 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                         ),
                         const SizedBox(width: 6),
                         Expanded(
-                          child: Text(
+                          child: PressToExpandText(
                             '${bed.bedAreaM2.toStringAsFixed(0)} m² · ${bed.rowSpacingM.toStringAsFixed(2)}m × ${bed.plantSpacingCm.toStringAsFixed(0)}cm',
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            expandOnTap: true,
+                            sheetTitle: 'Diện tích & khoảng cách luống',
                             style: PlantixTheme.tabularValueStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
@@ -2099,10 +1907,11 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
             child: Row(
               children: [
                 Flexible(
-                  child: Text(
+                  child: PressToExpandText(
                     name,
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    expandOnTap: true,
+                    sheetTitle: 'Cây trồng trên luống',
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: isPrimary ? FontWeight.w700 : FontWeight.w600,
@@ -2439,7 +2248,14 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
       centroidLng: result.lng,
       locationLabel: result.locationLabel,
     );
-    await farmController.updatePlot(updated);
+    final saved = await farmController.updatePlot(updated);
+    if (!saved && context.mounted) {
+      _showValidationNotice(
+        context,
+        farmController.lastValidationError ??
+            'Diện tích mới nhỏ hơn tổng diện tích các luống đang trồng.',
+      );
+    }
   }
 
   Future<void> _showCreatePlotSheet(BuildContext context) async {
@@ -2596,21 +2412,42 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
     BuildContext context, {
     FarmPlotBed? existingBed,
   }) async {
+    final activePlot = farmController.activePlot;
+    if (activePlot == null) return;
     if (existingBed == null && !farmController.canAddBedToActivePlot) {
-      _showMaxBedsReachedNotice(context);
+      _showValidationNotice(
+        context,
+        'Hết diện tích trống (${activePlot.usedBedAreaM2.toStringAsFixed(0)} / ${activePlot.areaM2.toStringAsFixed(0)} m²). Hãy thu gọn hoặc xóa bớt luống để thêm mới.',
+      );
       return;
     }
     final crops = library.crops;
     if (crops.isEmpty) return;
+
+    final hasAreaLimit = activePlot.areaM2 > 0;
+    final maxAllowedArea = activePlot.remainingAreaForBedEdit(existingBed?.id);
+    final double defaultArea;
+    if (hasAreaLimit) {
+      final target = existingBed?.bedAreaM2 ?? 100.0;
+      if (maxAllowedArea >= 1.0) {
+        defaultArea =
+            math.min(target, maxAllowedArea).clamp(1.0, maxAllowedArea);
+      } else {
+        defaultArea = math.max(0.1, maxAllowedArea);
+      }
+    } else {
+      defaultArea = existingBed?.bedAreaM2 ?? 100.0;
+    }
+    final defaultAreaText = defaultArea == defaultArea.roundToDouble()
+        ? defaultArea.toStringAsFixed(0)
+        : defaultArea.toStringAsFixed(1);
 
     AgriCrop selectedCrop = existingBed != null
         ? (library.findCropById(existingBed.cropId) ?? crops.first)
         : crops.first;
 
     String stageCode = existingBed?.stageCode ?? 'vegetative';
-    final areaCtrl = TextEditingController(
-      text: (existingBed?.bedAreaM2 ?? 200.0).toStringAsFixed(0),
-    );
+    final areaCtrl = TextEditingController(text: defaultAreaText);
     final rowSpacingCtrl = TextEditingController(
       text: (existingBed?.rowSpacingM ??
               _parseFirstDouble(selectedCrop.plantingGuide.rowSpacingM, 0.6))
@@ -2627,16 +2464,18 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
 
     final int initialSuggested = existingBed?.plantCount ??
         FarmPlotBed.suggestPlantCount(
-          areaM2: double.tryParse(areaCtrl.text) ?? 200.0,
+          areaM2: defaultArea,
           rowSpacingM: double.tryParse(rowSpacingCtrl.text) ?? 0.6,
           plantSpacingCm: double.tryParse(plantSpacingCtrl.text) ?? 35.0,
         );
     final plantCountCtrl =
         TextEditingController(text: initialSuggested.toString());
     bool manualPlantCountOverride = existingBed != null;
+    String? serverValidationError;
 
     void recalcSuggested(StateSetter setSheetState) {
-      final area = double.tryParse(areaCtrl.text) ?? 0;
+      final area =
+          double.tryParse(areaCtrl.text.trim().replaceAll(',', '.')) ?? 0.0;
       final rowM = double.tryParse(rowSpacingCtrl.text) ?? 0.6;
       final plantCm = double.tryParse(plantSpacingCtrl.text) ?? 35.0;
       final suggested = FarmPlotBed.suggestPlantCount(
@@ -2657,7 +2496,19 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
-            final area = double.tryParse(areaCtrl.text) ?? 0;
+            final parsedArea = double.tryParse(
+              areaCtrl.text.trim().replaceAll(',', '.'),
+            );
+            final area = parsedArea ?? 0.0;
+            String? areaError;
+            if (parsedArea == null || parsedArea <= 0) {
+              areaError = 'Nhập diện tích > 0 m²';
+            } else if (hasAreaLimit && parsedArea > maxAllowedArea + 1e-6) {
+              areaError =
+                  'Quá diện tích ruộng! Tối đa ${maxAllowedArea.toStringAsFixed(1)} m² — không được duyệt';
+            }
+            final effectiveAreaError = areaError ?? serverValidationError;
+
             final rowM = double.tryParse(rowSpacingCtrl.text) ?? 0.6;
             final plantCm = double.tryParse(plantSpacingCtrl.text) ?? 35.0;
             final suggestedCount = FarmPlotBed.suggestPlantCount(
@@ -2754,19 +2605,36 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                       },
                     ),
                     const SizedBox(height: 10),
+                    if (hasAreaLimit) ...[
+                      Text(
+                        'Còn trống tối đa được duyệt: ${maxAllowedArea.toStringAsFixed(1)} / ${activePlot.areaM2.toStringAsFixed(0)} m²',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: PlantixTheme.primaryDark,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                    ],
+                    TextField(
+                      key: const Key('bed_area_input'),
+                      controller: areaCtrl,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: 'Diện tích (m²)',
+                        errorText: effectiveAreaError,
+                        errorMaxLines: 2,
+                      ),
+                      onChanged: (_) {
+                        serverValidationError = null;
+                        recalcSuggested(setSheetState);
+                      },
+                    ),
+                    const SizedBox(height: 10),
                     Row(
                       children: [
-                        Expanded(
-                          child: TextField(
-                            controller: areaCtrl,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Diện tích (m²)',
-                            ),
-                            onChanged: (_) => recalcSuggested(setSheetState),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
                         Expanded(
                           child: TextField(
                             controller: rowSpacingCtrl,
@@ -2779,11 +2647,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                             onChanged: (_) => recalcSuggested(setSheetState),
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
+                        const SizedBox(width: 10),
                         Expanded(
                           child: TextField(
                             controller: plantSpacingCtrl,
@@ -2794,20 +2658,18 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                             onChanged: (_) => recalcSuggested(setSheetState),
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: TextField(
-                            controller: plantCountCtrl,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Số cây',
-                            ),
-                            onChanged: (_) {
-                              manualPlantCountOverride = true;
-                            },
-                          ),
-                        ),
                       ],
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: plantCountCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Số cây',
+                      ),
+                      onChanged: (_) {
+                        manualPlantCountOverride = true;
+                      },
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -2838,53 +2700,68 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                     ),
                     const SizedBox(height: 14),
                     Tactile3DButton(
+                      key: const Key('bed_save_btn'),
                       label: existingBed == null ? 'Thêm luống' : 'Lưu luống',
                       icon: Icons.check_rounded,
                       fullWidth: true,
-                      onPressed: () async {
-                        final bedArea =
-                            double.tryParse(areaCtrl.text.trim()) ?? 200.0;
-                        final rSpacing =
-                            double.tryParse(rowSpacingCtrl.text.trim()) ?? 0.6;
-                        final pSpacing =
-                            double.tryParse(plantSpacingCtrl.text.trim()) ??
-                                35.0;
-                        final pCount =
-                            int.tryParse(plantCountCtrl.text.trim()) ??
-                                suggestedCount;
+                      enabled: areaError == null,
+                      onPressed: areaError != null
+                          ? null
+                          : () async {
+                              final bedArea = double.tryParse(
+                                    areaCtrl.text.trim().replaceAll(',', '.'),
+                                  ) ??
+                                  0.0;
+                              if (bedArea <= 0 ||
+                                  (hasAreaLimit &&
+                                      bedArea > maxAllowedArea + 1e-6)) {
+                                setSheetState(() {});
+                                return;
+                              }
+                              final rSpacing =
+                                  double.tryParse(rowSpacingCtrl.text.trim()) ??
+                                      0.6;
+                              final pSpacing = double.tryParse(
+                                    plantSpacingCtrl.text.trim(),
+                                  ) ??
+                                  35.0;
+                              final pCount =
+                                  int.tryParse(plantCountCtrl.text.trim()) ??
+                                      suggestedCount;
 
-                        final bed = FarmPlotBed(
-                          id: existingBed?.id ??
-                              'bed_${DateTime.now().millisecondsSinceEpoch}',
-                          bedName: existingBed?.bedName ?? '',
-                          cropId: selectedCrop.id,
-                          cropNameVi: selectedCrop.nameVi,
-                          emoji: selectedCrop.emoji,
-                          stageCode: stageCode,
-                          bedAreaM2: bedArea > 0 ? bedArea : 100.0,
-                          rowSpacingM: rSpacing > 0 ? rSpacing : 0.6,
-                          plantSpacingCm: pSpacing > 0 ? pSpacing : 35.0,
-                          plantCount: pCount > 0 ? pCount : 1,
-                          companionCrops:
-                              existingBed?.companionCrops ?? const [],
-                          notes: existingBed?.notes ?? '',
-                        );
+                              final bed = FarmPlotBed(
+                                id: existingBed?.id ??
+                                    'bed_${DateTime.now().millisecondsSinceEpoch}',
+                                bedName: existingBed?.bedName ?? '',
+                                cropId: selectedCrop.id,
+                                cropNameVi: selectedCrop.nameVi,
+                                emoji: selectedCrop.emoji,
+                                stageCode: stageCode,
+                                bedAreaM2: bedArea,
+                                rowSpacingM: rSpacing > 0 ? rSpacing : 0.6,
+                                plantSpacingCm: pSpacing > 0 ? pSpacing : 35.0,
+                                plantCount: pCount > 0 ? pCount : 1,
+                                companionCrops:
+                                    existingBed?.companionCrops ?? const [],
+                                notes: existingBed?.notes ?? '',
+                              );
 
-                        if (existingBed == null) {
-                          final added =
-                              await farmController.addBedToActivePlot(bed);
-                          if (!added) {
-                            if (ctx.mounted) Navigator.of(ctx).pop();
-                            if (context.mounted) {
-                              _showMaxBedsReachedNotice(context);
-                            }
-                            return;
-                          }
-                        } else {
-                          await farmController.updateBedInActivePlot(bed);
-                        }
-                        if (ctx.mounted) Navigator.of(ctx).pop();
-                      },
+                              final saved = existingBed == null
+                                  ? await farmController.addBedToActivePlot(bed)
+                                  : await farmController
+                                      .updateBedInActivePlot(bed);
+                              if (!saved) {
+                                if (ctx.mounted) {
+                                  setSheetState(() {
+                                    serverValidationError = farmController
+                                            .lastValidationError ??
+                                        'Quá diện tích ruộng! Không thể lưu luống.';
+                                  });
+                                }
+                                return;
+                              }
+                              if (ctx.mounted) Navigator.of(ctx).pop();
+                            },
                     ),
                   ],
                 ),
@@ -3085,10 +2962,10 @@ class _StageModeSegmentButton extends StatelessWidget {
             ),
             const SizedBox(width: 5),
             Flexible(
-              child: Text(
+              child: PressToExpandText(
                 label,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                sheetTitle: 'Chế độ hiển thị',
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
@@ -3181,10 +3058,10 @@ class _TactileCareTaskRowState extends State<_TactileCareTaskRow> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    PressToExpandText(
                       widget.title,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      sheetTitle: 'Công việc chăm sóc',
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
@@ -3197,10 +3074,10 @@ class _TactileCareTaskRowState extends State<_TactileCareTaskRow> {
                     ),
                     if (!widget.isDone) ...[
                       const SizedBox(height: 1.5),
-                      Text(
+                      PressToExpandText(
                         widget.hint,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        sheetTitle: 'Khuyến nghị chăm sóc',
                         style: PlantixTheme.tabularValueStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,

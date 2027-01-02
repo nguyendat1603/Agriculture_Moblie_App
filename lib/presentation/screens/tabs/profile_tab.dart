@@ -8,16 +8,20 @@ import '../../state/agri_library_controller.dart';
 import '../../state/auth_controller.dart';
 import '../../state/farm_nutrition_controller.dart';
 import '../../state/farm_plot_controller.dart';
+import '../../widgets/expandable_text.dart';
 import '../../widgets/mam_xanh_logo.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 import '../auth/auth_screen.dart';
 import '../auth/change_password_screen.dart';
 import '../details/crop_detail_screen.dart';
+import '../tools/adaptive_feeding_calendar_screen.dart';
 import '../tools/dosage_sprayer_calculator_screen.dart';
 import '../tools/farm_economics_calculator_screen.dart';
+import '../tools/fertilizer_substitution_screen.dart';
 import '../tools/nutrition_calculator_screen.dart';
 import '../tools/season_journal_screen.dart';
 import '../tools/symptom_checker_screen.dart';
+import '../tools/tank_mix_checker_screen.dart';
 
 /// Tab 5: Cá nhân — Hồ sơ nông hộ (Liquid Glass + thanh tiến trình ống nước),
 /// Tài khoản AgriLib (OTP / Google OAuth), Dữ liệu đã lưu và Công cụ.
@@ -84,7 +88,8 @@ class _ProfileTabState extends State<ProfileTab> {
         if (widget.farmController != null) widget.farmController!,
       ]),
       builder: (context, _) {
-        final online = widget.library.isBackendOnline;
+        final online =
+            widget.library.isBackendOnline || _effectiveAuth.isServerReachable;
         return Scaffold(
           backgroundColor: PlantixTheme.background,
           appBar: AppBar(
@@ -218,6 +223,49 @@ class _ProfileTabState extends State<ProfileTab> {
                       ),
                       const Divider(indent: 64, endIndent: 14),
                       _TactileSettingsRow(
+                        key: const ValueKey<String>(
+                          'profile_fertilizer_sub_row',
+                        ),
+                        leading: _iconBadge(
+                          icon: Icons.swap_horiz_rounded,
+                          iconColor: PlantixTheme.canopyGreen,
+                          fill: PlantixTheme.canopyTint,
+                          border: PlantixTheme.canopyBorder,
+                        ),
+                        title: 'Quy đổi phân bón',
+                        trailingText: 'NNLS 0đ',
+                        onTap: () => _openFertilizerSubstitution(context),
+                      ),
+                      const Divider(indent: 64, endIndent: 14),
+                      _TactileSettingsRow(
+                        key: const ValueKey<String>('profile_tank_mix_row'),
+                        leading: _iconBadge(
+                          icon: Icons.science_rounded,
+                          iconColor: PlantixTheme.mossGreen,
+                          fill: PlantixTheme.mossTint,
+                          border: PlantixTheme.sageBorder,
+                        ),
+                        title: 'Kiểm tra tương kỵ',
+                        trailingText: 'Bồn A / B',
+                        onTap: () => _openTankMixChecker(context),
+                      ),
+                      const Divider(indent: 64, endIndent: 14),
+                      _TactileSettingsRow(
+                        key: const ValueKey<String>(
+                          'profile_feeding_calendar_row',
+                        ),
+                        leading: _iconBadge(
+                          icon: Icons.event_repeat_rounded,
+                          iconColor: PlantixTheme.pandanDeep,
+                          fill: PlantixTheme.pandanTint,
+                          border: PlantixTheme.pandanBorder,
+                        ),
+                        title: 'Lịch bón co giãn',
+                        trailingText: '14 ngày',
+                        onTap: () => _openAdaptiveFeedingCalendar(context),
+                      ),
+                      const Divider(indent: 64, endIndent: 14),
+                      _TactileSettingsRow(
                         key: const ValueKey<String>('profile_json_backup_row'),
                         leading: _iconBadge(
                           icon: Icons.backup_outlined,
@@ -344,9 +392,58 @@ class _ProfileTabState extends State<ProfileTab> {
     final account = auth.currentAccount;
     final isSignedIn = auth.isAuthenticated;
 
-    final String verifiedLabel = account.authProvider == AuthProviderType.google
-        ? 'Google OAuth'
-        : (account.emailVerified ? 'Đã xác thực OTP' : 'Email & Mật khẩu');
+    final String verifiedLabel;
+    final Color badgeFill;
+    final Color badgeBorder;
+    final Color badgeInk;
+    switch (account.authProvider) {
+      case AuthProviderType.google:
+        verifiedLabel = 'Google OAuth';
+        badgeFill = PlantixTheme.skyTint;
+        badgeBorder = const Color(0xFFBFDBFE);
+        badgeInk = PlantixTheme.skyBlue;
+      case AuthProviderType.facebook:
+        verifiedLabel = 'Facebook';
+        badgeFill = const Color(0xFFE7F0FD);
+        badgeBorder = const Color(0xFFBFD7FB);
+        badgeInk = const Color(0xFF1877F2);
+      case AuthProviderType.phone:
+        verifiedLabel = 'SĐT · Email OTP';
+        badgeFill = PlantixTheme.healthyTint;
+        badgeBorder = PlantixTheme.primaryBorder;
+        badgeInk = PlantixTheme.healthyText;
+      case AuthProviderType.usernamePassword:
+        verifiedLabel = 'Tài khoản chay';
+        badgeFill = PlantixTheme.canopyTint;
+        badgeBorder = PlantixTheme.canopyBorder;
+        badgeInk = PlantixTheme.canopyGreen;
+      case AuthProviderType.emailPassword:
+        verifiedLabel =
+            account.emailVerified ? 'Đã xác thực OTP' : 'Email & Mật khẩu';
+        badgeFill = PlantixTheme.healthyTint;
+        badgeBorder = PlantixTheme.primaryBorder;
+        badgeInk = PlantixTheme.healthyText;
+      case AuthProviderType.guest:
+        verifiedLabel = 'Chế độ Khách';
+        badgeFill = PlantixTheme.surfaceSubtle;
+        badgeBorder = PlantixTheme.border;
+        badgeInk = PlantixTheme.textSecondary;
+    }
+
+    final String accountSubtitle;
+    if (!isSignedIn) {
+      accountSubtitle = 'Chế độ Khách · Dữ liệu lưu cục bộ';
+    } else if (account.authProvider == AuthProviderType.phone &&
+        account.phone.isNotEmpty) {
+      accountSubtitle = account.email.isNotEmpty
+          ? '${account.phone} · ${account.email}'
+          : account.phone;
+    } else if (account.authProvider == AuthProviderType.usernamePassword &&
+        account.username.isNotEmpty) {
+      accountSubtitle = '@${account.username}';
+    } else {
+      accountSubtitle = account.primaryIdentifierLabel;
+    }
 
     return Container(
       key: const ValueKey<String>('profile_account_card'),
@@ -398,29 +495,18 @@ class _ProfileTabState extends State<ProfileTab> {
                               vertical: 2.5,
                             ),
                             decoration: BoxDecoration(
-                              color: account.authProvider ==
-                                      AuthProviderType.google
-                                  ? PlantixTheme.skyTint
-                                  : PlantixTheme.healthyTint,
+                              color: badgeFill,
                               borderRadius: BorderRadius.circular(
                                 PlantixTheme.radiusBadge,
                               ),
-                              border: Border.all(
-                                color: account.authProvider ==
-                                        AuthProviderType.google
-                                    ? const Color(0xFFBFDBFE)
-                                    : PlantixTheme.primaryBorder,
-                              ),
+                              border: Border.all(color: badgeBorder),
                             ),
                             child: Text(
                               verifiedLabel,
                               style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w800,
-                                color: account.authProvider ==
-                                        AuthProviderType.google
-                                    ? PlantixTheme.skyBlue
-                                    : PlantixTheme.healthyText,
+                                color: badgeInk,
                               ),
                             ),
                           ),
@@ -428,17 +514,54 @@ class _ProfileTabState extends State<ProfileTab> {
                       ],
                     ),
                     const SizedBox(height: 3),
-                    Text(
-                      isSignedIn
-                          ? account.email
-                          : 'Chế độ Khách · Dữ liệu lưu cục bộ',
+                    PressToExpandText(
+                      accountSubtitle,
                       key: const ValueKey<String>('profile_account_subtitle'),
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      expandOnTap: true,
+                      sheetTitle: 'Thông tin tài khoản',
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                         color: PlantixTheme.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Container(
+                      key: const ValueKey<String>('profile_online_mode_pill'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: auth.isOnlineMode
+                            ? PlantixTheme.pandanTint
+                            : PlantixTheme.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(
+                          PlantixTheme.radiusBadge,
+                        ),
+                        border: Border.all(
+                          color: auth.isOnlineMode
+                              ? PlantixTheme.pandanBorder
+                              : PlantixTheme.border,
+                        ),
+                      ),
+                      child: PressToExpandText(
+                        auth.isOnlineMode
+                            ? (auth.isServerReachable
+                                ? 'Chế độ Trực tuyến · Đã kết nối'
+                                : 'Chế độ Trực tuyến · ${auth.serverBaseUrl}')
+                            : 'Chế độ Cục bộ',
+                        maxLines: 1,
+                        expandOnTap: true,
+                        sheetTitle: 'Trạng thái kết nối máy chủ',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: auth.isOnlineMode
+                              ? PlantixTheme.pandanInk
+                              : PlantixTheme.textMuted,
+                        ),
                       ),
                     ),
                   ],
@@ -538,6 +661,17 @@ class _ProfileTabState extends State<ProfileTab> {
                         ? null
                         : () {
                             ScaffoldMessenger.of(context).clearSnackBars();
+                            if (account.email.trim().isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Tài khoản này chưa liên kết Email để nhận mã OTP đổi mật khẩu.',
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                              return;
+                            }
                             Navigator.of(context).push(
                               SmoothPageRoute<void>(
                                 builder: (_) => ChangePasswordScreen(
@@ -771,11 +905,12 @@ class _ProfileTabState extends State<ProfileTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    PressToExpandText(
                       'HỒ SƠ · ${widget.library.userLocationName}',
                       key: const ValueKey<String>('profile_location_name_text'),
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      expandOnTap: true,
+                      sheetTitle: 'Khu vực canh tác',
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
@@ -784,11 +919,12 @@ class _ProfileTabState extends State<ProfileTab> {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    PressToExpandText(
                       widget.library.userDisplayName,
                       key: const ValueKey<String>('profile_display_name_text'),
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      expandOnTap: true,
+                      sheetTitle: 'Tên nông hộ',
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -1230,10 +1366,11 @@ class _ProfileTabState extends State<ProfileTab> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            PressToExpandText(
                               top?.nameVi ?? 'Chưa xác định',
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              expandOnTap: true,
+                              sheetTitle: 'Kết quả chẩn đoán',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
@@ -1241,10 +1378,11 @@ class _ProfileTabState extends State<ProfileTab> {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
+                            PressToExpandText(
                               '${rec.cropName} · ${rec.affectedPart} · ${top?.confidence.toStringAsFixed(0) ?? 0}%',
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              expandOnTap: true,
+                              sheetTitle: 'Chi tiết chẩn đoán',
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: PlantixTheme.textMuted,
@@ -1331,10 +1469,11 @@ class _ProfileTabState extends State<ProfileTab> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              PressToExpandText(
                                 r.title,
                                 maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                expandOnTap: true,
+                                sheetTitle: 'Tên công thức pH & EC',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 14,
@@ -1342,10 +1481,11 @@ class _ProfileTabState extends State<ProfileTab> {
                                 ),
                               ),
                               const SizedBox(height: 3),
-                              Text(
+                              PressToExpandText(
                                 '${r.totalPlants} cây · ${r.timeLabel} · pH ${r.ph.toStringAsFixed(2)} · EC ${r.ec.toStringAsFixed(2)}',
                                 maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                expandOnTap: true,
+                                sheetTitle: 'Thông số công thức',
                                 style: PlantixTheme.tabularValueStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -1465,10 +1605,10 @@ class _ProfileTabState extends State<ProfileTab> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            PressToExpandText(
                               d.nameVi,
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              sheetTitle: 'Tên bệnh cây',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
@@ -1476,10 +1616,10 @@ class _ProfileTabState extends State<ProfileTab> {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
+                            PressToExpandText(
                               d.shortSymptom,
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              sheetTitle: 'Triệu chứng tóm tắt',
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: PlantixTheme.textMuted,
@@ -1502,6 +1642,68 @@ class _ProfileTabState extends State<ProfileTab> {
         );
       },
     );
+  }
+
+  Future<void> _openTankMixChecker(
+    BuildContext context, {
+    List<String> initialItemIds = const [],
+  }) async {
+    await Navigator.of(context).push(
+      SmoothPageRoute<void>(
+        builder: (_) => TankMixCheckerScreen(
+          library: widget.library,
+          initialItemIds: initialItemIds,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openFertilizerSubstitution(BuildContext context) async {
+    await Navigator.of(context).push(
+      SmoothPageRoute<void>(
+        builder: (routeCtx) => FertilizerSubstitutionScreen(
+          library: widget.library,
+          farmController: widget.farmController,
+          onOpenTankMix: (ids) =>
+              _openTankMixChecker(routeCtx, initialItemIds: ids),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openAdaptiveFeedingCalendar(BuildContext context) async {
+    final existing = widget.farmController;
+    if (existing != null) {
+      await Navigator.of(context).push(
+        SmoothPageRoute<void>(
+          builder: (routeCtx) => AdaptiveFeedingCalendarScreen(
+            farmController: existing,
+            library: widget.library,
+            onOpenSubstitution: () => _openFertilizerSubstitution(routeCtx),
+          ),
+        ),
+      );
+      return;
+    }
+
+    final tempCtrl = FarmPlotController(autoFetchWeather: false);
+    for (var i = 0; i < 30 && !tempCtrl.isReady; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 15));
+    }
+    if (!context.mounted) {
+      tempCtrl.dispose();
+      return;
+    }
+    await Navigator.of(context).push(
+      SmoothPageRoute<void>(
+        builder: (routeCtx) => AdaptiveFeedingCalendarScreen(
+          farmController: tempCtrl,
+          library: widget.library,
+          onOpenSubstitution: () => _openFertilizerSubstitution(routeCtx),
+        ),
+      ),
+    );
+    tempCtrl.dispose();
   }
 
   Future<void> _openSeasonJournal(BuildContext context) async {
@@ -1800,10 +2002,10 @@ class _TactileSettingsRowState extends State<_TactileSettingsRow> {
                 widget.leading,
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
+                  child: PressToExpandText(
                     widget.title,
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    sheetTitle: 'Mục cài đặt & công cụ',
                     style: const TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
@@ -1838,10 +2040,10 @@ class _TactileSettingsRowState extends State<_TactileSettingsRow> {
                   const SizedBox(width: 8),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 112),
-                    child: Text(
+                    child: PressToExpandText(
                       widget.trailingText!,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      sheetTitle: 'Thông tin tóm tắt',
                       style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
