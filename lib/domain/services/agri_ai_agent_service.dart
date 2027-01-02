@@ -887,7 +887,7 @@ class AgriAiAgentService {
     ]);
   }
 
-  (int, AgriCrop)? _detectSimpleAddCrop(
+  ({int? count, double? areaM2, AgriCrop crop})? _detectSimpleAddCrop(
     String q,
     AgriLibraryController library,
   ) {
@@ -905,12 +905,33 @@ class AgriAiAgentService {
     final addMatch = RegExp(
       r'(?:them|trong them|bo sung)\s+(\d+)\s*(?:cay|goc|bui|hat)?\s*(.+)',
     ).firstMatch(q);
-    if (addMatch == null) return null;
-    final count = int.tryParse(addMatch.group(1) ?? '') ?? 0;
-    final cropQuery = (addMatch.group(2) ?? '').trim();
-    final matchedCrop = _findCropByQuery(cropQuery, library.crops);
-    if (count > 0 && matchedCrop != null) {
-      return (count, matchedCrop);
+    if (addMatch != null) {
+      final count = int.tryParse(addMatch.group(1) ?? '') ?? 0;
+      final rhs = (addMatch.group(2) ?? '').trim();
+      final areaMatch = RegExp(
+        r'(\d+(?:[.,]\d+)?)\s*(?:m2|m²|met\s*vuong)\b',
+      ).firstMatch(rhs);
+      final areaM2 = areaMatch != null
+          ? double.tryParse((areaMatch.group(1) ?? '').replaceAll(',', '.'))
+          : null;
+      final matchedCrop = _findCropByQuery(rhs, library.crops);
+      if (count > 0 && matchedCrop != null) {
+        return (count: count, areaM2: areaM2, crop: matchedCrop);
+      }
+    }
+
+    final addBedAreaMatch = RegExp(
+      r'^(?:them|tao)\s+luong\s+(.+?)\s+(\d+(?:[.,]\d+)?)\s*(?:m2|m²|met\s*vuong)\s*$',
+    ).firstMatch(q);
+    if (addBedAreaMatch != null) {
+      final cropQuery = (addBedAreaMatch.group(1) ?? '').trim();
+      final areaM2 = double.tryParse(
+        (addBedAreaMatch.group(2) ?? '').replaceAll(',', '.'),
+      );
+      final matchedCrop = _findCropByQuery(cropQuery, library.crops);
+      if (matchedCrop != null && areaM2 != null) {
+        return (count: null, areaM2: areaM2, crop: matchedCrop);
+      }
     }
     return null;
   }
@@ -1030,14 +1051,13 @@ class AgriAiAgentService {
         ? double.tryParse((areaMatch.group(1) ?? '').replaceAll(',', '.'))
         : null;
 
-    if ((plantCount == null || plantCount <= 0) &&
-        (areaM2 == null || areaM2 <= 0)) {
+    if ((plantCount == null || plantCount <= 0) && areaM2 == null) {
       return null;
     }
     return (
       bedRef: bedRef,
       plantCount: (plantCount != null && plantCount > 0) ? plantCount : null,
-      areaM2: (areaM2 != null && areaM2 > 0) ? areaM2 : null,
+      areaM2: areaM2,
     );
   }
 
@@ -1295,6 +1315,7 @@ class AgriAiAgentService {
 
     final combinedActions = <AiExecutedAction>[];
     final stepSummaries = <String>[];
+    bool hasValidationRejection = false;
     String? navigatedLabel;
     int currentBlock = resolvedBlock;
 
@@ -1317,8 +1338,14 @@ class AgriAiAgentService {
       );
       if (singleRes == null) {
         // Nếu 1 vế không tìm thấy luống/cây hợp lệ -> dừng sớm nếu chưa chạy gì.
-        if (combinedActions.isEmpty) return null;
+        if (combinedActions.isEmpty && !hasValidationRejection) return null;
         stepSummaries.add('- Bỏ qua lệnh chưa khớp đối tượng: $clause');
+        continue;
+      }
+      if (singleRes.executedActions.isEmpty &&
+          singleRes.replyText.startsWith('[KHÔNG THỂ THỰC THI]')) {
+        hasValidationRejection = true;
+        stepSummaries.add('- ${singleRes.replyText}');
         continue;
       }
       combinedActions.addAll(singleRes.executedActions);
@@ -1330,11 +1357,22 @@ class AgriAiAgentService {
       }
     }
 
-    if (combinedActions.length < 2) return null;
+    if (combinedActions.isEmpty && hasValidationRejection) {
+      return AiAgentResponse(
+        replyText: stepSummaries.join('\n'),
+        executedActions: const [],
+        providerLabel: localProviderLabel,
+      );
+    }
+
+    if (combinedActions.length < 2 && !hasValidationRejection) return null;
+
+    final header = hasValidationRejection
+        ? '[ĐÃ THỰC THI MỘT PHẦN] Kết quả chuỗi tác vụ (${combinedActions.length} thành công):'
+        : '[ĐÃ THỰC THI] Đã hoàn tất chuỗi ${combinedActions.length} tác vụ liên tiếp:';
 
     final buf = StringBuffer()
-      ..writeln(
-          '[ĐÃ THỰC THI] Đã hoàn tất chuỗi ${combinedActions.length} tác vụ liên tiếp:')
+      ..writeln(header)
       ..writeln(stepSummaries.join('\n'))
       ..writeln('\nNguồn: AgriLib Local Engine');
 
@@ -1462,9 +1500,16 @@ class AgriAiAgentService {
         final nextNotes = prevNotes.trim().isNotEmpty
             ? '$noteLine\n${prevNotes.trim()}'
             : noteLine;
-        await farmController.updateBedInActivePlot(
+        final updated = await farmController.updateBedInActivePlot(
           targetBed.copyWith(notes: nextNotes),
         );
+        if (!updated) {
+          return AiAgentResponse(
+            replyText:
+                '[KHÔNG THỂ THỰC THI] ${farmController.lastValidationError ?? 'Không thể cập nhật ghi chú luống trên ${plot.name}.'}',
+            providerLabel: localProviderLabel,
+          );
+        }
         final bedTitle = _bedDisplayTitle(targetBed, plot.beds);
         final action = AiExecutedAction(
           actionId: 'note_${bedId}_$nowMs',
@@ -1541,9 +1586,16 @@ class AgriAiAgentService {
         final prevStage = targetBed.stageCode;
         final bedId = targetBed.id;
         final plotId = plot.id;
-        await farmController.updateBedInActivePlot(
+        final updated = await farmController.updateBedInActivePlot(
           targetBed.copyWith(stageCode: stageSwitch.stageCode),
         );
+        if (!updated) {
+          return AiAgentResponse(
+            replyText:
+                '[KHÔNG THỂ THỰC THI] ${farmController.lastValidationError ?? 'Không thể cập nhật giai đoạn luống trên ${plot.name}.'}',
+            providerLabel: localProviderLabel,
+          );
+        }
         final bedTitle = _bedDisplayTitle(targetBed, plot.beds);
         final action = AiExecutedAction(
           actionId: 'stage_${bedId}_$nowMs',
@@ -1573,12 +1625,19 @@ class AgriAiAgentService {
         final prevArea = targetBed.bedAreaM2;
         final bedId = targetBed.id;
         final plotId = plot.id;
-        await farmController.updateBedInActivePlot(
+        final updated = await farmController.updateBedInActivePlot(
           targetBed.copyWith(
             plantCount: bedUpdate.plantCount ?? prevCount,
             bedAreaM2: bedUpdate.areaM2 ?? prevArea,
           ),
         );
+        if (!updated) {
+          return AiAgentResponse(
+            replyText:
+                '[KHÔNG THỂ THỰC THI] ${farmController.lastValidationError ?? 'Diện tích luống vượt quá phần đất còn trống của ${plot.name}.'}',
+            providerLabel: localProviderLabel,
+          );
+        }
         final bedTitle = _bedDisplayTitle(targetBed, plot.beds);
         final parts = <String>[
           if (bedUpdate.plantCount != null) '${bedUpdate.plantCount} cây',
@@ -1659,11 +1718,17 @@ class AgriAiAgentService {
       }
     }
 
-    // F. Thêm cây / thêm luống ("thêm 20 cây cà chua", "them 15 cay xa lach")
+    // F. Thêm cây / thêm luống ("thêm 20 cây cà chua", "thêm luống cà rốt 50 m2")
     final simpleAdd = _detectSimpleAddCrop(q, library);
     if (simpleAdd != null) {
-      final count = simpleAdd.$1;
-      final matchedCrop = simpleAdd.$2;
+      final matchedCrop = simpleAdd.crop;
+      final explicitArea = simpleAdd.areaM2;
+      final count = simpleAdd.count ??
+          FarmPlotBed.suggestPlantCount(
+            areaM2: explicitArea ?? 50.0,
+            rowSpacingM: 0.6,
+            plantSpacingCm: 35.0,
+          );
       FarmPlotBed? existingBed;
       for (final bed in plot.beds) {
         if (bed.cropId == matchedCrop.id) {
@@ -1672,15 +1737,24 @@ class AgriAiAgentService {
         }
       }
 
-      if (existingBed != null) {
+      if (existingBed != null && simpleAdd.count != null) {
         final previousBed = existingBed;
         final prevCount = previousBed.plantCount;
+        final prevArea = previousBed.bedAreaM2;
         final bedId = previousBed.id;
         final plotId = plot.id;
         final updatedBed = previousBed.copyWith(
           plantCount: prevCount + count,
+          bedAreaM2: explicitArea ?? prevArea,
         );
-        await farmController.updateBedInActivePlot(updatedBed);
+        final updated = await farmController.updateBedInActivePlot(updatedBed);
+        if (!updated) {
+          return AiAgentResponse(
+            replyText:
+                '[KHÔNG THỂ THỰC THI] ${farmController.lastValidationError ?? 'Không thể cập nhật luống ${matchedCrop.nameVi} do vượt quá diện tích thửa ruộng ${plot.name}.'}',
+            providerLabel: localProviderLabel,
+          );
+        }
         final action = AiExecutedAction(
           actionId: 'add_plants_$nowMs',
           label: 'Đã thêm $count cây ${matchedCrop.nameVi}',
@@ -1688,7 +1762,7 @@ class AgriAiAgentService {
             farmController,
             plotId,
             bedId,
-            (b) => b.copyWith(plantCount: prevCount),
+            (b) => b.copyWith(plantCount: prevCount, bedAreaM2: prevArea),
           ),
         );
         return AiAgentResponse(
@@ -1700,11 +1774,12 @@ class AgriAiAgentService {
       } else {
         final bedId = 'bed_ai_$nowMs';
         final plotId = plot.id;
-        final suggestedArea = FarmPlotBed.suggestAreaM2(
-          plantCount: count,
-          rowSpacingM: 0.6,
-          plantSpacingCm: 35.0,
-        );
+        final resolvedArea = explicitArea ??
+            FarmPlotBed.suggestAreaM2(
+              plantCount: count,
+              rowSpacingM: 0.6,
+              plantSpacingCm: 35.0,
+            );
         final newBed = FarmPlotBed(
           id: bedId,
           bedName: 'Luống ${plot.beds.length + 1} - ${matchedCrop.nameVi}',
@@ -1712,11 +1787,18 @@ class AgriAiAgentService {
           cropNameVi: matchedCrop.nameVi,
           emoji: matchedCrop.emoji,
           stageCode: 'vegetative',
-          bedAreaM2: suggestedArea,
+          bedAreaM2: resolvedArea,
           plantCount: count,
           notes: 'Tạo tự động bởi AgriLib Local Engine',
         );
-        await farmController.addBedToActivePlot(newBed);
+        final added = await farmController.addBedToActivePlot(newBed);
+        if (!added) {
+          return AiAgentResponse(
+            replyText:
+                '[KHÔNG THỂ THỰC THI] ${farmController.lastValidationError ?? 'Không thể thêm luống ${matchedCrop.nameVi} (${resolvedArea.toStringAsFixed(1)} m²) do vượt quá diện tích còn trống của ${plot.name}.'}',
+            providerLabel: localProviderLabel,
+          );
+        }
         final action = AiExecutedAction(
           actionId: 'add_bed_$nowMs',
           label: 'Đã tạo luống $count cây ${matchedCrop.nameVi}',
@@ -1739,7 +1821,7 @@ class AgriAiAgentService {
         );
         return AiAgentResponse(
           replyText:
-              '[ĐÃ THỰC THI] Đã tạo luống mới với $count cây ${matchedCrop.nameVi} (ước tính ${suggestedArea.toStringAsFixed(1)} m²) trong ${plot.name}.',
+              '[ĐÃ THỰC THI] Đã tạo luống mới với $count cây ${matchedCrop.nameVi} (diện tích ${resolvedArea.toStringAsFixed(1)} m²) trong ${plot.name}.',
           executedActions: [action],
           providerLabel: localProviderLabel,
         );
@@ -3317,6 +3399,8 @@ class AgriAiAgentService {
         'id': plot.id,
         'name': plot.name,
         'areaM2': plot.areaM2,
+        'usedBedAreaM2': plot.usedBedAreaM2,
+        'remainingAreaM2': plot.remainingAreaM2,
         'cultivationMode': plot.cultivationMode.code,
         'totalPlants': plot.totalPlants,
         'beds': compactBeds,
@@ -3728,12 +3812,14 @@ class AgriAiAgentService {
       },
       {
         'name': 'add_or_update_bed',
-        'description': 'Thêm số lượng cây vào luống hiện có hoặc tạo luống mới trên mảnh vườn đang chọn.',
+        'description':
+            'Thêm số lượng cây vào luống hiện có hoặc tạo luống mới trên mảnh vườn đang chọn (tuân thủ nghiêm ngặt diện tích còn trống).',
         'parameters': {
           'type': 'OBJECT',
           'properties': {
             'crop_name_or_id': {'type': 'STRING'},
             'plant_count': {'type': 'INTEGER'},
+            'bed_area_m2': {'type': 'NUMBER'},
             'stage_code': {'type': 'STRING'},
           },
           'required': ['crop_name_or_id', 'plant_count'],
@@ -3863,6 +3949,7 @@ class AgriAiAgentService {
     void Function(String screenId, {String? query})? onNavigateScreen,
   }) async {
     final executedActions = <AiExecutedAction>[];
+    final rejectedActionMessages = <String>[];
     AiPendingConfirmation? pendingConfirmation;
     String? navigatedScreenLabel;
     Map<String, dynamic>? loggedDeviationArgs;
@@ -3900,6 +3987,8 @@ class AgriAiAgentService {
           case 'add_or_update_bed':
             final cropQuery = (args['crop_name_or_id'] ?? '').toString().trim();
             final count = (args['plant_count'] as num?)?.toInt() ?? 0;
+            final hasExplicitArea = args['bed_area_m2'] is num;
+            final explicitArea = (args['bed_area_m2'] as num?)?.toDouble();
             final stageCode =
                 (args['stage_code'] ?? 'vegetative').toString().trim();
             final matchedCrop = _findCropByIdOrQuery(cropQuery, library.crops);
@@ -3916,22 +4005,32 @@ class AgriAiAgentService {
                 final prevBed = existingBed;
                 final updated = prevBed.copyWith(
                   plantCount: prevBed.plantCount + count,
+                  bedAreaM2: hasExplicitArea ? explicitArea : prevBed.bedAreaM2,
                 );
-                await farmController.updateBedInActivePlot(updated);
-                executedActions.add(
-                  AiExecutedAction(
-                    actionId: 'gemini_add_plants_${nowMs}_$seq',
-                    label: 'Đã thêm $count cây ${matchedCrop.nameVi}',
-                    undo: () => farmController.updateBedInActivePlot(prevBed),
-                  ),
-                );
+                final ok = await farmController.updateBedInActivePlot(updated);
+                if (ok) {
+                  executedActions.add(
+                    AiExecutedAction(
+                      actionId: 'gemini_add_plants_${nowMs}_$seq',
+                      label: 'Đã thêm $count cây ${matchedCrop.nameVi}',
+                      undo: () => farmController.updateBedInActivePlot(prevBed),
+                    ),
+                  );
+                } else {
+                  rejectedActionMessages.add(
+                    farmController.lastValidationError ??
+                        'Không thể cập nhật luống ${matchedCrop.nameVi} vì vượt quá diện tích thửa ruộng.',
+                  );
+                }
               } else {
                 final bedId = 'bed_ai_${nowMs}_$seq';
-                final suggestedArea = FarmPlotBed.suggestAreaM2(
-                  plantCount: count,
-                  rowSpacingM: 0.6,
-                  plantSpacingCm: 35.0,
-                );
+                final resolvedArea = hasExplicitArea
+                    ? explicitArea!
+                    : FarmPlotBed.suggestAreaM2(
+                        plantCount: count,
+                        rowSpacingM: 0.6,
+                        plantSpacingCm: 35.0,
+                      );
                 final newBed = FarmPlotBed(
                   id: bedId,
                   bedName:
@@ -3940,18 +4039,25 @@ class AgriAiAgentService {
                   cropNameVi: matchedCrop.nameVi,
                   emoji: matchedCrop.emoji,
                   stageCode: stageCode.isNotEmpty ? stageCode : 'vegetative',
-                  bedAreaM2: suggestedArea,
+                  bedAreaM2: resolvedArea,
                   plantCount: count,
                   notes: 'Tạo tự động bởi Gemini AI',
                 );
-                await farmController.addBedToActivePlot(newBed);
-                executedActions.add(
-                  AiExecutedAction(
-                    actionId: 'gemini_add_bed_${nowMs}_$seq',
-                    label: 'Đã tạo luống $count cây ${matchedCrop.nameVi}',
-                    undo: () => farmController.removeBedFromActivePlot(bedId),
-                  ),
-                );
+                final ok = await farmController.addBedToActivePlot(newBed);
+                if (ok) {
+                  executedActions.add(
+                    AiExecutedAction(
+                      actionId: 'gemini_add_bed_${nowMs}_$seq',
+                      label: 'Đã tạo luống $count cây ${matchedCrop.nameVi}',
+                      undo: () => farmController.removeBedFromActivePlot(bedId),
+                    ),
+                  );
+                } else {
+                  rejectedActionMessages.add(
+                    farmController.lastValidationError ??
+                        'Không thể tạo luống ${matchedCrop.nameVi} (${resolvedArea.toStringAsFixed(1)} m²) do vượt quá diện tích còn trống của ruộng.',
+                  );
+                }
               }
             }
             break;
@@ -4168,7 +4274,18 @@ class AgriAiAgentService {
     }
 
     var replyText = (remoteRes['replyText'] ?? '').toString().trim();
-    if (replyText.isEmpty) {
+    if (rejectedActionMessages.isNotEmpty) {
+      final rejectionSummary =
+          '[KHÔNG THỂ THỰC THI]\n${rejectedActionMessages.map((m) => '• $m').join('\n')}';
+      if (executedActions.isEmpty) {
+        replyText = rejectionSummary;
+      } else if (replyText.isEmpty) {
+        final summary = executedActions.map((a) => '• ${a.label}').join('\n');
+        replyText = '$rejectionSummary\n\n[ĐÃ THỰC THI]\n$summary';
+      } else {
+        replyText = '$rejectionSummary\n\n$replyText';
+      }
+    } else if (replyText.isEmpty) {
       if (loggedDeviationArgs != null) {
         final summaryArg = (loggedDeviationArgs['summary'] ?? '').toString();
         final severityArg = (loggedDeviationArgs['severity'] ?? '').toString();

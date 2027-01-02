@@ -753,6 +753,24 @@ class FarmPlot {
 
   double get usedBedAreaM2 => beds.fold(0.0, (sum, b) => sum + b.bedAreaM2);
 
+  double get remainingAreaM2 =>
+      areaM2 > 0 ? math.max(0.0, areaM2 - usedBedAreaM2) : 0.0;
+
+  double remainingAreaForBedEdit(String? editingBedId) {
+    if (areaM2 <= 0) return 0.0;
+    final otherUsed = beds
+        .where((b) => editingBedId == null || b.id != editingBedId)
+        .fold<double>(0.0, (sum, b) => sum + b.bedAreaM2);
+    return math.max(0.0, areaM2 - otherUsed);
+  }
+
+  bool canFitBedArea(double bedAreaM2, {String? excludeBedId}) {
+    if (bedAreaM2.isNaN || bedAreaM2.isInfinite) return false;
+    return bedAreaM2 > 0 &&
+        (areaM2 <= 0 ||
+            bedAreaM2 <= remainingAreaForBedEdit(excludeBedId) + 1e-6);
+  }
+
   double get totalExpensesVnd =>
       expenses.fold(0.0, (sum, e) => sum + e.amountVnd);
 

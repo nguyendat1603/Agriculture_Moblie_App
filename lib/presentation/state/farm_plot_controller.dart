@@ -9,6 +9,8 @@ import '../../data/repositories/farm_plot_repository.dart';
 /// và tự động tải thời tiết thực địa Open-Meteo theo đúng tọa độ tâm (centroid) của mảnh vườn đang chọn.
 class FarmPlotController extends ChangeNotifier {
   /// Số luống / loại cây tối đa hiển thị đồng thời trên 1 ruộng 3D (lưới 3×3).
+  /// Không giới hạn số luống lưu trong mảnh vườn; phần thừa hiển thị theo trang trên sân khấu 3D.
+  static const int maxDisplayBeds = 9;
   static const int maxBedsPerPlot = 9;
 
   final FarmPlotRepository _repo;
@@ -20,6 +22,7 @@ class FarmPlotController extends ChangeNotifier {
   bool _replacedFromBackup = false;
   List<FarmPlot> _plots = const [];
   String? _activePlotId;
+  String? _lastValidationError;
   WeatherAdvisory _activeWeather =
       WeatherAdvisory.fallback('Phường 8, Đà Lạt, Lâm Đồng');
 
@@ -37,23 +40,25 @@ class FarmPlotController extends ChangeNotifier {
   bool get isLoadingWeather => _isLoadingWeather;
   List<FarmPlot> get plots => List.unmodifiable(_plots);
   WeatherAdvisory get activeWeather => _activeWeather;
+  String? get lastValidationError => _lastValidationError;
+
+  void clearValidationError() {
+    if (_lastValidationError != null) {
+      _lastValidationError = null;
+      notifyListeners();
+    }
+  }
 
   bool get canAddBedToActivePlot {
     final current = activePlot;
-    return current != null && current.beds.length < maxBedsPerPlot;
+    return current != null &&
+        (current.areaM2 <= 0 || current.remainingAreaM2 > 0.01);
   }
 
   int get remainingBedSlots {
     final current = activePlot;
     if (current == null) return 0;
-    return (maxBedsPerPlot - current.beds.length).clamp(0, maxBedsPerPlot);
-  }
-
-  FarmPlot _clampBedsToLimit(FarmPlot plot) {
-    if (plot.beds.length <= maxBedsPerPlot) return plot;
-    return plot.copyWith(
-      beds: plot.beds.take(maxBedsPerPlot).toList(growable: false),
-    );
+    return canAddBedToActivePlot ? maxDisplayBeds : 0;
   }
 
   FarmPlot? get activePlot {
@@ -69,7 +74,7 @@ class FarmPlotController extends ChangeNotifier {
   Future<void> _initialize() async {
     final loaded = await _repo.loadPlots();
     if (_replacedFromBackup) return;
-    _plots = loaded.map(_clampBedsToLimit).toList();
+    _plots = List<FarmPlot>.from(loaded);
     if (_plots.isNotEmpty) {
       _activePlotId = _plots.first.id;
       _activeWeather = WeatherAdvisory.fallback(_plots.first.locationLabel);
@@ -85,6 +90,7 @@ class FarmPlotController extends ChangeNotifier {
   Future<void> selectPlot(String id) async {
     if (_activePlotId == id) return;
     if (!_plots.any((p) => p.id == id)) return;
+    _lastValidationError = null;
     _activePlotId = id;
     final current = activePlot;
     if (current != null) {
@@ -97,10 +103,10 @@ class FarmPlotController extends ChangeNotifier {
   }
 
   Future<void> addPlot(FarmPlot plot) async {
-    final safePlot = _clampBedsToLimit(plot);
-    _plots = [safePlot, ..._plots];
-    _activePlotId = safePlot.id;
-    _activeWeather = WeatherAdvisory.fallback(safePlot.locationLabel);
+    _lastValidationError = null;
+    _plots = [plot, ..._plots];
+    _activePlotId = plot.id;
+    _activeWeather = WeatherAdvisory.fallback(plot.locationLabel);
     notifyListeners();
     await _repo.savePlots(_plots);
     if (_autoFetchWeather) {
@@ -108,28 +114,37 @@ class FarmPlotController extends ChangeNotifier {
     }
   }
 
-  Future<void> updatePlot(FarmPlot plot) async {
-    final safePlot = _clampBedsToLimit(plot);
+  Future<bool> updatePlot(FarmPlot plot) async {
+    if (plot.areaM2 > 0 && plot.usedBedAreaM2 > plot.areaM2 + 1e-6) {
+      _lastValidationError =
+          'Không thể cập nhật: tổng diện tích luống (${plot.usedBedAreaM2.toStringAsFixed(1)} m²) vượt quá diện tích ruộng (${plot.areaM2.toStringAsFixed(1)} m²).';
+      notifyListeners();
+      return false;
+    }
+
+    _lastValidationError = null;
     FarmPlot? previous;
     for (final p in _plots) {
-      if (p.id == safePlot.id) {
+      if (p.id == plot.id) {
         previous = p;
         break;
       }
     }
-    _plots = _plots.map((p) => p.id == safePlot.id ? safePlot : p).toList();
+    _plots = _plots.map((p) => p.id == plot.id ? plot : p).toList();
     notifyListeners();
     await _repo.savePlots(_plots);
     final locationChanged = previous == null ||
-        previous.centroidLat != safePlot.centroidLat ||
-        previous.centroidLng != safePlot.centroidLng ||
-        previous.locationLabel != safePlot.locationLabel;
-    if (_autoFetchWeather && _activePlotId == safePlot.id && locationChanged) {
+        previous.centroidLat != plot.centroidLat ||
+        previous.centroidLng != plot.centroidLng ||
+        previous.locationLabel != plot.locationLabel;
+    if (_autoFetchWeather && _activePlotId == plot.id && locationChanged) {
       await refreshActivePlotWeather();
     }
+    return true;
   }
 
   Future<void> deletePlot(String id) async {
+    _lastValidationError = null;
     _plots = _plots.where((p) => p.id != id).toList();
     if (_activePlotId == id || !_plots.any((p) => p.id == _activePlotId)) {
       _activePlotId = _plots.isNotEmpty ? _plots.first.id : null;
@@ -213,16 +228,30 @@ class FarmPlotController extends ChangeNotifier {
     await updatePlot(current.copyWith(beds: updatedBeds));
   }
 
-  /// Thêm một luống cây mới vào thửa ruộng đang chọn.
-  /// Trả về `false` nếu thửa ruộng đã đạt giới hạn tối đa [maxBedsPerPlot] (9 loại cây).
+  /// Thêm một luống cây mới vào thửa ruộng đang chọn (không giới hạn số luống).
+  /// Trả về `false` kèm [lastValidationError] nếu diện tích không hợp lệ hoặc vượt quá diện tích còn trống.
   Future<bool> addBedToActivePlot(FarmPlotBed bed) async {
     final current = activePlot;
-    if (current == null || current.beds.length >= maxBedsPerPlot) {
+    if (current == null) {
+      _lastValidationError = 'Chưa chọn thửa ruộng để thêm luống.';
+      notifyListeners();
+      return false;
+    }
+    if (bed.bedAreaM2.isNaN ||
+        bed.bedAreaM2.isInfinite ||
+        bed.bedAreaM2 <= 0) {
+      _lastValidationError = 'Nhập diện tích luống > 0 m².';
+      notifyListeners();
+      return false;
+    }
+    if (!current.canFitBedArea(bed.bedAreaM2)) {
+      _lastValidationError =
+          'Quá diện tích ruộng! Luống mới (${bed.bedAreaM2.toStringAsFixed(1)} m²) vượt quá phần còn trống (${current.remainingAreaM2.toStringAsFixed(1)} / ${current.areaM2.toStringAsFixed(0)} m²).';
+      notifyListeners();
       return false;
     }
     final updated = current.copyWith(beds: [...current.beds, bed]);
-    await updatePlot(updated);
-    return true;
+    return updatePlot(updated);
   }
 
   Future<void> removeBedFromActivePlot(String bedId) async {
@@ -234,13 +263,33 @@ class FarmPlotController extends ChangeNotifier {
     await updatePlot(updated);
   }
 
-  Future<void> updateBedInActivePlot(FarmPlotBed bed) async {
+  /// Cập nhật luống trong thửa ruộng đang chọn.
+  /// Trả về `false` kèm [lastValidationError] nếu diện tích luống vượt quá phần đất còn trống.
+  Future<bool> updateBedInActivePlot(FarmPlotBed bed) async {
     final current = activePlot;
-    if (current == null) return;
+    if (current == null) {
+      _lastValidationError = 'Chưa chọn thửa ruộng để cập nhật luống.';
+      notifyListeners();
+      return false;
+    }
+    if (bed.bedAreaM2.isNaN ||
+        bed.bedAreaM2.isInfinite ||
+        bed.bedAreaM2 <= 0) {
+      _lastValidationError = 'Nhập diện tích luống > 0 m².';
+      notifyListeners();
+      return false;
+    }
+    if (!current.canFitBedArea(bed.bedAreaM2, excludeBedId: bed.id)) {
+      final maxAllowed = current.remainingAreaForBedEdit(bed.id);
+      _lastValidationError =
+          'Quá diện tích ruộng! Tối đa ${maxAllowed.toStringAsFixed(1)} m² cho luống này (ruộng ${current.areaM2.toStringAsFixed(0)} m²).';
+      notifyListeners();
+      return false;
+    }
     final updated = current.copyWith(
       beds: current.beds.map((b) => b.id == bed.id ? bed : b).toList(),
     );
-    await updatePlot(updated);
+    return updatePlot(updated);
   }
 
   Future<void> setCultivationMode(CultivationMode mode) async {
@@ -296,7 +345,8 @@ class FarmPlotController extends ChangeNotifier {
     String? activePlotId,
   }) async {
     _replacedFromBackup = true;
-    _plots = plots.map(_clampBedsToLimit).toList();
+    _lastValidationError = null;
+    _plots = List<FarmPlot>.from(plots);
     if (_plots.isEmpty) {
       _activePlotId = null;
       _activeWeather = WeatherAdvisory.fallback('Chưa chọn mảnh vườn');
