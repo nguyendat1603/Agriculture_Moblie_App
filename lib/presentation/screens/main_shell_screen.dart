@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../core/theme/plantix_theme.dart';
 import '../../core/utils/vietnamese_text.dart';
 import '../state/agri_library_controller.dart';
+import '../state/auth_controller.dart';
 import '../state/farm_nutrition_controller.dart';
 import '../state/farm_plot_controller.dart';
 import '../widgets/tactile_3d/smooth_route.dart';
@@ -33,12 +34,14 @@ class MainShellScreen extends StatefulWidget {
   final FarmNutritionController controller;
   final AgriLibraryController library;
   final FarmPlotController farmController;
+  final AuthController? authController;
 
   const MainShellScreen({
     super.key,
     required this.controller,
     required this.library,
     required this.farmController,
+    this.authController,
   });
 
   @override
@@ -418,6 +421,7 @@ class _MainShellScreenState extends State<MainShellScreen>
           library: widget.library,
           onOpenLibraryTab: () => _selectTab(2),
           farmController: widget.farmController,
+          authController: widget.authController,
         );
     }
   }
