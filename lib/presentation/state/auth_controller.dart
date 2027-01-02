@@ -191,6 +191,8 @@ class AuthController extends ChangeNotifier {
   static final RegExp _emailRegex = RegExp(
     r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$",
   );
+  static final RegExp _usernameRegex = RegExp(r'^[a-z0-9._-]{3,32}$');
+  static final RegExp _vnPhoneCleanRegex = RegExp(r'^0\d{9}$');
   static final RegExp _letterRegex = RegExp(r'[A-Za-zÀ-ỹ]');
   static final RegExp _digitRegex = RegExp(r'[0-9]');
 
@@ -208,6 +210,7 @@ class AuthController extends ChangeNotifier {
   bool _isReady = false;
   bool _isBusy = false;
   bool _isDisposed = false;
+  bool _isServerReachable = false;
   String? _lastError;
   OtpDispatchResult? _lastOtpDispatch;
 
@@ -238,12 +241,36 @@ class AuthController extends ChangeNotifier {
   bool get isGuest => _currentAccount.isGuest;
   bool get isAuthenticated => _currentAccount.isAuthenticated;
   bool get hasBackend => _apiClient.hasBackend;
+  bool get isOnlineMode => AgroApiClient.onlineModeEnabled;
+  String get serverBaseUrl => _apiClient.resolvedBaseUrl.isNotEmpty
+      ? _apiClient.resolvedBaseUrl
+      : AgroApiClient.defaultSuggestedServerUrl;
+  bool get isServerReachable => _isServerReachable;
   String? get lastError => _lastError;
   OtpDispatchResult? get lastOtpDispatch => _lastOtpDispatch;
 
   static bool isValidEmail(String email) {
     final norm = email.trim().toLowerCase();
     return norm.isNotEmpty && norm.length <= 254 && _emailRegex.hasMatch(norm);
+  }
+
+  static bool isValidUsername(String username) {
+    final norm = username.trim().toLowerCase();
+    return norm.isNotEmpty && _usernameRegex.hasMatch(norm);
+  }
+
+  static String? normalizeVnPhone(String raw) {
+    var cleaned = raw.trim().replaceAll(RegExp(r'[\s.\-()]'), '');
+    if (cleaned.startsWith('+84') && cleaned.length == 12) {
+      final tail = cleaned.substring(3);
+      if (RegExp(r'^\d{9}$').hasMatch(tail)) {
+        cleaned = '0$tail';
+      }
+    }
+    if (_vnPhoneCleanRegex.hasMatch(cleaned)) {
+      return cleaned;
+    }
+    return null;
   }
 
   static PasswordStrengthResult evaluatePasswordStrength(String password) {
@@ -254,8 +281,55 @@ class AuthController extends ChangeNotifier {
     );
   }
 
+  Future<bool> checkServerConnection() async {
+    if (!AgroApiClient.onlineModeEnabled || !_apiClient.hasBackend) {
+      _isServerReachable = false;
+      _safeNotifyListeners();
+      return false;
+    }
+    final ok = await _apiClient.checkHealth();
+    _isServerReachable = ok;
+    _safeNotifyListeners();
+    return ok;
+  }
+
+  Future<bool> setOnlineServerUrl(String url) async {
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) {
+      _isServerReachable = false;
+      _safeNotifyListeners();
+      return false;
+    }
+    await AgroApiClient.configureOnlineServer(trimmed, online: true);
+    return checkServerConnection();
+  }
+
+  Future<bool> enableOnlineMode() async {
+    await AgroApiClient.setOnlineModeEnabled(true);
+    if (_apiClient.resolvedBaseUrl.isEmpty) {
+      await AgroApiClient.configureOnlineServer(
+        AgroApiClient.defaultSuggestedServerUrl,
+        online: true,
+      );
+    }
+    return checkServerConnection();
+  }
+
+  Future<void> disableOnlineMode() async {
+    await AgroApiClient.setOnlineModeEnabled(false);
+    _isServerReachable = false;
+    _safeNotifyListeners();
+  }
+
   Future<void> ensureInitialized() async {
     if (_isReady) return;
+    await _initialize();
+  }
+
+  /// Tải lại cấu hình phiên và trạng thái kết nối sau khi cập nhật cấu hình mạng lúc khởi động.
+  Future<void> reloadSession() async {
+    _isReady = false;
+    _safeNotifyListeners();
     await _initialize();
   }
 
@@ -275,16 +349,20 @@ class AuthController extends ChangeNotifier {
       _isReady = true;
       _safeNotifyListeners();
 
-      if (_currentAccount.isAuthenticated &&
-          _apiClient.hasBackend &&
-          _currentAccount.token.isNotEmpty) {
-        final refreshed =
-            await _apiClient.fetchCurrentAccount(token: _currentAccount.token);
-        if (refreshed != null && refreshed.isAuthenticated) {
-          _currentAccount = refreshed;
-          await _persistSession(_currentAccount);
-          _safeNotifyListeners();
+      if (_apiClient.hasBackend) {
+        _isServerReachable = await _apiClient.checkHealth();
+        if (_isServerReachable &&
+            _currentAccount.isAuthenticated &&
+            _currentAccount.token.isNotEmpty) {
+          final refreshed = await _apiClient.fetchCurrentAccount(
+            token: _currentAccount.token,
+          );
+          if (refreshed != null && refreshed.isAuthenticated) {
+            _currentAccount = refreshed;
+            await _persistSession(_currentAccount);
+          }
         }
+        _safeNotifyListeners();
       }
     } catch (_) {
       _isReady = true;
@@ -474,6 +552,66 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  Future<AuthOperationResult> registerWithUsername({
+    required String username,
+    required String password,
+    String? displayName,
+    String locationName = 'Đà Lạt, Lâm Đồng',
+  }) async {
+    final normUsername = username.trim().toLowerCase();
+    if (!isValidUsername(normUsername)) {
+      return _fail(
+        'Tên tài khoản phải dài 3–32 ký tự (a-z, 0-9, ., _, -).',
+      );
+    }
+    if (password.length < 6 || password.length > 128) {
+      return _fail('Mật khẩu phải có ít nhất 6 ký tự.');
+    }
+    final cleanName = (displayName ?? '').trim().isNotEmpty
+        ? displayName!.trim()
+        : normUsername;
+    final cleanLocation = locationName.trim().isNotEmpty
+        ? locationName.trim()
+        : 'Đà Lạt, Lâm Đồng';
+
+    _setBusy(true);
+    try {
+      if (_apiClient.hasBackend) {
+        final remote = await _apiClient.registerWithUsername(
+          username: normUsername,
+          password: password,
+          displayName: cleanName,
+          locationName: cleanLocation,
+        );
+        if (remote != null) {
+          _isServerReachable = true;
+          if (remote.success && remote.account != null) {
+            await _applyAuthenticatedSession(remote.account!);
+          } else {
+            _lastError = remote.message;
+          }
+          return remote;
+        }
+        if (await _apiClient.checkHealth()) {
+          _isServerReachable = true;
+          return _fail(
+            'Tên tài khoản đã tồn tại hoặc thông tin đăng ký chưa hợp lệ.',
+          );
+        }
+        _isServerReachable = false;
+      }
+
+      return await _registerOfflineUsername(
+        username: normUsername,
+        password: password,
+        displayName: cleanName,
+        locationName: cleanLocation,
+      );
+    } finally {
+      _setBusy(false);
+    }
+  }
+
   Future<AuthOperationResult> loginWithEmailPassword({
     required String email,
     required String password,
@@ -483,6 +621,22 @@ class AuthController extends ChangeNotifier {
     if (!isValidEmail(normEmail)) {
       return _fail('Địa chỉ email không hợp lệ.');
     }
+    return loginWithIdentifier(
+      identifier: normEmail,
+      password: password,
+      otpCode: otpCode,
+    );
+  }
+
+  Future<AuthOperationResult> loginWithIdentifier({
+    required String identifier,
+    required String password,
+    String? otpCode,
+  }) async {
+    final rawId = identifier.trim().toLowerCase();
+    if (rawId.isEmpty) {
+      return _fail('Vui lòng nhập tên tài khoản hoặc email.');
+    }
     if (password.isEmpty) {
       return _fail('Vui lòng nhập mật khẩu.');
     }
@@ -491,11 +645,12 @@ class AuthController extends ChangeNotifier {
     try {
       if (_apiClient.hasBackend) {
         final remote = await _apiClient.loginAccount(
-          email: normEmail,
+          identifier: rawId,
           password: password,
           otpCode: otpCode,
         );
         if (remote != null) {
+          _isServerReachable = true;
           if (remote.success && remote.account != null) {
             await _applyAuthenticatedSession(remote.account!);
           } else {
@@ -504,14 +659,251 @@ class AuthController extends ChangeNotifier {
           return remote;
         }
         if (await _apiClient.checkHealth()) {
-          return _fail('Sai email hoặc mật khẩu.');
+          _isServerReachable = true;
+          return _fail('Sai tên tài khoản/email hoặc mật khẩu.');
         }
+        _isServerReachable = false;
       }
 
       return await _loginOffline(
-        email: normEmail,
+        identifier: rawId,
         password: password,
         otpCode: otpCode,
+      );
+    } finally {
+      _setBusy(false);
+    }
+  }
+
+  Future<AuthOperationResult> signInWithFacebook({
+    String? displayName,
+    String? email,
+    String? facebookId,
+  }) async {
+    final cleanEmail = (email ?? '').trim().toLowerCase();
+    if (cleanEmail.isNotEmpty && !isValidEmail(cleanEmail)) {
+      return _fail('Địa chỉ email Facebook không hợp lệ.');
+    }
+    final cleanName = (displayName ?? '').trim().isNotEmpty
+        ? displayName!.trim()
+        : (cleanEmail.isNotEmpty
+            ? cleanEmail.split('@').first
+            : 'Nhà vườn Facebook');
+    final fbId = (facebookId ?? '').trim().isNotEmpty
+        ? facebookId!.trim()
+        : 'fb_${sha256.convert(utf8.encode(cleanEmail.isNotEmpty ? cleanEmail : cleanName.toLowerCase())).toString().substring(0, 16)}';
+
+    _setBusy(true);
+    try {
+      if (_apiClient.hasBackend) {
+        final remote = await _apiClient.loginWithFacebook(
+          facebookId: fbId,
+          displayName: cleanName,
+          email: cleanEmail,
+        );
+        if (remote != null) {
+          _isServerReachable = true;
+          if (remote.success && remote.account != null) {
+            await _applyAuthenticatedSession(remote.account!);
+          } else {
+            _lastError = remote.message;
+          }
+          return remote;
+        }
+        if (await _apiClient.checkHealth()) {
+          _isServerReachable = true;
+          return _fail('Máy chủ từ chối xác thực tài khoản Facebook.');
+        }
+        _isServerReachable = false;
+      }
+
+      return await _loginOfflineWithFacebook(
+        facebookId: fbId,
+        displayName: cleanName,
+        email: cleanEmail,
+      );
+    } finally {
+      _setBusy(false);
+    }
+  }
+
+  Future<GoogleSignInDelegateResult> prepareGoogleSignIn({
+    String? fallbackEmail,
+    String? fallbackDisplayName,
+  }) async {
+    if (fallbackEmail != null) {
+      final normEmail = fallbackEmail.trim().toLowerCase();
+      if (!isValidEmail(normEmail)) {
+        const msg = 'Địa chỉ email Google không hợp lệ.';
+        _lastError = msg;
+        _safeNotifyListeners();
+        return const GoogleSignInDelegateResult(
+          status: GoogleSignInStatus.error,
+          errorMessage: msg,
+        );
+      }
+      final cleanName = (fallbackDisplayName ?? '').trim().isNotEmpty
+          ? fallbackDisplayName!.trim()
+          : normEmail.split('@').first;
+      return GoogleSignInDelegateResult(
+        status: GoogleSignInStatus.success,
+        credential: GoogleSignInCredential(
+          idToken: 'dev_google:$normEmail:$cleanName',
+          email: normEmail,
+          displayName: cleanName,
+        ),
+      );
+    }
+
+    final delegateRes = await _googleSignIn.signIn();
+    if (delegateRes.status != GoogleSignInStatus.success &&
+        delegateRes.errorMessage != null) {
+      _lastError = delegateRes.errorMessage;
+      _safeNotifyListeners();
+    }
+    return delegateRes;
+  }
+
+  Future<AuthOperationResult> completeGoogleSignInWithOtp({
+    required GoogleSignInCredential credential,
+    required String otpCode,
+  }) async {
+    final normEmail = credential.email.trim().toLowerCase();
+    if (!isValidEmail(normEmail)) {
+      return _fail('Tài khoản Google không có email hợp lệ.');
+    }
+    final cleanOtp = otpCode.trim();
+    if (cleanOtp.length != 6 || int.tryParse(cleanOtp) == null) {
+      return _fail('Vui lòng nhập đúng mã OTP 6 chữ số đã gửi về email.');
+    }
+
+    _setBusy(true);
+    try {
+      if (_apiClient.hasBackend) {
+        final remote = await _apiClient.loginWithGoogle(
+          idToken: credential.idToken,
+          otpCode: cleanOtp,
+          requireOtp: true,
+        );
+        if (remote != null) {
+          _isServerReachable = true;
+          if (remote.success && remote.account != null) {
+            await _applyAuthenticatedSession(remote.account!);
+          } else {
+            _lastError = remote.message;
+          }
+          return remote;
+        }
+        if (await _apiClient.checkHealth()) {
+          _isServerReachable = true;
+          return _fail(
+            'Mã Email OTP không đúng, đã hết hạn hoặc Google Token không hợp lệ.',
+          );
+        }
+        _isServerReachable = false;
+      }
+
+      final otpRes = await _verifyOfflineOtp(
+        email: normEmail,
+        purpose: 'login_google',
+        code: cleanOtp,
+        consume: true,
+      );
+      if (!otpRes.success) {
+        _lastError = otpRes.message;
+        return otpRes;
+      }
+
+      return await _loginOfflineWithGoogle(credential);
+    } finally {
+      _setBusy(false);
+    }
+  }
+
+  Future<OtpDispatchResult> requestPhoneEmailOtp({
+    required String phone,
+    required String email,
+  }) async {
+    final normPhone = normalizeVnPhone(phone);
+    if (normPhone == null) {
+      final fail = OtpDispatchResult.failure(
+        'Số điện thoại Việt Nam không hợp lệ (10 chữ số, VD: 0912345678).',
+        email: email.trim().toLowerCase(),
+        purpose: 'login_phone',
+      );
+      _lastError = fail.message;
+      _safeNotifyListeners();
+      return fail;
+    }
+    return requestEmailOtp(email: email, purpose: 'login_phone');
+  }
+
+  Future<AuthOperationResult> signInWithPhoneOtp({
+    required String phone,
+    required String email,
+    required String otpCode,
+    String? displayName,
+  }) async {
+    final normPhone = normalizeVnPhone(phone);
+    if (normPhone == null) {
+      return _fail(
+        'Số điện thoại Việt Nam không hợp lệ (10 chữ số, VD: 0912345678).',
+      );
+    }
+    final normEmail = email.trim().toLowerCase();
+    if (!isValidEmail(normEmail)) {
+      return _fail('Địa chỉ email nhận OTP không hợp lệ.');
+    }
+    final cleanOtp = otpCode.trim();
+    if (cleanOtp.length != 6 || int.tryParse(cleanOtp) == null) {
+      return _fail('Mã OTP phải gồm đúng 6 chữ số.');
+    }
+    final cleanName = (displayName ?? '').trim().isNotEmpty
+        ? displayName!.trim()
+        : 'Nhà vườn ${normPhone.substring(normPhone.length - 4)}';
+
+    _setBusy(true);
+    try {
+      if (_apiClient.hasBackend) {
+        final remote = await _apiClient.loginWithPhoneOtp(
+          phone: normPhone,
+          email: normEmail,
+          otpCode: cleanOtp,
+          displayName: cleanName,
+        );
+        if (remote != null) {
+          _isServerReachable = true;
+          if (remote.success && remote.account != null) {
+            await _applyAuthenticatedSession(remote.account!);
+          } else {
+            _lastError = remote.message;
+          }
+          return remote;
+        }
+        if (await _apiClient.checkHealth()) {
+          _isServerReachable = true;
+          return _fail(
+            'Mã Email OTP không đúng hoặc đã hết hạn. Vui lòng thử lại.',
+          );
+        }
+        _isServerReachable = false;
+      }
+
+      final otpRes = await _verifyOfflineOtp(
+        email: normEmail,
+        purpose: 'login_phone',
+        code: cleanOtp,
+        consume: true,
+      );
+      if (!otpRes.success) {
+        _lastError = otpRes.message;
+        return otpRes;
+      }
+
+      return await _loginOfflineWithPhone(
+        phone: normPhone,
+        email: normEmail,
+        displayName: cleanName,
       );
     } finally {
       _setBusy(false);
@@ -589,6 +981,9 @@ class AuthController extends ChangeNotifier {
   }) async {
     if (_currentAccount.isGuest) {
       return _fail('Vui lòng đăng nhập tài khoản để đổi mật khẩu.');
+    }
+    if (_currentAccount.email.trim().isEmpty) {
+      return _fail('Tài khoản chưa liên kết email để xác thực OTP.');
     }
     if (_currentAccount.hasPassword && currentPassword.isEmpty) {
       return _fail('Vui lòng nhập mật khẩu hiện tại.');
@@ -731,7 +1126,14 @@ class AuthController extends ChangeNotifier {
     required String email,
     required String purpose,
   }) async {
-    const validPurposes = {'register', 'reset_password', 'change_password', 'login'};
+    const validPurposes = {
+      'register',
+      'reset_password',
+      'change_password',
+      'login',
+      'login_google',
+      'login_phone',
+    };
     if (!validPurposes.contains(purpose)) {
       return OtpDispatchResult.failure(
         'Mục đích OTP không hợp lệ.',
@@ -749,7 +1151,10 @@ class AuthController extends ChangeNotifier {
         purpose: purpose,
       );
     }
-    if (purpose != 'register' && !exists) {
+    if (purpose != 'register' &&
+        purpose != 'login_google' &&
+        purpose != 'login_phone' &&
+        !exists) {
       return OtpDispatchResult.failure(
         'Không tìm thấy tài khoản với email này.',
         email: email,
@@ -936,32 +1341,102 @@ class AuthController extends ChangeNotifier {
     );
   }
 
+  Future<AuthOperationResult> _registerOfflineUsername({
+    required String username,
+    required String password,
+    required String displayName,
+    required String locationName,
+  }) async {
+    final accounts = await _loadOfflineAccounts();
+    final key = 'user::$username';
+    if (accounts.containsKey(key)) {
+      return _fail('Tên tài khoản đã tồn tại.');
+    }
+
+    final salt = _randomHex(16);
+    final passwordHash = _hashSaltedSecret(password, salt);
+    final nowIso = _nowUtc().toIso8601String();
+    final userId = 'user_${_randomHex(12)}';
+    final token = 'tok_${_randomHex(24)}';
+
+    accounts[key] = {
+      'userId': userId,
+      'email': '',
+      'username': username,
+      'phone': '',
+      'displayName': displayName,
+      'locationName': locationName,
+      'passwordSalt': salt,
+      'passwordHash': passwordHash,
+      'authProvider': 'username',
+      'emailVerified': false,
+      'avatarUrl': '',
+      'role': 'farmer',
+      'isVerifiedExpert': false,
+      'createdAt': nowIso,
+      'updatedAt': nowIso,
+    };
+    await _saveOfflineAccounts(accounts);
+
+    final account = AuthUserAccount(
+      userId: userId,
+      email: '',
+      username: username,
+      phone: '',
+      displayName: displayName,
+      locationName: locationName,
+      authProvider: AuthProviderType.usernamePassword,
+      emailVerified: false,
+      hasPassword: true,
+      token: token,
+    );
+    await _applyAuthenticatedSession(account);
+    return AuthOperationResult.success(
+      message: 'Tạo tài khoản AgriLib thành công',
+      account: account,
+    );
+  }
+
   Future<AuthOperationResult> _loginOffline({
-    required String email,
+    required String identifier,
     required String password,
     String? otpCode,
   }) async {
     final accounts = await _loadOfflineAccounts();
-    final record = accounts[email];
-    if (record is! Map<String, dynamic>) {
-      return _fail('Sai email hoặc mật khẩu.');
+    String? matchedKey;
+    dynamic record = accounts[identifier];
+    if (record is Map<String, dynamic>) {
+      matchedKey = identifier;
+    } else {
+      final userKey = 'user::$identifier';
+      record = accounts[userKey];
+      if (record is Map<String, dynamic>) {
+        matchedKey = userKey;
+      }
+    }
+    if (record is! Map<String, dynamic> || matchedKey == null) {
+      return _fail('Sai tên tài khoản/email hoặc mật khẩu.');
     }
     final salt = (record['passwordSalt'] as String?) ?? '';
     final storedHash = (record['passwordHash'] as String?) ?? '';
     if (salt.isEmpty || storedHash.isEmpty) {
       return _fail(
-        'Tài khoản này đăng nhập bằng Google hoặc chưa đặt mật khẩu.',
+        'Tài khoản này đăng nhập bằng mạng xã hội hoặc chưa đặt mật khẩu.',
       );
     }
     final candidateHash = _hashSaltedSecret(password, salt);
     if (!_constantTimeEquals(candidateHash, storedHash)) {
-      return _fail('Sai email hoặc mật khẩu.');
+      return _fail('Sai tên tài khoản/email hoặc mật khẩu.');
     }
 
+    final recordEmail = ((record['email'] as String?) ?? '').trim().toLowerCase();
     final cleanOtp = otpCode?.trim() ?? '';
     if (cleanOtp.isNotEmpty) {
+      if (recordEmail.isEmpty) {
+        return _fail('Tài khoản chưa liên kết email để xác thực OTP.');
+      }
       final otpRes = await _verifyOfflineOtp(
-        email: email,
+        email: recordEmail,
         purpose: 'login',
         code: cleanOtp,
         consume: true,
@@ -971,13 +1446,15 @@ class AuthController extends ChangeNotifier {
         return otpRes;
       }
       record['emailVerified'] = true;
-      accounts[email] = record;
+      accounts[matchedKey] = record;
       await _saveOfflineAccounts(accounts);
     }
 
     final account = AuthUserAccount(
       userId: (record['userId'] as String?) ?? 'local_${_randomHex(8)}',
-      email: email,
+      email: recordEmail,
+      username: ((record['username'] as String?) ?? '').trim(),
+      phone: ((record['phone'] as String?) ?? '').trim(),
       displayName: (record['displayName'] as String?) ?? 'Người làm vườn',
       locationName: (record['locationName'] as String?) ?? 'Đà Lạt, Lâm Đồng',
       authProvider:
@@ -992,6 +1469,142 @@ class AuthController extends ChangeNotifier {
     await _applyAuthenticatedSession(account);
     return AuthOperationResult.success(
       message: 'Đăng nhập thành công',
+      account: account,
+    );
+  }
+
+  Future<AuthOperationResult> _loginOfflineWithFacebook({
+    required String facebookId,
+    required String displayName,
+    required String email,
+  }) async {
+    final accounts = await _loadOfflineAccounts();
+    final fbKey = 'fb::$facebookId';
+    final existing = (accounts[fbKey] is Map<String, dynamic>)
+        ? accounts[fbKey]
+        : (email.isNotEmpty ? accounts[email] : null);
+    final nowIso = _nowUtc().toIso8601String();
+
+    late final Map<String, dynamic> record;
+    if (existing is Map<String, dynamic>) {
+      record = Map<String, dynamic>.from(existing);
+      record['facebookId'] = facebookId;
+      record['authProvider'] = 'facebook';
+      if (email.isNotEmpty && ((record['email'] as String?) ?? '').isEmpty) {
+        record['email'] = email;
+      }
+      if (((record['displayName'] as String?) ?? '').trim().isEmpty) {
+        record['displayName'] = displayName;
+      }
+      record['updatedAt'] = nowIso;
+    } else {
+      record = {
+        'userId': 'fb_${_randomHex(12)}',
+        'email': email,
+        'username': '',
+        'phone': '',
+        'facebookId': facebookId,
+        'displayName': displayName,
+        'locationName': 'Đà Lạt, Lâm Đồng',
+        'passwordSalt': '',
+        'passwordHash': '',
+        'authProvider': 'facebook',
+        'emailVerified': false,
+        'avatarUrl': '',
+        'role': 'farmer',
+        'isVerifiedExpert': false,
+        'createdAt': nowIso,
+        'updatedAt': nowIso,
+      };
+    }
+    accounts[fbKey] = record;
+    await _saveOfflineAccounts(accounts);
+
+    final account = AuthUserAccount(
+      userId: record['userId'] as String,
+      email: ((record['email'] as String?) ?? '').trim(),
+      username: ((record['username'] as String?) ?? '').trim(),
+      phone: ((record['phone'] as String?) ?? '').trim(),
+      displayName: (record['displayName'] as String?) ?? displayName,
+      locationName: (record['locationName'] as String?) ?? 'Đà Lạt, Lâm Đồng',
+      authProvider: AuthProviderType.facebook,
+      emailVerified: record['emailVerified'] == true,
+      avatarUrl: (record['avatarUrl'] as String?) ?? '',
+      role: (record['role'] as String?) ?? 'farmer',
+      isVerifiedExpert: record['isVerifiedExpert'] == true,
+      hasPassword: ((record['passwordHash'] as String?) ?? '').trim().isNotEmpty,
+      token: 'tok_${_randomHex(24)}',
+    );
+    await _applyAuthenticatedSession(account);
+    return AuthOperationResult.success(
+      message: 'Đăng nhập Facebook thành công',
+      account: account,
+    );
+  }
+
+  Future<AuthOperationResult> _loginOfflineWithPhone({
+    required String phone,
+    required String email,
+    required String displayName,
+  }) async {
+    final accounts = await _loadOfflineAccounts();
+    final phoneKey = 'phone::$phone';
+    final existing = (accounts[phoneKey] is Map<String, dynamic>)
+        ? accounts[phoneKey]
+        : accounts[email];
+    final nowIso = _nowUtc().toIso8601String();
+
+    late final Map<String, dynamic> record;
+    if (existing is Map<String, dynamic>) {
+      record = Map<String, dynamic>.from(existing);
+      record['phone'] = phone;
+      record['email'] = email;
+      record['authProvider'] = 'phone';
+      record['emailVerified'] = true;
+      if (((record['displayName'] as String?) ?? '').trim().isEmpty) {
+        record['displayName'] = displayName;
+      }
+      record['updatedAt'] = nowIso;
+    } else {
+      record = {
+        'userId': 'phone_${_randomHex(12)}',
+        'email': email,
+        'username': '',
+        'phone': phone,
+        'displayName': displayName,
+        'locationName': 'Đà Lạt, Lâm Đồng',
+        'passwordSalt': '',
+        'passwordHash': '',
+        'authProvider': 'phone',
+        'emailVerified': true,
+        'avatarUrl': '',
+        'role': 'farmer',
+        'isVerifiedExpert': false,
+        'createdAt': nowIso,
+        'updatedAt': nowIso,
+      };
+    }
+    accounts[phoneKey] = record;
+    await _saveOfflineAccounts(accounts);
+
+    final account = AuthUserAccount(
+      userId: record['userId'] as String,
+      email: email,
+      username: ((record['username'] as String?) ?? '').trim(),
+      phone: phone,
+      displayName: (record['displayName'] as String?) ?? displayName,
+      locationName: (record['locationName'] as String?) ?? 'Đà Lạt, Lâm Đồng',
+      authProvider: AuthProviderType.phone,
+      emailVerified: true,
+      avatarUrl: (record['avatarUrl'] as String?) ?? '',
+      role: (record['role'] as String?) ?? 'farmer',
+      isVerifiedExpert: record['isVerifiedExpert'] == true,
+      hasPassword: ((record['passwordHash'] as String?) ?? '').trim().isNotEmpty,
+      token: 'tok_${_randomHex(24)}',
+    );
+    await _applyAuthenticatedSession(account);
+    return AuthOperationResult.success(
+      message: 'Đăng nhập Số điện thoại thành công',
       account: account,
     );
   }

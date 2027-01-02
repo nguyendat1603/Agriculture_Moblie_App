@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../models/agri_models.dart';
 import '../../models/auth_models.dart';
 import 'http_transport.dart';
@@ -43,20 +46,91 @@ class AgroApiClient {
   static const String _googleMapsApiKey =
       String.fromEnvironment('GOOGLE_MAPS_API_KEY');
 
+  static const String kApiBaseUrlStorageKey = 'agrilib_api_base_url_v1';
+  static const String kOnlineModeStorageKey = 'agrilib_online_mode_v1';
+
+  static String? runtimeBaseUrlOverride;
+  static bool onlineModeEnabled = true;
+
+  static String get defaultSuggestedServerUrl {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8080';
+    }
+    return 'http://127.0.0.1:8080';
+  }
+
+  static String _normalizeBaseUrl(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    if (trimmed.endsWith('/')) {
+      return trimmed.substring(0, trimmed.length - 1);
+    }
+    return trimmed;
+  }
+
+  static Future<void> configureOnlineServer(
+    String url, {
+    bool online = true,
+  }) async {
+    final normalized = _normalizeBaseUrl(url);
+    runtimeBaseUrlOverride = normalized.isEmpty ? null : normalized;
+    onlineModeEnabled = online;
+    final prefs = await SharedPreferences.getInstance();
+    if (normalized.isEmpty) {
+      await prefs.remove(kApiBaseUrlStorageKey);
+    } else {
+      await prefs.setString(kApiBaseUrlStorageKey, normalized);
+    }
+    await prefs.setBool(kOnlineModeStorageKey, online);
+  }
+
+  static Future<void> setOnlineModeEnabled(bool enabled) async {
+    onlineModeEnabled = enabled;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(kOnlineModeStorageKey, enabled);
+  }
+
+  static Future<void> loadPersistedOnlineConfig({
+    bool applySuggestedDefaultIfUnset = false,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    onlineModeEnabled = prefs.getBool(kOnlineModeStorageKey) ?? true;
+    final savedUrl = _normalizeBaseUrl(
+      prefs.getString(kApiBaseUrlStorageKey) ?? '',
+    );
+    if (savedUrl.isNotEmpty) {
+      runtimeBaseUrlOverride = savedUrl;
+    } else if (applySuggestedDefaultIfUnset &&
+        const String.fromEnvironment('API_BASE_URL').trim().isEmpty &&
+        (runtimeBaseUrlOverride?.trim().isNotEmpty != true)) {
+      runtimeBaseUrlOverride = defaultSuggestedServerUrl;
+    }
+  }
+
+  static void resetRuntimeConfig() {
+    runtimeBaseUrlOverride = null;
+    onlineModeEnabled = true;
+  }
+
   final String baseUrl;
 
   const AgroApiClient({
     this.baseUrl = const String.fromEnvironment('API_BASE_URL'),
   });
 
-  bool get hasBackend => baseUrl.trim().isNotEmpty;
+  bool get hasBackend => onlineModeEnabled && _resolvedBaseUrl.isNotEmpty;
+
+  String get resolvedBaseUrl => _resolvedBaseUrl;
 
   String get _resolvedBaseUrl {
-    final trimmed = baseUrl.trim();
-    if (trimmed.endsWith('/')) {
-      return trimmed.substring(0, trimmed.length - 1);
+    final raw = (runtimeBaseUrlOverride?.trim().isNotEmpty == true
+            ? runtimeBaseUrlOverride!
+            : baseUrl)
+        .trim();
+    if (raw.endsWith('/')) {
+      return raw.substring(0, raw.length - 1);
     }
-    return trimmed;
+    return raw;
   }
 
   Future<bool> checkHealth() async {
@@ -360,18 +434,46 @@ class AgroApiClient {
     );
   }
 
+  Future<AuthOperationResult?> registerWithUsername({
+    required String username,
+    required String password,
+    String displayName = '',
+    String locationName = 'Đà Lạt, Lâm Đồng',
+  }) async {
+    if (!hasBackend) return null;
+    final res = await httpRequestJson(
+      method: 'POST',
+      url: '$_resolvedBaseUrl/api/v1/auth/register-username',
+      body: {
+        'username': username.trim(),
+        'password': password,
+        if (displayName.trim().isNotEmpty) 'displayName': displayName.trim(),
+        'locationName': locationName.trim(),
+      },
+      timeout: const Duration(milliseconds: 6500),
+    );
+    return _parseAuthAccountResponse(
+      res,
+      successMessage: 'Tạo tài khoản AgriLib thành công',
+    );
+  }
+
   Future<AuthOperationResult?> loginAccount({
-    required String email,
+    String email = '',
+    String? identifier,
     required String password,
     String? otpCode,
   }) async {
     if (!hasBackend) return null;
+    final rawId = (identifier ?? email).trim();
     final cleanOtp = otpCode?.trim() ?? '';
     final res = await httpRequestJson(
       method: 'POST',
       url: '$_resolvedBaseUrl/api/v1/auth/login',
       body: {
-        'email': email.trim(),
+        'identifier': rawId,
+        if (rawId.contains('@')) 'email': rawId,
+        if (!rawId.contains('@') && rawId.isNotEmpty) 'username': rawId,
         'password': password,
         if (cleanOtp.isNotEmpty) 'otpCode': cleanOtp,
       },
@@ -383,21 +485,74 @@ class AgroApiClient {
     );
   }
 
-  Future<AuthOperationResult?> loginWithGoogle({
-    required String idToken,
+  Future<AuthOperationResult?> loginWithFacebook({
+    required String facebookId,
+    required String displayName,
+    String email = '',
+    String avatarUrl = '',
   }) async {
     if (!hasBackend) return null;
+    final res = await httpRequestJson(
+      method: 'POST',
+      url: '$_resolvedBaseUrl/api/v1/auth/facebook',
+      body: {
+        'facebookId': facebookId.trim(),
+        'displayName': displayName.trim(),
+        if (email.trim().isNotEmpty) 'email': email.trim(),
+        if (avatarUrl.trim().isNotEmpty) 'avatarUrl': avatarUrl.trim(),
+      },
+      timeout: const Duration(milliseconds: 8000),
+    );
+    return _parseAuthAccountResponse(
+      res,
+      successMessage: 'Đăng nhập Facebook thành công',
+    );
+  }
+
+  Future<AuthOperationResult?> loginWithGoogle({
+    required String idToken,
+    String? otpCode,
+    bool requireOtp = false,
+  }) async {
+    if (!hasBackend) return null;
+    final cleanOtp = otpCode?.trim() ?? '';
     final res = await httpRequestJson(
       method: 'POST',
       url: '$_resolvedBaseUrl/api/v1/auth/google',
       body: {
         'idToken': idToken.trim(),
+        if (cleanOtp.isNotEmpty) 'otpCode': cleanOtp,
+        if (requireOtp) 'requireOtp': true,
       },
       timeout: const Duration(milliseconds: 8000),
     );
     return _parseAuthAccountResponse(
       res,
       successMessage: 'Đăng nhập Google thành công',
+    );
+  }
+
+  Future<AuthOperationResult?> loginWithPhoneOtp({
+    required String phone,
+    required String email,
+    required String otpCode,
+    String displayName = '',
+  }) async {
+    if (!hasBackend) return null;
+    final res = await httpRequestJson(
+      method: 'POST',
+      url: '$_resolvedBaseUrl/api/v1/auth/phone',
+      body: {
+        'phone': phone.trim(),
+        'email': email.trim(),
+        'otpCode': otpCode.trim(),
+        if (displayName.trim().isNotEmpty) 'displayName': displayName.trim(),
+      },
+      timeout: const Duration(milliseconds: 8000),
+    );
+    return _parseAuthAccountResponse(
+      res,
+      successMessage: 'Đăng nhập Số điện thoại thành công',
     );
   }
 

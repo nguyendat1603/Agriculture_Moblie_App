@@ -2,7 +2,10 @@
 enum AuthProviderType {
   guest,
   emailPassword,
-  google;
+  usernamePassword,
+  google,
+  facebook,
+  phone;
 
   String get apiValue {
     switch (this) {
@@ -10,8 +13,14 @@ enum AuthProviderType {
         return 'guest';
       case AuthProviderType.emailPassword:
         return 'local';
+      case AuthProviderType.usernamePassword:
+        return 'username';
       case AuthProviderType.google:
         return 'google';
+      case AuthProviderType.facebook:
+        return 'facebook';
+      case AuthProviderType.phone:
+        return 'phone';
     }
   }
 
@@ -21,14 +30,29 @@ enum AuthProviderType {
         return 'Chế độ Khách';
       case AuthProviderType.emailPassword:
         return 'Email & OTP';
+      case AuthProviderType.usernamePassword:
+        return 'Tài khoản chay';
       case AuthProviderType.google:
         return 'Google OAuth';
+      case AuthProviderType.facebook:
+        return 'Facebook';
+      case AuthProviderType.phone:
+        return 'Số điện thoại · OTP';
     }
   }
 
   static AuthProviderType fromApi(String? raw) {
     final normalized = (raw ?? '').trim().toLowerCase();
     if (normalized == 'google') return AuthProviderType.google;
+    if (normalized == 'facebook') return AuthProviderType.facebook;
+    if (normalized == 'phone' || normalized == 'sms') {
+      return AuthProviderType.phone;
+    }
+    if (normalized == 'username' ||
+        normalized == 'usernamepassword' ||
+        normalized == 'username_password') {
+      return AuthProviderType.usernamePassword;
+    }
     if (normalized == 'local' ||
         normalized == 'email' ||
         normalized == 'emailpassword' ||
@@ -39,10 +63,12 @@ enum AuthProviderType {
   }
 }
 
-/// Thông tin phiên tài khoản người dùng AgriLib (Khách / Email+OTP / Google OAuth).
+/// Thông tin phiên tài khoản người dùng AgriLib (Khách / Tài khoản chay / Email+OTP / Google / Facebook / SĐT).
 class AuthUserAccount {
   final String userId;
   final String email;
+  final String username;
+  final String phone;
   final String displayName;
   final String locationName;
   final AuthProviderType authProvider;
@@ -56,6 +82,8 @@ class AuthUserAccount {
   const AuthUserAccount({
     required this.userId,
     required this.email,
+    this.username = '',
+    this.phone = '',
     required this.displayName,
     required this.locationName,
     required this.authProvider,
@@ -74,6 +102,8 @@ class AuthUserAccount {
     return AuthUserAccount(
       userId: 'guest',
       email: '',
+      username: '',
+      phone: '',
       displayName: displayName,
       locationName: locationName,
       authProvider: AuthProviderType.guest,
@@ -90,13 +120,25 @@ class AuthUserAccount {
       authProvider == AuthProviderType.guest ||
       userId.isEmpty ||
       userId == 'guest' ||
-      email.trim().isEmpty;
+      (email.trim().isEmpty &&
+          username.trim().isEmpty &&
+          phone.trim().isEmpty &&
+          displayName.trim().isEmpty);
 
   bool get isAuthenticated => !isGuest;
+
+  String get primaryIdentifierLabel {
+    if (email.trim().isNotEmpty) return email.trim();
+    if (phone.trim().isNotEmpty) return phone.trim();
+    if (username.trim().isNotEmpty) return '@${username.trim()}';
+    return displayName;
+  }
 
   AuthUserAccount copyWith({
     String? userId,
     String? email,
+    String? username,
+    String? phone,
     String? displayName,
     String? locationName,
     AuthProviderType? authProvider,
@@ -110,6 +152,8 @@ class AuthUserAccount {
     return AuthUserAccount(
       userId: userId ?? this.userId,
       email: email ?? this.email,
+      username: username ?? this.username,
+      phone: phone ?? this.phone,
       displayName: displayName ?? this.displayName,
       locationName: locationName ?? this.locationName,
       authProvider: authProvider ?? this.authProvider,
@@ -126,6 +170,8 @@ class AuthUserAccount {
     return {
       'userId': userId,
       'email': email,
+      'username': username,
+      'phone': phone,
       'displayName': displayName,
       'locationName': locationName,
       'authProvider': authProvider.apiValue,
@@ -143,10 +189,18 @@ class AuthUserAccount {
     String? fallbackToken,
   }) {
     final rawEmail = (json['email'] as String?)?.trim() ?? '';
+    final rawUsername = (json['username'] as String?)?.trim() ?? '';
+    final rawPhone = (json['phone'] as String?)?.trim() ?? '';
     final rawProvider = json['authProvider'] as String?;
     var provider = AuthProviderType.fromApi(rawProvider);
-    if (provider == AuthProviderType.guest && rawEmail.isNotEmpty) {
-      provider = AuthProviderType.emailPassword;
+    if (provider == AuthProviderType.guest) {
+      if (rawEmail.isNotEmpty) {
+        provider = AuthProviderType.emailPassword;
+      } else if (rawUsername.isNotEmpty) {
+        provider = AuthProviderType.usernamePassword;
+      } else if (rawPhone.isNotEmpty) {
+        provider = AuthProviderType.phone;
+      }
     }
     final rawToken = (json['token'] as String?)?.trim() ?? '';
     return AuthUserAccount(
@@ -154,6 +208,8 @@ class AuthUserAccount {
           (json['id'] as String?)?.trim() ??
           'guest',
       email: rawEmail,
+      username: rawUsername,
+      phone: rawPhone,
       displayName: (json['displayName'] as String?)?.trim().isNotEmpty == true
           ? (json['displayName'] as String).trim()
           : 'Người làm vườn',
