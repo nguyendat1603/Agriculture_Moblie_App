@@ -8,7 +8,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:agro_ot_mobile/core/theme/plantix_theme.dart';
 import 'package:agro_ot_mobile/core/utils/app_backup_service.dart';
 import 'package:agro_ot_mobile/data/models/farm_plot_models.dart';
-import 'package:agro_ot_mobile/presentation/screens/tabs/farm_management_tab.dart';
 import 'package:agro_ot_mobile/presentation/screens/tabs/profile_tab.dart';
 import 'package:agro_ot_mobile/presentation/screens/tools/season_journal_screen.dart';
 import 'package:agro_ot_mobile/presentation/state/agri_library_controller.dart';
@@ -587,7 +586,7 @@ void main() {
     }
 
     testWidgets(
-      'FarmManagementTab & ProfileTab entry points open SeasonJournalScreen and keep ProfileTab Clay3DCard == 2',
+      'ProfileTab opens SeasonJournalScreen, displays moved nutrition tools & keeps Clay3DCard == 2',
       (WidgetTester tester) async {
         _setViewport(tester, const Size(360, 780));
 
@@ -607,38 +606,6 @@ void main() {
         addTearDown(library.dispose);
         addTearDown(nutritionCtrl.dispose);
 
-        // 1. FarmManagementTab quick tile opens SeasonJournalScreen with zero overflow
-        await tester.pumpWidget(
-          MaterialApp(
-            key: const ValueKey<String>('farm_tab_entry_app'),
-            theme: PlantixTheme.lightTheme(),
-            home: FarmManagementTab(
-              farmController: farmCtrl,
-              library: library,
-              nutritionController: nutritionCtrl,
-              onOpenAiTab: () {},
-              onOpenLibraryTab: () {},
-            ),
-          ),
-        );
-        await tester.pump(const Duration(milliseconds: 350));
-
-        final journalTile =
-            find.byKey(const ValueKey<String>('farm_open_season_journal_tile'));
-        await tester.scrollUntilVisible(
-          journalTile,
-          180,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.pump(const Duration(milliseconds: 150));
-        await tester.tap(journalTile);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-
-        expect(find.byType(SeasonJournalScreen), findsOneWidget);
-        expect(tester.takeException(), isNull);
-
-        // 2. ProfileTab works with farmController & keeps Clay3DCard count == 2
         await tester.pumpWidget(
           MaterialApp(
             key: const ValueKey<String>('profile_tab_entry_app'),
@@ -662,8 +629,30 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 150));
         expect(find.text('Nhật ký mùa vụ & Thu hoạch'), findsOneWidget);
+        expect(find.text('Quy đổi phân bón'), findsOneWidget);
+        expect(find.text('Kiểm tra tương kỵ'), findsOneWidget);
+        expect(find.text('Lịch bón co giãn'), findsOneWidget);
         expect(find.text('Sao lưu / Khôi phục JSON'), findsOneWidget);
 
+        // Open SeasonJournalScreen from ProfileTab and pop back
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('profile_season_journal_row')),
+        );
+        await tester.pump(const Duration(milliseconds: 120));
+        await tester.tap(
+          find.byKey(const ValueKey<String>('profile_season_journal_row')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byType(SeasonJournalScreen), findsOneWidget);
+
+        Navigator.of(tester.element(find.byType(SeasonJournalScreen))).pop();
+        await tester.pumpAndSettle();
+
+        // Open JSON backup modal from ProfileTab
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('profile_json_backup_row')),
+        );
         await tester.tap(
           find.byKey(const ValueKey<String>('profile_json_backup_row')),
         );

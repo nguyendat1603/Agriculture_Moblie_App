@@ -9,12 +9,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:agro_ot_mobile/core/theme/plantix_theme.dart';
 import 'package:agro_ot_mobile/data/datasources/remote/agro_api_client.dart';
 import 'package:agro_ot_mobile/data/models/auth_models.dart';
+import 'package:agro_ot_mobile/main.dart';
 import 'package:agro_ot_mobile/presentation/screens/auth/auth_screen.dart';
 import 'package:agro_ot_mobile/presentation/screens/auth/change_password_screen.dart';
+import 'package:agro_ot_mobile/presentation/screens/main_shell_screen.dart';
 import 'package:agro_ot_mobile/presentation/screens/tabs/profile_tab.dart';
 import 'package:agro_ot_mobile/presentation/state/agri_library_controller.dart';
 import 'package:agro_ot_mobile/presentation/state/auth_controller.dart';
 import 'package:agro_ot_mobile/presentation/state/farm_nutrition_controller.dart';
+import 'package:agro_ot_mobile/presentation/widgets/realistic_botanical_login_backdrop.dart';
 import 'package:agro_ot_mobile/presentation/widgets/tactile_3d/tactile_3d.dart';
 
 class _MockGoogleDelegate implements GoogleSignInDelegate {
@@ -153,6 +156,11 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    AgroApiClient.resetRuntimeConfig();
+  });
+
+  tearDown(() {
+    AgroApiClient.resetRuntimeConfig();
   });
 
   group('AgroApiClient Auth Endpoints & Bearer Header', () {
@@ -638,6 +646,11 @@ void main() {
           );
           await tester.pumpAndSettle();
 
+          await tester.tap(
+            find.byKey(const ValueKey<String>('register_mode_email_otp_btn')),
+          );
+          await tester.pumpAndSettle();
+
           await tester.enterText(
             find.byKey(const ValueKey<String>('auth_display_name_input')),
             'Lê Văn An',
@@ -669,9 +682,12 @@ void main() {
           );
           await tester.pump();
 
-          await tester.ensureVisible(
+          await tester.scrollUntilVisible(
             find.byKey(const ValueKey<String>('auth_submit_register_button')),
+            160,
+            scrollable: find.byType(Scrollable).first,
           );
+          await tester.pumpAndSettle();
           await tester.tap(
             find.byKey(const ValueKey<String>('auth_submit_register_button')),
           );
@@ -906,5 +922,507 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'AuthScreen covers Facebook (no OTP), Google + Email OTP, Phone + Email OTP, Plain Username & Online Server dialog',
+      (WidgetTester tester) async {
+        _setViewport(tester, const Size(390, 844));
+        final mockGoogle = _MockGoogleDelegate();
+        final auth = AuthController(
+          googleSignInDelegate: mockGoogle,
+          otpCooldownSeconds: 0,
+          autoInitialize: false,
+        );
+        addTearDown(auth.dispose);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: PlantixTheme.lightTheme(),
+            home: AuthScreen(
+              authController: auth,
+              isStartupGate: true,
+              allowGuestContinue: false,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(RealisticBotanicalLoginBackdrop), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey<String>('auth_guest_continue_button')),
+          findsNothing,
+        );
+
+        // 1. Online Mode dialog: toggle & update server URL
+        await tester.tap(
+          find.byKey(const ValueKey<String>('auth_online_mode_badge')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey<String>('online_server_dialog')),
+          findsOneWidget,
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey<String>('online_server_url_input')),
+          'http://192.168.1.50:8080/',
+        );
+        await HttpOverrides.runZoned(
+          () async {
+            await tester.tap(
+              find.byKey(const ValueKey<String>('online_server_test_btn')),
+            );
+            await tester.pumpAndSettle();
+          },
+          createHttpClient: (_) => _FakeClient((method, uri) async {
+            return _FakeRequest(
+              _FakeResponse(
+                statusCode: 200,
+                body: jsonEncode({'status': 'ok'}),
+              ),
+            );
+          }),
+        );
+        expect(auth.serverBaseUrl, 'http://192.168.1.50:8080');
+        expect(auth.isServerReachable, isTrue);
+        await tester.tap(find.text('Đóng'));
+        await tester.pumpAndSettle();
+        AgroApiClient.resetRuntimeConfig();
+
+        // 2. Facebook instant login (no OTP)
+        await tester.tap(
+          find.byKey(const ValueKey<String>('login_facebook_btn')),
+        );
+        await tester.pumpAndSettle();
+        expect(auth.isAuthenticated, isTrue);
+        expect(auth.currentAccount.authProvider, AuthProviderType.facebook);
+        await auth.logout();
+
+        // 3. Google (Email OTP strictly enforced)
+        await tester.tap(find.byKey(const ValueKey<String>('login_google_btn')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey<String>('google_otp_box')),
+          findsOneWidget,
+        );
+        expect(auth.isAuthenticated, isFalse);
+
+        await tester.tap(
+          find.byKey(const ValueKey<String>('google_otp_autofill_btn')),
+        );
+        await tester.pump();
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('google_otp_verify_btn')),
+        );
+        await tester.tap(
+          find.byKey(const ValueKey<String>('google_otp_verify_btn')),
+        );
+        await tester.pumpAndSettle();
+        expect(auth.isAuthenticated, isTrue);
+        expect(auth.currentAccount.authProvider, AuthProviderType.google);
+        expect(auth.currentAccount.email, 'hoa.google@gmail.com');
+        await auth.logout();
+
+        // 4. Phone + Email OTP flow
+        await tester.tap(find.byKey(const ValueKey<String>('login_phone_btn')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey<String>('phone_number_field')),
+          '+84912345678',
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey<String>('phone_email_field')),
+          'sdt.farmer@gmail.com',
+        );
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('phone_send_otp_btn')),
+        );
+        await tester.tap(
+          find.byKey(const ValueKey<String>('phone_send_otp_btn')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey<String>('phone_otp_preview_box')),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.byKey(const ValueKey<String>('phone_otp_autofill_btn')),
+        );
+        await tester.pump();
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('phone_verify_btn')),
+        );
+        await tester.tap(
+          find.byKey(const ValueKey<String>('phone_verify_btn')),
+        );
+        await tester.pumpAndSettle();
+        expect(auth.isAuthenticated, isTrue);
+        expect(auth.currentAccount.authProvider, AuthProviderType.phone);
+        expect(auth.currentAccount.phone, '0912345678');
+        await auth.logout();
+
+        // 5. Plain username register + login (no OTP)
+        await tester.tap(
+          find.byKey(const ValueKey<String>('auth_tab_register')),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey<String>('register_username_field')),
+          'nongdan_chay',
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey<String>('register_password_field')),
+          'pass123',
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey<String>('register_confirm_password_field')),
+          'pass123',
+        );
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('register_username_submit_btn')),
+        );
+        await tester.tap(
+          find.byKey(const ValueKey<String>('register_username_submit_btn')),
+        );
+        await tester.pumpAndSettle();
+        expect(auth.isAuthenticated, isTrue);
+        expect(
+          auth.currentAccount.authProvider,
+          AuthProviderType.usernamePassword,
+        );
+        expect(auth.currentAccount.username, 'nongdan_chay');
+
+        // Login again with identifier + password
+        await auth.logout();
+        await tester.tap(find.byKey(const ValueKey<String>('auth_tab_login')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey<String>('login_identifier_field')),
+          'nongdan_chay',
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey<String>('login_password_field')),
+          'pass123',
+        );
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('login_submit_btn')),
+        );
+        await tester.tap(find.byKey(const ValueKey<String>('login_submit_btn')));
+        await tester.pumpAndSettle();
+        expect(auth.isAuthenticated, isTrue);
+        expect(auth.currentAccount.username, 'nongdan_chay');
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    for (final viewport in const [Size(360, 780), Size(390, 844)]) {
+      testWidgets(
+        'Startup Gate -> MainShell -> ProfileTab (Clay3DCard==2 & tools) -> Logout returns to Startup Gate at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+        (WidgetTester tester) async {
+          _setViewport(tester, viewport);
+          final auth = AuthController(
+            otpCooldownSeconds: 0,
+            autoInitialize: false,
+          );
+          addTearDown(auth.dispose);
+
+          await tester.pumpWidget(AgroOtMobileApp(authController: auth));
+          await tester.pumpAndSettle();
+
+          // Starts on AuthScreen startup gate
+          expect(find.byType(AuthScreen), findsOneWidget);
+          expect(find.byType(MainShellScreen), findsNothing);
+
+          // Log in via Facebook -> enters MainShellScreen
+          await tester.tap(
+            find.byKey(const ValueKey<String>('login_facebook_btn')),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 450));
+          expect(find.byType(MainShellScreen), findsOneWidget);
+
+          // Switch to Cá nhân (ProfileTab)
+          await tester.tap(find.text('Cá nhân').last);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 450));
+          expect(find.byType(ProfileTab), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.byType(ProfileTab),
+              matching: find.byType(Clay3DCard),
+            ),
+            findsNWidgets(2),
+          );
+          expect(find.text('Facebook'), findsOneWidget);
+          expect(find.text('Quy đổi phân bón'), findsOneWidget);
+          expect(find.text('Kiểm tra tương kỵ'), findsOneWidget);
+          expect(find.text('Lịch bón co giãn'), findsOneWidget);
+
+          // Logout -> returns cleanly to Startup Gate
+          await tester.ensureVisible(
+            find.byKey(const ValueKey<String>('profile_logout_btn')),
+          );
+          await tester.tap(
+            find.byKey(const ValueKey<String>('profile_logout_btn')),
+          );
+          await tester.pumpAndSettle();
+          expect(auth.isAuthenticated, isFalse);
+          expect(find.byType(AuthScreen), findsOneWidget);
+          expect(find.byType(MainShellScreen), findsNothing);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  });
+
+  group('4 New Auth Flows & Online Config Unit Tests', () {
+    test(
+        'AgroApiClient online mode persistence, runtimeBaseUrlOverride & AuthUserAccount.isGuest fix',
+        () async {
+      const defaultClient = AgroApiClient();
+      expect(defaultClient.hasBackend, isFalse);
+
+      await AgroApiClient.configureOnlineServer('http://127.0.0.1:8080/');
+      expect(AgroApiClient.onlineModeEnabled, isTrue);
+      expect(AgroApiClient.runtimeBaseUrlOverride, 'http://127.0.0.1:8080');
+      expect(defaultClient.hasBackend, isTrue);
+
+      await AgroApiClient.setOnlineModeEnabled(false);
+      expect(defaultClient.hasBackend, isFalse);
+
+      AgroApiClient.resetRuntimeConfig();
+      expect(defaultClient.hasBackend, isFalse);
+      await AgroApiClient.loadPersistedOnlineConfig();
+      expect(AgroApiClient.onlineModeEnabled, isFalse);
+      expect(AgroApiClient.runtimeBaseUrlOverride, 'http://127.0.0.1:8080');
+
+      await AgroApiClient.setOnlineModeEnabled(true);
+      expect(defaultClient.hasBackend, isTrue);
+
+      // AuthUserAccount.isGuest must be false for email-less username, Facebook & phone accounts
+      const usernameUser = AuthUserAccount(
+        userId: 'u_1',
+        email: '',
+        username: 'nongdan',
+        displayName: 'Nông Dân',
+        locationName: 'Đà Lạt',
+        authProvider: AuthProviderType.usernamePassword,
+        emailVerified: false,
+      );
+      expect(usernameUser.isGuest, isFalse);
+      expect(usernameUser.isAuthenticated, isTrue);
+
+      const fbUser = AuthUserAccount(
+        userId: 'fb_1',
+        email: '',
+        displayName: 'Minh FB',
+        locationName: 'Đà Lạt',
+        authProvider: AuthProviderType.facebook,
+        emailVerified: false,
+      );
+      expect(fbUser.isGuest, isFalse);
+
+      expect(AuthUserAccount.guest().isGuest, isTrue);
+    });
+
+    test(
+        'AuthController 4 flows work online via mocked backend endpoints & enforce Google/Phone Email OTP',
+        () async {
+      await AgroApiClient.configureOnlineServer('http://127.0.0.1:8080');
+      final mockGoogle = _MockGoogleDelegate();
+      final controller = AuthController(
+        googleSignInDelegate: mockGoogle,
+        otpCooldownSeconds: 0,
+        autoInitialize: false,
+      );
+      addTearDown(controller.dispose);
+
+      final requests = <String>[];
+      await HttpOverrides.runZoned(
+        () async {
+          // 1. Plain username register + login
+          final regRes = await controller.registerWithUsername(
+            username: 'dalat_farm',
+            password: 'password6',
+            displayName: 'Vườn Đà Lạt',
+          );
+          expect(regRes.success, isTrue);
+          expect(
+            controller.currentAccount.authProvider,
+            AuthProviderType.usernamePassword,
+          );
+          expect(controller.currentAccount.username, 'dalat_farm');
+
+          final loginRes = await controller.loginWithIdentifier(
+            identifier: 'dalat_farm',
+            password: 'password6',
+          );
+          expect(loginRes.success, isTrue);
+
+          // 2. Facebook direct login (no OTP)
+          final fbRes = await controller.signInWithFacebook(
+            displayName: 'Minh FB',
+            facebookId: 'fb_999',
+          );
+          expect(fbRes.success, isTrue);
+          expect(
+            controller.currentAccount.authProvider,
+            AuthProviderType.facebook,
+          );
+
+          // 3. Google with Email OTP enforcement
+          final prep = await controller.prepareGoogleSignIn();
+          expect(prep.status, GoogleSignInStatus.success);
+          final gOtp = await controller.requestEmailOtp(
+            email: prep.credential!.email,
+            purpose: 'login_google',
+          );
+          expect(gOtp.sent, isTrue);
+          final gComplete = await controller.completeGoogleSignInWithOtp(
+            credential: prep.credential!,
+            otpCode: gOtp.devOtpCode!,
+          );
+          expect(gComplete.success, isTrue);
+          expect(
+            controller.currentAccount.authProvider,
+            AuthProviderType.google,
+          );
+
+          // 4. Phone + Email OTP enforcement
+          final badPhoneOtp = await controller.requestPhoneEmailOtp(
+            phone: '123',
+            email: 'phone@agrilib.vn',
+          );
+          expect(badPhoneOtp.sent, isFalse);
+
+          final pOtp = await controller.requestPhoneEmailOtp(
+            phone: '+84987654321',
+            email: 'phone@agrilib.vn',
+          );
+          expect(pOtp.sent, isTrue);
+          final pRes = await controller.signInWithPhoneOtp(
+            phone: '+84987654321',
+            email: 'phone@agrilib.vn',
+            otpCode: pOtp.devOtpCode!,
+          );
+          expect(pRes.success, isTrue);
+          expect(
+            controller.currentAccount.authProvider,
+            AuthProviderType.phone,
+          );
+          expect(controller.currentAccount.phone, '0987654321');
+        },
+        createHttpClient: (_) => _FakeClient((method, uri) async {
+          requests.add('$method ${uri.path}');
+          late final _FakeResponse resp;
+          if (uri.path == '/api/v1/auth/register-username') {
+            resp = _FakeResponse(
+              statusCode: 201,
+              body: jsonEncode({
+                'userId': 'u_plain',
+                'username': 'dalat_farm',
+                'email': '',
+                'phone': '',
+                'displayName': 'Vườn Đà Lạt',
+                'locationName': 'Đà Lạt, Lâm Đồng',
+                'authProvider': 'username',
+                'emailVerified': false,
+                'hasPassword': true,
+                'token': 'tok_plain',
+              }),
+            );
+          } else if (uri.path == '/api/v1/auth/login') {
+            resp = _FakeResponse(
+              statusCode: 200,
+              body: jsonEncode({
+                'userId': 'u_plain',
+                'username': 'dalat_farm',
+                'email': '',
+                'phone': '',
+                'displayName': 'Vườn Đà Lạt',
+                'locationName': 'Đà Lạt, Lâm Đồng',
+                'authProvider': 'username',
+                'emailVerified': false,
+                'hasPassword': true,
+                'token': 'tok_plain',
+              }),
+            );
+          } else if (uri.path == '/api/v1/auth/facebook') {
+            resp = _FakeResponse(
+              statusCode: 200,
+              body: jsonEncode({
+                'userId': 'u_fb',
+                'email': '',
+                'username': '',
+                'phone': '',
+                'displayName': 'Minh FB',
+                'locationName': 'Đà Lạt, Lâm Đồng',
+                'authProvider': 'facebook',
+                'emailVerified': false,
+                'hasPassword': false,
+                'token': 'tok_fb',
+              }),
+            );
+          } else if (uri.path == '/api/v1/auth/otp/request') {
+            resp = _FakeResponse(
+              statusCode: 200,
+              body: jsonEncode({
+                'sent': true,
+                'email': 'hoa.google@gmail.com',
+                'purpose': 'login_google',
+                'deliveryMode': 'dev_preview',
+                'devOtpCode': '112233',
+                'expiresInSeconds': 600,
+                'cooldownSeconds': 45,
+              }),
+            );
+          } else if (uri.path == '/api/v1/auth/google') {
+            resp = _FakeResponse(
+              statusCode: 200,
+              body: jsonEncode({
+                'userId': 'u_google',
+                'email': 'hoa.google@gmail.com',
+                'displayName': 'Nguyễn Thị Hoa',
+                'locationName': 'Đà Lạt, Lâm Đồng',
+                'authProvider': 'google',
+                'emailVerified': true,
+                'hasPassword': false,
+                'token': 'tok_g',
+              }),
+            );
+          } else if (uri.path == '/api/v1/auth/phone') {
+            resp = _FakeResponse(
+              statusCode: 200,
+              body: jsonEncode({
+                'userId': 'u_phone',
+                'email': 'phone@agrilib.vn',
+                'phone': '0987654321',
+                'displayName': 'Nhà vườn 4321',
+                'locationName': 'Đà Lạt, Lâm Đồng',
+                'authProvider': 'phone',
+                'emailVerified': true,
+                'hasPassword': false,
+                'token': 'tok_p',
+              }),
+            );
+          } else {
+            resp = _FakeResponse(
+              statusCode: 200,
+              body: jsonEncode({'status': 'ok'}),
+            );
+          }
+          return _FakeRequest(resp);
+        }),
+      );
+
+      expect(requests, [
+        'POST /api/v1/auth/register-username',
+        'POST /api/v1/auth/login',
+        'POST /api/v1/auth/facebook',
+        'POST /api/v1/auth/otp/request',
+        'POST /api/v1/auth/google',
+        'POST /api/v1/auth/otp/request',
+        'POST /api/v1/auth/phone',
+      ]);
+    });
   });
 }
