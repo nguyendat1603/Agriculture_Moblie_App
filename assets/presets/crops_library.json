@@ -45,7 +45,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/lettuce_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - David Nii Quaye"
         },
         {
           "stageCode": "vegetative",
@@ -67,7 +69,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_30_10_10",
             "dau_trau_mk501"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/lettuce_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
         },
         {
           "stageCode": "flowering",
@@ -89,7 +93,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/lettuce_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Versions111"
         },
         {
           "stageCode": "fruiting",
@@ -111,7 +117,9 @@
           "recommendedFertilizerIds": [
             "phu_my_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/lettuce_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (Public domain) - USCapitol from Washington, D.C., United States of America"
         }
       ],
       "cultivationConditions": {
@@ -212,7 +220,9 @@
             "gray_mold"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/lettuce_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (Public domain) - USCapitol from Washington, D.C., United States of America"
     },
     {
       "id": "mustard",
@@ -257,7 +267,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/mustard_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
         },
         {
           "stageCode": "vegetative",
@@ -279,7 +291,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_30_10_10",
             "dau_trau_mk501"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/mustard_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
         },
         {
           "stageCode": "flowering",
@@ -301,7 +315,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/mustard_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
         },
         {
           "stageCode": "fruiting",
@@ -323,7 +339,9 @@
           "recommendedFertilizerIds": [
             "phu_my_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/mustard_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
         }
       ],
       "cultivationConditions": {
@@ -423,7 +441,9 @@
             "soft_rot"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/mustard_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
     },
     {
       "id": "water_spinach",
@@ -468,7 +488,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/water_spinach_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
         },
         {
           "stageCode": "vegetative",
@@ -490,7 +512,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_30_10_10",
             "dau_trau_mk501"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/water_spinach_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
         },
         {
           "stageCode": "flowering",
@@ -512,7 +536,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/water_spinach_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Kagami"
         },
         {
           "stageCode": "fruiting",
@@ -534,7 +560,9 @@
           "recommendedFertilizerIds": [
             "phu_my_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/water_spinach_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Wee Hong"
         }
       ],
       "cultivationConditions": {
@@ -628,7 +656,9 @@
             "nitrogen_deficiency"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/water_spinach_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Wee Hong"
     },
     {
       "id": "bok_choy",
@@ -673,7 +703,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/bok_choy_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
         },
         {
           "stageCode": "vegetative",
@@ -695,7 +727,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_30_10_10",
             "dau_trau_mk501"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/bok_choy_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
         },
         {
           "stageCode": "flowering",
@@ -717,7 +751,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/bok_choy_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Missvain"
         },
         {
           "stageCode": "fruiting",
@@ -739,7 +775,9 @@
           "recommendedFertilizerIds": [
             "phu_my_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/bok_choy_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - Matt Lavin from Bozeman, Montana, USA"
         }
       ],
       "cultivationConditions": {
@@ -839,7 +877,9 @@
             "soft_rot"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/bok_choy_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - Matt Lavin from Bozeman, Montana, USA"
     },
     {
       "id": "spinach",
@@ -884,7 +924,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/spinach_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 2.0) - SuSanA Secretariat"
         },
         {
           "stageCode": "vegetative",
@@ -906,7 +948,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_30_10_10",
             "dau_trau_mk501"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/spinach_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (Public domain) - Judgefloro"
         },
         {
           "stageCode": "flowering",
@@ -928,7 +972,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/spinach_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - AswiniKP(Aswini Kumar P)"
         },
         {
           "stageCode": "fruiting",
@@ -950,7 +996,9 @@
           "recommendedFertilizerIds": [
             "phu_my_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/spinach_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - John Haynes"
         }
       ],
       "cultivationConditions": {
@@ -1046,7 +1094,9 @@
             "mosaic_virus"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/spinach_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - John Haynes"
     },
     {
       "id": "cabbage",
@@ -1091,7 +1141,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/cabbage_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Ayotte, Gilles, 1948-"
         },
         {
           "stageCode": "vegetative",
@@ -1113,7 +1165,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_30_10_10",
             "dau_trau_mk501"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/cabbage_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Ramón Real González"
         },
         {
           "stageCode": "flowering",
@@ -1135,7 +1189,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/cabbage_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - 阿橋 HQ"
         },
         {
           "stageCode": "fruiting",
@@ -1157,7 +1213,9 @@
           "recommendedFertilizerIds": [
             "phu_my_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/cabbage_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Kolforn ( Kolforn ) I'd appreciate if you could mail me (Kolforn@gmai..."
         }
       ],
       "cultivationConditions": {
@@ -1259,7 +1317,9 @@
             "soft_rot"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/cabbage_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Kolforn ( Kolforn ) I'd appreciate if you could mail me (Kolforn@gmai..."
     },
     {
       "id": "amaranth",
@@ -1304,7 +1364,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/amaranth_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
         },
         {
           "stageCode": "vegetative",
@@ -1326,7 +1388,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_30_10_10",
             "dau_trau_mk501"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/amaranth_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
         },
         {
           "stageCode": "flowering",
@@ -1348,7 +1412,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/amaranth_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Kor!An (Корзун Андрей)"
         },
         {
           "stageCode": "fruiting",
@@ -1370,7 +1436,9 @@
           "recommendedFertilizerIds": [
             "phu_my_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/amaranth_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Photo by David J. Stang"
         }
       ],
       "cultivationConditions": {
@@ -1466,7 +1534,9 @@
             "white_rust"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/amaranth_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Photo by David J. Stang"
     },
     {
       "id": "basil",
@@ -1511,7 +1581,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/basil_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (Public domain) - digivination"
         },
         {
           "stageCode": "vegetative",
@@ -1533,7 +1605,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_30_10_10",
             "dau_trau_mk501"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/basil_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - ANBARASU THIRAVIYAM"
         },
         {
           "stageCode": "flowering",
@@ -1555,7 +1629,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/basil_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Alians PL"
         },
         {
           "stageCode": "fruiting",
@@ -1577,7 +1653,9 @@
           "recommendedFertilizerIds": [
             "phu_my_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/basil_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 2.0) - cogdogblog"
         }
       ],
       "cultivationConditions": {
@@ -1672,7 +1750,9 @@
             "salt_burn_high_ec"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/basil_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY 2.0) - cogdogblog"
     },
     {
       "id": "tomato",
@@ -1717,7 +1797,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/tomato_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Kolforn ( Kolforn ) I'd appreciate if you could mail me (Kolforn@gmai..."
         },
         {
           "stageCode": "vegetative",
@@ -1739,7 +1821,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "phu_my_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/tomato_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC0) - AnRo0002"
         },
         {
           "stageCode": "flowering",
@@ -1762,7 +1846,9 @@
             "dau_trau_mk701",
             "canxi_bo_calcinit",
             "yaramila_complex"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/tomato_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Famartin"
         },
         {
           "stageCode": "fruiting",
@@ -1785,7 +1871,9 @@
             "yaramila_winner",
             "dau_trau_mk901",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/tomato_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Emőke Dénes"
         }
       ],
       "cultivationConditions": {
@@ -1891,7 +1979,9 @@
             "fruit_fly"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/tomato_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Emőke Dénes"
     },
     {
       "id": "strawberry",
@@ -1936,7 +2026,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/strawberry_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Stuhlfauth Thomas"
         },
         {
           "stageCode": "vegetative",
@@ -1958,7 +2050,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "phu_my_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/strawberry_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (Public domain) - EJavanainen"
         },
         {
           "stageCode": "flowering",
@@ -1981,7 +2075,9 @@
             "dau_trau_mk701",
             "canxi_bo_calcinit",
             "yaramila_complex"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/strawberry_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
         },
         {
           "stageCode": "fruiting",
@@ -2004,7 +2100,9 @@
             "yaramila_winner",
             "dau_trau_mk901",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/strawberry_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Kolforn ( Kolforn ) I'd appreciate if you could mail me (Kolforn@gmai..."
         }
       ],
       "cultivationConditions": {
@@ -2108,7 +2206,9 @@
             "potassium_deficiency"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/strawberry_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Kolforn ( Kolforn ) I'd appreciate if you could mail me (Kolforn@gmai..."
     },
     {
       "id": "cucumber",
@@ -2153,7 +2253,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/cucumber_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Salicyna"
         },
         {
           "stageCode": "vegetative",
@@ -2175,7 +2277,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "phu_my_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/cucumber_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Tomwsulcer"
         },
         {
           "stageCode": "flowering",
@@ -2198,7 +2302,9 @@
             "dau_trau_mk701",
             "canxi_bo_calcinit",
             "yaramila_complex"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/cucumber_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Arivumathi"
         },
         {
           "stageCode": "fruiting",
@@ -2221,7 +2327,9 @@
             "yaramila_winner",
             "dau_trau_mk901",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/cucumber_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Copyleft"
         }
       ],
       "cultivationConditions": {
@@ -2324,7 +2432,9 @@
             "potassium_deficiency"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/cucumber_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Copyleft"
     },
     {
       "id": "melon",
@@ -2369,7 +2479,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/melon_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
         },
         {
           "stageCode": "vegetative",
@@ -2391,7 +2503,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "phu_my_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/melon_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
         },
         {
           "stageCode": "flowering",
@@ -2414,7 +2528,9 @@
             "dau_trau_mk701",
             "canxi_bo_calcinit",
             "yaramila_complex"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/melon_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - Dinesh Valke from Thane, India"
         },
         {
           "stageCode": "fruiting",
@@ -2437,7 +2553,9 @@
             "yaramila_winner",
             "dau_trau_mk901",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/melon_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Anaxibia"
         }
       ],
       "cultivationConditions": {
@@ -2538,7 +2656,9 @@
             "fruit_fly"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/melon_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Anaxibia"
     },
     {
       "id": "bell_pepper",
@@ -2583,7 +2703,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/bell_pepper_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC0) - 999real"
         },
         {
           "stageCode": "vegetative",
@@ -2605,7 +2727,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "phu_my_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/bell_pepper_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
         },
         {
           "stageCode": "flowering",
@@ -2628,7 +2752,9 @@
             "dau_trau_mk701",
             "canxi_bo_calcinit",
             "yaramila_complex"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/bell_pepper_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Waithamai"
         },
         {
           "stageCode": "fruiting",
@@ -2651,7 +2777,9 @@
             "yaramila_winner",
             "dau_trau_mk901",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/bell_pepper_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
         }
       ],
       "cultivationConditions": {
@@ -2755,7 +2883,9 @@
             "gray_mold"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/bell_pepper_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
     },
     {
       "id": "chili",
@@ -2800,7 +2930,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/chili_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Chandukchandran"
         },
         {
           "stageCode": "vegetative",
@@ -2822,7 +2954,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "phu_my_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/chili_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Prenn"
         },
         {
           "stageCode": "flowering",
@@ -2845,7 +2979,9 @@
             "dau_trau_mk701",
             "canxi_bo_calcinit",
             "yaramila_complex"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/chili_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - Dinesh Valke from Thane, India"
         },
         {
           "stageCode": "fruiting",
@@ -2868,7 +3004,9 @@
             "yaramila_winner",
             "dau_trau_mk901",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/chili_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Sanu N"
         }
       ],
       "cultivationConditions": {
@@ -2971,7 +3109,9 @@
             "fruit_fly"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/chili_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Sanu N"
     },
     {
       "id": "eggplant",
@@ -3016,7 +3156,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/eggplant_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Schlaghecken Josef"
         },
         {
           "stageCode": "vegetative",
@@ -3038,7 +3180,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "phu_my_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/eggplant_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (Public domain) - Sergei Prokudin-Gorskii"
         },
         {
           "stageCode": "flowering",
@@ -3061,7 +3205,9 @@
             "dau_trau_mk701",
             "canxi_bo_calcinit",
             "yaramila_complex"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/eggplant_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - V.Thamaraiselvi"
         },
         {
           "stageCode": "fruiting",
@@ -3084,7 +3230,9 @@
             "yaramila_winner",
             "dau_trau_mk901",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/eggplant_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Azreey"
         }
       ],
       "cultivationConditions": {
@@ -3185,7 +3333,9 @@
             "blossom_end_rot"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/eggplant_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Azreey"
     },
     {
       "id": "okra",
@@ -3230,7 +3380,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/okra_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
         },
         {
           "stageCode": "vegetative",
@@ -3252,7 +3404,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "phu_my_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/okra_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
         },
         {
           "stageCode": "flowering",
@@ -3275,7 +3429,9 @@
             "dau_trau_mk701",
             "canxi_bo_calcinit",
             "yaramila_complex"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/okra_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC0) - Wilfredo Rodríguez (Wilfredor)"
         },
         {
           "stageCode": "fruiting",
@@ -3298,7 +3454,9 @@
             "yaramila_winner",
             "dau_trau_mk901",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/okra_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Ibrahim Somgalia Guitti"
         }
       ],
       "cultivationConditions": {
@@ -3396,7 +3554,9 @@
             "spider_mites"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/okra_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Ibrahim Somgalia Guitti"
     },
     {
       "id": "bitter_melon",
@@ -3441,7 +3601,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/bitter_melon_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Tulsi Bhagat"
         },
         {
           "stageCode": "vegetative",
@@ -3463,7 +3625,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "phu_my_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/bitter_melon_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 2.0) - Jason Hollinger"
         },
         {
           "stageCode": "flowering",
@@ -3486,7 +3650,9 @@
             "dau_trau_mk701",
             "canxi_bo_calcinit",
             "yaramila_complex"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/bitter_melon_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Thamizhpparithi Maari"
         },
         {
           "stageCode": "fruiting",
@@ -3509,7 +3675,9 @@
             "yaramila_winner",
             "dau_trau_mk901",
             "canxi_bo_calcinit"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/bitter_melon_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Monofruit"
         }
       ],
       "cultivationConditions": {
@@ -3608,7 +3776,9 @@
             "fruit_fly"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/bitter_melon_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Monofruit"
     },
     {
       "id": "green_onion",
@@ -3653,7 +3823,9 @@
           "recommendedFertilizerIds": [
             "phu_my_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/green_onion_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Salicyna"
         },
         {
           "stageCode": "vegetative",
@@ -3675,7 +3847,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/green_onion_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
         },
         {
           "stageCode": "flowering",
@@ -3697,7 +3871,9 @@
           "recommendedFertilizerIds": [
             "yaramila_complex",
             "dau_trau_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/green_onion_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
         },
         {
           "stageCode": "fruiting",
@@ -3719,7 +3895,9 @@
           "recommendedFertilizerIds": [
             "yaramila_complex",
             "yaramila_winner"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/green_onion_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
         }
       ],
       "cultivationConditions": {
@@ -3818,7 +3996,9 @@
             "rust_disease"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/green_onion_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
     },
     {
       "id": "potato",
@@ -3863,7 +4043,9 @@
           "recommendedFertilizerIds": [
             "phu_my_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/potato_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Rudolphous"
         },
         {
           "stageCode": "vegetative",
@@ -3885,7 +4067,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/potato_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Alandmanson"
         },
         {
           "stageCode": "flowering",
@@ -3907,7 +4091,9 @@
           "recommendedFertilizerIds": [
             "yaramila_complex",
             "dau_trau_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/potato_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Samsmachado"
         },
         {
           "stageCode": "fruiting",
@@ -3929,7 +4115,9 @@
           "recommendedFertilizerIds": [
             "yaramila_complex",
             "yaramila_winner"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/potato_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Ayotte, Gilles, 1948-"
         }
       ],
       "cultivationConditions": {
@@ -4032,7 +4220,9 @@
             "potassium_deficiency"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/potato_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Ayotte, Gilles, 1948-"
     },
     {
       "id": "carrot",
@@ -4077,7 +4267,9 @@
           "recommendedFertilizerIds": [
             "phu_my_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/carrot_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC0) - AnRo0002"
         },
         {
           "stageCode": "vegetative",
@@ -4099,7 +4291,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/carrot_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 2.0) - Harry Rose from South West Rocks, Australia"
         },
         {
           "stageCode": "flowering",
@@ -4121,7 +4315,9 @@
           "recommendedFertilizerIds": [
             "yaramila_complex",
             "dau_trau_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/carrot_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Ввласенко"
         },
         {
           "stageCode": "fruiting",
@@ -4143,7 +4339,9 @@
           "recommendedFertilizerIds": [
             "yaramila_complex",
             "yaramila_winner"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/carrot_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 2.0) - Forest and Kim Starr"
         }
       ],
       "cultivationConditions": {
@@ -4240,7 +4438,9 @@
             "soft_rot"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/carrot_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY 2.0) - Forest and Kim Starr"
     },
     {
       "id": "radish",
@@ -4285,7 +4485,9 @@
           "recommendedFertilizerIds": [
             "phu_my_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/radish_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Acabashi"
         },
         {
           "stageCode": "vegetative",
@@ -4307,7 +4509,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/radish_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (Public domain) - NASA"
         },
         {
           "stageCode": "flowering",
@@ -4329,7 +4533,9 @@
           "recommendedFertilizerIds": [
             "yaramila_complex",
             "dau_trau_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/radish_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (Public domain) - Kinori"
         },
         {
           "stageCode": "fruiting",
@@ -4351,7 +4557,9 @@
           "recommendedFertilizerIds": [
             "yaramila_complex",
             "yaramila_winner"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/radish_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (Public domain) - NASA"
         }
       ],
       "cultivationConditions": {
@@ -4449,7 +4657,9 @@
             "soft_rot"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/radish_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (Public domain) - NASA"
     },
     {
       "id": "ginger",
@@ -4494,7 +4704,9 @@
           "recommendedFertilizerIds": [
             "phu_my_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/ginger_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
         },
         {
           "stageCode": "vegetative",
@@ -4516,7 +4728,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_20_20_15",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/ginger_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - AjayDas"
         },
         {
           "stageCode": "flowering",
@@ -4538,7 +4752,9 @@
           "recommendedFertilizerIds": [
             "yaramila_complex",
             "dau_trau_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/ginger_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
         },
         {
           "stageCode": "fruiting",
@@ -4560,7 +4776,9 @@
           "recommendedFertilizerIds": [
             "yaramila_complex",
             "yaramila_winner"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/ginger_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
         }
       ],
       "cultivationConditions": {
@@ -4658,7 +4876,9 @@
             "soft_rot"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/ginger_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
     },
     {
       "id": "green_bean",
@@ -4703,7 +4923,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/green_bean_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Alandmanson"
         },
         {
           "stageCode": "vegetative",
@@ -4725,7 +4947,9 @@
           "recommendedFertilizerIds": [
             "phu_my_20_20_15",
             "dau_trau_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/green_bean_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Alandmanson"
         },
         {
           "stageCode": "flowering",
@@ -4747,7 +4971,9 @@
           "recommendedFertilizerIds": [
             "yaramila_complex",
             "dau_trau_mk701"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/green_bean_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
         },
         {
           "stageCode": "fruiting",
@@ -4769,7 +4995,9 @@
           "recommendedFertilizerIds": [
             "yaramila_winner",
             "dau_trau_mk901"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/green_bean_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
         }
       ],
       "cultivationConditions": {
@@ -4870,7 +5098,9 @@
             "gray_mold"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/green_bean_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
     },
     {
       "id": "sweet_corn",
@@ -4915,7 +5145,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/sweet_corn_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Rudolphous"
         },
         {
           "stageCode": "vegetative",
@@ -4937,7 +5169,9 @@
           "recommendedFertilizerIds": [
             "phu_my_20_20_15",
             "dau_trau_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/sweet_corn_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Joering"
         },
         {
           "stageCode": "flowering",
@@ -4959,7 +5193,9 @@
           "recommendedFertilizerIds": [
             "yaramila_complex",
             "dau_trau_mk701"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/sweet_corn_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC0) - Kostka Martin"
         },
         {
           "stageCode": "fruiting",
@@ -4981,7 +5217,9 @@
           "recommendedFertilizerIds": [
             "yaramila_winner",
             "dau_trau_mk901"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/sweet_corn_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
         }
       ],
       "cultivationConditions": {
@@ -5078,7 +5316,9 @@
             "fruit_borer"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/sweet_corn_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
     },
     {
       "id": "passion_fruit",
@@ -5123,7 +5363,9 @@
           "recommendedFertilizerIds": [
             "dau_trau_16_16_8",
             "huu_co_song_gianh"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/passion_fruit_seedling.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Dr. Chinchu C."
         },
         {
           "stageCode": "vegetative",
@@ -5145,7 +5387,9 @@
           "recommendedFertilizerIds": [
             "phu_my_20_20_15",
             "dau_trau_20_20_15"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/passion_fruit_vegetative.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
         },
         {
           "stageCode": "flowering",
@@ -5167,7 +5411,9 @@
           "recommendedFertilizerIds": [
             "yaramila_complex",
             "dau_trau_mk701"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/passion_fruit_flowering.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Rehman Abubakr"
         },
         {
           "stageCode": "fruiting",
@@ -5189,7 +5435,9 @@
           "recommendedFertilizerIds": [
             "yaramila_winner",
             "dau_trau_mk901"
-          ]
+          ],
+          "photoAsset": "assets/images/crops/passion_fruit_fruiting.jpg",
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
         }
       ],
       "cultivationConditions": {
@@ -5285,7 +5533,9 @@
             "potassium_deficiency"
           ]
         }
-      ]
+      ],
+      "photoAsset": "assets/images/crops/passion_fruit_fruiting.jpg",
+      "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
     }
   ]
 }

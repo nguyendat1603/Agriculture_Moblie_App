@@ -504,14 +504,14 @@ class _LibraryTabState extends State<LibraryTab> {
         crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 0.96,
+        childAspectRatio: 0.86,
       ),
       itemCount: crops.length,
       itemBuilder: (context, index) {
         final crop = crops[index];
         return Clay3DCard(
           borderRadius: PlantixTheme.radiusCard,
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(10),
           onTap: () {
             Navigator.of(context).push(
               SmoothPageRoute<void>(
@@ -520,16 +520,68 @@ class _LibraryTabState extends State<LibraryTab> {
             );
           },
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Hero(
-                tag: 'crop-3d-${crop.id}',
-                child: Crop3DThumbnailBadge(
-                  cropId: crop.id,
-                  size: 58,
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Hero(
+                      tag: 'crop-3d-${crop.id}',
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(
+                          PlantixTheme.radiusControl,
+                        ),
+                        child: Image.asset(
+                          crop.resolvedPhotoAssetForStage('fruiting'),
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: double.infinity,
+                          cacheWidth: 320,
+                          gaplessPlayback: true,
+                          errorBuilder: (_, __, ___) => Center(
+                            child: Crop3DThumbnailBadge(
+                              cropId: crop.id,
+                              size: 58,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 6,
+                      bottom: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.circular(
+                            PlantixTheme.radiusBadge,
+                          ),
+                          border: Border.all(
+                            color: PlantixTheme.primaryBorder,
+                            width: 0.8,
+                          ),
+                        ),
+                        child: const Text(
+                          'Ảnh thực tế · 3D',
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.1,
+                            color: PlantixTheme.primaryDark,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Text(
                 crop.nameVi,
                 maxLines: 1,
@@ -542,26 +594,30 @@ class _LibraryTabState extends State<LibraryTab> {
                   color: PlantixTheme.textPrimary,
                 ),
               ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 3.5,
-                ),
-                decoration: BoxDecoration(
-                  color: PlantixTheme.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
-                  border: Border.all(color: PlantixTheme.border),
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    'pH ${crop.phMin.toStringAsFixed(1)}–${crop.phMax.toStringAsFixed(1)} · EC ${crop.ecMin.toStringAsFixed(1)}–${crop.ecMax.toStringAsFixed(1)}',
-                    maxLines: 1,
-                    style: PlantixTheme.tabularValueStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      color: PlantixTheme.textSecondary,
+              const SizedBox(height: 5),
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: PlantixTheme.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(
+                      PlantixTheme.radiusBadge,
+                    ),
+                    border: Border.all(color: PlantixTheme.border),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'pH ${crop.phMin.toStringAsFixed(1)}–${crop.phMax.toStringAsFixed(1)} · EC ${crop.ecMin.toStringAsFixed(1)}–${crop.ecMax.toStringAsFixed(1)}',
+                      maxLines: 1,
+                      style: PlantixTheme.tabularValueStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: PlantixTheme.textSecondary,
+                      ),
                     ),
                   ),
                 ),

@@ -7,6 +7,7 @@ import 'package:agro_ot_mobile/presentation/screens/details/crop_detail_screen.d
 import 'package:agro_ot_mobile/presentation/screens/tabs/library_tab.dart';
 import 'package:agro_ot_mobile/presentation/state/agri_library_controller.dart';
 import 'package:agro_ot_mobile/presentation/widgets/crop_agronomy_sections.dart';
+import 'package:agro_ot_mobile/presentation/widgets/crop_real_photo_gallery.dart';
 import 'package:agro_ot_mobile/presentation/widgets/tactile_3d/tactile_3d.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -258,9 +259,9 @@ void main() {
     );
   });
 
-  group('LibraryTab — 3D crop grid, Hero tags & selective Liquid Glass', () {
+  group('LibraryTab — real botanical crop grid, Hero tags & selective Liquid Glass', () {
     testWidgets(
-      'LibraryTab renders Crop3DThumbnailBadge + Hero tags and opens CropDetailScreen cleanly',
+      'LibraryTab renders real botanical photos + Hero tags and opens CropDetailScreen in Ảnh thực tế mode',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1.0;
@@ -285,13 +286,17 @@ void main() {
         await tester.tap(find.text('Cây trồng (25)'));
         await tester.pumpAndSettle();
 
-        // Crop cards display 3D botanical models wrapped in Hero(tag: 'crop-3d-<id>')
-        expect(find.byType(Crop3DThumbnailBadge), findsWidgets);
+        // Crop cards display real botanical Image photos wrapped in Hero(tag: 'crop-3d-<id>') + badge
         final firstCrop = library.crops.first;
         final heroFinder = find.byWidgetPredicate(
           (w) => w is Hero && w.tag == 'crop-3d-${firstCrop.id}',
         );
         expect(heroFinder, findsOneWidget);
+        expect(
+          find.descendant(of: heroFinder, matching: find.byType(Image)),
+          findsOneWidget,
+        );
+        expect(find.text('Ảnh thực tế · 3D'), findsWidgets);
 
         // Ensure flat emoji is NOT rendered on the crop card
         expect(find.text(firstCrop.emoji), findsNothing);
@@ -303,7 +308,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(CropDetailScreen), findsOneWidget);
-        expect(find.byType(Crop3DTurntable), findsOneWidget);
+        expect(find.byType(CropRealPhotoGallery), findsOneWidget);
+        expect(find.byType(Crop3DTurntable), findsNothing);
         expect(
           find.byWidgetPredicate(
             (w) => w is Hero && w.tag == 'crop-3d-${firstCrop.id}',
@@ -315,7 +321,7 @@ void main() {
     );
 
     testWidgets(
-      'LibraryTab renders cleanly at 360x780 with Liquid Glass search, shortcuts & filter switching',
+      'LibraryTab renders cleanly at 360x780 with real crop photos, shortcuts & filter switching',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(360, 780);
         tester.view.devicePixelRatio = 1.0;
@@ -338,7 +344,14 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Cây ăn quả'));
         await tester.pumpAndSettle();
-        expect(find.byType(Crop3DThumbnailBadge), findsWidgets);
+        expect(
+          find.descendant(
+            of: find.byType(GridView),
+            matching: find.byType(Image),
+          ),
+          findsWidgets,
+        );
+        expect(find.text('Ảnh thực tế · 3D'), findsWidgets);
 
         await tester.enterText(find.byType(TextField), 'ca chua');
         await tester.pumpAndSettle();
@@ -348,7 +361,7 @@ void main() {
     );
   });
 
-  group('CropDetailScreen — stage sync & zero overflow matrix', () {
+  group('CropDetailScreen — real photo gallery, 4-stage strip, 3D toggle & zero overflow matrix', () {
     Future<void> pumpDetailAtSize(
       WidgetTester tester, {
       required Size size,
@@ -377,7 +390,7 @@ void main() {
     }
 
     testWidgets(
-      'CropDetailScreen syncs stage bidirectionally with Crop3DTurntable at 360x780 & 390x844',
+      'CropDetailScreen opens in Ảnh thực tế, switches all 4 stages via strip, zooms modal, and toggles to 3D turntable at 360x780 & 390x844',
       (WidgetTester tester) async {
         final library = await _createReadyLibrary(tester);
         final tomato = _buildSampleTomato();
@@ -390,23 +403,45 @@ void main() {
           library: library,
         );
 
-        Crop3DTurntable currentTurntable() =>
-            tester.widget<Crop3DTurntable>(find.byType(Crop3DTurntable));
-
-        // Zero flat emoji clash on Hero header
+        // Zero flat emoji clash on Hero header; opens in Ảnh thực tế by default
         expect(find.text('🍅'), findsNothing);
-        expect(currentTurntable().cropId, 'tomato');
-        expect(currentTurntable().stageIndex, inInclusiveRange(0, 3));
-
-        // Tap 'Cây con' inside Crop3DTurntable -> updates turntable + hero badge + lower NPK section
-        await tester.tap(
+        expect(find.byType(CropRealPhotoGallery), findsOneWidget);
+        expect(find.byKey(const Key('crop_view_photo_btn')), findsOneWidget);
+        expect(find.byKey(const Key('crop_view_3d_btn')), findsOneWidget);
+        expect(find.byType(Crop3DTurntable), findsNothing);
+        expect(
           find.descendant(
-            of: find.byType(Crop3DTurntable),
-            matching: find.text('Cây con'),
+            of: find.byType(CropRealPhotoGallery),
+            matching: find.byType(Image),
           ),
+          findsWidgets,
         );
+        // Inline FAO scientific citation badge next to scientific name
+        expect(find.text(tomato.sourceRef), findsOneWidget);
+
+        // Switch all 4 stages cleanly via the real-photo thumbnail strip
+        for (var idx = 0; idx < 4; idx++) {
+          await tester.tap(find.byKey(Key('crop_stage_thumb_$idx')));
+          await tester.pumpAndSettle();
+          expect(find.textContaining('Giai đoạn ${idx + 1}/4'), findsOneWidget);
+        }
+
+        // Tap main photo -> opens fullscreen InteractiveViewer modal -> close cleanly
+        await tester.tap(find.byKey(const Key('crop_photo_main_frame')));
         await tester.pumpAndSettle();
-        expect(currentTurntable().stageIndex, 0);
+        expect(find.byType(InteractiveViewer), findsOneWidget);
+        expect(
+          find.textContaining('Tham chiếu khoa học: ${tomato.sourceRef}'),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('crop_photo_modal_close')));
+        await tester.pumpAndSettle();
+        expect(find.byType(InteractiveViewer), findsNothing);
+
+        // Reset to stage 0 ('Cây con') via photo strip before checking lower NPK sync
+        await tester.tap(find.byKey(const Key('crop_stage_thumb_0')));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Giai đoạn 1/4'), findsOneWidget);
 
         // Scroll down to NPK stage pills & tap 'Ra hoa / Tạo tán' (index 2)
         final verticalScrollable = find.byWidgetPredicate(
@@ -439,16 +474,24 @@ void main() {
           reason: 'Tiến độ giai đoạn should never truncate with ... at 360px',
         );
 
-        // Scroll back to top and verify Crop3DTurntable synced to stageIndex 2
+        // Scroll back to top and verify gallery synced to stageIndex 2
         await tester.scrollUntilVisible(
-          find.byType(Crop3DTurntable),
+          find.byType(CropRealPhotoGallery),
           -260,
           scrollable: verticalScrollable,
         );
         await tester.pumpAndSettle();
+        expect(find.textContaining('Giai đoạn 3/4'), findsOneWidget);
+
+        // Toggle to Mô hình 3D -> shows Crop3DTurntable synced at stageIndex 2 + 360° drag
+        await tester.tap(find.byKey(const Key('crop_view_3d_btn')));
+        await tester.pumpAndSettle();
+        expect(find.byType(Crop3DTurntable), findsOneWidget);
+        Crop3DTurntable currentTurntable() =>
+            tester.widget<Crop3DTurntable>(find.byType(Crop3DTurntable));
+        expect(currentTurntable().cropId, 'tomato');
         expect(currentTurntable().stageIndex, 2);
 
-        // Drag horizontally on turntable inside CropDetailScreen
         await tester.drag(
           find.byType(Crop3DTurntable),
           const Offset(-120, 0),
@@ -456,7 +499,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
-        // 2. Test 390x844 viewport with disableAnimations: true + tracked crop banner
+        // Toggle back to Ảnh thực tế -> hides Crop3DTurntable
+        await tester.tap(find.byKey(const Key('crop_view_photo_btn')));
+        await tester.pumpAndSettle();
+        expect(find.byType(Crop3DTurntable), findsNothing);
+
+        // 2. Test 390x844 viewport with disableAnimations: true
         await pumpDetailAtSize(
           tester,
           size: const Size(390, 844),
@@ -465,6 +513,9 @@ void main() {
           library: library,
         );
 
+        expect(find.byType(CropRealPhotoGallery), findsOneWidget);
+        await tester.tap(find.byKey(const Key('crop_view_3d_btn')));
+        await tester.pumpAndSettle();
         expect(find.byType(Crop3DTurntable), findsOneWidget);
         await tester.tap(
           find.descendant(
@@ -479,7 +530,48 @@ void main() {
     );
   });
 
-  group('Library fixes — emojis, Planting Spacing diagram & green_bean 3D', () {
+  group('Library fixes — 100 real photos, emojis, Planting Spacing diagram & green_bean 3D', () {
+    test(
+      'All 100 stage photo assets declared in crops_library.json exist on disk (> 2000 bytes) with distinct stage photos per crop',
+      () {
+        final raw = File('assets/presets/crops_library.json').readAsStringSync();
+        final jsonMap = jsonDecode(raw) as Map<String, dynamic>;
+        final items =
+            (jsonMap['items'] as List<dynamic>).cast<Map<String, dynamic>>();
+        expect(items.length, 25);
+
+        var totalStagePhotos = 0;
+        for (final item in items) {
+          final crop = AgriCrop.fromJson(item);
+          expect(crop.photoAsset, isNotEmpty,
+              reason: 'Crop ${crop.id} must declare photoAsset');
+          expect(crop.photoAttribution, isNotEmpty,
+              reason: 'Crop ${crop.id} must declare photoAttribution');
+          expect(crop.stages.length, 4);
+
+          final cropStagePaths = <String>{};
+          for (final st in crop.stages) {
+            expect(st.photoAsset, isNotEmpty,
+                reason: '${crop.id}_${st.stageCode} missing photoAsset');
+            expect(st.photoAttribution, isNotEmpty,
+                reason: '${crop.id}_${st.stageCode} missing photoAttribution');
+            expect(crop.resolvedPhotoAssetForStage(st.stageCode), st.photoAsset);
+
+            final file = File(st.photoAsset);
+            expect(file.existsSync(), isTrue,
+                reason: 'Missing crop stage photo on disk: ${st.photoAsset}');
+            expect(file.lengthSync(), greaterThan(2000),
+                reason: 'Photo too small/corrupt: ${st.photoAsset}');
+            cropStagePaths.add(st.photoAsset);
+            totalStagePhotos++;
+          }
+          expect(cropStagePaths.length, 4,
+              reason: 'Crop ${crop.id} must have 4 distinct stage photos');
+        }
+        expect(totalStagePhotos, 100);
+      },
+    );
+
     test(
       'All 25 crops in crops_library.json use valid Unicode <= 12.0 emojis (no tofu boxes)',
       () {

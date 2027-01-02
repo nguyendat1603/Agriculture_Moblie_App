@@ -68,6 +68,8 @@ class AgriCropStage {
   final double organicGramPerPlant;
   final List<String> recommendedFertilizerIds;
   final List<String> tips;
+  final String photoAsset;
+  final String photoAttribution;
 
   const AgriCropStage({
     required this.stageCode,
@@ -84,6 +86,8 @@ class AgriCropStage {
     this.organicGramPerPlant = 25.0,
     this.recommendedFertilizerIds = const [],
     required this.tips,
+    this.photoAsset = '',
+    this.photoAttribution = '',
   });
 
   GrowthStage get growthStage => parseStageCode(stageCode);
@@ -110,6 +114,8 @@ class AgriCropStage {
       tips: (json['tips'] as List<dynamic>? ?? const [])
           .map((e) => e.toString())
           .toList(),
+      photoAsset: (json['photoAsset'] ?? '').toString(),
+      photoAttribution: (json['photoAttribution'] ?? '').toString(),
     );
   }
 }
@@ -284,6 +290,8 @@ class AgriCrop {
   final CropPairList cropRotation;
   final CropTopicTips topicTips;
   final List<CropWeeklyStageGuide> weeklyTimeline;
+  final String photoAsset;
+  final String photoAttribution;
 
   const AgriCrop({
     required this.id,
@@ -314,11 +322,34 @@ class AgriCrop {
     this.cropRotation = const CropPairList(),
     this.topicTips = const CropTopicTips(),
     this.weeklyTimeline = const [],
+    this.photoAsset = '',
+    this.photoAttribution = '',
   });
 
   String get cycleText => '$cycleDaysMin – $cycleDaysMax ngày';
   String get phRange => '${phMin.toStringAsFixed(1)} – ${phMax.toStringAsFixed(1)}';
   String get ecRange => '${ecMin.toStringAsFixed(1)} – ${ecMax.toStringAsFixed(1)}';
+
+  String resolvedPhotoAssetForStage(String stageCode) {
+    for (final s in stages) {
+      if (s.stageCode == stageCode && s.photoAsset.isNotEmpty) {
+        return s.photoAsset;
+      }
+    }
+    if (photoAsset.isNotEmpty) {
+      return photoAsset;
+    }
+    return 'assets/images/crops/${id}_$stageCode.jpg';
+  }
+
+  String resolvedPhotoAttributionForStage(String stageCode) {
+    for (final s in stages) {
+      if (s.stageCode == stageCode && s.photoAttribution.isNotEmpty) {
+        return s.photoAttribution;
+      }
+    }
+    return photoAttribution;
+  }
 
   (double ph, double ec) targetForStage(GrowthStage stage) {
     final code = stageCodeOf(stage);
@@ -399,6 +430,8 @@ class AgriCrop {
           .whereType<Map<String, dynamic>>()
           .map(CropWeeklyStageGuide.fromJson)
           .toList(),
+      photoAsset: (json['photoAsset'] ?? '').toString(),
+      photoAttribution: (json['photoAttribution'] ?? '').toString(),
     );
   }
 }

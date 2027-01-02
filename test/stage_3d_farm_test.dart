@@ -8,6 +8,7 @@ import 'package:agro_ot_mobile/presentation/screens/tabs/farm_management_tab.dar
 import 'package:agro_ot_mobile/presentation/state/agri_library_controller.dart';
 import 'package:agro_ot_mobile/presentation/state/farm_nutrition_controller.dart';
 import 'package:agro_ot_mobile/presentation/state/farm_plot_controller.dart';
+import 'package:agro_ot_mobile/presentation/widgets/crop_real_photo_gallery.dart';
 import 'package:agro_ot_mobile/presentation/widgets/tactile_3d/tactile_3d.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -755,13 +756,19 @@ void main() {
         findsOneWidget,
       );
 
-      // 4. Tap `Chi tiết` on inspector card -> navigates to CropDetailScreen with Crop3DTurntable!
+      // 4. Tap `Chi tiết` on inspector card -> navigates to CropDetailScreen with CropRealPhotoGallery & 3D toggle!
       await tester.ensureVisible(find.byKey(const Key('bed_inspector_detail_btn')));
       await tester.pump(const Duration(milliseconds: 150));
       await tester.tap(find.byKey(const Key('bed_inspector_detail_btn')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 450));
       expect(find.byType(CropDetailScreen), findsOneWidget);
+      expect(find.byType(CropRealPhotoGallery), findsOneWidget);
+      expect(find.byType(Crop3DTurntable), findsNothing);
+
+      await tester.tap(find.byKey(const Key('crop_view_3d_btn')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
       expect(find.byType(Crop3DTurntable), findsOneWidget);
 
       // Pop back to FarmManagementTab and dismiss inspector card with ×
