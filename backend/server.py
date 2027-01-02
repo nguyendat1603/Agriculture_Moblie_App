@@ -11,10 +11,10 @@ import argparse
 import json
 import os
 import secrets
-import sqlite3
 import sys
 import urllib.parse
 import uuid
+from collections.abc import Callable
 from datetime import date
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -57,10 +57,8 @@ _load_dotenv()
 from db import (
     DEFAULT_USER_ID,
     Database,
-    hash_password,
     strip_vn_accents,
     utc_now_iso,
-    verify_password,
 )
 
 MAX_BODY_BYTES = 2 * 1024 * 1024  # 2 MB
@@ -76,6 +74,21 @@ class _UnauthorizedError(Exception):
 
 class _PayloadTooLargeError(Exception):
     pass
+
+
+from services.auth_service import (
+    AuthError,
+    change_password,
+    get_authenticated_user,
+    login_or_register_google,
+    login_with_password,
+    logout_user,
+    register_with_password,
+    request_email_otp,
+    reset_password_with_otp,
+    verify_email_otp,
+    verify_google_id_token,
+)
 from services.diagnosis_service import diagnose_by_image, diagnose_by_symptoms
 from services.gemini_service import (
     chat_with_gemini,
@@ -255,6 +268,7 @@ def make_handler(
     db: Database,
     *,
     allow_ai_network: bool = True,
+    google_token_verifier: Callable[[str], dict[str, Any]] | None = None,
 ) -> type[BaseHTTPRequestHandler]:
 
     class AgroApiHandler(BaseHTTPRequestHandler):
@@ -276,6 +290,10 @@ def make_handler(
             self.wfile.write(body)
 
         def _handle_exception(self, exc: Exception) -> None:
+            if isinstance(exc, AuthError):
+                return self._send_json(
+                    {"error": exc.message, **exc.extra}, exc.status_code
+                )
             if isinstance(exc, _BadRequestError):
                 return self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
             if isinstance(exc, _UnauthorizedError):
@@ -312,9 +330,11 @@ def make_handler(
                 raise _BadRequestError("Body phải là một JSON object")
             return parsed
 
-        def _resolve_user_id(self) -> str:
+        def _resolve_user_id(self, *, require_auth: bool = False) -> str:
             auth = (self.headers.get("Authorization") or "").strip()
             if not auth:
+                if require_auth:
+                    raise _UnauthorizedError("Yêu cầu đăng nhập (thiếu Bearer token)")
                 return DEFAULT_USER_ID
             if not auth.startswith("Bearer "):
                 raise _UnauthorizedError("Header Authorization phải theo chuẩn Bearer")
@@ -326,7 +346,12 @@ def make_handler(
                     "SELECT id FROM users_profiles WHERE token = ?", (token,)
                 ).fetchone()
                 if row:
-                    return str(row["id"])
+                    uid = str(row["id"])
+                    if require_auth and uid == DEFAULT_USER_ID:
+                        raise _UnauthorizedError(
+                            "Tài khoản Khách không thể thực hiện thao tác này"
+                        )
+                    return uid
             raise _UnauthorizedError("Token xác thực không hợp lệ")
 
         def do_OPTIONS(self) -> None:
@@ -627,11 +652,20 @@ def make_handler(
                         ]
                     return self._send_json({"count": len(items), "items": items})
 
+                if path == "/api/v1/auth/me":
+                    uid = self._resolve_user_id(require_auth=True)
+                    return self._send_json(get_authenticated_user(db, uid))
+
                 if path == "/api/v1/me/profile":
                     uid = self._resolve_user_id()
                     with db.connect() as conn:
                         u = conn.execute(
-                            "SELECT id, email, display_name, location_name, latitude, longitude, role, is_verified_expert FROM users_profiles WHERE id = ?",
+                            """
+                            SELECT id, email, display_name, location_name, latitude, longitude,
+                                   role, is_verified_expert, auth_provider, email_verified,
+                                   avatar_url, password_hash
+                            FROM users_profiles WHERE id = ?
+                            """,
                             (uid,),
                         ).fetchone()
                         if not u:
@@ -646,6 +680,10 @@ def make_handler(
                                 "longitude": u["longitude"],
                                 "role": u["role"],
                                 "isVerifiedExpert": bool(u["is_verified_expert"]),
+                                "authProvider": u["auth_provider"] or "local",
+                                "emailVerified": bool(u["email_verified"]),
+                                "avatarUrl": u["avatar_url"] or "",
+                                "hasPassword": bool(u["password_hash"]),
                             }
                         )
 
@@ -829,7 +867,6 @@ def make_handler(
             path = parsed.path.rstrip("/")
             try:
                 body = self._read_json_body()
-                uid = self._resolve_user_id()
 
                 if path == "/api/v1/ai/chat":
                     message = str(body.get("message") or "").strip()
@@ -848,57 +885,86 @@ def make_handler(
                     )
                     return self._send_json(result)
 
+                if path == "/api/v1/auth/otp/request":
+                    purpose = str(body.get("purpose") or "").strip()
+                    email = str(body.get("email") or "").strip()
+                    if purpose == "change_password" and (
+                        not email or (self.headers.get("Authorization") or "").strip()
+                    ):
+                        auth_uid = self._resolve_user_id(require_auth=not email)
+                        if auth_uid != DEFAULT_USER_ID:
+                            me = get_authenticated_user(db, auth_uid)
+                            if not email:
+                                email = str(me.get("email") or "")
+                            elif email.strip().lower() != str(me.get("email") or "").lower():
+                                raise _UnauthorizedError(
+                                    "Email không khớp với tài khoản đang đăng nhập"
+                                )
+                    res = request_email_otp(db, email, purpose)
+                    return self._send_json(res)
+
+                if path == "/api/v1/auth/otp/verify":
+                    email = str(body.get("email") or "").strip()
+                    purpose = str(body.get("purpose") or "").strip()
+                    otp_code = str(body.get("otpCode") or body.get("code") or "").strip()
+                    res = verify_email_otp(db, email, purpose, otp_code, consume=False)
+                    return self._send_json(res)
+
                 if path == "/api/v1/auth/register":
-                    email = (body.get("email") or "").strip().lower()
-                    password = body.get("password") or ""
-                    display_name = (body.get("displayName") or "Người làm vườn").strip()
-                    if not email or len(password) < 4:
-                        return self._send_json(
-                            {"error": "Email và mật khẩu (>= 4 ký tự) là bắt buộc"},
-                            HTTPStatus.BAD_REQUEST,
-                        )
-                    new_id = str(uuid.uuid4())
-                    token = secrets.token_hex(24)
-                    try:
-                        with db.connect() as conn:
-                            conn.execute(
-                                """
-                                INSERT INTO users_profiles (
-                                    id, email, password_hash, token, display_name,
-                                    location_name, role, is_verified_expert, created_at
-                                ) VALUES (?, ?, ?, ?, ?, ?, 'farmer', 0, ?)
-                                """,
-                                (
-                                    new_id, email, hash_password(password), token,
-                                    display_name, body.get("locationName") or "Việt Nam",
-                                    utc_now_iso(),
-                                ),
-                            )
-                    except sqlite3.IntegrityError:
-                        return self._send_json({"error": "Email đã được đăng ký"}, HTTPStatus.CONFLICT)
-                    return self._send_json(
-                        {"userId": new_id, "token": token, "displayName": display_name},
-                        HTTPStatus.CREATED,
+                    res = register_with_password(
+                        db,
+                        email=str(body.get("email") or ""),
+                        password=str(body.get("password") or ""),
+                        display_name=str(body.get("displayName") or "Người làm vườn"),
+                        location_name=str(body.get("locationName") or "Đà Lạt, Lâm Đồng"),
+                        otp_code=str(body.get("otpCode") or body.get("code") or ""),
+                        require_otp=bool(body.get("requireOtp")),
                     )
+                    return self._send_json(res, HTTPStatus.CREATED)
 
                 if path == "/api/v1/auth/login":
-                    email = (body.get("email") or "").strip().lower()
-                    password = body.get("password") or ""
-                    with db.connect() as conn:
-                        u = conn.execute(
-                            "SELECT * FROM users_profiles WHERE email = ?",
-                            (email,),
-                        ).fetchone()
-                        if not u or not verify_password(password, u["password_hash"]):
-                            return self._send_json({"error": "Sai email hoặc mật khẩu"}, HTTPStatus.UNAUTHORIZED)
-                        return self._send_json(
-                            {
-                                "userId": u["id"],
-                                "token": u["token"],
-                                "displayName": u["display_name"],
-                                "role": u["role"],
-                            }
-                        )
+                    res = login_with_password(
+                        db,
+                        email=str(body.get("email") or ""),
+                        password=str(body.get("password") or ""),
+                        otp_code=str(body.get("otpCode") or body.get("code") or ""),
+                    )
+                    return self._send_json(res)
+
+                if path == "/api/v1/auth/google":
+                    id_token = str(body.get("idToken") or body.get("id_token") or "").strip()
+                    claims = verify_google_id_token(
+                        id_token,
+                        token_verifier=google_token_verifier,
+                    )
+                    res = login_or_register_google(db, claims)
+                    return self._send_json(res)
+
+                if path == "/api/v1/auth/change-password":
+                    uid = self._resolve_user_id(require_auth=True)
+                    res = change_password(
+                        db,
+                        uid,
+                        str(body.get("currentPassword") or ""),
+                        str(body.get("newPassword") or ""),
+                        str(body.get("otpCode") or body.get("code") or ""),
+                    )
+                    return self._send_json({"status": "password_changed", **res})
+
+                if path == "/api/v1/auth/reset-password":
+                    res = reset_password_with_otp(
+                        db,
+                        str(body.get("email") or ""),
+                        str(body.get("otpCode") or body.get("code") or ""),
+                        str(body.get("newPassword") or ""),
+                    )
+                    return self._send_json({"status": "password_reset", **res})
+
+                if path == "/api/v1/auth/logout":
+                    uid = self._resolve_user_id(require_auth=True)
+                    return self._send_json(logout_user(db, uid))
+
+                uid = self._resolve_user_id()
 
                 if path == "/api/v1/diagnose/symptoms":
                     result = diagnose_by_symptoms(
@@ -1130,7 +1196,8 @@ def make_handler(
                             SET display_name = COALESCE(?, display_name),
                                 location_name = COALESCE(?, location_name),
                                 latitude = COALESCE(?, latitude),
-                                longitude = COALESCE(?, longitude)
+                                longitude = COALESCE(?, longitude),
+                                updated_at = ?
                             WHERE id = ?
                             """,
                             (
@@ -1138,6 +1205,7 @@ def make_handler(
                                 body.get("locationName"),
                                 body.get("latitude"),
                                 body.get("longitude"),
+                                utc_now_iso(),
                                 uid,
                             ),
                         )
@@ -1215,11 +1283,13 @@ def create_server(
     db: Database | None = None,
     *,
     allow_ai_network: bool = True,
+    google_token_verifier: Callable[[str], dict[str, Any]] | None = None,
 ) -> ThreadingHTTPServer:
     database = db or Database()
     handler = make_handler(
         database,
         allow_ai_network=allow_ai_network,
+        google_token_verifier=google_token_verifier,
     )
     return ThreadingHTTPServer((host, port), handler)
 

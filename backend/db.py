@@ -216,8 +216,28 @@ class Database:
                     longitude REAL NOT NULL DEFAULT 108.458313,
                     role TEXT NOT NULL DEFAULT 'farmer',
                     is_verified_expert INTEGER NOT NULL DEFAULT 0,
+                    google_sub TEXT,
+                    auth_provider TEXT NOT NULL DEFAULT 'local',
+                    email_verified INTEGER NOT NULL DEFAULT 0,
+                    avatar_url TEXT NOT NULL DEFAULT '',
+                    updated_at TEXT NOT NULL DEFAULT '',
                     created_at TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS auth_otps (
+                    id TEXT PRIMARY KEY,
+                    email TEXT NOT NULL,
+                    purpose TEXT NOT NULL,
+                    code_hash TEXT NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    attempts INTEGER NOT NULL DEFAULT 0,
+                    max_attempts INTEGER NOT NULL DEFAULT 5,
+                    used_at TEXT,
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_auth_otps_email_purpose_created
+                    ON auth_otps(email, purpose, created_at DESC);
 
                 CREATE TABLE IF NOT EXISTS user_crops (
                     id TEXT PRIMARY KEY,
@@ -324,6 +344,35 @@ class Database:
                 conn.execute(
                     "ALTER TABLE community_comments ADD COLUMN image_base64 TEXT NOT NULL DEFAULT ''"
                 )
+            user_cols = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(users_profiles)").fetchall()
+            }
+            if "google_sub" not in user_cols:
+                conn.execute("ALTER TABLE users_profiles ADD COLUMN google_sub TEXT")
+            if "auth_provider" not in user_cols:
+                conn.execute(
+                    "ALTER TABLE users_profiles ADD COLUMN auth_provider TEXT NOT NULL DEFAULT 'local'"
+                )
+            if "email_verified" not in user_cols:
+                conn.execute(
+                    "ALTER TABLE users_profiles ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0"
+                )
+            if "avatar_url" not in user_cols:
+                conn.execute(
+                    "ALTER TABLE users_profiles ADD COLUMN avatar_url TEXT NOT NULL DEFAULT ''"
+                )
+            if "updated_at" not in user_cols:
+                conn.execute(
+                    "ALTER TABLE users_profiles ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''"
+                )
+            conn.execute(
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_users_profiles_google_sub
+                ON users_profiles(google_sub)
+                WHERE google_sub IS NOT NULL
+                """
+            )
             conn.execute(
                 """
                 UPDATE cultivation_tips

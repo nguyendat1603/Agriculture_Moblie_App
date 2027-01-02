@@ -3,11 +3,15 @@ import 'package:flutter/services.dart';
 
 import '../../../core/theme/plantix_theme.dart';
 import '../../../data/models/agri_models.dart';
+import '../../../data/models/auth_models.dart';
 import '../../state/agri_library_controller.dart';
+import '../../state/auth_controller.dart';
 import '../../state/farm_nutrition_controller.dart';
 import '../../state/farm_plot_controller.dart';
 import '../../widgets/mam_xanh_logo.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
+import '../auth/auth_screen.dart';
+import '../auth/change_password_screen.dart';
 import '../details/crop_detail_screen.dart';
 import '../tools/dosage_sprayer_calculator_screen.dart';
 import '../tools/farm_economics_calculator_screen.dart';
@@ -16,12 +20,13 @@ import '../tools/season_journal_screen.dart';
 import '../tools/symptom_checker_screen.dart';
 
 /// Tab 5: Cá nhân — Hồ sơ nông hộ (Liquid Glass + thanh tiến trình ống nước),
-/// Dữ liệu đã lưu và Công cụ (Soft 3D Clay).
-class ProfileTab extends StatelessWidget {
+/// Tài khoản AgriLib (OTP / Google OAuth), Dữ liệu đã lưu và Công cụ.
+class ProfileTab extends StatefulWidget {
   final FarmNutritionController nutritionController;
   final AgriLibraryController library;
   final VoidCallback onOpenLibraryTab;
   final FarmPlotController? farmController;
+  final AuthController? authController;
 
   const ProfileTab({
     super.key,
@@ -29,270 +34,703 @@ class ProfileTab extends StatelessWidget {
     required this.library,
     required this.onOpenLibraryTab,
     this.farmController,
+    this.authController,
   });
+
+  @override
+  State<ProfileTab> createState() => _ProfileTabState();
+}
+
+class _ProfileTabState extends State<ProfileTab> {
+  AuthController? _ownedAuthController;
+
+  AuthController get _effectiveAuth =>
+      widget.authController ?? _ownedAuthController!;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.authController == null) {
+      _ownedAuthController = AuthController(library: widget.library);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ProfileTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.authController != widget.authController) {
+      if (widget.authController != null) {
+        _ownedAuthController?.dispose();
+        _ownedAuthController = null;
+      } else {
+        _ownedAuthController ??= AuthController(library: widget.library);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _ownedAuthController?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: Listenable.merge([
-        library,
-        nutritionController,
-        if (farmController != null) farmController!,
+        widget.library,
+        widget.nutritionController,
+        _effectiveAuth,
+        if (widget.farmController != null) widget.farmController!,
       ]),
       builder: (context, _) {
-        final online = library.isBackendOnline;
+        final online = widget.library.isBackendOnline;
         return Scaffold(
           backgroundColor: PlantixTheme.background,
           appBar: AppBar(
             title: const Text('Cá nhân'),
           ),
-          body: ListView(
+          body: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            children: [
-              // 1. Farmer Summary Liquid Glass Hero + Water-Tube Profile Progress
-              _buildFarmerSummaryCard(context, online),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // 1. Farmer Summary Liquid Glass Hero + Water-Tube Profile Progress
+                _buildFarmerSummaryCard(context, online),
 
-              const Padding(
-                padding: EdgeInsets.fromLTRB(4, 20, 4, 8),
-                child: Text(
-                  'ĐÃ LƯU',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
-                    color: PlantixTheme.textMuted,
+                const SizedBox(height: 14),
+
+                // 1b. Tài khoản AgriLib (Crisp flat Container — keeps Clay3DCard == 2)
+                _buildAccountCard(context),
+
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(4, 20, 4, 8),
+                  child: Text(
+                    'ĐÃ LƯU',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.6,
+                      color: PlantixTheme.textMuted,
+                    ),
                   ),
                 ),
-              ),
 
-              // 2. Saved Data Clay3DCard group
-              Clay3DCard(
-                borderRadius: PlantixTheme.radiusCard,
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  children: [
-                    _TactileSettingsRow(
-                      leading: _iconBadge(
-                        icon: Icons.history_rounded,
-                        iconColor: PlantixTheme.primary,
-                        fill: PlantixTheme.primaryTint,
-                        border: PlantixTheme.primaryBorder,
+                // 2. Saved Data Clay3DCard group
+                Clay3DCard(
+                  borderRadius: PlantixTheme.radiusCard,
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    children: [
+                      _TactileSettingsRow(
+                        leading: _iconBadge(
+                          icon: Icons.history_rounded,
+                          iconColor: PlantixTheme.primary,
+                          fill: PlantixTheme.primaryTint,
+                          border: PlantixTheme.primaryBorder,
+                        ),
+                        title: 'Lịch sử chẩn đoán',
+                        trailingBadge:
+                            '${widget.library.diagnosisHistory.length}',
+                        onTap: () => _showDiagnosisHistorySheet(context),
                       ),
-                      title: 'Lịch sử chẩn đoán',
-                      trailingBadge: '${library.diagnosisHistory.length}',
-                      onTap: () => _showDiagnosisHistorySheet(context),
-                    ),
-                    const Divider(indent: 64, endIndent: 14),
-                    _TactileSettingsRow(
-                      leading: _iconBadge(
-                        icon: Icons.science_outlined,
-                        iconColor: PlantixTheme.emerald,
-                        fill: PlantixTheme.emeraldTint,
-                        border: PlantixTheme.emeraldBorder,
+                      const Divider(indent: 64, endIndent: 14),
+                      _TactileSettingsRow(
+                        leading: _iconBadge(
+                          icon: Icons.science_outlined,
+                          iconColor: PlantixTheme.emerald,
+                          fill: PlantixTheme.emeraldTint,
+                          border: PlantixTheme.emeraldBorder,
+                        ),
+                        title: 'Công thức pH & EC',
+                        trailingBadge: '${widget.library.savedRecipes.length}',
+                        onTap: () => _showSavedRecipesSheet(context),
                       ),
-                      title: 'Công thức pH & EC',
-                      trailingBadge: '${library.savedRecipes.length}',
-                      onTap: () => _showSavedRecipesSheet(context),
-                    ),
-                    const Divider(indent: 64, endIndent: 14),
-                    _TactileSettingsRow(
-                      leading: _iconBadge(
-                        icon: Icons.receipt_long_outlined,
-                        iconColor: PlantixTheme.soilOlive,
-                        fill: PlantixTheme.soilOliveTint,
-                        border: const Color(0xFFDDE0C5),
-                      ),
-                      title: 'Tính toán gần đây',
-                      trailingBadge:
-                          '${library.recentCalculations.length}/20',
-                      onTap: () {
-                        Navigator.of(context).push(
-                          SmoothPageRoute<void>(
-                            builder: (_) => FarmEconomicsCalculatorScreen(
-                              library: library,
+                      const Divider(indent: 64, endIndent: 14),
+                      _TactileSettingsRow(
+                        leading: _iconBadge(
+                          icon: Icons.receipt_long_outlined,
+                          iconColor: PlantixTheme.soilOlive,
+                          fill: PlantixTheme.soilOliveTint,
+                          border: const Color(0xFFDDE0C5),
+                        ),
+                        title: 'Tính toán gần đây',
+                        trailingBadge:
+                            '${widget.library.recentCalculations.length}/20',
+                        onTap: () {
+                          Navigator.of(context).push(
+                            SmoothPageRoute<void>(
+                              builder: (_) => FarmEconomicsCalculatorScreen(
+                                library: widget.library,
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(indent: 64, endIndent: 14),
-                    _TactileSettingsRow(
-                      leading: _iconBadge(
-                        icon: Icons.bookmark_outline_rounded,
-                        iconColor: PlantixTheme.amber,
-                        fill: PlantixTheme.amberTint,
-                        border: const Color(0xFFF6D8A8),
+                          );
+                        },
                       ),
-                      title: 'Bệnh đã đánh dấu',
-                      trailingBadge: '${library.bookmarkedDiseaseIds.length}',
-                      onTap: () => _showBookmarksSheet(context),
-                    ),
-                  ],
-                ),
-              ),
-
-              const Padding(
-                padding: EdgeInsets.fromLTRB(4, 20, 4, 8),
-                child: Text(
-                  'CÔNG CỤ',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
-                    color: PlantixTheme.textMuted,
+                      const Divider(indent: 64, endIndent: 14),
+                      _TactileSettingsRow(
+                        leading: _iconBadge(
+                          icon: Icons.bookmark_outline_rounded,
+                          iconColor: PlantixTheme.amber,
+                          fill: PlantixTheme.amberTint,
+                          border: const Color(0xFFF6D8A8),
+                        ),
+                        title: 'Bệnh đã đánh dấu',
+                        trailingBadge:
+                            '${widget.library.bookmarkedDiseaseIds.length}',
+                        onTap: () => _showBookmarksSheet(context),
+                      ),
+                    ],
                   ),
                 ),
-              ),
 
-              // 3. Tools Clay3DCard group
-              Clay3DCard(
-                borderRadius: PlantixTheme.radiusCard,
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  children: [
-                    _TactileSettingsRow(
-                      key: const ValueKey<String>(
-                        'profile_season_journal_row',
-                      ),
-                      leading: _iconBadge(
-                        icon: Icons.menu_book_rounded,
-                        iconColor: PlantixTheme.healthy,
-                        fill: PlantixTheme.healthyTint,
-                        border: PlantixTheme.primaryBorder,
-                      ),
-                      title: 'Nhật ký mùa vụ & Thu hoạch',
-                      onTap: () => _openSeasonJournal(context),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(4, 20, 4, 8),
+                  child: Text(
+                    'CÔNG CỤ',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.6,
+                      color: PlantixTheme.textMuted,
                     ),
-                    const Divider(indent: 64, endIndent: 14),
-                    _TactileSettingsRow(
-                      key: const ValueKey<String>('profile_json_backup_row'),
-                      leading: _iconBadge(
-                        icon: Icons.backup_outlined,
-                        iconColor: PlantixTheme.skyBlue,
-                        fill: PlantixTheme.skyTint,
-                        border: const Color(0xFFBFDBFE),
-                      ),
-                      title: 'Sao lưu / Khôi phục JSON',
-                      trailingText: 'Offline',
-                      onTap: () => _openJsonBackupSheet(context),
-                    ),
-                    const Divider(indent: 64, endIndent: 14),
-                    _TactileSettingsRow(
-                      leading: const Clay3DIcon(
-                        'economics_3d.png',
-                        size: 38,
-                        borderRadius: PlantixTheme.radiusControl,
-                      ),
-                      title: 'Kinh tế & lợi nhuận',
-                      onTap: () {
-                        Navigator.of(context).push(
-                          SmoothPageRoute<void>(
-                            builder: (_) => FarmEconomicsCalculatorScreen(
-                              library: library,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(indent: 64, endIndent: 14),
-                    _TactileSettingsRow(
-                      leading: const Clay3DIcon(
-                        'sprayer_3d.png',
-                        size: 38,
-                        borderRadius: PlantixTheme.radiusControl,
-                      ),
-                      title: 'Liều lượng & bình phun',
-                      onTap: () {
-                        Navigator.of(context).push(
-                          SmoothPageRoute<void>(
-                            builder: (_) => DosageSprayerCalculatorScreen(
-                              library: library,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(indent: 64, endIndent: 14),
-                    _TactileSettingsRow(
-                      leading: const Clay3DIcon(
-                        'fertilizer_npk_3d.png',
-                        size: 38,
-                        borderRadius: PlantixTheme.radiusControl,
-                      ),
-                      title: 'Phân bón NPK & pH/EC',
-                      onTap: () {
-                        Navigator.of(context).push(
-                          SmoothPageRoute<void>(
-                            builder: (_) => NutritionCalculatorScreen(
-                              controller: nutritionController,
-                              library: library,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(indent: 64, endIndent: 14),
-                    _TactileSettingsRow(
-                      leading: const Clay3DIcon(
-                        'leaf_scan_3d.png',
-                        size: 38,
-                        borderRadius: PlantixTheme.radiusControl,
-                      ),
-                      title: 'Chẩn đoán triệu chứng',
-                      onTap: () {
-                        Navigator.of(context).push(
-                          SmoothPageRoute<void>(
-                            builder: (_) =>
-                                SymptomCheckerScreen(library: library),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(indent: 64, endIndent: 14),
-                    _TactileSettingsRow(
-                      leading: _iconBadge(
-                        icon: Icons.info_outline_rounded,
-                        iconColor: PlantixTheme.primary,
-                        fill: PlantixTheme.primaryTint,
-                        border: PlantixTheme.primaryBorder,
-                      ),
-                      title: 'Nguồn dữ liệu',
-                      trailingText: 'FAO · EPPO · CABI',
-                      onTap: () {
-                        showAboutDialog(
-                          context: context,
-                          applicationName: 'Mầm Xanh',
-                          applicationVersion: '1.0.0',
-                          applicationIcon: const MamXanhLogo(
-                            size: 48,
-                            borderRadius: PlantixTheme.radiusCard,
-                          ),
-                          children: const [
-                            Text(
-                              'Dữ liệu 25 cây trồng & 40 sâu bệnh từ FAO EcoCrop, EPPO, CABI PlantwisePlus và Open-Meteo.',
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+
+                // 3. Tools Clay3DCard group
+                Clay3DCard(
+                  borderRadius: PlantixTheme.radiusCard,
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    children: [
+                      _TactileSettingsRow(
+                        key: const ValueKey<String>(
+                          'profile_season_journal_row',
+                        ),
+                        leading: _iconBadge(
+                          icon: Icons.menu_book_rounded,
+                          iconColor: PlantixTheme.healthy,
+                          fill: PlantixTheme.healthyTint,
+                          border: PlantixTheme.primaryBorder,
+                        ),
+                        title: 'Nhật ký mùa vụ & Thu hoạch',
+                        onTap: () => _openSeasonJournal(context),
+                      ),
+                      const Divider(indent: 64, endIndent: 14),
+                      _TactileSettingsRow(
+                        key: const ValueKey<String>('profile_json_backup_row'),
+                        leading: _iconBadge(
+                          icon: Icons.backup_outlined,
+                          iconColor: PlantixTheme.skyBlue,
+                          fill: PlantixTheme.skyTint,
+                          border: const Color(0xFFBFDBFE),
+                        ),
+                        title: 'Sao lưu / Khôi phục JSON',
+                        trailingText: 'Offline',
+                        onTap: () => _openJsonBackupSheet(context),
+                      ),
+                      const Divider(indent: 64, endIndent: 14),
+                      _TactileSettingsRow(
+                        leading: const Clay3DIcon(
+                          'economics_3d.png',
+                          size: 38,
+                          borderRadius: PlantixTheme.radiusControl,
+                        ),
+                        title: 'Kinh tế & lợi nhuận',
+                        onTap: () {
+                          Navigator.of(context).push(
+                            SmoothPageRoute<void>(
+                              builder: (_) => FarmEconomicsCalculatorScreen(
+                                library: widget.library,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const Divider(indent: 64, endIndent: 14),
+                      _TactileSettingsRow(
+                        leading: const Clay3DIcon(
+                          'sprayer_3d.png',
+                          size: 38,
+                          borderRadius: PlantixTheme.radiusControl,
+                        ),
+                        title: 'Liều lượng & bình phun',
+                        onTap: () {
+                          Navigator.of(context).push(
+                            SmoothPageRoute<void>(
+                              builder: (_) => DosageSprayerCalculatorScreen(
+                                library: widget.library,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const Divider(indent: 64, endIndent: 14),
+                      _TactileSettingsRow(
+                        leading: const Clay3DIcon(
+                          'fertilizer_npk_3d.png',
+                          size: 38,
+                          borderRadius: PlantixTheme.radiusControl,
+                        ),
+                        title: 'Phân bón NPK & pH/EC',
+                        onTap: () {
+                          Navigator.of(context).push(
+                            SmoothPageRoute<void>(
+                              builder: (_) => NutritionCalculatorScreen(
+                                controller: widget.nutritionController,
+                                library: widget.library,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const Divider(indent: 64, endIndent: 14),
+                      _TactileSettingsRow(
+                        leading: const Clay3DIcon(
+                          'leaf_scan_3d.png',
+                          size: 38,
+                          borderRadius: PlantixTheme.radiusControl,
+                        ),
+                        title: 'Chẩn đoán triệu chứng',
+                        onTap: () {
+                          Navigator.of(context).push(
+                            SmoothPageRoute<void>(
+                              builder: (_) =>
+                                  SymptomCheckerScreen(library: widget.library),
+                            ),
+                          );
+                        },
+                      ),
+                      const Divider(indent: 64, endIndent: 14),
+                      _TactileSettingsRow(
+                        leading: _iconBadge(
+                          icon: Icons.info_outline_rounded,
+                          iconColor: PlantixTheme.primary,
+                          fill: PlantixTheme.primaryTint,
+                          border: PlantixTheme.primaryBorder,
+                        ),
+                        title: 'Nguồn dữ liệu',
+                        trailingText: 'FAO · EPPO · CABI',
+                        onTap: () {
+                          showAboutDialog(
+                            context: context,
+                            applicationName: 'AgriLib',
+                            applicationVersion: '1.0.0',
+                            applicationIcon: const MamXanhLogo(
+                              size: 48,
+                              borderRadius: PlantixTheme.radiusCard,
+                            ),
+                            children: const [
+                              Text(
+                                'Dữ liệu 25 cây trồng & 40 sâu bệnh từ FAO EcoCrop, EPPO, CABI PlantwisePlus và Open-Meteo.',
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
     );
   }
 
+  Widget _buildAccountCard(BuildContext context) {
+    final auth = _effectiveAuth;
+    final account = auth.currentAccount;
+    final isSignedIn = auth.isAuthenticated;
+
+    final String verifiedLabel = account.authProvider == AuthProviderType.google
+        ? 'Google OAuth'
+        : (account.emailVerified ? 'Đã xác thực OTP' : 'Email & Mật khẩu');
+
+    return Container(
+      key: const ValueKey<String>('profile_account_card'),
+      padding: const EdgeInsets.all(14),
+      decoration: PlantixTheme.cardDecoration(
+        radius: PlantixTheme.radiusCard,
+        elevated: false,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              _iconBadge(
+                icon: isSignedIn
+                    ? Icons.verified_user_outlined
+                    : Icons.account_circle_outlined,
+                iconColor: PlantixTheme.primary,
+                fill: PlantixTheme.primaryTint,
+                border: PlantixTheme.primaryBorder,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Flexible(
+                          child: Text(
+                            'Tài khoản AgriLib',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: PlantixTheme.textPrimary,
+                            ),
+                          ),
+                        ),
+                        if (isSignedIn) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            key: const ValueKey<String>(
+                              'profile_account_verified_badge',
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: account.authProvider ==
+                                      AuthProviderType.google
+                                  ? PlantixTheme.skyTint
+                                  : PlantixTheme.healthyTint,
+                              borderRadius: BorderRadius.circular(
+                                PlantixTheme.radiusBadge,
+                              ),
+                              border: Border.all(
+                                color: account.authProvider ==
+                                        AuthProviderType.google
+                                    ? const Color(0xFFBFDBFE)
+                                    : PlantixTheme.primaryBorder,
+                              ),
+                            ),
+                            child: Text(
+                              verifiedLabel,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                color: account.authProvider ==
+                                        AuthProviderType.google
+                                    ? PlantixTheme.skyBlue
+                                    : PlantixTheme.healthyText,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      isSignedIn
+                          ? account.email
+                          : 'Chế độ Khách · Dữ liệu lưu cục bộ',
+                      key: const ValueKey<String>('profile_account_subtitle'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: PlantixTheme.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (!isSignedIn)
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: FilledButton.icon(
+                    key: const ValueKey<String>('profile_open_auth_btn'),
+                    onPressed: auth.isBusy
+                        ? null
+                        : () {
+                            ScaffoldMessenger.of(context).clearSnackBars();
+                            Navigator.of(context).push(
+                              SmoothPageRoute<void>(
+                                builder: (_) => AuthScreen(
+                                  authController: auth,
+                                ),
+                              ),
+                            );
+                          },
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                    ),
+                    icon: const Icon(Icons.login_rounded, size: 17),
+                    label: const Text(
+                      'Đăng nhập / Đăng ký',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: OutlinedButton(
+                    key: const ValueKey<String>('profile_google_quick_btn'),
+                    onPressed: auth.isBusy
+                        ? null
+                        : () => _handleGoogleQuickLogin(context),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 10,
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'G',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFF1A73E8),
+                          ),
+                        ),
+                        SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'Google',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: PlantixTheme.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: OutlinedButton.icon(
+                    key: const ValueKey<String>(
+                      'profile_change_password_btn',
+                    ),
+                    onPressed: auth.isBusy
+                        ? null
+                        : () {
+                            ScaffoldMessenger.of(context).clearSnackBars();
+                            Navigator.of(context).push(
+                              SmoothPageRoute<void>(
+                                builder: (_) => ChangePasswordScreen(
+                                  authController: auth,
+                                ),
+                              ),
+                            );
+                          },
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 10,
+                      ),
+                    ),
+                    icon: const Icon(Icons.password_rounded, size: 16),
+                    label: const Text(
+                      'Đổi mật khẩu (OTP)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12.5),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: OutlinedButton.icon(
+                    key: const ValueKey<String>('profile_logout_btn'),
+                    onPressed: auth.isBusy
+                        ? null
+                        : () async {
+                            await auth.logout();
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Đã đăng xuất tài khoản AgriLib.'),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: PlantixTheme.coral,
+                      side: BorderSide(
+                        color: PlantixTheme.coral.withValues(alpha: 0.35),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 10,
+                      ),
+                    ),
+                    icon: const Icon(Icons.logout_rounded, size: 16),
+                    label: const Text(
+                      'Đăng xuất',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12.5),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleGoogleQuickLogin(BuildContext context) async {
+    final auth = _effectiveAuth;
+    final res = await auth.signInWithGoogle();
+    if (!context.mounted) return;
+    if (res.success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Đã đăng nhập Google: ${res.account?.email ?? ''}'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    if (res.googleUnavailable) {
+      final emailCtrl = TextEditingController();
+      final nameCtrl = TextEditingController();
+      String? dialogError;
+      final signedIn = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) => AlertDialog(
+            backgroundColor: PlantixTheme.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusCard),
+              side: const BorderSide(color: PlantixTheme.border),
+            ),
+            title: const Text(
+              'Google OAuth (Chế độ thử nghiệm)',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Thiết bị chưa cấu hình Google Play Services hoặc GOOGLE_CLIENT_ID. Nhập Gmail để kiểm thử đăng nhập Google:',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: PlantixTheme.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: emailCtrl,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(
+                      labelText: 'Email Google',
+                      hintText: 'nongdan@gmail.com',
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: nameCtrl,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(
+                      labelText: 'Tên hiển thị',
+                      hintText: 'Nguyễn Văn A',
+                    ),
+                  ),
+                  if (dialogError != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      dialogError!,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: PlantixTheme.coral,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('Hủy'),
+              ),
+              FilledButton(
+                onPressed: () async {
+                  final fallbackRes = await auth.signInWithGoogle(
+                    fallbackEmail: emailCtrl.text,
+                    fallbackDisplayName: nameCtrl.text,
+                  );
+                  if (!ctx.mounted) return;
+                  if (fallbackRes.success) {
+                    Navigator.of(ctx).pop(true);
+                  } else {
+                    setDialogState(() => dialogError = fallbackRes.message);
+                  }
+                },
+                child: const Text('Tiếp tục'),
+              ),
+            ],
+          ),
+        ),
+      );
+      emailCtrl.dispose();
+      nameCtrl.dispose();
+      if (signedIn == true && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Đã đăng nhập Google thành công.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(res.message),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   Widget _buildFarmerSummaryCard(BuildContext context, bool online) {
-    final hasTrackedCrops = library.trackedCrops.isNotEmpty;
-    final hasNutritionPlan = nutritionController.beds.isNotEmpty &&
-        nutritionController.totalPlantCount > 0;
-    final savedItemsCount = library.bookmarkedDiseaseIds.length +
-        library.savedRecipes.length +
-        library.diagnosisHistory.length +
-        library.recentCalculations.length;
+    final hasTrackedCrops = widget.library.trackedCrops.isNotEmpty;
+    final hasNutritionPlan = widget.nutritionController.beds.isNotEmpty &&
+        widget.nutritionController.totalPlantCount > 0;
+    final savedItemsCount = widget.library.bookmarkedDiseaseIds.length +
+        widget.library.savedRecipes.length +
+        widget.library.diagnosisHistory.length +
+        widget.library.recentCalculations.length;
     final hasSavedKnowledge = savedItemsCount > 0;
 
     final completedMilestones = (hasTrackedCrops ? 1 : 0) +
@@ -303,7 +741,7 @@ class ProfileTab extends StatelessWidget {
     final activeStep =
         completedMilestones <= 0 ? 0 : (completedMilestones - 1).clamp(0, 3);
 
-    final opt = nutritionController.result;
+    final opt = widget.nutritionController.result;
     final phBadge = opt.isNightShutdown
         ? 'Nghỉ đêm'
         : 'pH ${opt.singleBarycenter.ph.toStringAsFixed(1)}';
@@ -334,7 +772,7 @@ class ProfileTab extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'HỒ SƠ · ${library.userLocationName}',
+                      'HỒ SƠ · ${widget.library.userLocationName}',
                       key: const ValueKey<String>('profile_location_name_text'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -347,7 +785,7 @@ class ProfileTab extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      library.userDisplayName,
+                      widget.library.userDisplayName,
                       key: const ValueKey<String>('profile_display_name_text'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -391,7 +829,7 @@ class ProfileTab extends StatelessWidget {
               Expanded(
                 child: _glassMetricChip(
                   icon: Icons.eco_rounded,
-                  value: '${library.trackedCrops.length}',
+                  value: '${widget.library.trackedCrops.length}',
                   label: 'Loại cây',
                 ),
               ),
@@ -399,7 +837,7 @@ class ProfileTab extends StatelessWidget {
               Expanded(
                 child: _glassMetricChip(
                   icon: Icons.science_rounded,
-                  value: '${library.savedRecipes.length}',
+                  value: '${widget.library.savedRecipes.length}',
                   label: 'Công thức',
                 ),
               ),
@@ -407,7 +845,7 @@ class ProfileTab extends StatelessWidget {
               Expanded(
                 child: _glassMetricChip(
                   icon: Icons.calculate_rounded,
-                  value: '${library.recentCalculations.length}',
+                  value: '${widget.library.recentCalculations.length}',
                   label: 'Tính toán',
                 ),
               ),
@@ -518,7 +956,7 @@ class ProfileTab extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        '${library.trackedCrops.length} cây theo dõi · ${nutritionController.beds.length} luống ($phBadge) · ${library.bookmarkedDiseaseIds.length} bệnh đã lưu',
+                        '${widget.library.trackedCrops.length} cây theo dõi · ${widget.nutritionController.beds.length} luống ($phBadge) · ${widget.library.bookmarkedDiseaseIds.length} bệnh đã lưu',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -644,21 +1082,21 @@ class ProfileTab extends StatelessWidget {
   ) {
     switch (stepIndex) {
       case 0:
-        onOpenLibraryTab();
+        widget.onOpenLibraryTab();
         break;
       case 1:
         Navigator.of(context).push(
           SmoothPageRoute<void>(
             builder: (_) => NutritionCalculatorScreen(
-              controller: nutritionController,
-              library: library,
+              controller: widget.nutritionController,
+              library: widget.library,
             ),
           ),
         );
         break;
       case 2:
-        if (library.bookmarkedDiseaseIds.isEmpty &&
-            library.savedRecipes.isNotEmpty) {
+        if (widget.library.bookmarkedDiseaseIds.isEmpty &&
+            widget.library.savedRecipes.isNotEmpty) {
           _showSavedRecipesSheet(context);
         } else {
           _showBookmarksSheet(context);
@@ -669,7 +1107,7 @@ class ProfileTab extends StatelessWidget {
           SnackBar(
             content: Text(
               online
-                  ? 'Hồ sơ đang đồng bộ trực tuyến với máy chủ Mầm Xanh.'
+                  ? 'Hồ sơ đang đồng bộ trực tuyến với máy chủ AgriLib.'
                   : 'Đang dùng chế độ ngoại tuyến — dữ liệu lưu an toàn trên thiết bị.',
             ),
             duration: const Duration(seconds: 2),
@@ -701,7 +1139,7 @@ class ProfileTab extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       builder: (ctx) {
-        final history = library.diagnosisHistory;
+        final history = widget.library.diagnosisHistory;
         return SafeArea(
           top: false,
           child: ListView.builder(
@@ -751,7 +1189,7 @@ class ProfileTab extends StatelessWidget {
               final rec = history[index - 1];
               final top = rec.topPrediction;
               final dis = top != null
-                  ? library.findDiseaseById(top.diseaseId)
+                  ? widget.library.findDiseaseById(top.diseaseId)
                   : null;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -767,7 +1205,7 @@ class ProfileTab extends StatelessWidget {
                           showDiseaseDetailSheet(
                             context,
                             disease: dis,
-                            library: library,
+                            library: widget.library,
                           );
                         }
                       : null,
@@ -833,9 +1271,9 @@ class ProfileTab extends StatelessWidget {
         return SafeArea(
           top: false,
           child: AnimatedBuilder(
-            animation: library,
+            animation: widget.library,
             builder: (_, __) {
-              final recipes = library.savedRecipes;
+              final recipes = widget.library.savedRecipes;
               return ListView.builder(
                 shrinkWrap: true,
                 padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
@@ -926,7 +1364,7 @@ class ProfileTab extends StatelessWidget {
                           icon: Icons.delete_outline_rounded,
                           customIconColor: PlantixTheme.coral,
                           onPressed: () =>
-                              library.deleteNutritionRecipe(r.id),
+                              widget.library.deleteNutritionRecipe(r.id),
                         ),
                       ],
                     ),
@@ -944,8 +1382,8 @@ class ProfileTab extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       builder: (ctx) {
-        final saved = library.diseases
-            .where((d) => library.isDiseaseBookmarked(d.id))
+        final saved = widget.library.diseases
+            .where((d) => widget.library.isDiseaseBookmarked(d.id))
             .toList();
         return SafeArea(
           top: false,
@@ -1007,7 +1445,7 @@ class ProfileTab extends StatelessWidget {
                     showDiseaseDetailSheet(
                       context,
                       disease: d,
-                      library: library,
+                      library: widget.library,
                     );
                   },
                   child: Row(
@@ -1067,7 +1505,7 @@ class ProfileTab extends StatelessWidget {
   }
 
   Future<void> _openSeasonJournal(BuildContext context) async {
-    final existing = farmController;
+    final existing = widget.farmController;
     if (existing != null) {
       await Navigator.of(context).push(
         SmoothPageRoute<void>(
@@ -1094,7 +1532,7 @@ class ProfileTab extends StatelessWidget {
   }
 
   Future<void> _openJsonBackupSheet(BuildContext context) async {
-    final existing = farmController;
+    final existing = widget.farmController;
     if (existing != null) {
       await showJsonBackupRestoreSheet(
         context,
@@ -1128,7 +1566,7 @@ class ProfileTab extends StatelessWidget {
           top: Radius.circular(PlantixTheme.radiusSheet),
         ),
       ),
-      builder: (_) => _EditProfileSheet(library: library),
+      builder: (_) => _EditProfileSheet(library: widget.library),
     );
   }
 }

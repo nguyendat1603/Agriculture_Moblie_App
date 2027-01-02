@@ -1,4 +1,5 @@
 import '../../models/agri_models.dart';
+import '../../models/auth_models.dart';
 import 'http_transport.dart';
 
 /// Kết quả tìm kiếm địa điểm (đường phố / phường xã / vùng trồng) từ Google Maps,
@@ -271,6 +272,240 @@ class AgroApiClient {
         if (trimmedImg != null && trimmedImg.isNotEmpty)
           'imageBase64': trimmedImg,
       },
+    );
+  }
+
+  Map<String, String>? _authHeaders(String? token) {
+    final trimmed = token?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+    return {'Authorization': 'Bearer $trimmed'};
+  }
+
+  // ---- Tài khoản, Email OTP, Google OAuth & Đổi mật khẩu ----
+
+  Future<OtpDispatchResult?> requestEmailOtp({
+    required String email,
+    required String purpose,
+    String? token,
+  }) async {
+    if (!hasBackend) return null;
+    final res = await httpRequestJson(
+      method: 'POST',
+      url: '$_resolvedBaseUrl/api/v1/auth/otp/request',
+      headers: _authHeaders(token),
+      body: {
+        'email': email.trim(),
+        'purpose': purpose.trim(),
+      },
+      timeout: const Duration(milliseconds: 6500),
+    );
+    if (res == null) return null;
+    return OtpDispatchResult.fromJson(res);
+  }
+
+  Future<AuthOperationResult?> verifyEmailOtp({
+    required String email,
+    required String purpose,
+    required String otpCode,
+  }) async {
+    if (!hasBackend) return null;
+    final res = await httpRequestJson(
+      method: 'POST',
+      url: '$_resolvedBaseUrl/api/v1/auth/otp/verify',
+      body: {
+        'email': email.trim(),
+        'purpose': purpose.trim(),
+        'otpCode': otpCode.trim(),
+      },
+    );
+    if (res == null) return null;
+    final error = (res['error'] as String?)?.trim();
+    if (error != null && error.isNotEmpty) {
+      return AuthOperationResult.failure(
+        error,
+        attemptsRemaining: (res['attemptsRemaining'] as num?)?.toInt(),
+        retryAfterSeconds: (res['retryAfterSeconds'] as num?)?.toInt(),
+      );
+    }
+    if (res['verified'] == true) {
+      return AuthOperationResult.success(message: 'Đã xác thực mã OTP');
+    }
+    return AuthOperationResult.failure('Mã OTP chưa được xác thực');
+  }
+
+  Future<AuthOperationResult?> registerAccount({
+    required String email,
+    required String password,
+    required String displayName,
+    String locationName = 'Đà Lạt, Lâm Đồng',
+    required String otpCode,
+  }) async {
+    if (!hasBackend) return null;
+    final res = await httpRequestJson(
+      method: 'POST',
+      url: '$_resolvedBaseUrl/api/v1/auth/register',
+      body: {
+        'email': email.trim(),
+        'password': password,
+        'displayName': displayName.trim(),
+        'locationName': locationName.trim(),
+        'otpCode': otpCode.trim(),
+        'requireOtp': true,
+      },
+      timeout: const Duration(milliseconds: 6500),
+    );
+    return _parseAuthAccountResponse(
+      res,
+      successMessage: 'Đăng ký tài khoản AgriLib thành công',
+    );
+  }
+
+  Future<AuthOperationResult?> loginAccount({
+    required String email,
+    required String password,
+    String? otpCode,
+  }) async {
+    if (!hasBackend) return null;
+    final cleanOtp = otpCode?.trim() ?? '';
+    final res = await httpRequestJson(
+      method: 'POST',
+      url: '$_resolvedBaseUrl/api/v1/auth/login',
+      body: {
+        'email': email.trim(),
+        'password': password,
+        if (cleanOtp.isNotEmpty) 'otpCode': cleanOtp,
+      },
+      timeout: const Duration(milliseconds: 6500),
+    );
+    return _parseAuthAccountResponse(
+      res,
+      successMessage: 'Đăng nhập thành công',
+    );
+  }
+
+  Future<AuthOperationResult?> loginWithGoogle({
+    required String idToken,
+  }) async {
+    if (!hasBackend) return null;
+    final res = await httpRequestJson(
+      method: 'POST',
+      url: '$_resolvedBaseUrl/api/v1/auth/google',
+      body: {
+        'idToken': idToken.trim(),
+      },
+      timeout: const Duration(milliseconds: 8000),
+    );
+    return _parseAuthAccountResponse(
+      res,
+      successMessage: 'Đăng nhập Google thành công',
+    );
+  }
+
+  Future<AuthOperationResult?> changePassword({
+    required String token,
+    required String currentPassword,
+    required String newPassword,
+    required String otpCode,
+  }) async {
+    if (!hasBackend || token.trim().isEmpty) return null;
+    final res = await httpRequestJson(
+      method: 'POST',
+      url: '$_resolvedBaseUrl/api/v1/auth/change-password',
+      headers: _authHeaders(token),
+      body: {
+        'currentPassword': currentPassword,
+        'newPassword': newPassword,
+        'otpCode': otpCode.trim(),
+      },
+      timeout: const Duration(milliseconds: 6500),
+    );
+    return _parseAuthAccountResponse(
+      res,
+      successMessage: 'Đã đổi mật khẩu thành công',
+      fallbackToken: token,
+    );
+  }
+
+  Future<AuthOperationResult?> resetPasswordWithOtp({
+    required String email,
+    required String otpCode,
+    required String newPassword,
+  }) async {
+    if (!hasBackend) return null;
+    final res = await httpRequestJson(
+      method: 'POST',
+      url: '$_resolvedBaseUrl/api/v1/auth/reset-password',
+      body: {
+        'email': email.trim(),
+        'otpCode': otpCode.trim(),
+        'newPassword': newPassword,
+      },
+      timeout: const Duration(milliseconds: 6500),
+    );
+    return _parseAuthAccountResponse(
+      res,
+      successMessage: 'Đã đặt lại mật khẩu thành công',
+    );
+  }
+
+  Future<AuthUserAccount?> fetchCurrentAccount({
+    required String token,
+  }) async {
+    if (!hasBackend || token.trim().isEmpty) return null;
+    final res = await httpRequestJson(
+      method: 'GET',
+      url: '$_resolvedBaseUrl/api/v1/auth/me',
+      headers: _authHeaders(token),
+    );
+    if (res == null || res['error'] != null) return null;
+    return AuthUserAccount.fromJson(res, fallbackToken: token.trim());
+  }
+
+  Future<AuthOperationResult?> logoutAccount({
+    required String token,
+  }) async {
+    if (!hasBackend || token.trim().isEmpty) return null;
+    final res = await httpRequestJson(
+      method: 'POST',
+      url: '$_resolvedBaseUrl/api/v1/auth/logout',
+      headers: _authHeaders(token),
+      body: const {},
+    );
+    if (res == null) return null;
+    final error = (res['error'] as String?)?.trim();
+    if (error != null && error.isNotEmpty) {
+      return AuthOperationResult.failure(error);
+    }
+    return AuthOperationResult.success(message: 'Đã đăng xuất tài khoản');
+  }
+
+  AuthOperationResult? _parseAuthAccountResponse(
+    Map<String, dynamic>? res, {
+    required String successMessage,
+    String? fallbackToken,
+  }) {
+    if (res == null) return null;
+    final error = (res['error'] as String?)?.trim();
+    if (error != null && error.isNotEmpty) {
+      return AuthOperationResult.failure(
+        error,
+        attemptsRemaining: (res['attemptsRemaining'] as num?)?.toInt(),
+        retryAfterSeconds: (res['retryAfterSeconds'] as num?)?.toInt(),
+      );
+    }
+    final userId = (res['userId'] as String?)?.trim() ??
+        (res['id'] as String?)?.trim() ??
+        '';
+    if (userId.isEmpty) {
+      return AuthOperationResult.failure('Phản hồi tài khoản không hợp lệ');
+    }
+    final account = AuthUserAccount.fromJson(
+      res,
+      fallbackToken: fallbackToken,
+    );
+    return AuthOperationResult.success(
+      message: successMessage,
+      account: account,
     );
   }
 
