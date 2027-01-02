@@ -5,6 +5,7 @@ import '../../../data/models/farm_plot_models.dart';
 import '../../../domain/services/adaptive_feeding_schedule_service.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_plot_controller.dart';
+import '../../widgets/scientific_source_badge.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 
 /// Màn hình Lịch bón phân tự co giãn theo thời tiết & sự cố quá liều (Adaptive Feeding Calendar).
@@ -204,7 +205,7 @@ class _AdaptiveFeedingCalendarScreenState
           final selected = p.id == activePlot.id;
           return Tactile3DPillChip(
             label: p.name,
-            emoji: '🌱',
+            icon: selected ? Icons.eco_rounded : Icons.grass_rounded,
             selected: selected,
             compact: true,
             onTap: () => widget.farmController.selectPlot(p.id),
@@ -298,7 +299,9 @@ class _AdaptiveFeedingCalendarScreenState
                           ),
                           decoration: BoxDecoration(
                             color: badgeBg,
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: BorderRadius.circular(
+                              PlantixTheme.radiusBadge,
+                            ),
                             border: Border.all(color: badgeBorder, width: 1),
                           ),
                           child: Row(
@@ -316,6 +319,13 @@ class _AdaptiveFeedingCalendarScreenState
                               ),
                             ],
                           ),
+                        ),
+                        ScientificSourceBadge(
+                          source: plan.isWeatherSimulated
+                              ? 'FAO EcoCrop · Mô phỏng'
+                              : 'Optimal Transport · Open-Meteo',
+                          icon: Icons.verified_outlined,
+                          onDarkSurface: true,
                         ),
                         Text(
                           '${plot.beds.length} luống · ${plot.totalPlants} cây · ${plot.areaM2.toStringAsFixed(0)} m²',
@@ -337,7 +347,9 @@ class _AdaptiveFeedingCalendarScreenState
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: PlantixTheme.glassPillDecoration(radius: 11),
+            decoration: PlantixTheme.glassPillDecoration(
+              radius: PlantixTheme.radiusControl,
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -374,7 +386,7 @@ class _AdaptiveFeedingCalendarScreenState
             padding: const EdgeInsets.fromLTRB(10, 5.5, 10, 6.5),
             decoration: BoxDecoration(
               color: const Color(0xFF082417).withValues(alpha: 0.26),
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.22),
                 width: 1,
@@ -523,6 +535,20 @@ class _AdaptiveFeedingCalendarScreenState
     return 'Phân chủ lực: $name ($npk)';
   }
 
+  Color _resolveHeaderInk(Color accentColor) {
+    if (accentColor == PlantixTheme.pandanGreen) {
+      return PlantixTheme.pandanInk;
+    }
+    if (accentColor == PlantixTheme.liquidOceanBlue ||
+        accentColor == const Color(0xFF0369A1)) {
+      return PlantixTheme.liquidOceanInk;
+    }
+    final hsl = HSLColor.fromColor(accentColor);
+    return hsl
+        .withLightness((hsl.lightness - 0.26).clamp(0.10, 0.42))
+        .toColor();
+  }
+
   /// Tiêu đề linh hoạt (`Wrap`) cho thanh ống nước co giãn: hiển thị gọn trên 1 hàng
   /// khi đủ chỗ và tự động xuống dòng sạch sẽ trên màn hình hẹp 360px–390px với 0 cắt chữ `...`.
   Widget _buildWaterTubeHeader({
@@ -534,21 +560,19 @@ class _AdaptiveFeedingCalendarScreenState
     required bool onDarkSurface,
   }) {
     final pctInt = (progress.clamp(0.0, 1.0) * 100).round().clamp(0, 100);
+    final headerInk = _resolveHeaderInk(accentColor);
     final titleColor = onDarkSurface
         ? Colors.white.withValues(alpha: 0.96)
         : PlantixTheme.textPrimary;
-    final captionColor = onDarkSurface
-        ? Colors.white.withValues(alpha: 0.92)
-        : Color.lerp(accentColor, const Color(0xFF082F49), 0.42)!;
+    final captionColor =
+        onDarkSurface ? Colors.white.withValues(alpha: 0.92) : headerInk;
     final pillBg = onDarkSurface
         ? Colors.white.withValues(alpha: 0.18)
         : Color.lerp(Colors.white, accentColor, 0.14)!;
     final pillBorder = onDarkSurface
         ? Colors.white.withValues(alpha: 0.34)
         : accentColor.withValues(alpha: 0.34);
-    final pillTextColor = onDarkSurface
-        ? Colors.white
-        : Color.lerp(accentColor, const Color(0xFF082F49), 0.45)!;
+    final pillTextColor = onDarkSurface ? Colors.white : headerInk;
     final statusBg = onDarkSurface
         ? Colors.white.withValues(alpha: 0.12)
         : Colors.white.withValues(alpha: 0.74);
@@ -581,7 +605,7 @@ class _AdaptiveFeedingCalendarScreenState
                     const EdgeInsets.symmetric(horizontal: 7.5, vertical: 2),
                 decoration: BoxDecoration(
                   color: statusBg,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
                   border: Border.all(color: statusBorder, width: 0.9),
                 ),
                 child: Row(
@@ -610,7 +634,7 @@ class _AdaptiveFeedingCalendarScreenState
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
                 color: pillBg,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
                 border: Border.all(color: pillBorder, width: 1),
               ),
               child: SmoothMetricText(
@@ -699,10 +723,10 @@ class _AdaptiveFeedingCalendarScreenState
     return _ElasticCycleVisualState(
       progress: progress,
       activeStep: activeStep,
-      liquidColor: PlantixTheme.liquidOceanBlue,
-      secondaryLiquidColor: PlantixTheme.liquidOceanDeep,
-      heroTint: const Color(0xFF15613C),
-      heroSecondaryTint: PlantixTheme.liquidJade,
+      liquidColor: PlantixTheme.pandanGreen,
+      secondaryLiquidColor: PlantixTheme.pandanDeep,
+      heroTint: PlantixTheme.primary,
+      heroSecondaryTint: PlantixTheme.pandanGreen,
       waveIntensity: 1.0,
       statusCaption: todayDone > 0
           ? 'Xong $todayDone/$todayTasks việc hôm nay'
@@ -1056,7 +1080,7 @@ class _AdaptiveFeedingCalendarScreenState
   Widget _buildElasticMilestonesStrip(AdaptiveFeedingPlan plan) {
     final elasticState = _computeElasticCycleState(plan);
     return LiquidGlassSurface(
-      borderRadius: 18,
+      borderRadius: PlantixTheme.radiusCard,
       padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
       tone: LiquidGlassTone.light,
       enableBlur: false,
@@ -1437,7 +1461,7 @@ class _AdaptiveFeedingCalendarScreenState
       final task = event.linkedCareTask!;
       final isDone = event.isCompleted;
       final label = isDone
-          ? 'Đã hoàn thành ✓'
+          ? 'Đã hoàn thành'
           : switch (task) {
               CareTaskType.fertilizing => 'Đánh dấu đã bón hôm nay',
               CareTaskType.phEcCheck => 'Đánh dấu đã đo pH/EC',

@@ -62,11 +62,14 @@ class PhoneFrameWrapper extends StatelessWidget {
                       const Expanded(
                         child: Row(
                           children: [
-                            MamXanhLogo(size: 28, borderRadius: 9),
+                            AgriLibLogo(
+                              size: 28,
+                              borderRadius: PlantixTheme.radiusControl,
+                            ),
                             SizedBox(width: 10),
                             Flexible(
                               child: Text(
-                                'Mầm Xanh · Xem trước di động',
+                                'AgriLib · Xem trước di động',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(

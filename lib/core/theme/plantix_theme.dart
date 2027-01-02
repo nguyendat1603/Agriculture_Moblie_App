@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Hệ thống thiết kế Precision AgriTech & Architectural Digital Twin — Mầm Xanh (Material Design 3):
-/// - Primary: Deep Forest Green (#1B5435), Deep Slate Edge (#103722), Emerald Accent (#267B4D)
+/// Hệ thống thiết kế Precision AgriTech & Architectural Digital Twin — AgriLib (Material Design 3):
+/// - 5 Tầng Xanh Thực vật: Forest Dark (#164A2E), Canopy Deep (#1F6A40), Pandan Green (#2EA854),
+///   Chlorophyll (#4F9D3A), Moss Earth (#4E6235)
 /// - Canvas & Surface: Architectural Off-White (#F4F6F4) -> Crisp White (#FFFFFF) -> Slate Subtle (#EDF1EE)
 /// - Hairline Borders: Precision (#D6E0D9) & Input (#C5D2C9)
-/// - Crisp Radii: Card 12px, Control/Input 8px, Badge/Tag 6px, Sheet 16px (bỏ bo tròn kiểu trò chơi)
+/// - Crisp Radii: Card 12px, Control/Input 8px, Badge/Tag 6px, Sheet 16px
 class PlantixTheme {
   PlantixTheme._();
 
@@ -28,16 +29,42 @@ class PlantixTheme {
     return radiusControl;
   }
 
-  // Brand Greens (Precision AgriTech)
-  static const Color primary = Color(0xFF1B5435);
-  static const Color primaryDark = Color(0xFF103722);
-  static const Color primaryLip = Color(0xFF103722);
-  static const Color emeraldGlow = Color(0xFF267B4D);
-  static const Color primaryLeaf = emeraldGlow;
-  static const Color primaryLight = emeraldGlow;
-  static const Color primaryTint = Color(0xFFEAF3ED);
-  static const Color primaryBorder = Color(0xFFC5DACD);
-  static const Color onPrimaryContainer = Color(0xFF0D2819);
+  // Tier 1: Forest Dark (Brand Primary & Deep Structural Ink)
+  static const Color primary = Color(0xFF164A2E);
+  static const Color primaryDark = Color(0xFF0E331F);
+  static const Color primaryLip = Color(0xFF0E331F);
+
+  // Tier 2: Canopy Deep (Botanical Mid-Tone, Scientific Badges & Secondary Accents)
+  static const Color canopyGreen = Color(0xFF1F6A40);
+  static const Color canopyTint = Color(0xFFE8F4EC);
+  static const Color canopyBorder = Color(0xFFBDD8C7);
+
+  // Tier 3: Pandan Green — Xanh lá dứa (Active Progress, Growth & Fresh Vitality)
+  static const Color pandanGreen = Color(0xFF2EA854);
+  static const Color pandanLight = Color(0xFF69CE7E);
+  static const Color pandanDeep = Color(0xFF1B7A3B);
+  static const Color pandanTint = Color(0xFFE7F7EC);
+  static const Color pandanBorder = Color(0xFFA7DFB8);
+  static const Color pandanInk = Color(0xFF125429);
+
+  // Tier 4: Chlorophyll (Photosynthesis, Canopy Growth & Bed Density Accents)
+  static const Color chlorophyllGreen = Color(0xFF4F9D3A);
+  static const Color chlorophyllTint = Color(0xFFEFF8EA);
+  static const Color chlorophyllBorder = Color(0xFFC2E1B4);
+
+  // Tier 5: Moss / Agronomy Earth (Soil Context, Subtle Tints & Grounding Surfaces)
+  static const Color mossGreen = Color(0xFF4E6235);
+  static const Color mossTint = Color(0xFFF2F5EB);
+  static const Color sageBg = Color(0xFFEBF4EE);
+  static const Color sageBorder = Color(0xFFCDE1D5);
+
+  // Derived Brand Compatibility Tokens
+  static const Color emeraldGlow = canopyGreen;
+  static const Color primaryLeaf = pandanGreen;
+  static const Color primaryLight = pandanGreen;
+  static const Color primaryTint = canopyTint;
+  static const Color primaryBorder = canopyBorder;
+  static const Color onPrimaryContainer = Color(0xFF0A2617);
 
   // Subtle Edge Tokens (hairline borders replacing thick cartoon clay lips)
   static const Color tonalLip = Color(0xFFBCD5C5);
@@ -45,34 +72,41 @@ class PlantixTheme {
   static const Color dangerLip = Color(0xFF8E1B1B);
   static const Color amberLip = Color(0xFFA35504);
 
-  // Highlighted Agronomy Sage Surface
-  static const Color sageBg = Color(0xFFECF4EF);
-  static const Color sageBorder = Color(0xFFCDE1D5);
-
   // Unified Botanical Accent
-  static const Color emerald = Color(0xFF1F5E3B);
-  static const Color emeraldTint = Color(0xFFECF4EF);
+  static const Color emerald = canopyGreen;
+  static const Color emeraldTint = canopyTint;
   static const Color emeraldSurface = Color(0xFFF3F8F5);
-  static const Color emeraldBorder = Color(0xFFCDE1D5);
+  static const Color emeraldBorder = canopyBorder;
 
   // Translucent Watery Liquid-Green Glass Tokens
-  static const Color liquidEmerald = Color(0xFF1FAF68);
-  static const Color liquidJade = Color(0xFF34D399);
+  static const Color liquidEmerald = pandanGreen;
+  static const Color liquidJade = pandanLight;
   static const Color liquidAqua = Color(0xFF2DD4BF);
-  static const Color liquidDeep = Color(0xFF0E6B42);
-  static const Color liquidSurfaceTint = Color(0xFFDDF6E8);
+  static const Color liquidDeep = pandanDeep;
+  static const Color liquidSurfaceTint = pandanTint;
   static const Color liquidFoam = Color(0xFFE9FFF3);
   static const Color liquidGlassBorder = Color(0x88FFFFFF);
-  static const Color liquidGreenBorder = Color(0xFF9ADDC0);
+  static const Color liquidGreenBorder = pandanBorder;
+
+  static const LinearGradient liquidPandanTubeGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      Color(0xD97CE08F),
+      Color(0xEB2EA854),
+      Color(0xF21B7A3B),
+    ],
+    stops: [0.0, 0.48, 1.0],
+  );
 
   // Translucent Watery Liquid-Green Gradients (WCAG contrast-safe)
   static const LinearGradient liquidGreenHeroGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xEB104B30),
-      Color(0xE6186A42),
-      Color(0xE01F8855),
+      Color(0xEB0E331F),
+      Color(0xE6164A2E),
+      Color(0xE01F6A40),
     ],
     stops: [0.0, 0.52, 1.0],
   );
@@ -82,24 +116,15 @@ class PlantixTheme {
     end: Alignment.bottomRight,
     colors: [
       Color(0xDDF1FBF5),
-      Color(0xD1DCF6E7),
-      Color(0xCAE7F9EF),
+      Color(0xD1E7F7EC),
+      Color(0xCAE8F4EC),
     ],
     stops: [0.0, 0.55, 1.0],
   );
 
-  static const LinearGradient liquidWaterTubeGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [
-      Color(0xCC5EEAD4),
-      Color(0xDD22C579),
-      Color(0xEC14804D),
-    ],
-    stops: [0.0, 0.45, 1.0],
-  );
+  static const LinearGradient liquidWaterTubeGradient = liquidPandanTubeGradient;
 
-  // Sky / Ocean Blue Gentle-Wave Progress Tokens (xanh nước da trời)
+  // Sky / Ocean Blue Gentle-Wave Progress Tokens (retained for rain-mode telemetry)
   static const Color liquidOceanBlue = Color(0xFF0EA5E9);
   static const Color liquidSkyCrest = Color(0xFF7DD3FC);
   static const Color liquidOceanDeep = Color(0xFF0284C7);
@@ -118,14 +143,14 @@ class PlantixTheme {
     stops: [0.0, 0.48, 1.0],
   );
 
-  // Hero Gradients (sculpted deep forest tones with emerald light lift)
+  // Hero Gradients (sculpted deep forest tones with canopy & pandan lift)
   static const LinearGradient heroGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFF17492E),
-      Color(0xFF1F5E3B),
-      Color(0xFF28754B),
+      Color(0xFF164A2E),
+      Color(0xFF1F6A40),
+      Color(0xFF2EA854),
     ],
   );
 
@@ -133,9 +158,9 @@ class PlantixTheme {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFF17492E),
-      Color(0xFF1F5E3B),
-      Color(0xFF2B8A57),
+      Color(0xFF164A2E),
+      Color(0xFF1F6A40),
+      Color(0xFF2EA854),
     ],
   );
 
@@ -252,7 +277,7 @@ class PlantixTheme {
     );
   }
 
-  /// Bóng đổ chuẩn Mầm Xanh cho thẻ nổi (tương thích ngược)
+  /// Bóng đổ chuẩn AgriLib cho thẻ nổi (tương thích ngược)
   static List<BoxShadow> get cardShadow => clayCardShadows();
 
   /// Thẻ trắng viền hairline 1px sắc gọn (radius 12 mặc định)

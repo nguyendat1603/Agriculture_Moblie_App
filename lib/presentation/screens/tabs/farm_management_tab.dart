@@ -13,6 +13,7 @@ import '../../state/agri_library_controller.dart';
 import '../../state/farm_nutrition_controller.dart';
 import '../../state/farm_plot_controller.dart';
 import '../../widgets/mam_xanh_logo.dart';
+import '../../widgets/scientific_source_badge.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 import '../details/crop_detail_screen.dart';
 import '../tools/adaptive_feeding_calendar_screen.dart';
@@ -90,11 +91,11 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
             title: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                MamXanhLogo(size: 30, borderRadius: PlantixTheme.radiusControl),
+                AgriLibLogo(size: 30, borderRadius: PlantixTheme.radiusControl),
                 SizedBox(width: 9),
                 Flexible(
                   child: Text(
-                    'Mầm Xanh',
+                    'AgriLib',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -969,6 +970,38 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                       ),
                   ],
                 ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ScientificSourceBadge(
+                      source: isPreviewingWeather
+                          ? 'Open-Meteo · Mô phỏng'
+                          : (weather.isLiveOpenMeteo
+                              ? 'Open-Meteo Live'
+                              : 'Open-Meteo · Khí hậu'),
+                      icon: isPreviewingWeather
+                          ? Icons.tune_rounded
+                          : Icons.cloud_done_outlined,
+                      tintColor: PlantixTheme.canopyTint,
+                      borderColor: PlantixTheme.canopyBorder,
+                      foregroundColor: PlantixTheme.pandanInk,
+                      iconColor: PlantixTheme.canopyGreen,
+                    ),
+                    Text(
+                      weather.fungalRiskLevel == 'Cao'
+                          ? 'Nguy cơ nấm: Cao'
+                          : 'Nấm bệnh: ${weather.fungalRiskLevel}',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: PlantixTheme.mossGreen,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -1171,16 +1204,16 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
-              const Clay3DIcon(
+              Clay3DIcon(
                 'fertilizer_npk_3d.png',
                 size: 28,
                 borderRadius: PlantixTheme.radiusControl,
                 showFrame: false,
               ),
-              const SizedBox(width: 8),
-              const Expanded(
+              SizedBox(width: 8),
+              Expanded(
                 child: Text(
                   'Công cụ dinh dưỡng',
                   maxLines: 1,
@@ -1193,25 +1226,14 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                decoration: BoxDecoration(
-                  color: PlantixTheme.primaryTint,
-                  borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
-                  border: Border.all(
-                    color: PlantixTheme.primaryBorder,
-                    width: 1,
-                  ),
-                ),
-                child: const Text(
-                  '0đ Offline',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: PlantixTheme.primaryDark,
-                  ),
-                ),
+              SizedBox(width: 8),
+              ScientificSourceBadge(
+                source: '0đ · FAO',
+                icon: Icons.verified_outlined,
+                tintColor: PlantixTheme.pandanTint,
+                borderColor: PlantixTheme.pandanBorder,
+                foregroundColor: PlantixTheme.pandanInk,
+                iconColor: PlantixTheme.pandanDeep,
               ),
             ],
           ),
@@ -1219,8 +1241,8 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
           _buildNutritionToolTile(
             key: const ValueKey<String>('farm_open_season_journal_tile'),
             icon: Icons.menu_book_rounded,
-            iconColor: PlantixTheme.healthy,
-            iconBg: PlantixTheme.healthyTint,
+            iconColor: PlantixTheme.chlorophyllGreen,
+            iconBg: PlantixTheme.chlorophyllTint,
             title: 'Nhật ký mùa vụ & Thu hoạch',
             subtitle: journalSubtitle,
             onTap: () => _openSeasonJournal(context),
@@ -1228,8 +1250,8 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
           const Divider(height: 1, color: PlantixTheme.border),
           _buildNutritionToolTile(
             icon: Icons.swap_horiz_rounded,
-            iconColor: PlantixTheme.primary,
-            iconBg: PlantixTheme.primaryTint,
+            iconColor: PlantixTheme.canopyGreen,
+            iconBg: PlantixTheme.canopyTint,
             title: 'Quy đổi phân bón',
             subtitle: 'Phối liều tối ưu từ phân sẵn có tại nhà',
             onTap: () => _openFertilizerSubstitution(context),
@@ -1237,8 +1259,8 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
           const Divider(height: 1, color: PlantixTheme.border),
           _buildNutritionToolTile(
             icon: Icons.science_rounded,
-            iconColor: PlantixTheme.amberText,
-            iconBg: PlantixTheme.amberTint,
+            iconColor: PlantixTheme.mossGreen,
+            iconBg: PlantixTheme.mossTint,
             title: 'Kiểm tra tương kỵ',
             subtitle: 'Tránh kết tủa tắc béc, tự tách Bồn A / Bồn B',
             onTap: () => _openTankMix(context),
@@ -1246,8 +1268,8 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
           const Divider(height: 1, color: PlantixTheme.border),
           _buildNutritionToolTile(
             icon: Icons.event_repeat_rounded,
-            iconColor: PlantixTheme.skyBlue,
-            iconBg: PlantixTheme.skyTint,
+            iconColor: PlantixTheme.pandanDeep,
+            iconBg: PlantixTheme.pandanTint,
             title: 'Lịch bón co giãn',
             subtitle: 'Tự dời lịch 14 ngày theo mưa, nắng & quá liều',
             onTap: () => _openAdaptiveCalendar(context),
@@ -1342,10 +1364,11 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
     final totalCount = CareTaskType.values.length;
     final allDone = doneCount == totalCount;
     final progress = totalCount > 0 ? doneCount / totalCount : 0.0;
+    final opt = report.optimizationResult;
 
     return Clay3DCard(
-      color: allDone ? PlantixTheme.primaryTint : PlantixTheme.surface,
-      borderColor: allDone ? PlantixTheme.primary : null,
+      color: allDone ? PlantixTheme.pandanTint : PlantixTheme.surface,
+      borderColor: allDone ? PlantixTheme.pandanGreen : null,
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1373,12 +1396,12 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                 decoration: BoxDecoration(
                   color: allDone
                       ? PlantixTheme.surface
-                      : PlantixTheme.surfaceSubtle,
+                      : PlantixTheme.chlorophyllTint,
                   borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
                   border: Border.all(
                     color: allDone
-                        ? PlantixTheme.primaryBorder
-                        : PlantixTheme.border,
+                        ? PlantixTheme.pandanBorder
+                        : PlantixTheme.chlorophyllBorder,
                     width: 1,
                   ),
                 ),
@@ -1388,12 +1411,44 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                     fontSize: 12.5,
                     fontWeight: FontWeight.w800,
                     color: allDone
-                        ? PlantixTheme.primaryDark
-                        : PlantixTheme.textSecondary,
+                        ? PlantixTheme.pandanInk
+                        : PlantixTheme.chlorophyllGreen,
                   ),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              color: PlantixTheme.sageBg,
+              borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
+              border: Border.all(color: PlantixTheme.canopyBorder, width: 1),
+            ),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 5,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                const ScientificSourceBadge(
+                  source: 'FAO EcoCrop · Optimal Transport',
+                  icon: Icons.hub_outlined,
+                ),
+                SmoothMetricText(
+                  opt.isNightShutdown
+                      ? 'Ngắt van ban đêm · ${report.timeBlock.timeRange}'
+                      : 'pH* ${opt.singleBarycenter.ph.toStringAsFixed(2)} · EC* ${opt.singleBarycenter.ec.toStringAsFixed(2)} mS/cm',
+                  style: PlantixTheme.tabularValueStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    color: PlantixTheme.primaryDark,
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 10),
           // Sloshing Liquid Glass progress bar synced with today's care tasks
@@ -1509,9 +1564,9 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: PlantixTheme.surfaceSubtle,
+              color: PlantixTheme.mossTint,
               borderRadius: BorderRadius.circular(PlantixTheme.radiusControl),
-              border: Border.all(color: PlantixTheme.border, width: 1),
+              border: Border.all(color: PlantixTheme.sageBorder, width: 1),
             ),
             child: _buildModeGuidanceContent(plot),
           ),
@@ -1599,7 +1654,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                       width: 6,
                       height: 6,
                       decoration: const BoxDecoration(
-                        color: PlantixTheme.primary,
+                        color: PlantixTheme.mossGreen,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -1845,14 +1900,14 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                           ),
                           decoration: BoxDecoration(
                             color: isIntercrop
-                                ? PlantixTheme.primaryTint
-                                : PlantixTheme.surfaceSubtle,
+                                ? PlantixTheme.chlorophyllTint
+                                : PlantixTheme.mossTint,
                             borderRadius: BorderRadius.circular(
                               PlantixTheme.radiusBadge,
                             ),
                             border: Border.all(
                               color: isIntercrop
-                                  ? PlantixTheme.primaryBorder
+                                  ? PlantixTheme.chlorophyllBorder
                                   : PlantixTheme.border,
                               width: 1,
                             ),
@@ -1865,8 +1920,8 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
                               color: isIntercrop
-                                  ? PlantixTheme.primary
-                                  : PlantixTheme.textSecondary,
+                                  ? PlantixTheme.chlorophyllGreen
+                                  : PlantixTheme.mossGreen,
                             ),
                           ),
                         ),
@@ -2867,7 +2922,7 @@ class _FarmManagementTabState extends State<FarmManagementTab> {
                 TileLayer(
                   urlTemplate:
                       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-                  userAgentPackageName: 'vn.mamxanh.agro_ot_mobile',
+                  userAgentPackageName: 'vn.agrilib.agro_ot_mobile',
                 ),
                 if (polygonPoints.length >= 3)
                   PolygonLayer(

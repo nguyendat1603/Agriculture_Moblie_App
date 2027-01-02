@@ -51,7 +51,7 @@ class _AgroOtMobileAppState extends State<AgroOtMobileApp> {
       animation: _nutritionController,
       builder: (context, _) {
         return MaterialApp(
-          title: 'Mầm Xanh - Thư viện Cây trồng & Dinh dưỡng',
+          title: 'AgriLib - Thư viện Cây trồng & Dinh dưỡng',
           debugShowCheckedModeBanner: false,
           theme: PlantixTheme.lightTheme(),
           builder: (context, child) {

@@ -116,11 +116,11 @@ void main() {
 
   group('LiquidGlassProgressBar & LiquidGlassSurface', () {
     testWidgets(
-      'LiquidGlassProgressBar uses sky/ocean blue default, renders milestones, handles taps & clamps progress',
+      'LiquidGlassProgressBar uses pandan green default, retains ocean tokens, renders milestones & handles taps',
       (WidgetTester tester) async {
         int? tappedStep;
         double progress = 0.25;
-        Color color = PlantixTheme.liquidOceanBlue;
+        Color color = PlantixTheme.pandanGreen;
 
         await tester.pumpWidget(
           MaterialApp(
@@ -145,7 +145,7 @@ void main() {
                             tappedStep = idx;
                             setState(() {
                               progress = (idx + 1) / 4;
-                              color = PlantixTheme.liquidOceanDeep;
+                              color = PlantixTheme.pandanDeep;
                             });
                           },
                         ),
@@ -168,7 +168,14 @@ void main() {
         final defaultBar = tester.widget<LiquidGlassProgressBar>(
           find.byType(LiquidGlassProgressBar).last,
         );
-        expect(defaultBar.liquidColor, equals(PlantixTheme.liquidOceanBlue));
+        expect(defaultBar.liquidColor, equals(PlantixTheme.pandanGreen));
+        expect(PlantixTheme.pandanGreen, equals(const Color(0xFF2EA854)));
+        expect(PlantixTheme.pandanLight, equals(const Color(0xFF69CE7E)));
+        expect(PlantixTheme.pandanDeep, equals(const Color(0xFF1B7A3B)));
+        expect(PlantixTheme.pandanTint, equals(const Color(0xFFE7F7EC)));
+        expect(PlantixTheme.liquidPandanTubeGradient.colors.length, 3);
+
+        // Ocean tokens remain defined for rain-mode compatibility
         expect(PlantixTheme.liquidOceanBlue, equals(const Color(0xFF0EA5E9)));
         expect(PlantixTheme.liquidSkyCrest, equals(const Color(0xFF7DD3FC)));
         expect(PlantixTheme.liquidOceanDeep, equals(const Color(0xFF0284C7)));
@@ -180,7 +187,7 @@ void main() {
         expect(find.text('100%'), findsOneWidget);
         expect(find.text('T3–5'), findsOneWidget);
 
-        // Tap milestone node index 2 -> triggers ocean swell transition to 75%
+        // Tap milestone node index 2 -> triggers gentle swell transition to 75%
         await tester.tap(find.text('T3–5'));
         await tester.pump(const Duration(milliseconds: 220));
         await tester.pumpAndSettle();
@@ -425,7 +432,7 @@ void main() {
 
         final normalBar = currentBar();
         expect(normalBar.onDarkSurface, isTrue);
-        expect(normalBar.liquidColor, equals(PlantixTheme.liquidOceanBlue));
+        expect(normalBar.liquidColor, equals(PlantixTheme.pandanGreen));
 
         // Switch to Heavy Rain -> wave intensity rises & tint shifts rich deep ocean blue
         await tester.tap(find.text('Giả lập mưa to >80%'));

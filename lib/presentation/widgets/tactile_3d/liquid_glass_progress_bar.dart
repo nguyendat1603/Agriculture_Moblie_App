@@ -8,15 +8,81 @@ import '../../../core/theme/plantix_theme.dart';
 
 double _tubeCornerRadius(double height) => (height * 0.36).clamp(5.0, 9.0);
 
+class _LiquidPalette {
+  final Color crest;
+  final Color foam;
+  final Color border;
+  final Color ink;
+  final Color cavityMid;
+  final Color cavityLow;
+  final Color cavityShadow;
+
+  const _LiquidPalette({
+    required this.crest,
+    required this.foam,
+    required this.border,
+    required this.ink,
+    required this.cavityMid,
+    required this.cavityLow,
+    required this.cavityShadow,
+  });
+
+  factory _LiquidPalette.fromPrimary(Color primary) {
+    if (primary == PlantixTheme.pandanGreen ||
+        primary == PlantixTheme.pandanDeep ||
+        primary == PlantixTheme.canopyGreen ||
+        primary == PlantixTheme.primary) {
+      return const _LiquidPalette(
+        crest: PlantixTheme.pandanLight,
+        foam: PlantixTheme.pandanTint,
+        border: PlantixTheme.pandanBorder,
+        ink: PlantixTheme.pandanInk,
+        cavityMid: Color(0xFFF1FBF4),
+        cavityLow: Color(0xFFDFF4E5),
+        cavityShadow: Color(0xFF0D4421),
+      );
+    }
+    if (primary == PlantixTheme.liquidOceanBlue ||
+        primary == PlantixTheme.liquidOceanDeep ||
+        primary == const Color(0xFF0369A1)) {
+      return const _LiquidPalette(
+        crest: PlantixTheme.liquidSkyCrest,
+        foam: PlantixTheme.liquidOceanFoam,
+        border: PlantixTheme.liquidOceanBorder,
+        ink: PlantixTheme.liquidOceanInk,
+        cavityMid: Color(0xFFEFF8FE),
+        cavityLow: Color(0xFFDCEEFB),
+        cavityShadow: Color(0xFF0C4A6E),
+      );
+    }
+    final hsl = HSLColor.fromColor(primary);
+    final crest = Color.lerp(primary, Colors.white, 0.45)!;
+    final foam = Color.lerp(primary, Colors.white, 0.84)!;
+    final border = Color.lerp(primary, Colors.white, 0.54)!;
+    final ink = hsl
+        .withLightness((hsl.lightness - 0.28).clamp(0.10, 0.42))
+        .withSaturation((hsl.saturation + 0.05).clamp(0.0, 1.0))
+        .toColor();
+    return _LiquidPalette(
+      crest: crest,
+      foam: foam,
+      border: border,
+      ink: ink,
+      cavityMid: Color.lerp(Colors.white, foam, 0.65)!,
+      cavityLow: Color.lerp(Colors.white, border, 0.42)!,
+      cavityShadow: ink,
+    );
+  }
+}
+
 /// Thanh tiến trình dạng ống nước thủy tinh trong suốt (`LiquidGlassProgressBar`)
-/// chứa nước xanh da trời / xanh đại dương với chuyển động sóng biển nhẹ nhàng:
-/// - Thân ống thủy tinh trụ tròn trong suốt với viền pha lê, bóng lõm bên trong
+/// mặc định dùng màu xanh lá dứa (`PlantixTheme.pandanGreen`) với chuyển động sóng nhẹ:
+/// - Thân ống thủy tinh trụ bo sắc trong suốt với viền pha lê, bóng lõm bên trong
 ///   và dải phản chiếu ánh sáng cong dọc mép trên
-/// - Sóng biển tần số thấp cuộn êm dịu hai lớp, viền bọt sóng biển trắng-xanh
-///   trong mờ tinh tế và hiệu ứng sóng dâng nhẹ tự nhiên khi `progress` thay đổi
+/// - Sóng tần số thấp cuộn êm dịu hai lớp, viền bọt sáng trong mờ tinh tế và hiệu ứng
+///   sóng dâng nhẹ tự nhiên khi `progress` thay đổi
 /// - Không có bong bóng/chấm tròn gây rối mắt, tối ưu dựng hình 60fps trên di động
-/// - Tùy chọn các nút mốc tuần / giai đoạn dạng giọt nước pha lê (`labels`,
-///   `currentStep`, `totalSteps`, `onStepTap`).
+/// - Tùy chọn các nút mốc tuần / giai đoạn (`labels`, `currentStep`, `totalSteps`, `onStepTap`).
 class LiquidGlassProgressBar extends StatefulWidget {
   /// Tiến trình chuẩn hóa trong `[0.0, 1.0]`.
   final double progress;
@@ -24,10 +90,10 @@ class LiquidGlassProgressBar extends StatefulWidget {
   /// Chiều cao của ống thủy tinh (mặc định `22.0`).
   final double height;
 
-  /// Màu nước trong suốt chính (mặc định `PlantixTheme.liquidOceanBlue`).
+  /// Màu nước trong suốt chính (mặc định `PlantixTheme.pandanGreen`).
   final Color liquidColor;
 
-  /// Màu nước lớp sâu / sóng phụ (tự suy ra theo `PlantixTheme.liquidOceanDeep` nếu bỏ trống).
+  /// Màu nước lớp sâu / sóng phụ (tự suy ra theo `liquidColor` nếu bỏ trống).
   final Color? secondaryLiquidColor;
 
   /// Nhãn tiêu đề bên trái phía trên ống nước.
@@ -75,7 +141,7 @@ class LiquidGlassProgressBar extends StatefulWidget {
     super.key,
     required this.progress,
     this.height = 22.0,
-    this.liquidColor = PlantixTheme.liquidOceanBlue,
+    this.liquidColor = PlantixTheme.pandanGreen,
     this.secondaryLiquidColor,
     this.leadingLabel,
     this.trailingLabel,
@@ -113,8 +179,20 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
       WidgetsBinding.instance.runtimeType.toString().contains('AutomatedTest');
 
   Color _deriveSecondary(Color primary) {
-    return widget.secondaryLiquidColor ??
-        Color.lerp(primary, PlantixTheme.liquidOceanDeep, 0.48)!;
+    if (widget.secondaryLiquidColor != null) {
+      return widget.secondaryLiquidColor!;
+    }
+    if (primary == PlantixTheme.pandanGreen) {
+      return Color.lerp(primary, PlantixTheme.pandanDeep, 0.48)!;
+    }
+    if (primary == PlantixTheme.liquidOceanBlue) {
+      return Color.lerp(primary, PlantixTheme.liquidOceanDeep, 0.48)!;
+    }
+    final hsl = HSLColor.fromColor(primary);
+    return hsl
+        .withLightness((hsl.lightness - 0.20).clamp(0.08, 0.85))
+        .withSaturation((hsl.saturation + 0.06).clamp(0.0, 1.0))
+        .toColor();
   }
 
   @override
@@ -276,6 +354,7 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
         final animProgress = _currentAnimatedProgress();
         final primaryColor = _currentPrimaryColor();
         final secondaryColor = _currentSecondaryColor();
+        final palette = _LiquidPalette.fromPrimary(primaryColor);
         final sloshSurge = _currentSloshSurge();
         final activeIdx = _activeStepIndex(milestoneCount, animProgress);
         final pctInt = (animProgress * 100).round().clamp(0, 100);
@@ -288,10 +367,14 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
             mainAxisSize: MainAxisSize.min,
             children: [
               if (hasHeader) ...[
-                _buildHeaderRow(pctInt: pctInt, primaryColor: primaryColor),
+                _buildHeaderRow(
+                  pctInt: pctInt,
+                  primaryColor: primaryColor,
+                  palette: palette,
+                ),
                 const SizedBox(height: 5),
               ],
-              // Thân ống thủy tinh bo sắc tỷ lệ chuẩn kỹ thuật + bóng khúc xạ ánh xanh đại dương
+              // Thân ống thủy tinh bo sắc tỷ lệ chuẩn kỹ thuật
               Container(
                 height: clampedHeight,
                 decoration: BoxDecoration(
@@ -310,7 +393,7 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
                       offset: const Offset(0, 3),
                     ),
                     BoxShadow(
-                      color: const Color(0xFF082F49).withValues(
+                      color: palette.cavityShadow.withValues(
                         alpha: widget.onDarkSurface ? 0.22 : 0.05,
                       ),
                       blurRadius: 3,
@@ -326,6 +409,7 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
                       sloshSurge: sloshSurge,
                       primaryColor: primaryColor,
                       secondaryColor: secondaryColor,
+                      palette: palette,
                       shimmer: widget.shimmer,
                       onDarkSurface: widget.onDarkSurface,
                       waveIntensity: widget.waveIntensity.clamp(0.4, 2.2),
@@ -341,6 +425,7 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
                   count: milestoneCount,
                   activeIdx: activeIdx,
                   primaryColor: primaryColor,
+                  palette: palette,
                 ),
               ],
             ],
@@ -353,6 +438,7 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
   Widget _buildHeaderRow({
     required int pctInt,
     required Color primaryColor,
+    required _LiquidPalette palette,
   }) {
     final titleColor = widget.onDarkSurface
         ? Colors.white.withValues(alpha: 0.96)
@@ -369,12 +455,10 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
           )!
         : Color.lerp(Colors.white, primaryColor, 0.13)!;
     final pillBorder = widget.onDarkSurface
-        ? Color.lerp(Colors.white, PlantixTheme.liquidSkyCrest, 0.45)!
+        ? Color.lerp(Colors.white, palette.crest, 0.45)!
             .withValues(alpha: 0.52)
         : primaryColor.withValues(alpha: 0.38);
-    final pillTextColor = widget.onDarkSurface
-        ? Colors.white
-        : Color.lerp(primaryColor, const Color(0xFF082F49), 0.42)!;
+    final pillTextColor = widget.onDarkSurface ? Colors.white : palette.ink;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -438,11 +522,11 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
     required int count,
     required int activeIdx,
     required Color primaryColor,
+    required _LiquidPalette palette,
   }) {
     final labels = widget.labels;
     final interactive = widget.onStepTap != null;
-    final deepAccentInk =
-        Color.lerp(primaryColor, const Color(0xFF082F49), 0.44)!;
+    final deepAccentInk = palette.ink;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -459,7 +543,7 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Color.lerp(primaryColor, PlantixTheme.liquidOceanFoam, 0.50)!,
+                  Color.lerp(primaryColor, palette.foam, 0.50)!,
                   primaryColor,
                 ],
               )
@@ -473,14 +557,12 @@ class _LiquidGlassProgressBarState extends State<LiquidGlassProgressBar>
                       ]
                     : [
                         Colors.white.withValues(alpha: 0.94),
-                        const Color(0xFFE6F2FA),
+                        palette.foam,
                       ],
               );
 
         final dropletBorder = isCurrent
-            ? (widget.onDarkSurface
-                ? PlantixTheme.liquidOceanFoam
-                : Color.lerp(primaryColor, const Color(0xFF082F49), 0.28)!)
+            ? (widget.onDarkSurface ? palette.foam : palette.ink)
             : isCompleted
                 ? primaryColor.withValues(alpha: 0.62)
                 : (widget.onDarkSurface
@@ -583,6 +665,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
   final double sloshSurge;
   final Color primaryColor;
   final Color secondaryColor;
+  final _LiquidPalette palette;
   final bool shimmer;
   final bool onDarkSurface;
   final double waveIntensity;
@@ -594,6 +677,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
     required this.sloshSurge,
     required this.primaryColor,
     required this.secondaryColor,
+    required this.palette,
     required this.shimmer,
     required this.onDarkSurface,
     required this.waveIntensity,
@@ -618,7 +702,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
     _paintGlassCavity(canvas, tubeRect);
     _paintCalibrationTicks(canvas, w, h);
 
-    // 2. Vẽ làn nước xanh da trời dạng sóng biển nhẹ nhàng (không bong bóng)
+    // 2. Vẽ làn nước dạng sóng nhẹ nhàng (không bong bóng)
     if (progress > 0.002) {
       _paintOceanWaveLiquid(canvas, w, h, theta);
     }
@@ -636,14 +720,14 @@ class _LiquidGlassTubePainter extends CustomPainter {
     final cavityColors = onDarkSurface
         ? [
             Colors.white.withValues(alpha: 0.22),
-            const Color(0xFF092A3D).withValues(alpha: 0.40),
-            const Color(0xFF051C2B).withValues(alpha: 0.54),
+            palette.cavityShadow.withValues(alpha: 0.40),
+            palette.cavityShadow.withValues(alpha: 0.56),
             Colors.white.withValues(alpha: 0.14),
           ]
         : [
             Colors.white.withValues(alpha: 0.90),
-            const Color(0xFFEFF8FE).withValues(alpha: 0.84),
-            const Color(0xFFDCEEFB).withValues(alpha: 0.88),
+            palette.cavityMid.withValues(alpha: 0.84),
+            palette.cavityLow.withValues(alpha: 0.88),
             Colors.white.withValues(alpha: 0.72),
           ];
 
@@ -662,7 +746,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
         rect.topCenter,
         Offset(rect.center.dx, rect.top + rect.height * 0.32),
         [
-          const Color(0xFF0C4A6E).withValues(alpha: onDarkSurface ? 0.32 : 0.09),
+          palette.cavityShadow.withValues(alpha: onDarkSurface ? 0.32 : 0.09),
           Colors.transparent,
         ],
       );
@@ -675,7 +759,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
   void _paintCalibrationTicks(Canvas canvas, double w, double h) {
     if (tickCount < 2) return;
     final tickPaint = Paint()
-      ..color = (onDarkSurface ? Colors.white : PlantixTheme.liquidOceanInk)
+      ..color = (onDarkSurface ? Colors.white : palette.ink)
           .withValues(alpha: onDarkSurface ? 0.18 : 0.11)
       ..strokeWidth = 1.0
       ..strokeCap = StrokeCap.round;
@@ -703,7 +787,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
     final edgeAmp = (h * 0.095 * energy * edgeFactor).clamp(0.0, 3.2);
     final tiltLean = sloshSurge * (h * 0.18) * edgeFactor;
 
-    // Biên đầu sóng biển uốn cong mềm mại (14 đoạn nhẹ 60fps)
+    // Biên đầu sóng uốn cong mềm mại (14 đoạn nhẹ 60fps)
     const edgeSteps = 14;
     double edgeXFor(double yFrac) {
       if (progress >= 0.995) return w + 1.0;
@@ -732,20 +816,19 @@ class _LiquidGlassTubePainter extends CustomPainter {
       ..lineTo(-1, h)
       ..close();
 
-    // Cắt trong lòng sóng để mọi lớp sóng biển nằm gọn trong mực tiến trình
+    // Cắt trong lòng sóng để mọi lớp sóng nằm gọn trong mực tiến trình
     canvas.save();
     canvas.clipPath(liquidBodyPath);
 
-    // 2A. Nền nước xanh da trời -> xanh đại dương trong suốt nổi bật
-    final topSky = Color.lerp(primaryColor, PlantixTheme.liquidSkyCrest, 0.48)!;
-    final bottomRefract =
-        Color.lerp(primaryColor, PlantixTheme.liquidSkyCrest, 0.30)!;
+    // 2A. Nền nước theo bảng màu sóng tự nhiên
+    final topCrest = Color.lerp(primaryColor, palette.crest, 0.48)!;
+    final bottomRefract = Color.lerp(primaryColor, palette.crest, 0.30)!;
     final bodyPaint = Paint()
       ..shader = ui.Gradient.linear(
         Offset.zero,
         Offset(0, h),
         [
-          topSky.withValues(alpha: 0.90),
+          topCrest.withValues(alpha: 0.90),
           primaryColor.withValues(alpha: 0.95),
           secondaryColor.withValues(alpha: 0.96),
           bottomRefract.withValues(alpha: 0.88),
@@ -754,7 +837,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
       );
     canvas.drawRect(Rect.fromLTWH(0, 0, w, h), bodyPaint);
 
-    // 2B. Hai lớp sóng biển tần số thấp cuộn êm dịu + viền bọt sóng biển trắng-xanh
+    // 2B. Hai lớp sóng tần số thấp cuộn êm dịu + viền bọt sáng trong mờ
     _paintGentleOceanWaves(canvas, w, h, fillX, theta, energy);
 
     // 2C. Dải nắng phản chiếu êm dịu trôi nhẹ trên mặt sóng
@@ -764,14 +847,14 @@ class _LiquidGlassTubePainter extends CustomPainter {
 
     canvas.restore();
 
-    // 2D. Viền bọt sóng biển trong mờ ở đầu làn nước (không có chấm bong bóng)
+    // 2D. Viền sáng trong mờ ở đầu làn nước (không có chấm bong bóng)
     if (progress < 0.992 && fillX > 4.0) {
       final softSeaFoamGlow = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3.2
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..color = Color.lerp(primaryColor, PlantixTheme.liquidOceanFoam, 0.78)!
+        ..color = Color.lerp(primaryColor, palette.foam, 0.78)!
             .withValues(alpha: 0.46);
       canvas.drawPath(leadingCrestPath, softSeaFoamGlow);
 
@@ -785,7 +868,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
           Offset(fillX, h),
           [
             Colors.white.withValues(alpha: 0.42),
-            PlantixTheme.liquidOceanFoam.withValues(alpha: 0.96),
+            palette.foam.withValues(alpha: 0.96),
             Colors.white.withValues(alpha: 0.48),
           ],
           const [0.0, 0.48, 1.0],
@@ -794,7 +877,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
     }
   }
 
-  /// Vẽ 2 lớp sóng biển tần số thấp cuộn nhịp nhàng + dải bọt sóng mờ dọc đỉnh sóng.
+  /// Vẽ 2 lớp sóng tần số thấp cuộn nhịp nhàng + dải sáng mờ dọc đỉnh sóng.
   void _paintGentleOceanWaves(
     Canvas canvas,
     double w,
@@ -812,7 +895,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
     final frontAmp = (h * 0.10 * energy).clamp(1.2, 3.3);
     final refSpan = math.max(w, 72.0);
 
-    // Lớp sóng biển sâu (cuộn chậm, tần số thấp)
+    // Lớp sóng sâu (cuộn chậm, tần số thấp)
     final backSwell = Path()..moveTo(0, h);
     for (int i = 0; i <= steps; i++) {
       final x = drawW * (i / steps);
@@ -838,7 +921,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
         ),
     );
 
-    // Lớp sóng mặt biển êm dịu + dải bọt sóng trắng-xanh trong mờ dọc đỉnh sóng
+    // Lớp sóng mặt êm dịu + dải sáng trong mờ dọc đỉnh sóng
     final frontSwell = Path()..moveTo(0, 0);
     final seaFoamCrest = Path();
     for (int i = 0; i <= steps; i++) {
@@ -858,8 +941,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
       ..lineTo(drawW, 0)
       ..close();
 
-    final crestTint =
-        Color.lerp(primaryColor, PlantixTheme.liquidOceanFoam, 0.65)!;
+    final crestTint = Color.lerp(primaryColor, palette.foam, 0.65)!;
     canvas.drawPath(
       frontSwell,
       Paint()
@@ -884,9 +966,9 @@ class _LiquidGlassTubePainter extends CustomPainter {
           Offset.zero,
           Offset(drawW, 0),
           [
-            PlantixTheme.liquidOceanFoam.withValues(alpha: 0.22),
+            palette.foam.withValues(alpha: 0.22),
             Colors.white.withValues(alpha: 0.72),
-            PlantixTheme.liquidOceanFoam.withValues(alpha: 0.56),
+            palette.foam.withValues(alpha: 0.56),
           ],
           const [0.0, 0.55, 1.0],
         ),
@@ -911,7 +993,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
         Offset(bandW * 0.5, 0),
         [
           Colors.white.withValues(alpha: 0.0),
-          PlantixTheme.liquidOceanFoam.withValues(alpha: 0.30),
+          palette.foam.withValues(alpha: 0.30),
           Colors.white.withValues(alpha: 0.0),
         ],
         const [0.0, 0.5, 1.0],
@@ -963,8 +1045,7 @@ class _LiquidGlassTubePainter extends CustomPainter {
           bottomRect.centerRight,
           [
             Colors.transparent,
-            PlantixTheme.liquidOceanFoam
-                .withValues(alpha: onDarkSurface ? 0.32 : 0.44),
+            palette.foam.withValues(alpha: onDarkSurface ? 0.32 : 0.44),
             Colors.transparent,
           ],
           const [0.0, 0.5, 1.0],
@@ -987,11 +1068,11 @@ class _LiquidGlassTubePainter extends CustomPainter {
             ? [
                 Colors.white.withValues(alpha: 0.56),
                 Colors.white.withValues(alpha: 0.22),
-                PlantixTheme.liquidSkyCrest.withValues(alpha: 0.42),
+                palette.crest.withValues(alpha: 0.42),
               ]
             : [
                 Colors.white.withValues(alpha: 0.88),
-                PlantixTheme.liquidOceanBorder.withValues(alpha: 0.82),
+                palette.border.withValues(alpha: 0.82),
                 primaryColor.withValues(alpha: 0.34),
               ],
         const [0.0, 0.55, 1.0],
