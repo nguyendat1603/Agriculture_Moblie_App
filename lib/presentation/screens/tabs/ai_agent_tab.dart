@@ -8,6 +8,7 @@ import '../../../domain/entities/optimization_result.dart';
 import '../../../domain/services/agri_ai_agent_service.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_plot_controller.dart';
+import '../../widgets/expandable_text.dart';
 import '../../widgets/formatted_ai_text.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 
@@ -469,10 +470,11 @@ class _AiAgentTabState extends State<AiAgentTab>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
+                    const PressToExpandText(
                       'Trợ lý AI',
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      expandOnTap: true,
+                      sheetTitle: 'Trợ lý AI nông học',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -522,10 +524,10 @@ class _AiAgentTabState extends State<AiAgentTab>
                             .map(
                               (p) => DropdownMenuItem<String>(
                                 value: p.id,
-                                child: Text(
+                                child: PressToExpandText(
                                   p.name,
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  sheetTitle: 'Tên mảnh vườn',
                                 ),
                               ),
                             )
@@ -590,10 +592,11 @@ class _AiAgentTabState extends State<AiAgentTab>
           ),
           const SizedBox(width: 5),
           Flexible(
-            child: Text(
+            child: PressToExpandText(
               _isGeminiLive ? 'Gemini AI' : 'AgriLib Local Engine',
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              expandOnTap: true,
+              sheetTitle: 'Trạng thái công cụ AI',
               style: TextStyle(
                 fontSize: 10.0,
                 fontWeight: FontWeight.w800,
@@ -636,10 +639,10 @@ class _AiAgentTabState extends State<AiAgentTab>
                 color: PlantixTheme.liquidFoam,
               ),
               const SizedBox(width: 5),
-              Text(
+              PressToExpandText(
                 tb.label,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                sheetTitle: 'Khối giờ sinh học',
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -654,16 +657,24 @@ class _AiAgentTabState extends State<AiAgentTab>
       );
     }
 
-    return Tactile3DPillChip(
-      label: tb.label,
-      icon: tb.icon,
-      selected: false,
-      compact: true,
-      onTap: () {
-        setState(() {
-          _selectedTimeBlock = tb.index;
-        });
-      },
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onLongPress: () => PressToExpandText.showFullTextSheet(
+        context,
+        text: tb.label,
+        title: 'Khối giờ sinh học',
+      ),
+      child: Tactile3DPillChip(
+        label: tb.label,
+        icon: tb.icon,
+        selected: false,
+        compact: true,
+        onTap: () {
+          setState(() {
+            _selectedTimeBlock = tb.index;
+          });
+        },
+      ),
     );
   }
 
@@ -780,10 +791,10 @@ class _AiAgentTabState extends State<AiAgentTab>
                         ),
                         const SizedBox(width: 6),
                         Expanded(
-                          child: Text(
+                          child: PressToExpandText(
                             '${report.timeBlock.name} · ${plot.beds.length} luống · ${report.totalPlants} cây',
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            sheetTitle: 'Tóm tắt thửa ruộng & khối giờ',
                             style: const TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
@@ -884,10 +895,10 @@ class _AiAgentTabState extends State<AiAgentTab>
                           ),
                           const SizedBox(width: 7),
                           Expanded(
-                            child: Text(
+                            child: PressToExpandText(
                               topFert.fertilizer.name,
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              sheetTitle: 'Phân bón chủ lực đề xuất',
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
@@ -1052,10 +1063,11 @@ class _AiAgentTabState extends State<AiAgentTab>
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: Text(
+                                  child: PressToExpandText(
                                     topFertilizers[i].fertilizer.name,
                                     maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    expandOnTap: true,
+                                    sheetTitle: 'Phân bón VN khuyến nghị',
                                     style: const TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w600,
@@ -1355,10 +1367,11 @@ class _AiAgentTabState extends State<AiAgentTab>
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: PressToExpandText(
                   '${msg.providerLabel} · ${_formatTime(msg.timestamp)}',
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  expandOnTap: true,
+                  sheetTitle: 'Nguồn xử lý & Thời gian',
                   style: const TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w600,
@@ -1428,12 +1441,13 @@ class _AiAgentTabState extends State<AiAgentTab>
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: PressToExpandText(
               isUndone
                   ? 'Đã hoàn tác: ${AiTextFormatter.sanitizePlainText(action.label)}'
                   : AiTextFormatter.sanitizePlainText(action.label),
               maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+              expandOnTap: true,
+              sheetTitle: 'Chi tiết thao tác',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -1446,14 +1460,23 @@ class _AiAgentTabState extends State<AiAgentTab>
           ),
           if (!isUndone) ...[
             const SizedBox(width: 8),
-            Tactile3DButton(
-              label: action.actionButtonLabel,
-              variant: TactileButtonVariant.tonal,
-              compact: true,
-              borderRadius: PlantixTheme.radiusControl,
-              lipHeight: 2.5,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              onPressed: () => _handleUndoAction(action),
+            GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onLongPress: () => PressToExpandText.showFullTextSheet(
+                context,
+                text: action.actionButtonLabel,
+                title: 'Nút hành động',
+              ),
+              child: Tactile3DButton(
+                label: action.actionButtonLabel,
+                variant: TactileButtonVariant.tonal,
+                compact: true,
+                borderRadius: PlantixTheme.radiusControl,
+                lipHeight: 2.5,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                onPressed: () => _handleUndoAction(action),
+              ),
             ),
           ],
         ],
@@ -1480,10 +1503,11 @@ class _AiAgentTabState extends State<AiAgentTab>
               ),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(
+                child: PressToExpandText(
                   AiTextFormatter.sanitizePlainText(conf.title),
                   maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  expandOnTap: true,
+                  sheetTitle: 'Xác nhận thao tác',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -1544,12 +1568,13 @@ class _AiAgentTabState extends State<AiAgentTab>
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(
+                  child: PressToExpandText(
                     status == _ConfirmationStatus.confirmed
                         ? 'Đã xác nhận xóa.'
                         : 'Đã hủy thao tác.',
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    expandOnTap: true,
+                    sheetTitle: 'Trạng thái xác nhận',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -1576,10 +1601,18 @@ class _AiAgentTabState extends State<AiAgentTab>
           children: _quickQuestions.map((q) {
             return Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: Tactile3DPillChip(
-                label: q,
-                compact: true,
-                onTap: () => _sendMessage(q, activePlot),
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onLongPress: () => PressToExpandText.showFullTextSheet(
+                  context,
+                  text: q,
+                  title: 'Câu lệnh gợi ý AI',
+                ),
+                child: Tactile3DPillChip(
+                  label: q,
+                  compact: true,
+                  onTap: () => _sendMessage(q, activePlot),
+                ),
               ),
             );
           }).toList(),
@@ -1617,10 +1650,11 @@ class _AiAgentTabState extends State<AiAgentTab>
           ),
           const SizedBox(width: 8),
           const Expanded(
-            child: Text(
+            child: PressToExpandText(
               'Đang nghe tiếng Việt...',
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              expandOnTap: true,
+              sheetTitle: 'Trạng thái thu âm',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,

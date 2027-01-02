@@ -8,6 +8,7 @@ import '../../state/agri_library_controller.dart';
 import '../../widgets/crop_agronomy_sections.dart';
 import '../../widgets/crop_real_photo_gallery.dart';
 import '../../widgets/disease_visual_banner.dart';
+import '../../widgets/expandable_text.dart';
 import '../../widgets/scientific_source_badge.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 import '../tools/dosage_sprayer_calculator_screen.dart';
@@ -92,7 +93,12 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
         return Scaffold(
           backgroundColor: PlantixTheme.background,
           appBar: AppBar(
-            title: Text(crop.nameVi),
+            title: PressToExpandText(
+              crop.nameVi,
+              maxLines: 1,
+              expandOnTap: true,
+              sheetTitle: 'Tên cây trồng',
+            ),
             actions: [
               Padding(
                 padding: const EdgeInsets.only(right: 12),
@@ -145,10 +151,11 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              PressToExpandText(
                                 crop.nameVi,
                                 maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                expandOnTap: true,
+                                sheetTitle: 'Tên cây trồng',
                                 style: const TextStyle(
                                   fontSize: 21,
                                   fontWeight: FontWeight.w800,
@@ -162,10 +169,11 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                                 runSpacing: 4,
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  Text(
+                                  PressToExpandText(
                                     '${crop.scientificName} · ${crop.category}',
                                     maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    expandOnTap: true,
+                                    sheetTitle: 'Tên khoa học & Nhóm cây',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontStyle: FontStyle.italic,
@@ -198,9 +206,11 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                                 color: PlantixTheme.primary,
                               ),
                               const SizedBox(width: 4),
-                              Text(
+                              PressToExpandText(
                                 activeStageShortLabel,
                                 maxLines: 1,
+                                expandOnTap: true,
+                                sheetTitle: 'Giai đoạn hiển thị',
                                 style: const TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w800,
@@ -213,10 +223,11 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Text(
+                    PressToExpandText(
                       crop.shortSummary,
                       maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
+                      expandOnTap: true,
+                      sheetTitle: 'Mô tả cây trồng',
                       style: const TextStyle(
                         fontSize: 13.5,
                         color: PlantixTheme.textSecondary,
@@ -276,10 +287,11 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
+                                      PressToExpandText(
                                         'Ngày ${tracked.ageDays} · ${crop.stageForAgeDays(tracked.ageDays).title}',
                                         maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                                        expandOnTap: true,
+                                        sheetTitle: 'Giai đoạn theo dõi',
                                         style: const TextStyle(
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w800,
@@ -427,11 +439,20 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                         separatorBuilder: (_, __) => const SizedBox(width: 8),
                         itemBuilder: (_, i) {
                           final stage = crop.stages[i];
-                          return Tactile3DPillChip(
-                            label: stage.title,
-                            selected: i == clampedStageIndex,
-                            compact: true,
-                            onTap: () => _selectStage(i),
+                          return GestureDetector(
+                            behavior: HitTestBehavior.translucent,
+                            onLongPress: () =>
+                                PressToExpandText.showFullTextSheet(
+                              context,
+                              text: stage.title,
+                              title: 'Giai đoạn sinh trưởng',
+                            ),
+                            child: Tactile3DPillChip(
+                              label: stage.title,
+                              selected: i == clampedStageIndex,
+                              compact: true,
+                              onTap: () => _selectStage(i),
+                            ),
                           );
                         },
                       ),
@@ -473,10 +494,11 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: PressToExpandText(
                               '${activeStage.title} · ${activeStage.duration}',
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              expandOnTap: true,
+                              sheetTitle: 'Giai đoạn & Thời gian',
                               style: const TextStyle(
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w800,
@@ -577,8 +599,12 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                               ),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text(
+                                child: PressToExpandText(
                                   tip,
+                                  maxLines: null,
+                                  overflow: TextOverflow.visible,
+                                  expandOnTap: true,
+                                  sheetTitle: 'Hướng dẫn chăm sóc giai đoạn',
                                   style: const TextStyle(
                                     fontSize: 13.5,
                                     color: PlantixTheme.textSecondary,
@@ -615,10 +641,11 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
+                                      PressToExpandText(
                                         stageFerts[i].name,
                                         maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                                        expandOnTap: true,
+                                        sheetTitle: 'Phân bón khuyên dùng',
                                         style: const TextStyle(
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w700,
@@ -626,10 +653,11 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                                         ),
                                       ),
                                       const SizedBox(height: 2),
-                                      Text(
+                                      PressToExpandText(
                                         '${stageFerts[i].brand} · ${stageFerts[i].priceRangeVnd}',
                                         maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                                        expandOnTap: true,
+                                        sheetTitle: 'Thương hiệu & Giá tham khảo',
                                         style: const TextStyle(
                                           fontSize: 12,
                                           color: PlantixTheme.textMuted,
@@ -654,8 +682,11 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                                       width: 1,
                                     ),
                                   ),
-                                  child: Text(
+                                  child: PressToExpandText(
                                     stageFerts[i].fertilizerType,
+                                    maxLines: 1,
+                                    expandOnTap: true,
+                                    sheetTitle: 'Loại phân bón',
                                     style: const TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
@@ -685,10 +716,11 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: PressToExpandText(
                             'Sâu bệnh (${relatedDiseases.length})',
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            expandOnTap: true,
+                            sheetTitle: 'Sâu bệnh thường gặp',
                             style: const TextStyle(
                               fontSize: 16.5,
                               fontWeight: FontWeight.w800,
@@ -752,10 +784,10 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Text(
+                                            PressToExpandText(
                                               relatedDiseases[i].nameVi,
                                               maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
+                                              sheetTitle: 'Tên bệnh hại',
                                               style: const TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w700,
@@ -764,10 +796,10 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                                               ),
                                             ),
                                             const SizedBox(height: 2),
-                                            Text(
+                                            PressToExpandText(
                                               relatedDiseases[i].shortSymptom,
                                               maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
+                                              sheetTitle: 'Triệu chứng bệnh',
                                               style: const TextStyle(
                                                 fontSize: 12.5,
                                                 color: PlantixTheme.textMuted,
@@ -796,9 +828,14 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
 
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 16, 8, 0),
-                child: Text(
-                  'Nguồn mở: ${crop.sourceRef}',
+                child: PressToExpandText(
+                  crop.photoAttribution.isNotEmpty
+                      ? 'Nguồn mở: ${crop.sourceRef} · Ảnh: ${crop.photoAttribution}'
+                      : 'Nguồn mở: ${crop.sourceRef}',
+                  maxLines: 2,
+                  expandOnTap: true,
                   textAlign: TextAlign.center,
+                  sheetTitle: 'Nguồn tham khảo & Bản quyền ảnh',
                   style: const TextStyle(
                     fontSize: 11.5,
                     color: PlantixTheme.textMuted,
@@ -825,10 +862,11 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
         spacing: 8,
         runSpacing: 4,
         children: [
-          Text(
+          PressToExpandText(
             leading,
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            expandOnTap: true,
+            sheetTitle: 'Tiến độ',
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
@@ -839,9 +877,11 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (trailing != null && trailing.isNotEmpty) ...[
-                Text(
+                PressToExpandText(
                   trailing,
                   maxLines: 1,
+                  expandOnTap: true,
+                  sheetTitle: 'Thời gian giai đoạn',
                   style: const TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
@@ -1004,8 +1044,12 @@ void showDiseaseDetailSheet(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              PressToExpandText(
                                 disease.nameVi,
+                                maxLines: null,
+                                overflow: TextOverflow.visible,
+                                expandOnTap: true,
+                                sheetTitle: 'Tên bệnh hại',
                                 style: const TextStyle(
                                   fontSize: 19,
                                   fontWeight: FontWeight.w800,
@@ -1014,10 +1058,14 @@ void showDiseaseDetailSheet(
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
+                              PressToExpandText(
                                 disease.eppoCode != null
                                     ? '${disease.scientificName} · EPPO: ${disease.eppoCode}'
                                     : disease.scientificName,
+                                maxLines: null,
+                                overflow: TextOverflow.visible,
+                                expandOnTap: true,
+                                sheetTitle: 'Tên khoa học & Mã EPPO',
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontStyle: FontStyle.italic,
@@ -1123,10 +1171,13 @@ void showDiseaseDetailSheet(
                       },
                     ),
                     const SizedBox(height: 14),
-                    Text(
+                    PressToExpandText(
                       'Nguồn: ${disease.sourceRef}'
                       '${disease.imageAttribution.isNotEmpty ? ' · Ảnh: ${disease.imageAttribution}' : ''}',
+                      maxLines: 2,
+                      expandOnTap: true,
                       textAlign: TextAlign.center,
+                      sheetTitle: 'Nguồn tham khảo & Bản quyền ảnh',
                       style: const TextStyle(
                         fontSize: 11.5,
                         color: PlantixTheme.textMuted,
@@ -1150,8 +1201,12 @@ Widget _pill(String text, Color bg, Color fg) {
       color: bg,
       borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
     ),
-    child: Text(
+    child: PressToExpandText(
       text,
+      maxLines: null,
+      overflow: TextOverflow.visible,
+      expandOnTap: true,
+      sheetTitle: 'Chi tiết bệnh hại',
       style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: fg),
     ),
   );

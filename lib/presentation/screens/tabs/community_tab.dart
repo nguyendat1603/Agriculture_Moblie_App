@@ -9,6 +9,7 @@ import '../../../core/utils/local_image_store.dart';
 import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/community_reaction_controller.dart';
+import '../../widgets/expandable_text.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 
 /// Tab 4: Cộng đồng hỏi đáp nông dân & chuyên gia (Soft 3D Clay)
@@ -374,10 +375,10 @@ class _CommunityTabState extends State<CommunityTab> {
                                 ),
                                 waveIntensity: 0.85,
                                 onTap: () => _selectFilter(f),
-                                child: Text(
+                                child: PressToExpandText(
                                   f,
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  sheetTitle: 'Bộ lọc cộng đồng',
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
@@ -387,11 +388,20 @@ class _CommunityTabState extends State<CommunityTab> {
                                   ),
                                 ),
                               )
-                            : Tactile3DPillChip(
-                                label: f,
-                                selected: false,
-                                compact: true,
-                                onTap: () => _selectFilter(f),
+                            : GestureDetector(
+                                behavior: HitTestBehavior.translucent,
+                                onLongPress: () =>
+                                    PressToExpandText.showFullTextSheet(
+                                  context,
+                                  text: f,
+                                  title: 'Bộ lọc cộng đồng',
+                                ),
+                                child: Tactile3DPillChip(
+                                  label: f,
+                                  selected: false,
+                                  compact: true,
+                                  onTap: () => _selectFilter(f),
+                                ),
                               ),
                       );
                     },
@@ -554,10 +564,10 @@ class _CommunityTabState extends State<CommunityTab> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            PressToExpandText(
                               post.author,
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              sheetTitle: 'Tác giả bài viết',
                               style: const TextStyle(
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w800,
@@ -565,10 +575,10 @@ class _CommunityTabState extends State<CommunityTab> {
                               ),
                             ),
                             const SizedBox(height: 1),
-                            Text(
+                            PressToExpandText(
                               '${post.location} · ${_relativeTime(post.createdAt)}',
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              sheetTitle: 'Vị trí & Thời gian',
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
@@ -592,10 +602,10 @@ class _CommunityTabState extends State<CommunityTab> {
                   ),
                   if (post.content.isNotEmpty) ...[
                     const SizedBox(height: 11),
-                    Text(
+                    PressToExpandText(
                       post.content,
                       maxLines: 5,
-                      overflow: TextOverflow.ellipsis,
+                      sheetTitle: 'Nội dung bài viết',
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -626,10 +636,11 @@ class _CommunityTabState extends State<CommunityTab> {
                   vertical: 4.5,
                 ),
                 waveIntensity: 0.78,
-                child: Text(
+                child: PressToExpandText(
                   '✓ Chuyên gia trả lời',
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  expandOnTap: true,
+                  sheetTitle: 'Trạng thái phản hồi',
                   style: PlantixTheme.pillTextStyle(
                     color: PlantixTheme.primaryDark,
                   ),
@@ -752,6 +763,7 @@ class _CommunityTabState extends State<CommunityTab> {
     Color bg,
     Color fg, {
     Color? borderColor,
+    bool expandOnTap = false,
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -760,10 +772,11 @@ class _CommunityTabState extends State<CommunityTab> {
         borderRadius: BorderRadius.circular(PlantixTheme.radiusBadge),
         border: borderColor != null ? Border.all(color: borderColor) : null,
       ),
-      child: Text(
+      child: PressToExpandText(
         text,
         maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+        expandOnTap: expandOnTap,
+        sheetTitle: 'Nhãn cây trồng',
         style: PlantixTheme.pillTextStyle(color: fg),
       ),
     );
@@ -801,10 +814,11 @@ class _CommunityTabState extends State<CommunityTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  PressToExpandText(
                     '${post.author} · ${post.location}',
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    expandOnTap: true,
+                    sheetTitle: 'Tác giả & Khu vực',
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
@@ -827,13 +841,18 @@ class _CommunityTabState extends State<CommunityTab> {
               PlantixTheme.emeraldSurface,
               PlantixTheme.emerald,
               borderColor: PlantixTheme.emeraldBorder,
+              expandOnTap: true,
             ),
           ],
         ),
         const SizedBox(height: 10),
         if (post.content.isNotEmpty)
-          Text(
+          PressToExpandText(
             post.content,
+            maxLines: null,
+            overflow: TextOverflow.visible,
+            expandOnTap: true,
+            sheetTitle: 'Nội dung bài viết',
             style: const TextStyle(
               fontSize: 14.5,
               fontWeight: FontWeight.w500,
@@ -1133,10 +1152,11 @@ class _CommunityTabState extends State<CommunityTab> {
                 const SizedBox(width: 5),
               ],
               Expanded(
-                child: Text(
+                child: PressToExpandText(
                   cm.author,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  expandOnTap: true,
+                  sheetTitle: 'Người bình luận',
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
@@ -1159,8 +1179,12 @@ class _CommunityTabState extends State<CommunityTab> {
           ),
           if (cm.content.isNotEmpty) ...[
             const SizedBox(height: 5),
-            Text(
+            PressToExpandText(
               cm.content,
+              maxLines: null,
+              overflow: TextOverflow.visible,
+              expandOnTap: true,
+              sheetTitle: 'Nội dung bình luận',
               style: const TextStyle(
                 fontSize: 14,
                 color: PlantixTheme.textSecondary,

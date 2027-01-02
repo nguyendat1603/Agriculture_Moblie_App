@@ -6,6 +6,7 @@ import '../../../core/utils/vietnamese_text.dart';
 import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 import '../../widgets/disease_visual_banner.dart';
+import '../../widgets/expandable_text.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 import '../details/crop_detail_screen.dart';
 import '../tools/cultivation_tips_screen.dart';
@@ -249,10 +250,10 @@ class _LibraryTabState extends State<LibraryTab> {
                                   ),
                                   waveIntensity: 0.85,
                                   onTap: onSelect,
-                                  child: Text(
+                                  child: PressToExpandText(
                                     cat,
                                     maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    sheetTitle: 'Danh mục lọc',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w800,
@@ -262,11 +263,20 @@ class _LibraryTabState extends State<LibraryTab> {
                                     ),
                                   ),
                                 )
-                              : Tactile3DPillChip(
-                                  label: cat,
-                                  selected: false,
-                                  compact: true,
-                                  onTap: onSelect,
+                              : GestureDetector(
+                                  behavior: HitTestBehavior.translucent,
+                                  onLongPress: () =>
+                                      PressToExpandText.showFullTextSheet(
+                                    context,
+                                    text: cat,
+                                    title: 'Danh mục lọc',
+                                  ),
+                                  child: Tactile3DPillChip(
+                                    label: cat,
+                                    selected: false,
+                                    compact: true,
+                                    onTap: onSelect,
+                                  ),
                                 ),
                         );
                       },
@@ -360,10 +370,10 @@ class _LibraryTabState extends State<LibraryTab> {
                           color: d.accentColor.withValues(alpha: 0.25),
                         ),
                       ),
-                      child: Text(
+                      child: PressToExpandText(
                         d.agentType,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        sheetTitle: 'Nhóm tác nhân gây hại',
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
@@ -402,10 +412,10 @@ class _LibraryTabState extends State<LibraryTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    PressToExpandText(
                       d.nameVi,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      sheetTitle: 'Tên bệnh hại',
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -414,10 +424,10 @@ class _LibraryTabState extends State<LibraryTab> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    PressToExpandText(
                       d.shortSymptom,
                       maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      sheetTitle: 'Triệu chứng tóm tắt',
                       style: const TextStyle(
                         fontSize: 13,
                         height: 1.38,
@@ -447,8 +457,10 @@ class _LibraryTabState extends State<LibraryTab> {
                                 color: d.accentColor,
                               ),
                               const SizedBox(width: 4),
-                              Text(
+                              PressToExpandText(
                                 d.severity,
+                                maxLines: 1,
+                                sheetTitle: 'Mức độ nguy hại',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
@@ -460,10 +472,10 @@ class _LibraryTabState extends State<LibraryTab> {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(
+                          child: PressToExpandText(
                             d.scientificName,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            sheetTitle: 'Tên khoa học',
                             style: const TextStyle(
                               fontSize: 11.5,
                               fontStyle: FontStyle.italic,
@@ -582,11 +594,11 @@ class _LibraryTabState extends State<LibraryTab> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              PressToExpandText(
                 crop.nameVi,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
+                sheetTitle: 'Tên cây trồng',
                 style: const TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w800,
@@ -610,9 +622,10 @@ class _LibraryTabState extends State<LibraryTab> {
                   ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
+                    child: PressToExpandText(
                       'pH ${crop.phMin.toStringAsFixed(1)}–${crop.phMax.toStringAsFixed(1)} · EC ${crop.ecMin.toStringAsFixed(1)}–${crop.ecMax.toStringAsFixed(1)}',
                       maxLines: 1,
+                      sheetTitle: 'Ngưỡng pH & EC chuẩn',
                       style: PlantixTheme.tabularValueStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
@@ -656,10 +669,10 @@ class _QuickAccessClayCard extends StatelessWidget {
           ),
           const SizedBox(width: 9),
           Expanded(
-            child: Text(
+            child: PressToExpandText(
               label,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              sheetTitle: 'Công cụ tra cứu nhanh',
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
@@ -756,10 +769,10 @@ class _ClaySegmentSwitch extends StatelessWidget {
                 color: active ? Colors.white : PlantixTheme.textSecondary,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
-              child: Text(
+              child: PressToExpandText(
                 label,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                sheetTitle: 'Danh mục thư viện',
               ),
             ),
           ),
