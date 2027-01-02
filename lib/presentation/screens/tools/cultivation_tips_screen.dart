@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/theme/plantix_theme.dart';
 import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
+import '../../widgets/expandable_text.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 import '../details/crop_detail_screen.dart';
 
@@ -361,10 +362,11 @@ class _CultivationTipsScreenState extends State<CultivationTipsScreen>
                 ),
                 SizedBox(width: 9),
                 Flexible(
-                  child: Text(
+                  child: PressToExpandText(
                     'Mẹo canh tác',
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    expandOnTap: true,
+                    sheetTitle: 'Mẹo canh tác',
                   ),
                 ),
               ],
@@ -511,10 +513,11 @@ class _CultivationTipsScreenState extends State<CultivationTipsScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                PressToExpandText(
                                   '$matchingCount thao tác áp dụng cho ${crop.nameVi}',
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  expandOnTap: true,
+                                  sheetTitle: 'Thao tác phù hợp cây trồng',
                                   style: const TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w800,
@@ -523,10 +526,11 @@ class _CultivationTipsScreenState extends State<CultivationTipsScreen>
                                   ),
                                 ),
                                 const SizedBox(height: 1),
-                                const Text(
+                                const PressToExpandText(
                                   'Mỗi kỹ thuật minh họa dùng chung cho nhiều loài & họ cây',
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  expandOnTap: true,
+                                  sheetTitle: 'Phạm vi áp dụng kỹ thuật',
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     color: PlantixTheme.textMuted,
@@ -758,10 +762,11 @@ class _CultivationTipsScreenState extends State<CultivationTipsScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  PressToExpandText(
                     'Sổ tay chi tiết cho ${crop.nameVi}',
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    expandOnTap: true,
+                    sheetTitle: 'Sổ tay canh tác',
                     style: const TextStyle(
                       fontSize: 15.5,
                       fontWeight: FontWeight.w800,
@@ -977,10 +982,11 @@ class _CultivationTipsScreenState extends State<CultivationTipsScreen>
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
+                        child: PressToExpandText(
                           'Tiến trình tuần · ${crop.nameVi}',
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          expandOnTap: true,
+                          sheetTitle: 'Tiến trình tuần',
                           style: const TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w800,
@@ -1364,10 +1370,10 @@ class _CultivationTipVisualCard extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 5),
                                 Flexible(
-                                  child: Text(
+                                  child: PressToExpandText(
                                     tip.applicabilitySummary,
                                     maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    sheetTitle: 'Cây trồng áp dụng',
                                     style: const TextStyle(
                                       fontSize: 11.2,
                                       fontWeight: FontWeight.w800,
@@ -1396,8 +1402,10 @@ class _CultivationTipVisualCard extends StatelessWidget {
                             children: [
                               Icon(tip.icon, size: 12.5, color: Colors.white),
                               const SizedBox(width: 4),
-                              Text(
+                              PressToExpandText(
                                 tip.topic,
+                                maxLines: 1,
+                                sheetTitle: 'Chủ đề canh tác',
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
@@ -1438,10 +1446,10 @@ class _CultivationTipVisualCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Expanded(
-                            child: Text(
+                            child: PressToExpandText(
                               'Thao tác: ${tip.displayActionLabel}',
                               maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                              sheetTitle: 'Thao tác thực hiện',
                               style: const TextStyle(
                                 fontSize: 12.2,
                                 fontWeight: FontWeight.w700,
@@ -1486,8 +1494,10 @@ class _CultivationTipVisualCard extends StatelessWidget {
                               color: PlantixTheme.emeraldBorder,
                             ),
                           ),
-                          child: Text(
+                          child: PressToExpandText(
                             'Phù hợp $highlightedCropName',
+                            maxLines: 1,
+                            sheetTitle: 'Cây trồng phù hợp',
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
@@ -1508,8 +1518,10 @@ class _CultivationTipVisualCard extends StatelessWidget {
                             ),
                             border: Border.all(color: PlantixTheme.border),
                           ),
-                          child: Text(
+                          child: PressToExpandText(
                             family,
+                            maxLines: 1,
+                            sheetTitle: 'Họ thực vật áp dụng',
                             style: const TextStyle(
                               fontSize: 10.8,
                               fontWeight: FontWeight.w700,
@@ -1521,10 +1533,10 @@ class _CultivationTipVisualCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                 ],
-                Text(
+                PressToExpandText(
                   tip.title,
                   maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  sheetTitle: 'Tiêu đề mẹo canh tác',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -1533,10 +1545,10 @@ class _CultivationTipVisualCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                PressToExpandText(
                   tip.subtitle,
                   maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  sheetTitle: 'Tóm tắt kỹ thuật',
                   style: const TextStyle(
                     fontSize: 13.5,
                     color: PlantixTheme.textSecondary,
@@ -1570,10 +1582,10 @@ class _CultivationTipVisualCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 5),
                               Flexible(
-                                child: Text(
+                                child: PressToExpandText(
                                   '$stepCount bước hướng dẫn',
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  sheetTitle: 'Hướng dẫn thực hiện',
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w800,
@@ -1721,10 +1733,10 @@ class _WeeklyTipThumbnailTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    PressToExpandText(
                       '${tip.cropEmoji} ${tip.title}',
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      sheetTitle: 'Mẹo canh tác theo tuần',
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800,
@@ -1732,10 +1744,10 @@ class _WeeklyTipThumbnailTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    PressToExpandText(
                       tip.displayActionLabel,
                       maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      sheetTitle: 'Thao tác thực hiện',
                       style: const TextStyle(
                         fontSize: 11.5,
                         color: PlantixTheme.textSecondary,
@@ -1973,8 +1985,12 @@ class _TipDetailBottomSheet extends StatelessWidget {
                     const SizedBox(height: 16),
 
                     // Title & subtitle
-                    Text(
+                    PressToExpandText(
                       tip.title,
+                      maxLines: null,
+                      overflow: TextOverflow.visible,
+                      expandOnTap: true,
+                      sheetTitle: 'Tiêu đề mẹo canh tác',
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -1983,8 +1999,12 @@ class _TipDetailBottomSheet extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Text(
+                    PressToExpandText(
                       tip.subtitle,
+                      maxLines: null,
+                      overflow: TextOverflow.visible,
+                      expandOnTap: true,
+                      sheetTitle: 'Tóm tắt kỹ thuật',
                       style: const TextStyle(
                         fontSize: 14,
                         color: PlantixTheme.textSecondary,
@@ -2040,10 +2060,11 @@ class _TipDetailBottomSheet extends StatelessWidget {
                       Row(
                         children: [
                           const Expanded(
-                            child: Text(
+                            child: PressToExpandText(
                               'Áp dụng cho nhiều loài & họ cây',
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              expandOnTap: true,
+                              sheetTitle: 'Phạm vi áp dụng',
                               style: TextStyle(
                                 fontSize: 15.5,
                                 fontWeight: FontWeight.w800,
@@ -2121,8 +2142,11 @@ class _TipDetailBottomSheet extends StatelessWidget {
                                             color: tip.color,
                                           ),
                                           const SizedBox(width: 4),
-                                          Text(
+                                          PressToExpandText(
                                             family,
+                                            maxLines: 1,
+                                            expandOnTap: true,
+                                            sheetTitle: 'Họ thực vật áp dụng',
                                             style: TextStyle(
                                               fontSize: 11.5,
                                               fontWeight: FontWeight.w800,
@@ -2467,10 +2491,11 @@ class _ZoomableTipImageDialog extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: PressToExpandText(
                       '${tip.cropEmoji} ${tip.displayCropFocus}',
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      expandOnTap: true,
+                      sheetTitle: 'Nhóm cây minh họa',
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -2614,10 +2639,10 @@ class _TipsSegmentBar extends StatelessWidget {
               fontWeight: FontWeight.w800,
               color: active ? Colors.white : PlantixTheme.textSecondary,
             ),
-            child: Text(
+            child: PressToExpandText(
               label,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              sheetTitle: 'Chế độ hiển thị',
             ),
           ),
         ),

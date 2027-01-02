@@ -4,6 +4,7 @@ import '../../../core/theme/plantix_theme.dart';
 import '../../../core/utils/vietnamese_text.dart';
 import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
+import '../../widgets/expandable_text.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 
 /// Màn hình Tin tức nông vụ (Soft 3D Clay Editorial).
@@ -99,10 +100,11 @@ class _NewsScreenState extends State<NewsScreen> {
                 ),
                 SizedBox(width: 9),
                 Flexible(
-                  child: Text(
+                  child: PressToExpandText(
                     'Tin tức nông vụ',
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    expandOnTap: true,
+                    sheetTitle: 'Tin tức nông vụ',
                   ),
                 ),
               ],
@@ -235,12 +237,21 @@ class _NewsScreenState extends State<NewsScreen> {
                               const SizedBox(width: 8),
                           itemBuilder: (context, catIdx) {
                             final category = _categories[catIdx];
-                            return Tactile3DPillChip(
-                              label: category,
-                              selected: _selectedCategory == category,
-                              compact: true,
-                              onTap: () => setState(
-                                () => _selectedCategory = category,
+                            return GestureDetector(
+                              behavior: HitTestBehavior.translucent,
+                              onLongPress: () =>
+                                  PressToExpandText.showFullTextSheet(
+                                context,
+                                text: category,
+                                title: 'Chuyên mục tin tức',
+                              ),
+                              child: Tactile3DPillChip(
+                                label: category,
+                                selected: _selectedCategory == category,
+                                compact: true,
+                                onTap: () => setState(
+                                  () => _selectedCategory = category,
+                                ),
                               ),
                             );
                           },
@@ -334,10 +345,11 @@ class _NewsScreenState extends State<NewsScreen> {
                 ),
                 const SizedBox(width: 5),
                 Flexible(
-                  child: Text(
+                  child: PressToExpandText(
                     pillLabel,
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    expandOnTap: true,
+                    sheetTitle: 'Nguồn bản tin',
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
@@ -353,10 +365,11 @@ class _NewsScreenState extends State<NewsScreen> {
         Flexible(
           child: Align(
             alignment: Alignment.centerRight,
-            child: Text(
+            child: PressToExpandText(
               trailingText,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              expandOnTap: true,
+              sheetTitle: 'Thời điểm cập nhật',
               style: const TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
@@ -406,8 +419,10 @@ class _NewsScreenState extends State<NewsScreen> {
                       PlantixTheme.radiusBadge,
                     ),
                   ),
-                  child: Text(
+                  child: PressToExpandText(
                     article.category,
+                    maxLines: 1,
+                    sheetTitle: 'Chuyên mục bài viết',
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w800,
@@ -447,10 +462,10 @@ class _NewsScreenState extends State<NewsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                PressToExpandText(
                   article.title,
                   maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
+                  sheetTitle: 'Tiêu đề bài viết',
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
@@ -460,10 +475,10 @@ class _NewsScreenState extends State<NewsScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                PressToExpandText(
                   article.summary,
                   maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  sheetTitle: 'Tóm tắt bài viết',
                   style: const TextStyle(
                     fontSize: 13.5,
                     height: 1.42,
@@ -471,10 +486,10 @@ class _NewsScreenState extends State<NewsScreen> {
                   ),
                 ),
                 const SizedBox(height: 9),
-                Text(
+                PressToExpandText(
                   '${article.source} · ${article.readMinutes} phút đọc',
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  sheetTitle: 'Nguồn tin & Thời lượng đọc',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -504,10 +519,10 @@ class _NewsScreenState extends State<NewsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                PressToExpandText(
                   article.category.toUpperCase(),
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  sheetTitle: 'Chuyên mục bài viết',
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
@@ -516,10 +531,10 @@ class _NewsScreenState extends State<NewsScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                PressToExpandText(
                   article.title,
                   maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  sheetTitle: 'Tiêu đề bài viết',
                   style: const TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w800,
@@ -529,10 +544,10 @@ class _NewsScreenState extends State<NewsScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                PressToExpandText(
                   article.summary,
                   maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  sheetTitle: 'Tóm tắt bài viết',
                   style: const TextStyle(
                     fontSize: 12.5,
                     height: 1.38,
@@ -543,10 +558,10 @@ class _NewsScreenState extends State<NewsScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: PressToExpandText(
                         '${_formatNewsDate(article.publishedAt)} · ${article.readMinutes} phút',
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        sheetTitle: 'Ngày đăng & Thời lượng đọc',
                         style: const TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -752,8 +767,12 @@ class NewsDetailScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Text(
+                    PressToExpandText(
                       article.title,
+                      maxLines: null,
+                      overflow: TextOverflow.visible,
+                      expandOnTap: true,
+                      sheetTitle: 'Tiêu đề bài viết',
                       style: const TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.w800,
@@ -768,8 +787,12 @@ class NewsDetailScreen extends StatelessWidget {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(
+                        PressToExpandText(
                           article.source,
+                          maxLines: null,
+                          overflow: TextOverflow.visible,
+                          expandOnTap: true,
+                          sheetTitle: 'Nguồn tin',
                           style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
@@ -805,8 +828,12 @@ class NewsDetailScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     const Divider(height: 1, color: PlantixTheme.border),
                     const SizedBox(height: 16),
-                    Text(
+                    PressToExpandText(
                       article.summary,
+                      maxLines: null,
+                      overflow: TextOverflow.visible,
+                      expandOnTap: true,
+                      sheetTitle: 'Tóm tắt bài viết',
                       style: const TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w600,

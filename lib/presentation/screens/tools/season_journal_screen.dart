@@ -5,6 +5,7 @@ import '../../../core/theme/plantix_theme.dart';
 import '../../../core/utils/app_backup_service.dart';
 import '../../../data/models/farm_plot_models.dart';
 import '../../state/farm_plot_controller.dart';
+import '../../widgets/expandable_text.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 
 /// Định dạng số tiền VNĐ kiểu Việt Nam (VD: 1.250.000 đ, -350.000 đ).
@@ -93,10 +94,11 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
           appBar: AppBar(
             backgroundColor: PlantixTheme.background,
             surfaceTintColor: Colors.transparent,
-            title: const Text(
+            title: const PressToExpandText(
               'Nhật ký mùa vụ',
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              expandOnTap: true,
+              sheetTitle: 'Nhật ký mùa vụ',
             ),
             actions: [
               Padding(
@@ -147,15 +149,24 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                                         constraints: const BoxConstraints(
                                           maxWidth: 210,
                                         ),
-                                        child: Tactile3DPillChip(
-                                          label: plot.name,
-                                          selected: selected,
-                                          compact: true,
-                                          icon: selected
-                                              ? Icons.eco_rounded
-                                              : Icons.grass_rounded,
-                                          onTap: () => widget.farmController
-                                              .selectPlot(plot.id),
+                                        child: GestureDetector(
+                                          behavior: HitTestBehavior.translucent,
+                                          onLongPress: () =>
+                                              PressToExpandText.showFullTextSheet(
+                                            context,
+                                            text: plot.name,
+                                            title: 'Tên mảnh vườn',
+                                          ),
+                                          child: Tactile3DPillChip(
+                                            label: plot.name,
+                                            selected: selected,
+                                            compact: true,
+                                            icon: selected
+                                                ? Icons.eco_rounded
+                                                : Icons.grass_rounded,
+                                            onTap: () => widget.farmController
+                                                .selectPlot(plot.id),
+                                          ),
                                         ),
                                       ),
                                     );
@@ -321,10 +332,11 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    PressToExpandText(
                       plot.name,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      expandOnTap: true,
+                      sheetTitle: 'Tên mảnh vườn',
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -333,10 +345,11 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    PressToExpandText(
                       plot.locationLabel,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      expandOnTap: true,
+                      sheetTitle: 'Vị trí mảnh vườn',
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
@@ -616,10 +629,10 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
             ),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(
+              child: PressToExpandText(
                 label,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                sheetTitle: 'Mục nhật ký mùa vụ',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
@@ -728,10 +741,11 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: PressToExpandText(
                         entry.cropName,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        expandOnTap: true,
+                        sheetTitle: 'Nông sản thu hoạch',
                         style: const TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w800,
@@ -754,8 +768,11 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                           color: gradeColors.$2.withValues(alpha: 0.35),
                         ),
                       ),
-                      child: Text(
+                      child: PressToExpandText(
                         entry.qualityGrade,
+                        maxLines: 1,
+                        expandOnTap: true,
+                        sheetTitle: 'Phân loại chất lượng',
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
@@ -766,10 +783,11 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
+                PressToExpandText(
                   '${formatSeasonKg(entry.quantityKg)} × ${formatSeasonVnd(entry.unitPriceVnd)}/kg',
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  expandOnTap: true,
+                  sheetTitle: 'Sản lượng & Đơn giá',
                   style: PlantixTheme.tabularValueStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -777,13 +795,14 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(
+                PressToExpandText(
                   [
                     _formatDateVi(entry.date),
                     if (bedLabel != null) bedLabel,
                   ].join(' · '),
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  expandOnTap: true,
+                  sheetTitle: 'Ngày thu hoạch & Luống cây',
                   style: const TextStyle(
                     fontSize: 11.5,
                     color: PlantixTheme.textMuted,
@@ -792,10 +811,11 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                 ),
                 if (entry.note.trim().isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text(
+                  PressToExpandText(
                     entry.note.trim(),
                     maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    expandOnTap: true,
+                    sheetTitle: 'Ghi chú thu hoạch',
                     style: const TextStyle(
                       fontSize: 12,
                       color: PlantixTheme.textSecondary,
@@ -922,10 +942,11 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: PressToExpandText(
                         entry.title,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        expandOnTap: true,
+                        sheetTitle: 'Khoản chi phí',
                         style: const TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w800,
@@ -948,8 +969,11 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                           color: style.color.withValues(alpha: 0.25),
                         ),
                       ),
-                      child: Text(
+                      child: PressToExpandText(
                         entry.categoryLabelVi,
+                        maxLines: 1,
+                        expandOnTap: true,
+                        sheetTitle: 'Nhóm chi phí',
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
@@ -960,13 +984,14 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
+                PressToExpandText(
                   [
                     _formatDateVi(entry.date),
                     if (bedLabel != null) bedLabel,
                   ].join(' · '),
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  expandOnTap: true,
+                  sheetTitle: 'Ngày chi & Luống cây',
                   style: const TextStyle(
                     fontSize: 11.5,
                     color: PlantixTheme.textMuted,
@@ -975,10 +1000,11 @@ class _SeasonJournalScreenState extends State<SeasonJournalScreen> {
                 ),
                 if (entry.note.trim().isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text(
+                  PressToExpandText(
                     entry.note.trim(),
                     maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    expandOnTap: true,
+                    sheetTitle: 'Ghi chú chi phí',
                     style: const TextStyle(
                       fontSize: 12,
                       color: PlantixTheme.textSecondary,

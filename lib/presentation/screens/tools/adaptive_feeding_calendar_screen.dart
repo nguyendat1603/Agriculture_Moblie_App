@@ -5,6 +5,7 @@ import '../../../data/models/farm_plot_models.dart';
 import '../../../domain/services/adaptive_feeding_schedule_service.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_plot_controller.dart';
+import '../../widgets/expandable_text.dart';
 import '../../widgets/scientific_source_badge.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 
@@ -203,12 +204,20 @@ class _AdaptiveFeedingCalendarScreenState
         itemBuilder: (context, index) {
           final p = widget.farmController.plots[index];
           final selected = p.id == activePlot.id;
-          return Tactile3DPillChip(
-            label: p.name,
-            icon: selected ? Icons.eco_rounded : Icons.grass_rounded,
-            selected: selected,
-            compact: true,
-            onTap: () => widget.farmController.selectPlot(p.id),
+          return GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onLongPress: () => PressToExpandText.showFullTextSheet(
+              context,
+              text: p.name,
+              title: 'Tên mảnh vườn',
+            ),
+            child: Tactile3DPillChip(
+              label: p.name,
+              icon: selected ? Icons.eco_rounded : Icons.grass_rounded,
+              selected: selected,
+              compact: true,
+              onTap: () => widget.farmController.selectPlot(p.id),
+            ),
           );
         },
       ),
@@ -274,10 +283,12 @@ class _AdaptiveFeedingCalendarScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    PressToExpandText(
                       plot.name,
                       maxLines: 2,
                       softWrap: true,
+                      expandOnTap: true,
+                      sheetTitle: 'Tên mảnh vườn',
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -309,8 +320,11 @@ class _AdaptiveFeedingCalendarScreenState
                             children: [
                               Icon(badgeIcon, size: 13, color: badgeText),
                               const SizedBox(width: 4),
-                              Text(
+                              PressToExpandText(
                                 plan.weatherImpactBadge,
+                                maxLines: 1,
+                                expandOnTap: true,
+                                sheetTitle: 'Ảnh hưởng thời tiết',
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w800,
@@ -327,8 +341,13 @@ class _AdaptiveFeedingCalendarScreenState
                           icon: Icons.verified_outlined,
                           onDarkSurface: true,
                         ),
-                        Text(
+                        PressToExpandText(
                           '${plot.beds.length} luống · ${plot.totalPlants} cây · ${plot.areaM2.toStringAsFixed(0)} m²',
+                          maxLines: null,
+                          overflow: TextOverflow.visible,
+                          softWrap: true,
+                          expandOnTap: true,
+                          sheetTitle: 'Thông số mảnh vườn',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -365,9 +384,13 @@ class _AdaptiveFeedingCalendarScreenState
                 ),
                 const SizedBox(width: 7),
                 Expanded(
-                  child: Text(
+                  child: PressToExpandText(
                     plan.weatherSummary,
+                    maxLines: null,
+                    overflow: TextOverflow.visible,
                     softWrap: true,
+                    expandOnTap: true,
+                    sheetTitle: 'Nhận định thời tiết thực địa',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -458,10 +481,12 @@ class _AdaptiveFeedingCalendarScreenState
               ),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(
+                child: PressToExpandText(
                   _formatPrimaryFertilizerLabel(plan),
                   maxLines: 2,
                   softWrap: true,
+                  expandOnTap: true,
+                  sheetTitle: 'Phân bón chủ lực',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -497,9 +522,13 @@ class _AdaptiveFeedingCalendarScreenState
                   ),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text(
+                    child: PressToExpandText(
                       plan.ecAdjustmentNote!,
+                      maxLines: null,
+                      overflow: TextOverflow.visible,
                       softWrap: true,
+                      expandOnTap: true,
+                      sheetTitle: 'Điều chỉnh EC theo thời tiết',
                       style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
@@ -586,8 +615,13 @@ class _AdaptiveFeedingCalendarScreenState
       spacing: 8,
       runSpacing: 4,
       children: [
-        Text(
+        PressToExpandText(
           title,
+          maxLines: null,
+          overflow: TextOverflow.visible,
+          softWrap: true,
+          expandOnTap: true,
+          sheetTitle: 'Tiêu đề chu kỳ co giãn',
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w800,
@@ -614,9 +648,13 @@ class _AdaptiveFeedingCalendarScreenState
                     Icon(statusIcon, size: 12, color: captionColor),
                     const SizedBox(width: 4),
                     Flexible(
-                      child: Text(
+                      child: PressToExpandText(
                         statusCaption,
+                        maxLines: null,
+                        overflow: TextOverflow.visible,
                         softWrap: true,
+                        expandOnTap: true,
+                        sheetTitle: 'Trạng thái chu kỳ',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -816,8 +854,12 @@ class _AdaptiveFeedingCalendarScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    PressToExpandText(
                       badgeTitle,
+                      maxLines: null,
+                      overflow: TextOverflow.visible,
+                      expandOnTap: true,
+                      sheetTitle: 'Cảnh báo tạm ngưng bón',
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
@@ -825,8 +867,12 @@ class _AdaptiveFeedingCalendarScreenState
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    PressToExpandText(
                       'Còn ${pause.remainingPauseDays} ngày ngưng phân · Dự kiến bón lại $resumeDateStr',
+                      maxLines: null,
+                      overflow: TextOverflow.visible,
+                      expandOnTap: true,
+                      sheetTitle: 'Thời gian tạm ngưng',
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
@@ -856,8 +902,12 @@ class _AdaptiveFeedingCalendarScreenState
             ],
           ),
           const SizedBox(height: 10),
-          Text(
+          PressToExpandText(
             pause.reason,
+            maxLines: null,
+            overflow: TextOverflow.visible,
+            expandOnTap: true,
+            sheetTitle: 'Chi tiết sự cố & Lý do tạm ngưng',
             style: const TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
@@ -881,8 +931,11 @@ class _AdaptiveFeedingCalendarScreenState
                       color: PlantixTheme.coral.withValues(alpha: 0.25),
                     ),
                   ),
-                  child: Text(
+                  child: PressToExpandText(
                     name,
+                    maxLines: 1,
+                    expandOnTap: true,
+                    sheetTitle: 'Luống bị ảnh hưởng',
                     style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
@@ -894,8 +947,12 @@ class _AdaptiveFeedingCalendarScreenState
             ),
           ],
           const SizedBox(height: 8),
-          const Text(
+          const PressToExpandText(
             'Tất cả đợt bón hóa học đã được tự động dời qua cửa sổ tạm ngưng và thay bằng lịch tưới xả loãng + đo pH/EC.',
+            maxLines: null,
+            overflow: TextOverflow.visible,
+            expandOnTap: true,
+            sheetTitle: 'Quy trình phục hồi rễ',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -1246,8 +1303,11 @@ class _AdaptiveFeedingCalendarScreenState
                     ),
                     const SizedBox(height: 8),
                     // Tiêu đề sự kiện
-                    Text(
+                    PressToExpandText(
                       event.title,
+                      maxLines: 2,
+                      expandOnTap: true,
+                      sheetTitle: 'Công việc lịch bón',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -1260,8 +1320,11 @@ class _AdaptiveFeedingCalendarScreenState
                     ),
                     const SizedBox(height: 5),
                     // Chi tiết nông học
-                    Text(
+                    PressToExpandText(
                       event.detail,
+                      maxLines: 3,
+                      expandOnTap: true,
+                      sheetTitle: 'Chi tiết khuyến nghị',
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
@@ -1281,8 +1344,11 @@ class _AdaptiveFeedingCalendarScreenState
                         ),
                         const SizedBox(width: 6),
                         Expanded(
-                          child: Text(
+                          child: PressToExpandText(
                             event.recommendedTimeWindow,
+                            maxLines: 2,
+                            expandOnTap: true,
+                            sheetTitle: 'Khung giờ khuyến nghị',
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -1317,8 +1383,11 @@ class _AdaptiveFeedingCalendarScreenState
                           ),
                           const SizedBox(width: 7),
                           Expanded(
-                            child: Text(
+                            child: PressToExpandText(
                               event.estimatedNpkSummary,
+                              maxLines: 2,
+                              expandOnTap: true,
+                              sheetTitle: 'Định lượng NPK & Phân bón VN',
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
@@ -1357,8 +1426,11 @@ class _AdaptiveFeedingCalendarScreenState
                             ),
                             const SizedBox(width: 6),
                             Expanded(
-                              child: Text(
+                              child: PressToExpandText(
                                 event.ecAdjustmentNote!,
+                                maxLines: 2,
+                                expandOnTap: true,
+                                sheetTitle: 'Ghi chú điều chỉnh EC',
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
@@ -1393,8 +1465,11 @@ class _AdaptiveFeedingCalendarScreenState
                                           .withValues(alpha: 0.78),
                                     ),
                                   ),
-                                  child: Text(
+                                  child: PressToExpandText(
                                     name,
+                                    maxLines: 1,
+                                    expandOnTap: true,
+                                    sheetTitle: 'Luống cây áp dụng',
                                     style: const TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
