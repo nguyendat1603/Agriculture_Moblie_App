@@ -814,9 +814,10 @@ void main() {
   });
 
   test(
-      'FarmPlotController enforces maxBedsPerPlot == 9 across addBedToActivePlot and addPlot',
+      'IsometricFarmStage3D.maxDisplayBeds == 9 while FarmPlotController allows 12+ beds and strictly rejects area overflow',
       () async {
     SharedPreferences.setMockInitialValues({});
+    expect(FarmPlotController.maxDisplayBeds, 9);
     expect(FarmPlotController.maxBedsPerPlot, 9);
     expect(IsometricFarmStage3D.maxDisplayBeds, 9);
 
@@ -827,7 +828,7 @@ void main() {
     }
     expect(ctrl.isReady, isTrue);
 
-    const nineCropIds = [
+    const cropIds = [
       'tomato',
       'lettuce',
       'cucumber',
@@ -839,27 +840,28 @@ void main() {
       'corn',
       'cabbage',
       'spinach',
+      'basil',
     ];
 
-    FarmPlotBed makeBed(int idx) => FarmPlotBed(
+    FarmPlotBed makeBed(int idx, {double areaM2 = 30}) => FarmPlotBed(
           id: 'bed_limit_$idx',
           bedName: 'Luống $idx',
-          cropId: nineCropIds[idx % nineCropIds.length],
+          cropId: cropIds[idx % cropIds.length],
           cropNameVi: 'Cây $idx',
           emoji: '🌱',
           stageCode: 'fruiting',
-          bedAreaM2: 30,
+          bedAreaM2: areaM2,
           plantCount: 140 + idx * 20,
         );
 
-    // 1. Empty plot accepts up to 9 beds, then cleanly blocks 10th bed
+    // 1. Plot of 400 m² accepts 12 beds × 30 m² (360 m²) cleanly, then rejects > 40 m² overflow
     await ctrl.addPlot(
       FarmPlot(
-        id: 'plot_max_9_test',
-        name: 'Vườn 9 loại cây',
+        id: 'plot_unlimited_12_test',
+        name: 'Vườn 12 luống',
         locationLabel: 'Đà Lạt',
         polygon: const [],
-        areaM2: 500,
+        areaM2: 400,
         centroidLat: 11.94,
         centroidLng: 108.45,
         beds: const [],
@@ -867,35 +869,46 @@ void main() {
       ),
     );
     expect(ctrl.canAddBedToActivePlot, isTrue);
-    expect(ctrl.remainingBedSlots, 9);
 
-    for (var i = 0; i < 9; i++) {
+    for (var i = 0; i < 12; i++) {
       final added = await ctrl.addBedToActivePlot(makeBed(i));
-      expect(added, isTrue, reason: 'Bed #${i + 1} should be accepted');
+      expect(added, isTrue, reason: 'Bed #${i + 1} fits area and should succeed');
       expect(ctrl.activePlot!.beds.length, i + 1);
     }
+    expect(ctrl.activePlot!.usedBedAreaM2, closeTo(360, 0.01));
+    expect(ctrl.activePlot!.remainingAreaM2, closeTo(40, 0.01));
+    expect(ctrl.canAddBedToActivePlot, isTrue);
+
+    final overflowAdded = await ctrl.addBedToActivePlot(makeBed(12, areaM2: 50));
+    expect(overflowAdded, isFalse, reason: '50 m² exceeds 40 m² remaining');
+    expect(ctrl.lastValidationError, isNotNull);
+    expect(ctrl.activePlot!.beds.length, 12);
+
+    ctrl.clearValidationError();
+    expect(ctrl.lastValidationError, isNull);
+
+    final exactFitAdded = await ctrl.addBedToActivePlot(makeBed(12, areaM2: 40));
+    expect(exactFitAdded, isTrue, reason: '40 m² fills remaining 40 m² exactly');
+    expect(ctrl.activePlot!.beds.length, 13);
+    expect(ctrl.activePlot!.remainingAreaM2, closeTo(0, 0.01));
     expect(ctrl.canAddBedToActivePlot, isFalse);
-    expect(ctrl.remainingBedSlots, 0);
 
-    final tenthAdded = await ctrl.addBedToActivePlot(makeBed(9));
-    expect(tenthAdded, isFalse, reason: '10th bed must be blocked cleanly');
-    expect(ctrl.activePlot!.beds.length, 9);
-
-    // 2. Creating a plot with > 9 beds clamps safely to max 9 beds
+    // 2. Creating a plot with 12 beds preserves ALL 12 beds without clamping to 9
     await ctrl.addPlot(
       FarmPlot(
-        id: 'plot_over_9_clamped',
-        name: 'Vườn tràn luống',
+        id: 'plot_over_9_unclamped',
+        name: 'Vườn 12 luống đa canh',
         locationLabel: 'Đà Lạt',
         polygon: const [],
         areaM2: 600,
         centroidLat: 11.94,
         centroidLng: 108.45,
-        beds: List<FarmPlotBed>.generate(11, makeBed),
+        beds: List<FarmPlotBed>.generate(12, makeBed),
         createdAt: DateTime(2026),
       ),
     );
-    expect(ctrl.activePlot!.beds.length, 9);
+    expect(ctrl.activePlot!.beds.length, 12);
+    expect(ctrl.activePlot!.remainingAreaM2, closeTo(240, 0.01));
   });
 
   testWidgets(
@@ -1131,8 +1144,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pump(const Duration(milliseconds: 350));
 
-    // Verify bottom 3D stage capacity chip shows 9/9 luống
-    expect(find.textContaining('9/9 luống'), findsOneWidget);
+    // Verify bottom 3D stage capacity chip shows 9 luống (3D: 9/9)
+    expect(find.textContaining('9 luống (3D: 9/9)'), findsOneWidget);
 
     // Scroll horizontal FarmBed3DChipStrip to the 9th chip and tap it -> opens FarmBedInspectorCard
     final ninthChip = find.byKey(const ValueKey<String>('bed_chip_bed_9grid_8'));
@@ -1151,7 +1164,7 @@ void main() {
     expect(find.byType(FarmBedInspectorCard), findsOneWidget);
     expect(find.text('Luống 9 · Ngô ngọt'), findsOneWidget);
 
-    // Scroll down to beds header: verify 9/9 capacity badge & tapping Tối đa 9/9 shows clear SnackBar notice
+    // Scroll down to beds header: verify 9 luống badge + remaining area & tapping add bed still opens sheet!
     final capacityBadge = find.byKey(const Key('farm_beds_capacity_badge'));
     await tester.scrollUntilVisible(
       capacityBadge,
@@ -1159,19 +1172,23 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pump(const Duration(milliseconds: 150));
-    expect(find.text('9/9 loại cây'), findsOneWidget);
+    expect(find.text('9 luống'), findsOneWidget);
+    expect(
+      find.text('Đã trồng 360 / 500 m² · Còn trống 140 m²'),
+      findsOneWidget,
+    );
 
     final addBedBtn = find.byKey(const Key('farm_add_bed_btn'));
     await tester.ensureVisible(addBedBtn);
     await tester.pump(const Duration(milliseconds: 150));
     await tester.tap(addBedBtn);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('bed_area_input')), findsOneWidget);
     expect(
-      find.text('Đã đạt tối đa 9 loại cây trên 1 ruộng 3D'),
+      find.text('Còn trống tối đa được duyệt: 140.0 / 500 m²'),
       findsOneWidget,
     );
-    expect(farmCtrl.activePlot!.beds.length, 9);
     expect(tester.takeException(), isNull);
   });
 }

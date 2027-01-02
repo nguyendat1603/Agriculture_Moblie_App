@@ -10,7 +10,6 @@ import 'package:agro_ot_mobile/data/repositories/farm_plot_repository.dart';
 import 'package:agro_ot_mobile/domain/services/agri_ai_agent_service.dart';
 import 'package:agro_ot_mobile/domain/services/nutrition_deviation_engine.dart';
 import 'package:agro_ot_mobile/presentation/screens/main_shell_screen.dart';
-import 'package:agro_ot_mobile/presentation/screens/tools/adaptive_feeding_calendar_screen.dart';
 import 'package:agro_ot_mobile/presentation/screens/tools/fertilizer_substitution_screen.dart';
 import 'package:agro_ot_mobile/presentation/screens/tools/nutrition_calculator_screen.dart';
 import 'package:agro_ot_mobile/presentation/screens/tools/tank_mix_checker_screen.dart';
@@ -1420,7 +1419,7 @@ void main() {
   group('UI Integration — MainShell, FarmManagementTab & NutritionCalculator',
       () {
     testWidgets(
-        'FarmManagementTab opens Quy đổi phân bón, Kiểm tra tương kỵ & Lịch bón co giãn cleanly',
+        'FarmManagementTab hides redundant Công cụ dinh dưỡng card and keeps Đo lại bản đồ accessible',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -1431,6 +1430,9 @@ void main() {
       final farmCtrl = FarmPlotController(autoFetchWeather: false);
       final nutritionCtrl = FarmNutritionController();
       final library = AgriLibraryController();
+      addTearDown(farmCtrl.dispose);
+      addTearDown(nutritionCtrl.dispose);
+      addTearDown(library.dispose);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -1444,51 +1446,18 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
       await tester.pump(const Duration(milliseconds: 250));
 
-      // Scroll the main vertical ListView on Tab 0 to bring the Smart Nutrition Tools card into view
+      expect(find.text('Đo lại bản đồ'), findsOneWidget);
+
       final verticalScrollable = find.byWidgetPredicate(
         (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
       );
-      await tester.scrollUntilVisible(
-        find.text('Quy đổi phân bón'),
-        160,
-        scrollable: verticalScrollable.first,
-      );
-      await tester.pump(const Duration(milliseconds: 250));
+      await tester.drag(verticalScrollable.first, const Offset(0, -400));
+      await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('Quy đổi phân bón'), findsOneWidget);
-      expect(find.text('Kiểm tra tương kỵ'), findsOneWidget);
-      expect(find.text('Lịch bón co giãn'), findsOneWidget);
-
-      // Tap Quy đổi phân bón
-      await tester.ensureVisible(find.text('Quy đổi phân bón'));
-      await tester.pump(const Duration(milliseconds: 150));
-      await tester.tap(find.text('Quy đổi phân bón'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.byType(FertilizerSubstitutionScreen), findsOneWidget);
-      Navigator.of(tester.element(find.byType(FertilizerSubstitutionScreen)))
-          .pop();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-
-      // Tap Kiểm tra tương kỵ
-      await tester.ensureVisible(find.text('Kiểm tra tương kỵ'));
-      await tester.pump(const Duration(milliseconds: 150));
-      await tester.tap(find.text('Kiểm tra tương kỵ'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.byType(TankMixCheckerScreen), findsOneWidget);
-      Navigator.of(tester.element(find.byType(TankMixCheckerScreen))).pop();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-
-      // Tap Lịch bón co giãn
-      await tester.ensureVisible(find.text('Lịch bón co giãn'));
-      await tester.pump(const Duration(milliseconds: 150));
-      await tester.tap(find.text('Lịch bón co giãn'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.byType(AdaptiveFeedingCalendarScreen), findsOneWidget);
+      expect(find.text('Công cụ dinh dưỡng'), findsNothing);
+      expect(find.text('Quy đổi phân bón'), findsNothing);
+      expect(find.text('Kiểm tra tương kỵ'), findsNothing);
+      expect(find.text('Lịch bón co giãn'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
