@@ -155,8 +155,58 @@ EXCLUDED_TITLE_FOOD_WORDS = (
     "stir fry",
 )
 
+EXCLUDED_CURATION_WORDS = (
+    "starr",
+    "mokulele",
+    "highway",
+    "no more",
+    "dead",
+    "wilt",
+    "iss-64",
+    "iss64",
+    "astronaut",
+    "hopkins",
+    "space",
+    "grasshopper",
+    "worker",
+    "tractor",
+    "herbicide",
+    "cross section",
+    "dwarsdoorsnede",
+    "flower show",
+    "ornamental",
+    "pocket",
+    "jalapeno",
+    "jalapeño",
+    "unripe",
+    "yellow cucumber",
+    "seedpods",
+    "people",
+    "toscana",
+    "bird peppers",
+    "glabriusculum",
+    "joseph",
+    "campestris pods",
+    "acid soil",
+    "netting",
+    "raised bed",
+    "pulilan",
+    "dried",
+    "drying",
+    "herbaria",
+    "sign",
+    "school",
+    "kim and thai",
+    "sand island",
+    "midway atoll",
+)
+
 EXCLUDED_WORD_RE = re.compile(
     r"\b(?:" + "|".join(re.escape(w) for w in EXCLUDED_WORDS) + r")\b",
+    re.IGNORECASE,
+)
+EXCLUDED_CURATION_RE = re.compile(
+    r"(?:" + "|".join(re.escape(w) for w in EXCLUDED_CURATION_WORDS) + r")",
     re.IGNORECASE,
 )
 EXCLUDED_CAT_RE = re.compile(
@@ -213,18 +263,18 @@ STAGE_ORDER = ("seedling", "vegetative", "flowering", "fruiting")
 CROP_QUERY_OVERRIDES: dict[str, dict[str, list[str]]] = {
     "lettuce": {
         "seedling": ["Lactuca sativa seedling", "lettuce seedling", "lettuce sprout"],
-        "vegetative": ["Lactuca sativa leaves", "Lactuca sativa plant", "lettuce growing"],
+        "vegetative": ["butterhead lettuce garden", "romaine lettuce plant", "Lactuca sativa lettuce head", "lettuce growing garden"],
         "flowering": ["Lactuca sativa flower", "lettuce flower", "Lactuca sativa inflorescence"],
-        "fruiting": ["Lactuca sativa harvest", "lettuce harvest", "Lactuca sativa head"],
+        "fruiting": ["butterhead lettuce harvest", "romaine lettuce head", "Lactuca sativa green lettuce", "crisphead lettuce"],
     },
     "mustard": {
-        "seedling": ["Brassica rapa seedling", "pak choi seedling", "Brassica seedling"],
-        "vegetative": ["Brassica rapa chinensis", "Brassica rapa leaves", "Choy sum", "Brassica rapa"],
+        "seedling": ["Brassica juncea seedling", "mustard greens seedling", "Brassica juncea young", "gai choy sprout"],
+        "vegetative": ["Brassica juncea leaves", "Brassica juncea plant", "mustard greens garden", "Brassica juncea"],
         "flowering": ["Brassica rapa flower", "Brassica rapa flowers", "Choy sum flower"],
-        "fruiting": ["Brassica rapa parachinensis", "Choy sum", "Brassica rapa silique", "Brassica rapa"],
+        "fruiting": ["Brassica juncea harvest", "mustard greens leaves", "choy sum green leaves", "Brassica rapa parachinensis"],
     },
     "water_spinach": {
-        "seedling": ["Ipomoea aquatica seedling", "Ipomoea aquatica young", "Ipomoea seedling"],
+        "seedling": ["Ipomoea aquatica shoots", "Ipomoea aquatica young leaves", "water spinach sprout", "kangkong plant"],
         "vegetative": ["Ipomoea aquatica leaves", "Ipomoea aquatica plant", "water spinach", "Ipomoea aquatica"],
         "flowering": ["Ipomoea aquatica flower", "Ipomoea aquatica blossom", "Ipomoea aquatica"],
         "fruiting": ["Ipomoea aquatica harvest", "water spinach", "Ipomoea aquatica"],
@@ -233,23 +283,23 @@ CROP_QUERY_OVERRIDES: dict[str, dict[str, list[str]]] = {
         "seedling": ["Bok choy seedling", "pak choi seedling", "Brassica rapa chinensis seedling"],
         "vegetative": ["Brassica rapa chinensis", "pak choi", "bok choy", "Brassica rapa"],
         "flowering": ["Brassica rapa chinensis flower", "Brassica rapa flower", "pak choi flower"],
-        "fruiting": ["bok choy harvest", "pak choi", "Brassica rapa chinensis", "Brassica rapa"],
+        "fruiting": ["bok choy harvest", "pak choi vegetable", "Brassica rapa chinensis pak choi", "pak choi heads"],
     },
     "spinach": {
-        "seedling": ["Spinacia oleracea seedling", "spinach seedling", "spinach sprout"],
+        "seedling": ["Spinacia oleracea seedling", "baby spinach seedling", "spinach young plant"],
         "vegetative": ["Spinacia oleracea leaves", "Spinacia oleracea plant", "spinach growing"],
         "flowering": ["Spinacia oleracea flower", "spinach flower", "Spinacia oleracea"],
-        "fruiting": ["Spinacia oleracea harvest", "spinach harvest", "Spinacia oleracea"],
+        "fruiting": ["Spinacia oleracea leaves harvest", "fresh spinach leaves", "Spinacia oleracea bunch"],
     },
     "cabbage": {
-        "seedling": ["Brassica oleracea seedling", "cabbage seedling", "cabbage sprout"],
+        "seedling": ["Brassica oleracea capitata seedling", "white cabbage seedling soil", "cabbage sprout tray"],
         "vegetative": ["Brassica oleracea capitata leaves", "cabbage plant", "Brassica oleracea capitata"],
         "flowering": ["Brassica oleracea flower", "cabbage flower", "Brassica oleracea blossom"],
         "fruiting": ["Brassica oleracea capitata harvest", "cabbage harvest", "Brassica oleracea capitata"],
     },
     "amaranth": {
-        "seedling": ["Amaranthus seedling", "Amaranthus tricolor", "amaranth sprout"],
-        "vegetative": ["Amaranthus tricolor leaves", "Amaranthus tricolor", "Amaranthus leaves"],
+        "seedling": ["Amaranthus viridis seedling", "Amaranthus dubius young", "vegetable amaranth sprout", "Amaranthus seedling"],
+        "vegetative": ["Amaranthus viridis leaves", "Amaranthus dubius", "edible amaranth leaves", "callaloo plant"],
         "flowering": ["Amaranthus tricolor flower", "Amaranthus inflorescence", "Amaranthus flower"],
         "fruiting": ["Amaranthus tricolor", "Amaranthus harvest", "Amaranthus"],
     },
@@ -257,85 +307,85 @@ CROP_QUERY_OVERRIDES: dict[str, dict[str, list[str]]] = {
         "seedling": ["Ocimum basilicum seedling", "basil seedling", "basil sprout"],
         "vegetative": ["Ocimum basilicum leaves", "Ocimum basilicum plant", "sweet basil plant"],
         "flowering": ["Ocimum basilicum flower", "basil flower", "Ocimum basilicum inflorescence"],
-        "fruiting": ["Ocimum basilicum harvest", "sweet basil", "Ocimum basilicum"],
+        "fruiting": ["Ocimum basilicum sweet basil leaves", "fresh green basil bush", "sweet basil harvest"],
     },
     "tomato": {
         "seedling": ["Solanum lycopersicum seedling", "tomato seedling", "tomato sprout"],
-        "vegetative": ["Solanum lycopersicum leaves", "tomato plant", "Solanum lycopersicum plant"],
+        "vegetative": ["Solanum lycopersicum plant greenhouse", "tomato plant green leaves stem", "tomato vines garden"],
         "flowering": ["Solanum lycopersicum flower", "tomato flower", "tomato blossom"],
         "fruiting": ["Solanum lycopersicum fruit", "tomato harvest", "ripe tomatoes vine"],
     },
     "strawberry": {
-        "seedling": ["Fragaria ananassa seedling", "strawberry seedling", "strawberry runner"],
+        "seedling": ["Fragaria ananassa runner", "strawberry stolon plant", "young strawberry plant leaves"],
         "vegetative": ["Fragaria ananassa leaves", "strawberry plant", "Fragaria ananassa plant"],
         "flowering": ["Fragaria ananassa flower", "strawberry flower", "strawberry blossom"],
-        "fruiting": ["Fragaria ananassa fruit", "strawberry ripe", "strawberry harvest"],
+        "fruiting": ["ripe strawberries plant", "Fragaria ananassa ripe red fruit", "strawberries growing vine"],
     },
     "cucumber": {
         "seedling": ["Cucumis sativus seedling", "cucumber seedling", "cucumber sprout"],
         "vegetative": ["Cucumis sativus leaves", "cucumber plant", "Cucumis sativus vine"],
         "flowering": ["Cucumis sativus flower", "cucumber flower", "cucumber blossom"],
-        "fruiting": ["Cucumis sativus fruit", "cucumber harvest", "Cucumis sativus"],
+        "fruiting": ["Cucumis sativus green fruit vine", "green cucumber fruit plant", "fresh green cucumbers harvest"],
     },
     "melon": {
         "seedling": ["Cucumis melo seedling", "melon seedling", "muskmelon sprout"],
         "vegetative": ["Cucumis melo leaves", "Cucumis melo plant", "melon vine"],
         "flowering": ["Cucumis melo flower", "melon flower", "Cucumis melo blossom"],
-        "fruiting": ["Cucumis melo fruit", "muskmelon harvest", "Cucumis melo"],
+        "fruiting": ["cantaloupe melon Cucumis melo", "netted muskmelon fruit", "rockmelon Cucumis melo harvest"],
     },
     "bell_pepper": {
-        "seedling": ["Capsicum annuum seedling", "pepper seedling", "bell pepper sprout"],
-        "vegetative": ["Capsicum annuum leaves", "Capsicum annuum plant", "bell pepper plant"],
+        "seedling": ["bell pepper seedling", "sweet pepper seedling pot", "Capsicum annuum young sprout"],
+        "vegetative": ["bell pepper plant green leaves", "sweet pepper plant garden", "Capsicum annuum bush foliage"],
         "flowering": ["Capsicum annuum flower", "bell pepper flower", "Capsicum blossom"],
-        "fruiting": ["Capsicum annuum fruit", "bell pepper harvest", "Capsicum annuum"],
+        "fruiting": ["bell pepper Capsicum annuum fruit", "sweet bell pepper plant red", "sweet peppers harvest"],
     },
     "chili": {
-        "seedling": ["Capsicum frutescens seedling", "chili seedling", "Capsicum seedling"],
+        "seedling": ["chili pepper seedling soil", "Capsicum seedling leaves", "chili sprout young"],
         "vegetative": ["Capsicum frutescens plant", "Capsicum frutescens leaves", "chili plant"],
         "flowering": ["Capsicum frutescens flower", "chili flower", "Capsicum frutescens"],
-        "fruiting": ["Capsicum frutescens fruit", "Capsicum frutescens", "bird's eye chili"],
+        "fruiting": ["Capsicum frutescens red fruit", "Thai chili red peppers plant", "bird's eye chili ripe"],
     },
     "eggplant": {
         "seedling": ["Solanum melongena seedling", "eggplant seedling", "aubergine seedling"],
-        "vegetative": ["Solanum melongena leaves", "Solanum melongena plant", "eggplant plant"],
+        "vegetative": ["Solanum melongena leaves garden", "aubergine plant green bush", "eggplant leaves growing"],
         "flowering": ["Solanum melongena flower", "eggplant flower", "aubergine blossom"],
         "fruiting": ["Solanum melongena fruit", "eggplant harvest", "Solanum melongena"],
     },
     "okra": {
-        "seedling": ["Abelmoschus esculentus seedling", "okra seedling", "okra sprout"],
-        "vegetative": ["Abelmoschus esculentus leaves", "Abelmoschus esculentus plant", "okra plant"],
+        "seedling": ["Abelmoschus esculentus seedling", "okra sprout soil", "young okra seedling leaves"],
+        "vegetative": ["Abelmoschus esculentus plant", "okra plant leaves stem", "Abelmoschus esculentus field"],
         "flowering": ["Abelmoschus esculentus flower", "okra flower", "okra blossom"],
         "fruiting": ["Abelmoschus esculentus fruit", "okra pod", "Abelmoschus esculentus"],
     },
     "bitter_melon": {
-        "seedling": ["Momordica charantia seedling", "bitter melon seedling", "Momordica young"],
+        "seedling": ["Momordica charantia sprout", "Momordica charantia young leaves", "bitter gourd seedling"],
         "vegetative": ["Momordica charantia leaves", "Momordica charantia plant", "bitter gourd vine"],
         "flowering": ["Momordica charantia flower", "bitter melon flower", "Momordica blossom"],
-        "fruiting": ["Momordica charantia fruit", "bitter melon harvest", "Momordica charantia"],
+        "fruiting": ["Momordica charantia green fruit", "bitter melon green vine", "bitter gourd green harvest"],
     },
     "green_onion": {
-        "seedling": ["Allium fistulosum seedling", "Allium seedling", "scallion sprout"],
-        "vegetative": ["Allium fistulosum leaves", "Allium fistulosum plant", "Welsh onion"],
+        "seedling": ["Allium fistulosum seedling", "scallion sprouts soil", "green onion young shoots"],
+        "vegetative": ["Allium fistulosum plant garden", "scallion clump soil", "Welsh onion green"],
         "flowering": ["Allium fistulosum flower", "Allium fistulosum", "Welsh onion flower"],
         "fruiting": ["Allium fistulosum harvest", "Allium fistulosum", "green onion"],
     },
     "potato": {
-        "seedling": ["Solanum tuberosum sprout", "potato seedling", "potato sprout"],
+        "seedling": ["Solanum tuberosum sprout", "potato shoots emerging soil", "young potato plant green"],
         "vegetative": ["Solanum tuberosum leaves", "Solanum tuberosum plant", "potato field"],
         "flowering": ["Solanum tuberosum flower", "potato flower", "potato blossom"],
         "fruiting": ["Solanum tuberosum tubers", "potato harvest", "Solanum tuberosum"],
     },
     "carrot": {
-        "seedling": ["Daucus carota seedling", "carrot seedling", "carrot sprout"],
-        "vegetative": ["Daucus carota leaves", "carrot foliage", "carrot growing"],
+        "seedling": ["Daucus carota seedling soil", "young carrot sprouts garden", "carrot seedlings row"],
+        "vegetative": ["Daucus carota green tops garden", "carrot foliage leaves row", "carrot plants growing"],
         "flowering": ["Daucus carota flower", "carrot flower", "Daucus carota umbel"],
         "fruiting": ["Daucus carota harvest", "carrot harvest", "Daucus carota root"],
     },
     "radish": {
-        "seedling": ["Raphanus sativus seedling", "radish seedling", "radish sprout"],
-        "vegetative": ["Raphanus sativus leaves", "Raphanus sativus plant", "daikon leaves"],
+        "seedling": ["Raphanus sativus seedling", "radish sprout cotyledon", "young radish seedling soil"],
+        "vegetative": ["Raphanus sativus plant leaves", "radish leaves rosette soil", "daikon plant garden"],
         "flowering": ["Raphanus sativus flower", "radish flower", "radish blossom"],
-        "fruiting": ["Raphanus sativus daikon", "daikon radish", "Raphanus sativus root"],
+        "fruiting": ["daikon radish harvest", "white radish root harvest", "fresh red radish harvest"],
     },
     "ginger": {
         "seedling": ["Zingiber officinale shoot", "ginger sprout", "Zingiber officinale young"],
@@ -344,16 +394,16 @@ CROP_QUERY_OVERRIDES: dict[str, dict[str, list[str]]] = {
         "fruiting": ["Zingiber officinale rhizome", "ginger harvest", "Zingiber officinale"],
     },
     "green_bean": {
-        "seedling": ["Phaseolus vulgaris seedling", "bean seedling", "Phaseolus sprout"],
-        "vegetative": ["Phaseolus vulgaris leaves", "Phaseolus vulgaris plant", "bean plant"],
+        "seedling": ["Phaseolus vulgaris seedling soil", "green bean sprout cotyledon", "Phaseolus vulgaris young"],
+        "vegetative": ["Phaseolus vulgaris leaves plant", "green bean bush garden", "bean vine growing"],
         "flowering": ["Phaseolus vulgaris flower", "bean flower", "Phaseolus blossom"],
-        "fruiting": ["Phaseolus vulgaris pods", "green bean harvest", "Phaseolus vulgaris"],
+        "fruiting": ["Phaseolus vulgaris green pods", "French green beans plant", "snap beans harvest green"],
     },
     "sweet_corn": {
-        "seedling": ["Zea mays seedling", "corn seedling", "maize sprout"],
+        "seedling": ["Zea mays seedling soil", "sweet corn sprout row", "young maize plants field"],
         "vegetative": ["Zea mays leaves", "Zea mays plant", "sweet corn plant"],
         "flowering": ["Zea mays tassel", "Zea mays flower", "maize tassel"],
-        "fruiting": ["Zea mays saccharata", "sweet corn cob", "Zea mays ear"],
+        "fruiting": ["sweet corn ear kernels", "Zea mays cob harvest", "sweet corn cob"],
     },
     "passion_fruit": {
         "seedling": ["Passiflora edulis seedling", "passion fruit seedling", "Passiflora sprout"],
@@ -522,6 +572,9 @@ def is_valid_candidate(
     page: dict[str, Any],
     seen_urls: set[str],
     seen_titles: set[str],
+    *,
+    stage_code: str = "",
+    strict_curation: bool = False,
 ) -> tuple[bool, dict[str, Any] | None]:
     title = str(page.get("title") or "")
     if not title or title in seen_titles:
@@ -543,11 +596,17 @@ def is_valid_candidate(
 
     width = int(info.get("width") or 0)
     height = int(info.get("height") or 0)
-    if width < 320 or height < 240:
-        return False, None
     aspect = width / max(1, height)
-    if aspect > 2.8 or aspect < 0.36:
-        return False, None
+    if strict_curation:
+        if width < 400 or height < 280:
+            return False, None
+        if aspect > 1.85 or aspect < 0.65:
+            return False, None
+    else:
+        if width < 320 or height < 240:
+            return False, None
+        if aspect > 2.8 or aspect < 0.36:
+            return False, None
 
     ext = info.get("extmetadata") or {}
     desc = clean_html_text(str((ext.get("ImageDescription") or {}).get("value") or ""))
@@ -558,6 +617,12 @@ def is_valid_candidate(
     text_to_check = f"{normalized_title} {obj_name} {desc}"
 
     if EXCLUDED_WORD_RE.search(text_to_check):
+        return False, None
+    if strict_curation and EXCLUDED_CURATION_RE.search(f"{title} {normalized_title} {obj_name} {desc}"):
+        return False, None
+    if strict_curation and stage_code == "seedling" and re.search(r"\bseeds?\b", normalized_title, re.IGNORECASE):
+        return False, None
+    if strict_curation and stage_code == "seedling" and re.search(r"\b(flower|blossom|flowers)\b", normalized_title, re.IGNORECASE):
         return False, None
     if EXCLUDED_CAT_RE.search(cats):
         return False, None
@@ -682,7 +747,12 @@ def build_queries_for_stage(crop: dict[str, Any], stage_code: str) -> list[str]:
     return unique
 
 
-def download_and_optimize_jpeg(url: str, dest_path: Path) -> tuple[int, tuple[int, int]]:
+def download_and_optimize_jpeg(
+    url: str,
+    dest_path: Path,
+    *,
+    quality: int = 80,
+) -> tuple[int, tuple[int, int]]:
     raw_bytes = http_get_bytes(url, retries=4, delay=0.35)
     with Image.open(io.BytesIO(raw_bytes)) as img:
         img.verify()
@@ -691,7 +761,7 @@ def download_and_optimize_jpeg(url: str, dest_path: Path) -> tuple[int, tuple[in
         rgb = img.convert("RGB")
         rgb.thumbnail((640, 480), Image.Resampling.LANCZOS)
         dest_path.parent.mkdir(parents=True, exist_ok=True)
-        rgb.save(dest_path, format="JPEG", quality=78, optimize=True, progressive=True)
+        rgb.save(dest_path, format="JPEG", quality=quality, optimize=True, progressive=True)
         size_px = rgb.size
     file_size = dest_path.stat().st_size
     if file_size <= 2000:
@@ -702,8 +772,10 @@ def download_and_optimize_jpeg(url: str, dest_path: Path) -> tuple[int, tuple[in
 def fetch_stage_photo(
     crop: dict[str, Any],
     stage_code: str,
-    seen_crop_urls: set[str],
-    seen_crop_titles: set[str],
+    seen_urls: set[str],
+    seen_titles: set[str],
+    *,
+    strict_curation: bool = False,
 ) -> dict[str, Any]:
     sci_bin = simplify_scientific_name(str(crop["scientificName"])).lower()
     sci_tokens = [t for t in sci_bin.split() if len(t) >= 3]
@@ -713,22 +785,27 @@ def fetch_stage_photo(
     candidates_by_url: dict[str, dict[str, Any]] = {}
 
     for q_idx, query in enumerate(queries):
-        pages = search_commons(query, limit=20)
+        pages = search_commons(query, limit=24)
         for p in pages:
-            ok, cand = is_valid_candidate(p, seen_crop_urls, seen_crop_titles)
+            ok, cand = is_valid_candidate(
+                p,
+                seen_urls,
+                seen_titles,
+                stage_code=stage_code,
+                strict_curation=strict_curation,
+            )
             if ok and cand is not None:
                 u = cand["url"]
                 if u not in candidates_by_url:
                     candidates_by_url[u] = cand
         if _LAST_SEARCH_BUSY:
             break
-        if q_idx >= 0 and len(candidates_by_url) >= 3:
-            break
-        if q_idx >= 1 and len(candidates_by_url) >= 2:
+        target_min = 6 if strict_curation else 3
+        if q_idx >= 1 and len(candidates_by_url) >= target_min:
             break
 
     # Fast Commons categorymembers fallback if CirrusSearch was busy or sparse
-    if len(candidates_by_url) < 4:
+    if len(candidates_by_url) < (6 if strict_curation else 4):
         sci_full = str(crop["scientificName"]).strip()
         sci_cap = simplify_scientific_name(sci_full)
         name_en = str(crop["nameEn"])
@@ -736,12 +813,23 @@ def fetch_stage_photo(
             f"{sci_cap} (flowers)" if stage_code == "flowering" else "",
             f"{sci_cap} flowers" if stage_code == "flowering" else "",
             f"{sci_cap} (fruit)" if stage_code == "fruiting" else "",
+            "Lettuces" if crop["id"] == "lettuce" else "",
+            "Brassica juncea" if crop["id"] == "mustard" else "",
+            "Bok choy" if crop["id"] == "bok_choy" else "",
+            "Spinacia oleracea" if crop["id"] == "spinach" else "",
+            "Bell peppers" if crop["id"] == "bell_pepper" and stage_code == "fruiting" else "",
+            "Capsicum annuum" if crop["id"] == "bell_pepper" else "",
+            "Capsicum frutescens" if crop["id"] == "chili" else "",
             "Cantaloupes" if crop["id"] == "melon" and stage_code == "fruiting" else "",
             "Potatoes" if crop["id"] == "potato" and stage_code == "fruiting" else "",
             "Green beans" if crop["id"] == "green_bean" and stage_code == "fruiting" else "",
+            "Phaseolus vulgaris" if crop["id"] == "green_bean" else "",
             "Sweet corn" if crop["id"] == "sweet_corn" and stage_code == "fruiting" else "",
             "Maize ears" if crop["id"] == "sweet_corn" and stage_code == "fruiting" else "",
             "Welsh onions" if crop["id"] == "green_onion" else "",
+            "Allium fistulosum" if crop["id"] == "green_onion" else "",
+            "Daikon" if crop["id"] == "radish" and stage_code == "fruiting" else "",
+            "Raphanus sativus" if crop["id"] == "radish" else "",
             f"{name_en} seedlings" if stage_code == "seedling" else name_en,
             sci_full,
             sci_cap,
@@ -756,7 +844,13 @@ def fetch_stage_photo(
             seen_cats.add(cat.lower())
             pages = fetch_category_members(cat, limit=50)
             for p in pages:
-                ok, cand = is_valid_candidate(p, seen_crop_urls, seen_crop_titles)
+                ok, cand = is_valid_candidate(
+                    p,
+                    seen_urls,
+                    seen_titles,
+                    stage_code=stage_code,
+                    strict_curation=strict_curation,
+                )
                 if ok and cand is not None:
                     u = cand["url"]
                     if u not in candidates_by_url:
@@ -777,12 +871,16 @@ def fetch_stage_photo(
     dest_path = ROOT_DIR / dest_rel
 
     last_err: Exception | None = None
-    for cand in ranked[:8]:
+    for cand in ranked[:12]:
         for try_url in (cand["download_url"], cand["url"]):
             try:
-                file_size, (w, h) = download_and_optimize_jpeg(try_url, dest_path)
-                seen_crop_urls.add(cand["url"])
-                seen_crop_titles.add(cand["title"])
+                file_size, (w, h) = download_and_optimize_jpeg(
+                    try_url,
+                    dest_path,
+                    quality=80 if strict_curation else 78,
+                )
+                seen_urls.add(cand["url"])
+                seen_titles.add(cand["title"])
                 return {
                     "cropId": crop["id"],
                     "stageCode": stage_code,
@@ -831,7 +929,24 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Fetch 100 real botanical crop stage photos.")
     parser.add_argument("--force", action="store_true", help="Re-download all images even if present locally.")
     parser.add_argument("--crop", type=str, default="", help="Only process a single crop id (for debugging).")
+    parser.add_argument(
+        "--refresh-keys",
+        type=str,
+        default="",
+        help="Comma-separated `<crop_id>_<stage>` keys (or `@path`) to re-fetch with strict curation & global deduplication.",
+    )
     args = parser.parse_args()
+
+    refresh_keys: set[str] = set()
+    if args.refresh_keys:
+        raw_ref = args.refresh_keys.strip()
+        if raw_ref.startswith("@"):
+            raw_ref = Path(raw_ref[1:]).read_text(encoding="utf-8")
+        refresh_keys = {
+            tok.strip()
+            for tok in re.split(r"[\s,]+", raw_ref)
+            if tok.strip()
+        }
 
     CROPS_IMG_DIR.mkdir(parents=True, exist_ok=True)
     data = json.loads(CROPS_JSON_PATH.read_text(encoding="utf-8"))
@@ -844,6 +959,19 @@ def main() -> int:
         except json.JSONDecodeError:
             manifest = {}
 
+    seen_global_urls: set[str] = set()
+    seen_global_titles: set[str] = set()
+    if not args.force:
+        for k, entry in manifest.items():
+            if k in refresh_keys:
+                continue
+            img_file = ROOT_DIR / f"assets/images/crops/{k}.jpg"
+            if entry and img_file.exists() and img_file.stat().st_size > 2000:
+                if entry.get("imageUrl"):
+                    seen_global_urls.add(entry["imageUrl"])
+                if entry.get("title"):
+                    seen_global_titles.add(entry["title"])
+
     total_bytes = 0
     processed = 0
     fetched = 0
@@ -853,28 +981,15 @@ def main() -> int:
         if args.crop and crop_id != args.crop:
             continue
 
-        seen_crop_urls: set[str] = set()
-        seen_crop_titles: set[str] = set()
-
-        if not args.force:
-            for st_code in STAGE_ORDER:
-                k = f"{crop_id}_{st_code}"
-                entry = manifest.get(k)
-                img_file = ROOT_DIR / f"assets/images/crops/{k}.jpg"
-                if entry and img_file.exists() and img_file.stat().st_size > 2000:
-                    if entry.get("imageUrl"):
-                        seen_crop_urls.add(entry["imageUrl"])
-                    if entry.get("title"):
-                        seen_crop_titles.add(entry["title"])
-
         stages = crop.get("stages", [])
         stage_codes = [s["stageCode"] for s in stages] or list(STAGE_ORDER)
         for stage_code in stage_codes:
             key = f"{crop_id}_{stage_code}"
             img_path = CROPS_IMG_DIR / f"{key}.jpg"
             existing = manifest.get(key)
+            force_this = args.force or (key in refresh_keys)
             if (
-                not args.force
+                not force_this
                 and existing
                 and img_path.exists()
                 and img_path.stat().st_size > 2000
@@ -883,16 +998,33 @@ def main() -> int:
             ):
                 total_bytes += img_path.stat().st_size
                 processed += 1
-                print(f"[SKIP] {key} ({img_path.stat().st_size} B)")
+                if refresh_keys:
+                    # Silent skip for untouched photos when curating a targeted subset
+                    pass
+                else:
+                    print(f"[SKIP] {key} ({img_path.stat().st_size} B)")
                 continue
 
-            entry = fetch_stage_photo(crop, stage_code, seen_crop_urls, seen_crop_titles)
+            # Exclude old URL/title of the key being replaced so we never pick the same weak image again!
+            if existing:
+                if existing.get("imageUrl"):
+                    seen_global_urls.add(existing["imageUrl"])
+                if existing.get("title"):
+                    seen_global_titles.add(existing["title"])
+
+            entry = fetch_stage_photo(
+                crop,
+                stage_code,
+                seen_global_urls,
+                seen_global_titles,
+                strict_curation=bool(refresh_keys),
+            )
             manifest[key] = entry
             total_bytes += entry["bytes"]
             processed += 1
             fetched += 1
             print(
-                f"[OK {processed}/100] {key} -> {entry['width']}x{entry['height']} "
+                f"[OK {fetched}{'/' + str(len(refresh_keys)) if refresh_keys else '/100'}] {key} -> {entry['width']}x{entry['height']} "
                 f"({entry['bytes']} B) | {entry['title']} | {entry['attribution']}",
                 flush=True,
             )
@@ -909,6 +1041,7 @@ def main() -> int:
     if not args.crop:
         missing = []
         duplicate_crops = []
+        all_urls = []
         for crop in crops:
             cid = crop["id"]
             urls = []
@@ -918,13 +1051,16 @@ def main() -> int:
                 if k not in manifest or not p.exists() or p.stat().st_size <= 2000:
                     missing.append(k)
                 else:
-                    urls.append(manifest[k]["imageUrl"])
+                    u = manifest[k]["imageUrl"]
+                    urls.append(u)
+                    all_urls.append(u)
             if len(set(urls)) != 4:
                 duplicate_crops.append(cid)
 
         if missing or duplicate_crops:
             print(f"ERROR: missing={missing}, duplicate_crops={duplicate_crops}", file=sys.stderr)
             return 1
+        print(f"Unique URLs across 100 entries: {len(set(all_urls))}/100")
 
         patch_crops_library_json(data, manifest)
         print(

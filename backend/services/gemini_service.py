@@ -1,6 +1,6 @@
 """
 Dịch vụ Trợ lý AI Nông học tích hợp Gemini REST API (Function Calling)
-cho ứng dụng Mầm Xanh — sử dụng 100% Python standard library.
+cho ứng dụng AgriLib — sử dụng 100% Python standard library.
 
 Tối ưu quota sinh viên 0đ:
 - Chuỗi 2 tầng Model tự động: GEMINI_MODEL -> GEMINI_FALLBACK_MODEL khi gặp 429/503/404/lỗi tạm thời.
@@ -35,8 +35,8 @@ _CACHE_LOCK = threading.Lock()
 _RESPONSE_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
 
 SYSTEM_INSTRUCTION = (
-    "Bạn là Trợ lý AI Nông học chuyên sâu về Quản lý Độ lệch Chu trình Dinh dưỡng của ứng dụng Mầm Xanh. "
-    "Bạn nắm rõ toàn bộ tính năng của Mầm Xanh (Quản lý Trang trại + Bản đồ đo diện tích OSM, "
+    "Bạn là Trợ lý AI Nông học chuyên sâu về Quản lý Độ lệch Chu trình Dinh dưỡng của ứng dụng AgriLib. "
+    "Bạn nắm rõ toàn bộ tính năng của AgriLib (Quản lý Trang trại + Bản đồ đo diện tích OSM, "
     "Checklist 4 việc hàng ngày, Luống đơn canh & xen canh, Công cụ tính NPK & Vận tải tối ưu pH/EC 4 khối giờ, "
     "Quy đổi phân bón sẵn có tại nhà [fertilizer_sub], Kiểm tra tương kỵ pha chung phân bón & tách Bồn A/B [tank_mix], "
     "Lịch bón phân tự co giãn 14 ngày theo thời tiết & tạm ngưng quá liều [feeding_calendar], "
@@ -191,7 +191,7 @@ GEMINI_TOOL_DECLARATIONS: list[dict[str, Any]] = [
     },
     {
         "name": "open_app_screen",
-        "description": "Mở một màn hình hoặc công cụ cụ thể trong ứng dụng Mầm Xanh.",
+        "description": "Mở một màn hình hoặc công cụ cụ thể trong ứng dụng AgriLib.",
         "parameters": {
             "type": "OBJECT",
             "properties": {

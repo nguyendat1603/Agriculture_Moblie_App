@@ -22,8 +22,6 @@ class ChangePasswordScreen extends StatefulWidget {
 }
 
 class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
-  static const Color _pandanGreen = Color(0xFF2EA854);
-
   final _currentPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -305,7 +303,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           minHeight: 6,
                           backgroundColor: PlantixTheme.surfaceMuted,
                           valueColor: const AlwaysStoppedAnimation<Color>(
-                            _pandanGreen,
+                            PlantixTheme.pandanGreen,
                           ),
                         ),
                       ),
@@ -493,7 +491,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   }
 
   Widget _buildCheckItem(String label, bool met) {
-    final color = met ? _pandanGreen : PlantixTheme.textMuted;
+    final color = met ? PlantixTheme.pandanGreen : PlantixTheme.textMuted;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

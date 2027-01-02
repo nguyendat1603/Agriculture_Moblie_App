@@ -35,7 +35,7 @@ class BackupRestoreSummary {
   }
 }
 
-/// Dịch vụ sao lưu & khôi phục dữ liệu Mầm Xanh 100% ngoại tuyến bằng JSON chuẩn hóa.
+/// Dịch vụ sao lưu & khôi phục dữ liệu AgriLib 100% ngoại tuyến bằng JSON chuẩn hóa.
 class AppBackupService {
   static const int currentSchemaVersion = 1;
   static const String appId = 'mam_xanh';
@@ -138,7 +138,7 @@ class AppBackupService {
     final appValue = root['app']?.toString().trim();
     if (appValue != appId) {
       throw const FormatException(
-        'Tệp sao lưu không khớp ứng dụng Mầm Xanh (cần app="$appId").',
+        'Tệp sao lưu không khớp ứng dụng AgriLib (cần app="$appId").',
       );
     }
 

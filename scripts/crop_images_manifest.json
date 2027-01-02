@@ -14,12 +14,12 @@
     "cropId": "lettuce",
     "stageCode": "vegetative",
     "localAsset": "assets/images/crops/lettuce_vegetative.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/83/Starr-090814-4304-Lactuca_sativa-leaves-Mokulele_Hwy-Maui_%2824676715680%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e7/2018-06-18_%28109%29_Lactuca_sativa_%28garden_lettuce%29_at_Bichlh%C3%A4usl_in_Frankenfels%2C_Austria.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - GT1976",
     "width": 640,
     "height": 480,
-    "bytes": 79375,
-    "title": "File:Starr-090814-4304-Lactuca sativa-leaves-Mokulele Hwy-Maui (24676715680).jpg"
+    "bytes": 89566,
+    "title": "File:2018-06-18 (109) Lactuca sativa (garden lettuce) at Bichlhäusl in Frankenfels, Austria.jpg"
   },
   "lettuce_flowering": {
     "cropId": "lettuce",
@@ -36,34 +36,34 @@
     "cropId": "lettuce",
     "stageCode": "fruiting",
     "localAsset": "assets/images/crops/lettuce_fruiting.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/05/Lettuce_Harvest_%2834781274543%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (Public domain) - USCapitol from Washington, D.C., United States of America",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/99/Buttercrunch_butterhead_lettuce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Geo Lightspeed7",
     "width": 640,
-    "height": 426,
-    "bytes": 78713,
-    "title": "File:Lettuce Harvest (34781274543).jpg"
+    "height": 480,
+    "bytes": 106757,
+    "title": "File:Buttercrunch butterhead lettuce.jpg"
   },
   "mustard_seedling": {
     "cropId": "mustard",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/mustard_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/35/Starr-150326-0887-Brassica_rapa_var_chinensis-seedlings_in_Hydroponics_greenhouse-Town_Sand_Island-Midway_Atoll_%2824971491710%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/86/5904Farm_Ready_Seedling_Facility_East_West_Seed_Philippines_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC0) - Judgefloro",
     "width": 640,
     "height": 480,
-    "bytes": 77576,
-    "title": "File:Starr-150326-0887-Brassica rapa var chinensis-seedlings in Hydroponics greenhouse-Town Sand Island-Midway Atoll (24971491710).jpg"
+    "bytes": 110416,
+    "title": "File:5904Farm Ready Seedling Facility East West Seed Philippines 02.jpg"
   },
   "mustard_vegetative": {
     "cropId": "mustard",
     "stageCode": "vegetative",
     "localAsset": "assets/images/crops/mustard_vegetative.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Brassica_rapa_Pak_Choi_Wei%C3%9F_%28white-stemmed_pak_choi%29_%28SaatPilot%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot",
-    "width": 480,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a9/C%E1%BA%A3i_b%E1%BA%B9_xanh.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 3.0) - Bùi Thụy Đào Nguyên",
+    "width": 333,
     "height": 480,
-    "bytes": 65882,
-    "title": "File:Brassica rapa Pak Choi Weiß (white-stemmed pak choi) (SaatPilot).jpg"
+    "bytes": 65192,
+    "title": "File:Cải bẹ xanh.jpg"
   },
   "mustard_flowering": {
     "cropId": "mustard",
@@ -80,23 +80,23 @@
     "cropId": "mustard",
     "stageCode": "fruiting",
     "localAsset": "assets/images/crops/mustard_fruiting.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Brassica_rapa_subsp._campestris_pods_%2802%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/18/Gai_Choi_Mustard_Greens_-_J_K_Asian_Grocery_%285050526668%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 2.0) - Alpha from Melbourne, Australia",
     "width": 640,
-    "height": 427,
-    "bytes": 49435,
-    "title": "File:Brassica rapa subsp. campestris pods (02).jpg"
+    "height": 429,
+    "bytes": 59713,
+    "title": "File:Gai Choi Mustard Greens - J K Asian Grocery (5050526668).jpg"
   },
   "water_spinach_seedling": {
     "cropId": "water_spinach",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/water_spinach_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/61/Starr-170627-0206-Ipomoea_aquatica-young_starts_with_Kim_and_Thai_Worker_Hin-Hydroponics_Greenhouse_Sand_Island-Midway_Atoll_%2836319965171%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr",
-    "width": 640,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Ipomoea_aquatica_%28water_spinach%29%2C_young_plants_%28SaatPilot%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot",
+    "width": 480,
     "height": 480,
-    "bytes": 78438,
-    "title": "File:Starr-170627-0206-Ipomoea aquatica-young starts with Kim and Thai Worker Hin-Hydroponics Greenhouse Sand Island-Midway Atoll (36319965171).jpg"
+    "bytes": 64604,
+    "title": "File:Ipomoea aquatica (water spinach), young plants (SaatPilot).jpg"
   },
   "water_spinach_vegetative": {
     "cropId": "water_spinach",
@@ -168,23 +168,23 @@
     "cropId": "bok_choy",
     "stageCode": "fruiting",
     "localAsset": "assets/images/crops/bok_choy_fruiting.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Brassica_rapa_%287490652754%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 2.0) - Matt Lavin from Bozeman, Montana, USA",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Baby_Pak_Choi_%2801%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 3.0) - Karl-Heinz Wellmann",
     "width": 640,
-    "height": 480,
-    "bytes": 95455,
-    "title": "File:Brassica rapa (7490652754).jpg"
+    "height": 469,
+    "bytes": 38906,
+    "title": "File:Baby Pak Choi (01).JPG"
   },
   "spinach_seedling": {
     "cropId": "spinach",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/spinach_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/34/Healthy_grown_Spinach_in_a_school_garden_%285568156752%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 2.0) - SuSanA Secretariat",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Spinacia_oleracea_bd-2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Kayser Ahmad",
     "width": 640,
     "height": 480,
-    "bytes": 120584,
-    "title": "File:Healthy grown Spinach in a school garden (5568156752).jpg"
+    "bytes": 76524,
+    "title": "File:Spinacia oleracea bd-2.jpg"
   },
   "spinach_vegetative": {
     "cropId": "spinach",
@@ -212,23 +212,23 @@
     "cropId": "spinach",
     "stageCode": "fruiting",
     "localAsset": "assets/images/crops/spinach_fruiting.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/69/Harvesting_spinach_-_geograph.org.uk_-_3012198.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 2.0) - John Haynes",
-    "width": 640,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/23/Bunch_of_Spinach_%2816752368240%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 2.0) - Willis Lam",
+    "width": 360,
     "height": 480,
-    "bytes": 63547,
-    "title": "File:Harvesting spinach - geograph.org.uk - 3012198.jpg"
+    "bytes": 37583,
+    "title": "File:Bunch of Spinach (16752368240).jpg"
   },
   "cabbage_seedling": {
     "cropId": "cabbage",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/cabbage_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Brassica_oleracea_15-p.bot-brassi.oler-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Ayotte, Gilles, 1948-",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Brassica_oleracea_%28capitata_group%29_%27Winter_King%27_%28Crucefera%29_leaves.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 2.5) - Magnus Manske",
     "width": 640,
     "height": 480,
-    "bytes": 123900,
-    "title": "File:Brassica oleracea 15-p.bot-brassi.oler-01.jpg"
+    "bytes": 110221,
+    "title": "File:Brassica oleracea (capitata group) 'Winter King' (Crucefera) leaves.JPG"
   },
   "cabbage_vegetative": {
     "cropId": "cabbage",
@@ -267,23 +267,23 @@
     "cropId": "amaranth",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/amaranth_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/90/Amaranthus_tricolor_%28Joseph%27s_coat%29_%28SaatPilot%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot",
-    "width": 390,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Amaranthus_tricolor_di_Paninggahan%2C_Kabupaten_Solok_083029.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY 4.0) - Abdul Hanif Arromy",
+    "width": 640,
     "height": 480,
-    "bytes": 58012,
-    "title": "File:Amaranthus tricolor (Joseph's coat) (SaatPilot).jpg"
+    "bytes": 149822,
+    "title": "File:Amaranthus tricolor di Paninggahan, Kabupaten Solok 083029.jpg"
   },
   "amaranth_vegetative": {
     "cropId": "amaranth",
     "stageCode": "vegetative",
     "localAsset": "assets/images/crops/amaranth_vegetative.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Amaranthus_tricolor_%28Joseph%27s_coat%29%2C_foliage_%28SaatPilot%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot",
-    "width": 384,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/44/Leaves_of_Amaranthus_tricolor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - そらみみ (Soramimi)",
+    "width": 640,
     "height": 480,
-    "bytes": 56937,
-    "title": "File:Amaranthus tricolor (Joseph's coat), foliage (SaatPilot).jpg"
+    "bytes": 131003,
+    "title": "File:Leaves of Amaranthus tricolor.jpg"
   },
   "amaranth_flowering": {
     "cropId": "amaranth",
@@ -344,12 +344,12 @@
     "cropId": "basil",
     "stageCode": "fruiting",
     "localAsset": "assets/images/crops/basil_fruiting.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/71/2009-365-303_No_More_Basil_%284058715479%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 2.0) - cogdogblog",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Ocimum_basilicum_Minette_2zz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Photo by David J. Stang",
     "width": 640,
-    "height": 426,
-    "bytes": 31792,
-    "title": "File:2009-365-303 No More Basil (4058715479).jpg"
+    "height": 427,
+    "bytes": 55099,
+    "title": "File:Ocimum basilicum Minette 2zz.jpg"
   },
   "tomato_seedling": {
     "cropId": "tomato",
@@ -366,12 +366,12 @@
     "cropId": "tomato",
     "stageCode": "vegetative",
     "localAsset": "assets/images/crops/tomato_vegetative.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/68/20160810Solanum_lycopersicum1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC0) - AnRo0002",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Tomato_27_days_from_planting_seeds.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 3.0) - Dennis Brown",
     "width": 640,
-    "height": 480,
-    "bytes": 54505,
-    "title": "File:20160810Solanum lycopersicum1.jpg"
+    "height": 425,
+    "bytes": 70510,
+    "title": "File:Tomato 27 days from planting seeds.jpg"
   },
   "tomato_flowering": {
     "cropId": "tomato",
@@ -399,12 +399,12 @@
     "cropId": "strawberry",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/strawberry_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/92/Fragaria_x_ananassa_Toscana_452.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Stuhlfauth Thomas",
-    "width": 640,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/27/Two_strawberry_leaves_sunny.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Clover Thomas",
+    "width": 478,
     "height": 480,
-    "bytes": 47546,
-    "title": "File:Fragaria x ananassa Toscana 452.jpg"
+    "bytes": 54456,
+    "title": "File:Two strawberry leaves sunny.jpg"
   },
   "strawberry_vegetative": {
     "cropId": "strawberry",
@@ -432,12 +432,12 @@
     "cropId": "strawberry",
     "stageCode": "fruiting",
     "localAsset": "assets/images/crops/strawberry_fruiting.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3c/-2020-06-06_Strawberry_plant_with_unripe_fruit%2C_%28Fragaria_%C3%97_ananassa%29%2C_Trimingham.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Kolforn ( Kolforn ) I'd appreciate if you could mail me (Kolforn@gmai...",
-    "width": 640,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Fruits_of_Fragaria_%C3%97_ananassa.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 3.0) - Alpsdake",
+    "width": 512,
     "height": 480,
-    "bytes": 98631,
-    "title": "File:-2020-06-06 Strawberry plant with unripe fruit, (Fragaria × ananassa), Trimingham.JPG"
+    "bytes": 60376,
+    "title": "File:Fruits of Fragaria × ananassa.JPG"
   },
   "cucumber_seedling": {
     "cropId": "cucumber",
@@ -476,12 +476,12 @@
     "cropId": "cucumber",
     "stageCode": "fruiting",
     "localAsset": "assets/images/crops/cucumber_fruiting.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4b/2012_Cucumis_sativus_yellow_cucumber-concombre_jaune.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 3.0) - Copyleft",
-    "width": 640,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/96/ARS_cucumber.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (Public domain) - Stephen Ausmus, USDA ARS",
+    "width": 334,
     "height": 480,
-    "bytes": 40136,
-    "title": "File:2012 Cucumis sativus yellow cucumber-concombre jaune.JPG"
+    "bytes": 51299,
+    "title": "File:ARS cucumber.jpg"
   },
   "melon_vegetative": {
     "cropId": "melon",
@@ -509,23 +509,23 @@
     "cropId": "bell_pepper",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/bell_pepper_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/55/Bird_peppers_%28Capsicum_annuum_var._glabriusculum%29_in_pot_with_dew.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC0) - 999real",
-    "width": 640,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/04/Brote_de_Pimiento_rojo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - IanBravo04",
+    "width": 360,
     "height": 480,
-    "bytes": 103808,
-    "title": "File:Bird peppers (Capsicum annuum var. glabriusculum) in pot with dew.jpg"
+    "bytes": 51363,
+    "title": "File:Brote de Pimiento rojo.jpg"
   },
   "bell_pepper_vegetative": {
     "cropId": "bell_pepper",
     "stageCode": "vegetative",
     "localAsset": "assets/images/crops/bell_pepper_vegetative.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Starr-150325-0524-Capsicum_annuum-leaves_seedpods-Residences_Sand_Island-Midway_Atoll_%2825147657402%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Capsicum_annuum_-_Gardenology.org-IMG_0634_bbg09.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 3.0) - Raffi Kojian",
     "width": 640,
     "height": 480,
-    "bytes": 82743,
-    "title": "File:Starr-150325-0524-Capsicum annuum-leaves seedpods-Residences Sand Island-Midway Atoll (25147657402).jpg"
+    "bytes": 126085,
+    "title": "File:Capsicum annuum - Gardenology.org-IMG 0634 bbg09.jpg"
   },
   "bell_pepper_flowering": {
     "cropId": "bell_pepper",
@@ -542,23 +542,23 @@
     "cropId": "bell_pepper",
     "stageCode": "fruiting",
     "localAsset": "assets/images/crops/bell_pepper_fruiting.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Capsicum_annuum_%27Hot_Jalape%C3%B1o_Red%27%2C_plant_with_ripe_red_fruits_%28SaatPilot%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot",
-    "width": 384,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/76/Bell_pepper_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Filo gèn'",
+    "width": 601,
     "height": 480,
-    "bytes": 48229,
-    "title": "File:Capsicum annuum 'Hot Jalapeño Red', plant with ripe red fruits (SaatPilot).jpg"
+    "bytes": 50893,
+    "title": "File:Bell pepper fruits.jpg"
   },
   "chili_seedling": {
     "cropId": "chili",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/chili_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Capsicum_frutescens_%28Kanthari-Malayalam_Word%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Chandukchandran",
-    "width": 640,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/80/Young_pepper_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Royalesignature",
+    "width": 480,
     "height": 480,
-    "bytes": 57846,
-    "title": "File:Capsicum frutescens (Kanthari-Malayalam Word).jpg"
+    "bytes": 38987,
+    "title": "File:Young pepper 2.jpg"
   },
   "chili_vegetative": {
     "cropId": "chili",
@@ -586,12 +586,12 @@
     "cropId": "chili",
     "stageCode": "fruiting",
     "localAsset": "assets/images/crops/chili_fruiting.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Capsicum_frutescens_fruits_green.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Sanu N",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/18/Capsicum_frutescens_%27Piri_Piri%27_%2849388263201%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 2.0) - Dinesh Valke from Thane, India",
     "width": 640,
-    "height": 427,
-    "bytes": 30124,
-    "title": "File:Capsicum frutescens fruits green.jpg"
+    "height": 480,
+    "bytes": 57663,
+    "title": "File:Capsicum frutescens 'Piri Piri' (49388263201).jpg"
   },
   "eggplant_seedling": {
     "cropId": "eggplant",
@@ -608,12 +608,12 @@
     "cropId": "eggplant",
     "stageCode": "vegetative",
     "localAsset": "assets/images/crops/eggplant_vegetative.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/17/Badrazhany%2C_Eggplants_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (Public domain) - Sergei Prokudin-Gorskii",
-    "width": 545,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Solanum_melongena_kz1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Krzysztof Ziarnek, Kenraiz",
+    "width": 320,
     "height": 480,
-    "bytes": 68541,
-    "title": "File:Badrazhany, Eggplants (cropped).jpg"
+    "bytes": 44114,
+    "title": "File:Solanum melongena kz1.jpg"
   },
   "eggplant_flowering": {
     "cropId": "eggplant",
@@ -641,23 +641,23 @@
     "cropId": "okra",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/okra_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Abelmoschus_esculentus_%27Clemson_Spineless%27_%28okra%29%2C_seeds_%28SaatPilot%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot",
-    "width": 360,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Okra_seedling%2C_hydroponic%2C_7days.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (Public domain) - JayMGoldberg",
+    "width": 332,
     "height": 480,
-    "bytes": 25789,
-    "title": "File:Abelmoschus esculentus 'Clemson Spineless' (okra), seeds (SaatPilot).jpg"
+    "bytes": 22268,
+    "title": "File:Okra seedling, hydroponic, 7days.JPG"
   },
   "okra_vegetative": {
     "cropId": "okra",
     "stageCode": "vegetative",
     "localAsset": "assets/images/crops/okra_vegetative.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/97/Abelmoschus_esculentus_%27Clemson_Spineless%27_%28okra%29%2C_flowering_plant_%28SaatPilot%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot",
-    "width": 480,
-    "height": 480,
-    "bytes": 54283,
-    "title": "File:Abelmoschus esculentus 'Clemson Spineless' (okra), flowering plant (SaatPilot).jpg"
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Abelmoschus_esculentus_IMG_572.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Don McCulley",
+    "width": 640,
+    "height": 427,
+    "bytes": 67309,
+    "title": "File:Abelmoschus esculentus IMG 572.jpg"
   },
   "okra_flowering": {
     "cropId": "okra",
@@ -685,12 +685,12 @@
     "cropId": "bitter_melon",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/bitter_melon_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/98/Grasshopper_on_Momordica_charantia_%28Bitter_melon%29_leaf_at_Rajbiraj%2C_Saptari%2C_Nepal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Tulsi Bhagat",
-    "width": 520,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/53/Momordica_charantia_%28Bitter_Melon%29_vine_on_a_fence.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY 2.0) - Yun Huang Yong from Harbord, Australia",
+    "width": 640,
     "height": 480,
-    "bytes": 37237,
-    "title": "File:Grasshopper on Momordica charantia (Bitter melon) leaf at Rajbiraj, Saptari, Nepal.jpg"
+    "bytes": 114089,
+    "title": "File:Momordica charantia (Bitter Melon) vine on a fence.jpg"
   },
   "bitter_melon_vegetative": {
     "cropId": "bitter_melon",
@@ -718,12 +718,12 @@
     "cropId": "bitter_melon",
     "stageCode": "fruiting",
     "localAsset": "assets/images/crops/bitter_melon_fruiting.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Momordica_charantia_%28feuilles%2C_fruits%2C_tige_et_racines%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Monofruit",
-    "width": 360,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Immature_Momordica_charantia_%28fruit%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Fahim Shahriyar Rifat",
+    "width": 361,
     "height": 480,
-    "bytes": 28229,
-    "title": "File:Momordica charantia (feuilles, fruits, tige et racines).jpg"
+    "bytes": 15810,
+    "title": "File:Immature Momordica charantia (fruit).jpg"
   },
   "green_onion_flowering": {
     "cropId": "green_onion",
@@ -751,12 +751,12 @@
     "cropId": "potato",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/potato_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7b/20210731_Hortus_botanicus_Leiden_-_Solanum_tuberosum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Rudolphous",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/94/Auspflanzung_Schweden_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY 2.0) - BASFPlantScience",
     "width": 640,
-    "height": 480,
-    "bytes": 83598,
-    "title": "File:20210731 Hortus botanicus Leiden - Solanum tuberosum.jpg"
+    "height": 427,
+    "bytes": 31243,
+    "title": "File:Auspflanzung Schweden 2.jpg"
   },
   "potato_vegetative": {
     "cropId": "potato",
@@ -784,23 +784,23 @@
     "cropId": "carrot",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/carrot_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d1/20170703Daucus_carota1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC0) - AnRo0002",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/45/Carrots_are_up_%285889065639%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY 2.0) - Dwight Sipler from Stow, MA, USA",
     "width": 640,
-    "height": 480,
-    "bytes": 85379,
-    "title": "File:20170703Daucus carota1.jpg"
+    "height": 436,
+    "bytes": 87874,
+    "title": "File:Carrots are up (5889065639).jpg"
   },
   "carrot_vegetative": {
     "cropId": "carrot",
     "stageCode": "vegetative",
     "localAsset": "assets/images/crops/carrot_vegetative.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Daucus_carota_plant4_%2813834274485%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 2.0) - Harry Rose from South West Rocks, Australia",
-    "width": 640,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Daucus_carota_Marchew_zwyczajna_2020-07-12_So%C5%82tysowice_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Agnieszka Kwiecień, Nova",
+    "width": 360,
     "height": 480,
-    "bytes": 73489,
-    "title": "File:Daucus carota plant4 (13834274485).jpg"
+    "bytes": 34725,
+    "title": "File:Daucus carota Marchew zwyczajna 2020-07-12 Sołtysowice 04.jpg"
   },
   "carrot_flowering": {
     "cropId": "carrot",
@@ -828,23 +828,23 @@
     "cropId": "radish",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/radish_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/85/Radish_Raphanus_sativus_raised_bed_Harmony_Gardens_Broadwater_Farm_Estate_Haringey_London_England_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Acabashi",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4a/14_2004_0527_Japanese_radish_-_drought_tolerant_winter_crop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY 4.0) - Alandmanson",
     "width": 640,
     "height": 480,
-    "bytes": 106665,
-    "title": "File:Radish Raphanus sativus raised bed Harmony Gardens Broadwater Farm Estate Haringey London England 01.jpg"
+    "bytes": 129181,
+    "title": "File:14 2004 0527 Japanese radish - drought tolerant winter crop.jpg"
   },
   "radish_vegetative": {
     "cropId": "radish",
     "stageCode": "vegetative",
     "localAsset": "assets/images/crops/radish_vegetative.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/13/ISS-64_Hopkins_checks_on_radish_plants.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (Public domain) - NASA",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Leaves_of_Japanese_Radish.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (Public domain) - Kazuo Hishiki",
     "width": 640,
-    "height": 427,
-    "bytes": 78466,
-    "title": "File:ISS-64 Hopkins checks on radish plants.jpg"
+    "height": 361,
+    "bytes": 104061,
+    "title": "File:Leaves of Japanese Radish.jpg"
   },
   "radish_flowering": {
     "cropId": "radish",
@@ -861,12 +861,12 @@
     "cropId": "radish",
     "stageCode": "fruiting",
     "localAsset": "assets/images/crops/radish_fruiting.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cd/ISS-64_Hopkins_examines_radish_bulbs.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (Public domain) - NASA",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/57/Daikon_%283908426491%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY 2.0) - studio tdes",
     "width": 640,
-    "height": 427,
-    "bytes": 74841,
-    "title": "File:ISS-64 Hopkins examines radish bulbs.jpg"
+    "height": 480,
+    "bytes": 64885,
+    "title": "File:Daikon (3908426491).jpg"
   },
   "ginger_seedling": {
     "cropId": "ginger",
@@ -916,23 +916,23 @@
     "cropId": "green_bean",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/green_bean_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/77/2003_0204_Nkwezela_Intercropping_with_beans_to_increase_cover_after_poor_germination_of_maize.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 4.0) - Alandmanson",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e5/2005_0316_Dry_bean.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC0) - Alandmanson",
     "width": 640,
     "height": 480,
-    "bytes": 95118,
-    "title": "File:2003 0204 Nkwezela Intercropping with beans to increase cover after poor germination of maize.jpg"
+    "bytes": 79688,
+    "title": "File:2005 0316 Dry bean.jpg"
   },
   "green_bean_vegetative": {
     "cropId": "green_bean",
     "stageCode": "vegetative",
     "localAsset": "assets/images/crops/green_bean_vegetative.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/20/2006_0228_14_Grass_weeds_killed_with_herbicide_as_cover_-_Planting_beans.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 4.0) - Alandmanson",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/49/Bean_planting.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Maasaak",
     "width": 640,
     "height": 480,
-    "bytes": 85571,
-    "title": "File:2006 0228 14 Grass weeds killed with herbicide as cover - Planting beans.jpg"
+    "bytes": 110707,
+    "title": "File:Bean planting.jpg"
   },
   "green_bean_flowering": {
     "cropId": "green_bean",
@@ -949,12 +949,12 @@
     "cropId": "sweet_corn",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/sweet_corn_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/50/20210806_Hortus_Botanicus_Leiden_-_Zea_mays.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Rudolphous",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/25/-2021-06-08_Young_Sweet_corn_%28Zea_mays%29_plants%2C_Trimingham%2C_Norfolk.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Kolforn ( Kolforn ) I'd appreciate if you could mail me (Kolforn@gmai...",
     "width": 640,
     "height": 480,
-    "bytes": 110363,
-    "title": "File:20210806 Hortus Botanicus Leiden - Zea mays.jpg"
+    "bytes": 120585,
+    "title": "File:-2021-06-08 Young Sweet corn (Zea mays) plants, Trimingham, Norfolk.JPG"
   },
   "sweet_corn_vegetative": {
     "cropId": "sweet_corn",
@@ -1037,34 +1037,34 @@
     "cropId": "melon",
     "stageCode": "fruiting",
     "localAsset": "assets/images/crops/melon_fruiting.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Cucumis_melo_var._Queen_Anne%E2%80%99s_Pocket.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 4.0) - Anaxibia",
-    "width": 322,
-    "height": 480,
-    "bytes": 21217,
-    "title": "File:Cucumis melo var. Queen Anne’s Pocket.jpg"
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Cucumis_melo_var._reticulatus_%28photo_by_Scott_Bauer%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (Public domain) - USDA photo by Scott Bauer. Image Number K7355-11.",
+    "width": 640,
+    "height": 429,
+    "bytes": 78836,
+    "title": "File:Cucumis melo var. reticulatus (photo by Scott Bauer).jpg"
   },
   "green_onion_seedling": {
     "cropId": "green_onion",
     "stageCode": "seedling",
     "localAsset": "assets/images/crops/green_onion_seedling.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/56/Allium_fistulosum_2020-09-22_2857.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Salicyna",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/df/Allium_fistulosum_0zz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Photo by David J. Stang",
     "width": 640,
-    "height": 480,
-    "bytes": 130206,
-    "title": "File:Allium fistulosum 2020-09-22 2857.jpg"
+    "height": 425,
+    "bytes": 71307,
+    "title": "File:Allium fistulosum 0zz.jpg"
   },
   "green_onion_vegetative": {
     "cropId": "green_onion",
     "stageCode": "vegetative",
     "localAsset": "assets/images/crops/green_onion_vegetative.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/69/Starr-080731-9557-Allium_fistulosum-leaves-makawao-Maui_%2824897039106%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr",
-    "width": 360,
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/39/Sansing_Green_Onion_fields_20141206.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Solomon203",
+    "width": 640,
     "height": 480,
-    "bytes": 20910,
-    "title": "File:Starr-080731-9557-Allium fistulosum-leaves-makawao-Maui (24897039106).jpg"
+    "bytes": 87869,
+    "title": "File:Sansing Green Onion fields 20141206.jpg"
   },
   "potato_fruiting": {
     "cropId": "potato",
@@ -1081,22 +1081,22 @@
     "cropId": "green_bean",
     "stageCode": "fruiting",
     "localAsset": "assets/images/crops/green_bean_fruiting.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Phaseolus_vulgaris_white_bean_seedpods%2C_witte_boon_rijpe_peulen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak",
-    "width": 339,
-    "height": 480,
-    "bytes": 46383,
-    "title": "File:Phaseolus vulgaris white bean seedpods, witte boon rijpe peulen.jpg"
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1c/-2020-08-02_Bobby_bean_harvest_%28Phaseolus_vulgaris%29%2C_Trimingham%2C_Norfolk.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC BY-SA 4.0) - Kolforn ( Kolforn ) I'd appreciate if you could mail me (Kolforn@gmai...",
+    "width": 640,
+    "height": 401,
+    "bytes": 65151,
+    "title": "File:-2020-08-02 Bobby bean harvest (Phaseolus vulgaris), Trimingham, Norfolk.JPG"
   },
   "sweet_corn_fruiting": {
     "cropId": "sweet_corn",
     "stageCode": "fruiting",
     "localAsset": "assets/images/crops/sweet_corn_fruiting.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/78/Zea_mays_convar._saccharata_stem_cross_section%2C_suikerma%C3%AFsstengel_dwarsdoorsnede.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "attribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak",
-    "width": 527,
-    "height": 480,
-    "bytes": 44859,
-    "title": "File:Zea mays convar. saccharata stem cross section, suikermaïsstengel dwarsdoorsnede.jpg"
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Corn_001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "attribution": "Wikimedia Commons (CC0) - Ocdp",
+    "width": 640,
+    "height": 425,
+    "bytes": 34451,
+    "title": "File:Corn 001.jpg"
   }
 }

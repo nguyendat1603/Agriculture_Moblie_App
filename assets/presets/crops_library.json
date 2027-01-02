@@ -71,7 +71,7 @@
             "dau_trau_mk501"
           ],
           "photoAsset": "assets/images/crops/lettuce_vegetative.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - GT1976"
         },
         {
           "stageCode": "flowering",
@@ -119,7 +119,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/lettuce_fruiting.jpg",
-          "photoAttribution": "Wikimedia Commons (Public domain) - USCapitol from Washington, D.C., United States of America"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Geo Lightspeed7"
         }
       ],
       "cultivationConditions": {
@@ -222,7 +222,7 @@
         }
       ],
       "photoAsset": "assets/images/crops/lettuce_fruiting.jpg",
-      "photoAttribution": "Wikimedia Commons (Public domain) - USCapitol from Washington, D.C., United States of America"
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Geo Lightspeed7"
     },
     {
       "id": "mustard",
@@ -269,7 +269,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/mustard_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
+          "photoAttribution": "Wikimedia Commons (CC0) - Judgefloro"
         },
         {
           "stageCode": "vegetative",
@@ -293,7 +293,7 @@
             "dau_trau_mk501"
           ],
           "photoAsset": "assets/images/crops/mustard_vegetative.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Bùi Thụy Đào Nguyên"
         },
         {
           "stageCode": "flowering",
@@ -341,7 +341,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/mustard_fruiting.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - Alpha from Melbourne, Australia"
         }
       ],
       "cultivationConditions": {
@@ -443,7 +443,7 @@
         }
       ],
       "photoAsset": "assets/images/crops/mustard_fruiting.jpg",
-      "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - Alpha from Melbourne, Australia"
     },
     {
       "id": "water_spinach",
@@ -490,7 +490,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/water_spinach_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
         },
         {
           "stageCode": "vegetative",
@@ -777,7 +777,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/bok_choy_fruiting.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - Matt Lavin from Bozeman, Montana, USA"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Karl-Heinz Wellmann"
         }
       ],
       "cultivationConditions": {
@@ -879,7 +879,7 @@
         }
       ],
       "photoAsset": "assets/images/crops/bok_choy_fruiting.jpg",
-      "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - Matt Lavin from Bozeman, Montana, USA"
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Karl-Heinz Wellmann"
     },
     {
       "id": "spinach",
@@ -926,7 +926,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/spinach_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 2.0) - SuSanA Secretariat"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Kayser Ahmad"
         },
         {
           "stageCode": "vegetative",
@@ -998,7 +998,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/spinach_fruiting.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - John Haynes"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - Willis Lam"
         }
       ],
       "cultivationConditions": {
@@ -1096,7 +1096,7 @@
         }
       ],
       "photoAsset": "assets/images/crops/spinach_fruiting.jpg",
-      "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - John Haynes"
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - Willis Lam"
     },
     {
       "id": "cabbage",
@@ -1143,7 +1143,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/cabbage_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Ayotte, Gilles, 1948-"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 2.5) - Magnus Manske"
         },
         {
           "stageCode": "vegetative",
@@ -1366,7 +1366,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/amaranth_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Abdul Hanif Arromy"
         },
         {
           "stageCode": "vegetative",
@@ -1390,7 +1390,7 @@
             "dau_trau_mk501"
           ],
           "photoAsset": "assets/images/crops/amaranth_vegetative.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - そらみみ (Soramimi)"
         },
         {
           "stageCode": "flowering",
@@ -1655,7 +1655,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/basil_fruiting.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 2.0) - cogdogblog"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Photo by David J. Stang"
         }
       ],
       "cultivationConditions": {
@@ -1752,7 +1752,7 @@
         }
       ],
       "photoAsset": "assets/images/crops/basil_fruiting.jpg",
-      "photoAttribution": "Wikimedia Commons (CC BY 2.0) - cogdogblog"
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Photo by David J. Stang"
     },
     {
       "id": "tomato",
@@ -1823,7 +1823,7 @@
             "phu_my_20_20_15"
           ],
           "photoAsset": "assets/images/crops/tomato_vegetative.jpg",
-          "photoAttribution": "Wikimedia Commons (CC0) - AnRo0002"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Dennis Brown"
         },
         {
           "stageCode": "flowering",
@@ -2028,7 +2028,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/strawberry_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Stuhlfauth Thomas"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Clover Thomas"
         },
         {
           "stageCode": "vegetative",
@@ -2102,7 +2102,7 @@
             "canxi_bo_calcinit"
           ],
           "photoAsset": "assets/images/crops/strawberry_fruiting.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Kolforn ( Kolforn ) I'd appreciate if you could mail me (Kolforn@gmai..."
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Alpsdake"
         }
       ],
       "cultivationConditions": {
@@ -2208,7 +2208,7 @@
         }
       ],
       "photoAsset": "assets/images/crops/strawberry_fruiting.jpg",
-      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Kolforn ( Kolforn ) I'd appreciate if you could mail me (Kolforn@gmai..."
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Alpsdake"
     },
     {
       "id": "cucumber",
@@ -2329,7 +2329,7 @@
             "canxi_bo_calcinit"
           ],
           "photoAsset": "assets/images/crops/cucumber_fruiting.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Copyleft"
+          "photoAttribution": "Wikimedia Commons (Public domain) - Stephen Ausmus, USDA ARS"
         }
       ],
       "cultivationConditions": {
@@ -2434,7 +2434,7 @@
         }
       ],
       "photoAsset": "assets/images/crops/cucumber_fruiting.jpg",
-      "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Copyleft"
+      "photoAttribution": "Wikimedia Commons (Public domain) - Stephen Ausmus, USDA ARS"
     },
     {
       "id": "melon",
@@ -2555,7 +2555,7 @@
             "canxi_bo_calcinit"
           ],
           "photoAsset": "assets/images/crops/melon_fruiting.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Anaxibia"
+          "photoAttribution": "Wikimedia Commons (Public domain) - USDA photo by Scott Bauer. Image Number K7355-11."
         }
       ],
       "cultivationConditions": {
@@ -2658,7 +2658,7 @@
         }
       ],
       "photoAsset": "assets/images/crops/melon_fruiting.jpg",
-      "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Anaxibia"
+      "photoAttribution": "Wikimedia Commons (Public domain) - USDA photo by Scott Bauer. Image Number K7355-11."
     },
     {
       "id": "bell_pepper",
@@ -2705,7 +2705,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/bell_pepper_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC0) - 999real"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - IanBravo04"
         },
         {
           "stageCode": "vegetative",
@@ -2729,7 +2729,7 @@
             "phu_my_20_20_15"
           ],
           "photoAsset": "assets/images/crops/bell_pepper_vegetative.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Raffi Kojian"
         },
         {
           "stageCode": "flowering",
@@ -2779,7 +2779,7 @@
             "canxi_bo_calcinit"
           ],
           "photoAsset": "assets/images/crops/bell_pepper_fruiting.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Filo gèn'"
         }
       ],
       "cultivationConditions": {
@@ -2885,7 +2885,7 @@
         }
       ],
       "photoAsset": "assets/images/crops/bell_pepper_fruiting.jpg",
-      "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Filo gèn'"
     },
     {
       "id": "chili",
@@ -2932,7 +2932,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/chili_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Chandukchandran"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Royalesignature"
         },
         {
           "stageCode": "vegetative",
@@ -3006,7 +3006,7 @@
             "canxi_bo_calcinit"
           ],
           "photoAsset": "assets/images/crops/chili_fruiting.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Sanu N"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - Dinesh Valke from Thane, India"
         }
       ],
       "cultivationConditions": {
@@ -3111,7 +3111,7 @@
         }
       ],
       "photoAsset": "assets/images/crops/chili_fruiting.jpg",
-      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Sanu N"
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 2.0) - Dinesh Valke from Thane, India"
     },
     {
       "id": "eggplant",
@@ -3182,7 +3182,7 @@
             "phu_my_20_20_15"
           ],
           "photoAsset": "assets/images/crops/eggplant_vegetative.jpg",
-          "photoAttribution": "Wikimedia Commons (Public domain) - Sergei Prokudin-Gorskii"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Krzysztof Ziarnek, Kenraiz"
         },
         {
           "stageCode": "flowering",
@@ -3382,7 +3382,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/okra_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
+          "photoAttribution": "Wikimedia Commons (Public domain) - JayMGoldberg"
         },
         {
           "stageCode": "vegetative",
@@ -3406,7 +3406,7 @@
             "phu_my_20_20_15"
           ],
           "photoAsset": "assets/images/crops/okra_vegetative.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Steffen Bauer SaatPilot"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Don McCulley"
         },
         {
           "stageCode": "flowering",
@@ -3603,7 +3603,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/bitter_melon_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Tulsi Bhagat"
+          "photoAttribution": "Wikimedia Commons (CC BY 2.0) - Yun Huang Yong from Harbord, Australia"
         },
         {
           "stageCode": "vegetative",
@@ -3677,7 +3677,7 @@
             "canxi_bo_calcinit"
           ],
           "photoAsset": "assets/images/crops/bitter_melon_fruiting.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Monofruit"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Fahim Shahriyar Rifat"
         }
       ],
       "cultivationConditions": {
@@ -3778,7 +3778,7 @@
         }
       ],
       "photoAsset": "assets/images/crops/bitter_melon_fruiting.jpg",
-      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Monofruit"
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Fahim Shahriyar Rifat"
     },
     {
       "id": "green_onion",
@@ -3825,7 +3825,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/green_onion_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Salicyna"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Photo by David J. Stang"
         },
         {
           "stageCode": "vegetative",
@@ -3849,7 +3849,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/green_onion_vegetative.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 3.0 us) - Forest and Kim Starr"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Solomon203"
         },
         {
           "stageCode": "flowering",
@@ -4045,7 +4045,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/potato_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Rudolphous"
+          "photoAttribution": "Wikimedia Commons (CC BY 2.0) - BASFPlantScience"
         },
         {
           "stageCode": "vegetative",
@@ -4269,7 +4269,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/carrot_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC0) - AnRo0002"
+          "photoAttribution": "Wikimedia Commons (CC BY 2.0) - Dwight Sipler from Stow, MA, USA"
         },
         {
           "stageCode": "vegetative",
@@ -4293,7 +4293,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/carrot_vegetative.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 2.0) - Harry Rose from South West Rocks, Australia"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Agnieszka Kwiecień, Nova"
         },
         {
           "stageCode": "flowering",
@@ -4487,7 +4487,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/radish_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Acabashi"
+          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Alandmanson"
         },
         {
           "stageCode": "vegetative",
@@ -4511,7 +4511,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/radish_vegetative.jpg",
-          "photoAttribution": "Wikimedia Commons (Public domain) - NASA"
+          "photoAttribution": "Wikimedia Commons (Public domain) - Kazuo Hishiki"
         },
         {
           "stageCode": "flowering",
@@ -4559,7 +4559,7 @@
             "yaramila_winner"
           ],
           "photoAsset": "assets/images/crops/radish_fruiting.jpg",
-          "photoAttribution": "Wikimedia Commons (Public domain) - NASA"
+          "photoAttribution": "Wikimedia Commons (CC BY 2.0) - studio tdes"
         }
       ],
       "cultivationConditions": {
@@ -4659,7 +4659,7 @@
         }
       ],
       "photoAsset": "assets/images/crops/radish_fruiting.jpg",
-      "photoAttribution": "Wikimedia Commons (Public domain) - NASA"
+      "photoAttribution": "Wikimedia Commons (CC BY 2.0) - studio tdes"
     },
     {
       "id": "ginger",
@@ -4925,7 +4925,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/green_bean_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Alandmanson"
+          "photoAttribution": "Wikimedia Commons (CC0) - Alandmanson"
         },
         {
           "stageCode": "vegetative",
@@ -4949,7 +4949,7 @@
             "dau_trau_20_20_15"
           ],
           "photoAsset": "assets/images/crops/green_bean_vegetative.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY 4.0) - Alandmanson"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Maasaak"
         },
         {
           "stageCode": "flowering",
@@ -4997,7 +4997,7 @@
             "dau_trau_mk901"
           ],
           "photoAsset": "assets/images/crops/green_bean_fruiting.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Kolforn ( Kolforn ) I'd appreciate if you could mail me (Kolforn@gmai..."
         }
       ],
       "cultivationConditions": {
@@ -5100,7 +5100,7 @@
         }
       ],
       "photoAsset": "assets/images/crops/green_bean_fruiting.jpg",
-      "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
+      "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Kolforn ( Kolforn ) I'd appreciate if you could mail me (Kolforn@gmai..."
     },
     {
       "id": "sweet_corn",
@@ -5147,7 +5147,7 @@
             "huu_co_song_gianh"
           ],
           "photoAsset": "assets/images/crops/sweet_corn_seedling.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Rudolphous"
+          "photoAttribution": "Wikimedia Commons (CC BY-SA 4.0) - Kolforn ( Kolforn ) I'd appreciate if you could mail me (Kolforn@gmai..."
         },
         {
           "stageCode": "vegetative",
@@ -5219,7 +5219,7 @@
             "dau_trau_mk901"
           ],
           "photoAsset": "assets/images/crops/sweet_corn_fruiting.jpg",
-          "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
+          "photoAttribution": "Wikimedia Commons (CC0) - Ocdp"
         }
       ],
       "cultivationConditions": {
@@ -5318,7 +5318,7 @@
         }
       ],
       "photoAsset": "assets/images/crops/sweet_corn_fruiting.jpg",
-      "photoAttribution": "Wikimedia Commons (CC BY-SA 3.0) - Rasbak"
+      "photoAttribution": "Wikimedia Commons (CC0) - Ocdp"
     },
     {
       "id": "passion_fruit",

@@ -8,6 +8,7 @@ import '../../state/agri_library_controller.dart';
 import '../../widgets/crop_agronomy_sections.dart';
 import '../../widgets/crop_real_photo_gallery.dart';
 import '../../widgets/disease_visual_banner.dart';
+import '../../widgets/scientific_source_badge.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 import '../tools/dosage_sprayer_calculator_screen.dart';
 import '../tools/symptom_checker_screen.dart';
@@ -172,32 +173,7 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
                                       color: PlantixTheme.textMuted,
                                     ),
                                   ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: PlantixTheme.emeraldSurface,
-                                      borderRadius: BorderRadius.circular(
-                                        PlantixTheme.radiusBadge,
-                                      ),
-                                      border: Border.all(
-                                        color: PlantixTheme.emeraldBorder,
-                                        width: 1,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      crop.sourceRef,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: PlantixTheme.primaryDark,
-                                      ),
-                                    ),
-                                  ),
+                                  ScientificSourceBadge(source: crop.sourceRef),
                                 ],
                               ),
                             ],

@@ -4,10 +4,11 @@ import '../../../core/theme/plantix_theme.dart';
 import '../../../data/models/agri_models.dart';
 import '../../../domain/services/tank_mix_compatibility_service.dart';
 import '../../state/agri_library_controller.dart';
+import '../../widgets/scientific_source_badge.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 
 /// Màn hình Kiểm tra Tương kỵ khi pha chung phân bón (Tank-Mix Compatibility)
-/// theo phong cách Soft 3D Clay của Mầm Xanh — 100% offline 0đ.
+/// theo phong cách Soft 3D Clay của AgriLib — 100% offline 0đ.
 class TankMixCheckerScreen extends StatefulWidget {
   final AgriLibraryController? library;
   final List<String> initialItemIds;
@@ -293,6 +294,10 @@ class _TankMixCheckerScreenState extends State<TankMixCheckerScreen> {
                             color: PlantixTheme.textMuted,
                             height: 1.3,
                           ),
+                        ),
+                        SizedBox(height: 5),
+                        ScientificSourceBadge(
+                          source: 'AgriLib Tank-Mix Chemistry',
                         ),
                       ],
                     ),

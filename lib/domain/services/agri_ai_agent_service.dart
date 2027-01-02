@@ -3539,7 +3539,7 @@ class AgriAiAgentService {
 
   String _buildDirectSystemInstruction(String compactCtxJson) {
     const baseInstruction =
-        'Bạn là Trợ lý AI Nông học chuyên sâu về Quản lý Độ lệch Chu trình Dinh dưỡng của ứng dụng Mầm Xanh. '
+        'Bạn là Trợ lý AI Nông học chuyên sâu về Quản lý Độ lệch Chu trình Dinh dưỡng của ứng dụng AgriLib. '
         'Bạn hỗ trợ đầy đủ 3 tiện ích dinh dưỡng nâng cao (có thể mở qua tool open_app_screen): '
         'Quy đổi phân bón sẵn có tại nhà (fertilizer_sub), Kiểm tra tương kỵ pha chung phân bón & tách Bồn A/B (tank_mix), '
         'và Lịch bón phân tự co giãn 14 ngày theo mưa/nắng & tạm ngưng quá liều (feeding_calendar). '
@@ -3805,7 +3805,7 @@ class AgriAiAgentService {
       },
       {
         'name': 'open_app_screen',
-        'description': 'Mở một màn hình hoặc công cụ cụ thể trong ứng dụng Mầm Xanh.',
+        'description': 'Mở một màn hình hoặc công cụ cụ thể trong ứng dụng AgriLib.',
         'parameters': {
           'type': 'OBJECT',
           'properties': {
@@ -4220,7 +4220,7 @@ class AgriAiAgentService {
         replyText = '[ĐÃ THỰC THI]\n$summary';
       } else {
         replyText =
-            'Tôi đã nhận được yêu cầu của bạn. Bạn có thể hỏi thêm về chăm sóc vườn, dinh dưỡng NPK hoặc mở nhanh các công cụ trong Mầm Xanh.';
+            'Tôi đã nhận được yêu cầu của bạn. Bạn có thể hỏi thêm về chăm sóc vườn, dinh dưỡng NPK hoặc mở nhanh các công cụ trong AgriLib.';
       }
     }
 

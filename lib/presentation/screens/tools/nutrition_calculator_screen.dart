@@ -10,6 +10,7 @@ import '../../../domain/entities/optimization_result.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_nutrition_controller.dart';
 import '../../widgets/charts/nutrition_2d_chart.dart';
+import '../../widgets/scientific_source_badge.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 import 'fertilizer_substitution_screen.dart';
 import 'tank_mix_checker_screen.dart';
@@ -138,6 +139,10 @@ class _NutritionCalculatorScreenState extends State<NutritionCalculatorScreen> {
                               fontWeight: FontWeight.w600,
                               color: PlantixTheme.textMuted,
                             ),
+                          ),
+                          SizedBox(height: 5),
+                          ScientificSourceBadge(
+                            source: 'FAO EcoCrop · Optimal Transport',
                           ),
                         ],
                       ),

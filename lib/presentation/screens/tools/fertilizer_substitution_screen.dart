@@ -10,9 +10,10 @@ import '../../../domain/services/agri_ai_agent_service.dart';
 import '../../../domain/services/fertilizer_substitution_service.dart';
 import '../../state/agri_library_controller.dart';
 import '../../state/farm_plot_controller.dart';
+import '../../widgets/scientific_source_badge.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 
-/// Công cụ **Quy đổi & Thay thế phân bón sẵn có tại nhà** theo ngôn ngữ Soft 3D Clay Mầm Xanh.
+/// Công cụ **Quy đổi & Thay thế phân bón sẵn có tại nhà** theo ngôn ngữ Soft 3D Clay AgriLib.
 ///
 /// Cho phép nông dân tự động lấy nhu cầu tổng N-P-K từ mảnh vườn đang chọn
 /// (thông qua `AgriAiAgentService.analyzePlot`) hoặc nhập N-P-K thủ công, chọn các loại phân
@@ -645,6 +646,10 @@ class _FertilizerSubstitutionScreenState
                                 fontWeight: FontWeight.w600,
                                 color: PlantixTheme.textMuted,
                               ),
+                            ),
+                            SizedBox(height: 5),
+                            ScientificSourceBadge(
+                              source: 'FAO EcoCrop · NNLS Solver',
                             ),
                           ],
                         ),

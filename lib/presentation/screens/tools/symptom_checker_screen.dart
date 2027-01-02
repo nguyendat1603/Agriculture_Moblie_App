@@ -6,6 +6,7 @@ import '../../../data/models/agri_models.dart';
 import '../../state/agri_library_controller.dart';
 import '../../widgets/disease_visual_banner.dart';
 import '../../widgets/formatted_ai_text.dart';
+import '../../widgets/scientific_source_badge.dart';
 import '../../widgets/tactile_3d/tactile_3d.dart';
 import '../details/crop_detail_screen.dart';
 
@@ -146,6 +147,10 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                             fontWeight: FontWeight.w600,
                             color: PlantixTheme.textMuted,
                           ),
+                        ),
+                        SizedBox(height: 5),
+                        ScientificSourceBadge(
+                          source: 'EPPO Global Database · 40 dịch hại',
                         ),
                       ],
                     ),
