@@ -487,7 +487,7 @@ class NutritionDeviationEngine {
         ? summary.trim()
         : 'Theo dõi rễ & cân bằng lại pH/EC.';
     final alertTag =
-        '⚠️ [$dd/$mm • $typeLabel (${devSev.labelVi})$pauseTag] $cleanSummary';
+        '[$dd/$mm • $typeLabel (${devSev.labelVi})$pauseTag] $cleanSummary';
 
     if (targetBed != null) {
       final existingNotes = targetBed.notes.trim();
@@ -575,7 +575,7 @@ class NutritionDeviationEngine {
     return AiAgentResponse(
       replyText: replyText,
       executedActions: action != null ? [action] : const [],
-      providerLabel: 'Trợ lý Nội bộ (0đ)',
+      providerLabel: AgriAiAgentService.localProviderLabel,
     );
   }
 
@@ -604,28 +604,28 @@ class NutritionDeviationEngine {
     final scopeLabel = effectiveBedName.isNotEmpty
         ? '$effectiveBedName (${plot.name})'
         : plot.name;
-    final sevIcon = switch (effectiveSeverity) {
-      NutritionDeviationSeverity.critical => '🚨',
-      NutritionDeviationSeverity.high => '⚠️',
-      NutritionDeviationSeverity.moderate => '🟠',
-      NutritionDeviationSeverity.low => '🟡',
+    final sevTag = switch (effectiveSeverity) {
+      NutritionDeviationSeverity.critical => '[KHẨN CẤP]',
+      NutritionDeviationSeverity.high => '[CẢNH BÁO CAO]',
+      NutritionDeviationSeverity.moderate => '[CẢNH BÁO]',
+      NutritionDeviationSeverity.low => '[THEO DÕI]',
     };
 
     final buf = StringBuffer()
       ..writeln(
-          '$sevIcon **Phác đồ xử lý ${analysis.type.labelVi}** — $scopeLabel')
+          '$sevTag Phác đồ xử lý ${analysis.type.labelVi} — $scopeLabel')
       ..writeln(
-          '• **Mức độ:** ${effectiveSeverity.labelVi} (${effectiveSeverity.code.toUpperCase()}) | **Ngưỡng mục tiêu vườn:** pH* **${analysis.targetPhStar.toStringAsFixed(2)}**, EC* **${analysis.targetEcStar.toStringAsFixed(2)} mS/cm**')
+          '- Mức độ: ${effectiveSeverity.labelVi} (${effectiveSeverity.code.toUpperCase()}) | Ngưỡng mục tiêu vườn: pH ${analysis.targetPhStar.toStringAsFixed(2)}, EC ${analysis.targetEcStar.toStringAsFixed(2)} mS/cm')
       ..writeln(
-          '• **Bối cảnh thực địa:** ${timeBlock.name} (${timeBlock.timeRange}) · ${weather.temperatureC.toStringAsFixed(1)}°C, ẩm ${weather.humidityPct}%, mưa ${weather.rainProbabilityPct}%');
+          '- Bối cảnh thực địa: ${timeBlock.name} (${timeBlock.timeRange}) · ${weather.temperatureC.toStringAsFixed(1)}°C, ẩm ${weather.humidityPct}%, mưa ${weather.rainProbabilityPct}%');
 
     if (geminiSummary != null && geminiSummary.trim().isNotEmpty) {
-      buf.writeln('• **Ghi nhận AI:** ${geminiSummary.trim()}');
+      buf.writeln('- Ghi nhận AI: ${geminiSummary.trim()}');
     }
 
     switch (analysis.type) {
       case NutritionDeviationType.overdose:
-        buf.writeln('\n📊 **Định lượng thực tế đã bón vs Định mức:**');
+        buf.writeln('\n[NHU CẦU NPK] Định lượng thực tế đã bón vs Định mức:');
         if (analysis.fertilizerSpec != null &&
             analysis.appliedProductGrams != null &&
             analysis.appliedNGrams != null &&
@@ -636,49 +636,50 @@ class NutritionDeviationEngine {
               ? 'Phần bón dư ước tính'
               : 'Lượng đã bón';
           buf.writeln(
-              '- $qtyPrefix: **$qtyLabel ${analysis.fertilizerSpec!.label}** (${analysis.fertilizerSpec!.npkRatioText}) → **N: ${analysis.appliedNGrams!.toStringAsFixed(0)}g · P₂O₅: ${analysis.appliedPGrams!.toStringAsFixed(0)}g · K₂O: ${analysis.appliedKGrams!.toStringAsFixed(0)}g**');
+              '- $qtyPrefix: $qtyLabel ${analysis.fertilizerSpec!.label} (${analysis.fertilizerSpec!.npkRatioText}) -> N: ${analysis.appliedNGrams!.toStringAsFixed(0)}g · P₂O₅: ${analysis.appliedPGrams!.toStringAsFixed(0)}g · K₂O: ${analysis.appliedKGrams!.toStringAsFixed(0)}g');
         }
         buf.writeln(
-            '- Định mức 1 kỳ bón/ngày: **N ${analysis.targetDailyNGrams.toStringAsFixed(0)}g · P₂O₅ ${analysis.targetDailyPGrams.toStringAsFixed(0)}g · K₂O ${analysis.targetDailyKGrams.toStringAsFixed(0)}g** (Cả đợt ~14 ngày: N ${analysis.targetStageNGrams.toStringAsFixed(0)}g · P ${analysis.targetStagePGrams.toStringAsFixed(0)}g · K ${analysis.targetStageKGrams.toStringAsFixed(0)}g)');
+            '- Định mức 1 kỳ bón/ngày: N ${analysis.targetDailyNGrams.toStringAsFixed(0)}g · P₂O₅ ${analysis.targetDailyPGrams.toStringAsFixed(0)}g · K₂O ${analysis.targetDailyKGrams.toStringAsFixed(0)}g (Cả đợt ~14 ngày: N ${analysis.targetStageNGrams.toStringAsFixed(0)}g · P ${analysis.targetStagePGrams.toStringAsFixed(0)}g · K ${analysis.targetStageKGrams.toStringAsFixed(0)}g)');
         if (analysis.overdosePct != null) {
           final peakNote = analysis.peakExcessElement != null &&
                   analysis.peakElementOverdosePct != null
               ? ' (mạnh nhất ở ${analysis.peakExcessElement}: +${analysis.peakElementOverdosePct!.toStringAsFixed(1)}%)'
               : '';
           buf.writeln(
-              '- **Mức vượt định mức:** **+${analysis.overdosePct!.toStringAsFixed(1)}%**$peakNote');
+              '- Mức vượt định mức: +${analysis.overdosePct!.toStringAsFixed(1)}%$peakNote');
         }
         if (analysis.stageOverdosePct != null &&
             analysis.stageOverdosePct! > 0) {
           buf.writeln(
-              '- **Cảnh báo nặng:** Đã vượt **+${analysis.stageOverdosePct!.toStringAsFixed(1)}%** so với tổng định mức cả đợt sinh trưởng!');
+              '- Cảnh báo nặng: Đã vượt +${analysis.stageOverdosePct!.toStringAsFixed(1)}% so với tổng định mức cả đợt sinh trưởng.');
         }
         if (effectivePauseDays > 0) {
           buf.writeln(
-              '- **Thời gian ngưng bón hóa học:** Tối thiểu **$effectivePauseDays ngày**.');
+              '- Thời gian ngưng bón hóa học: Tối thiểu $effectivePauseDays ngày.');
         }
         break;
 
       case NutritionDeviationType.underdose:
-        buf.writeln('\n📊 **Đánh giá thiếu hụt dinh dưỡng:**');
+        buf.writeln('\n[NHU CẦU NPK] Đánh giá thiếu hụt dinh dưỡng:');
         if (analysis.deficitPct != null) {
           buf.writeln(
-              '- Ước tính mức hao hụt/thiếu: **~${analysis.deficitPct!.toStringAsFixed(0)}%** định mức đợt bón${analysis.isRainWashout ? ' do mưa rửa trôi (đặc biệt Đạm N và Kali K dễ tan)' : ''}.');
+              '- Ước tính mức hao hụt/thiếu: ~${analysis.deficitPct!.toStringAsFixed(0)}% định mức đợt bón${analysis.isRainWashout ? ' do mưa rửa trôi (đặc biệt Đạm N và Kali K dễ tan)' : ''}.');
         }
         if (analysis.deficitNGrams != null &&
             analysis.deficitPGrams != null &&
             analysis.deficitKGrams != null) {
           buf.writeln(
-              '- Lượng cần bù an toàn: **N ${analysis.deficitNGrams!.toStringAsFixed(0)}g · P₂O₅ ${analysis.deficitPGrams!.toStringAsFixed(0)}g · K₂O ${analysis.deficitKGrams!.toStringAsFixed(0)}g** (chia nhỏ **2 đợt 50% + 50%**, cách nhau 3–4 ngày).');
+              '- Lượng cần bù an toàn: N ${analysis.deficitNGrams!.toStringAsFixed(0)}g · P₂O₅ ${analysis.deficitPGrams!.toStringAsFixed(0)}g · K₂O ${analysis.deficitKGrams!.toStringAsFixed(0)}g (chia nhỏ 2 đợt 50% + 50%, cách nhau 3–4 ngày).');
         }
         break;
 
       case NutritionDeviationType.missedSchedule:
-        buf.writeln('\n📅 **Đánh giá trễ lịch bón (${analysis.missedDays ?? 3} ngày):**');
         buf.writeln(
-            '- Định mức ngày chuẩn của vườn: **N ${analysis.targetDailyNGrams.toStringAsFixed(0)}g · P₂O₅ ${analysis.targetDailyPGrams.toStringAsFixed(0)}g · K₂O ${analysis.targetDailyKGrams.toStringAsFixed(0)}g**.');
+            '\n[LỊCH BÓN CO GIÃN] Đánh giá trễ lịch bón (${analysis.missedDays ?? 3} ngày):');
         buf.writeln(
-            '- **NGUYÊN TẮC CỨNG:** **Tuyệt đối KHÔNG bón gấp đôi / bón dồn** để bù cho ${analysis.missedDays ?? 3} ngày đã quên vì sẽ làm EC tăng đột ngột gây sốc và cháy rễ.');
+            '- Định mức ngày chuẩn của vườn: N ${analysis.targetDailyNGrams.toStringAsFixed(0)}g · P₂O₅ ${analysis.targetDailyPGrams.toStringAsFixed(0)}g · K₂O ${analysis.targetDailyKGrams.toStringAsFixed(0)}g.');
+        buf.writeln(
+            '- NGUYÊN TẮC CỨNG: Tuyệt đối KHÔNG bón gấp đôi / bón dồn để bù cho ${analysis.missedDays ?? 3} ngày đã quên vì sẽ làm EC tăng đột ngột gây sốc và cháy rễ.');
         break;
 
       case NutritionDeviationType.wrongTiming:
@@ -687,41 +688,42 @@ class NutritionDeviationEngine {
           'rainy_window' => 'Lúc trời mưa lớn / sắp mưa',
           _ => 'Trưa nắng gắt (Khối 2 — hệ số phạt cháy rễ cực đoan k₂ = 15)',
         };
-        buf.writeln('\n⏱️ **Đánh giá sai khung giờ sinh học:**');
-        buf.writeln('- Thời điểm phát hiện: **$windowLabel**.');
+        buf.writeln('\n[TỐI ƯU pH/EC] Đánh giá sai khung giờ sinh học:');
+        buf.writeln('- Thời điểm phát hiện: $windowLabel.');
         if (effectivePauseDays > 0) {
           buf.writeln(
-              '- Tạm ngưng phân hóa học **$effectivePauseDays ngày** để ổn định áp suất thẩm thấu vùng rễ.');
+              '- Tạm ngưng phân hóa học $effectivePauseDays ngày để ổn định áp suất thẩm thấu vùng rễ.');
         }
         break;
 
       case NutritionDeviationType.phEcImbalance:
-        buf.writeln('\n🧪 **So sánh kết quả đo thực tế với ngưỡng tối ưu:**');
+        buf.writeln('\n[TỐI ƯU pH/EC] So sánh kết quả đo thực tế với ngưỡng tối ưu:');
         if (analysis.measuredPh != null && analysis.deltaPh != null) {
           final sign = analysis.deltaPh! >= 0 ? '+' : '';
           buf.writeln(
-              '- **pH đo được:** **${analysis.measuredPh!.toStringAsFixed(2)}** vs mục tiêu **${analysis.targetPhStar.toStringAsFixed(2)}** (lệch **$sign${analysis.deltaPh!.toStringAsFixed(2)}**)');
+              '- pH đo được: ${analysis.measuredPh!.toStringAsFixed(2)} vs mục tiêu ${analysis.targetPhStar.toStringAsFixed(2)} (lệch $sign${analysis.deltaPh!.toStringAsFixed(2)})');
         }
         if (analysis.measuredEc != null && analysis.deltaEc != null) {
           final sign = analysis.deltaEc! >= 0 ? '+' : '';
           buf.writeln(
-              '- **EC đo được:** **${analysis.measuredEc!.toStringAsFixed(2)} mS/cm** vs mục tiêu **${analysis.targetEcStar.toStringAsFixed(2)} mS/cm** (lệch **$sign${analysis.deltaEc!.toStringAsFixed(2)} mS/cm**)');
+              '- EC đo được: ${analysis.measuredEc!.toStringAsFixed(2)} mS/cm vs mục tiêu ${analysis.targetEcStar.toStringAsFixed(2)} mS/cm (lệch $sign${analysis.deltaEc!.toStringAsFixed(2)} mS/cm)');
         }
         break;
     }
 
-    buf.writeln('\n🛠️ **Các bước xử lý ngay:**');
+    buf.writeln('\n[PHÁC ĐỒ XỬ LÝ] Các bước xử lý ngay:');
     for (int i = 0; i < analysis.recoverySteps.length; i++) {
       buf.writeln('${i + 1}. ${analysis.recoverySteps[i]}');
     }
 
     if (analysis.safetyWarnings.isNotEmpty) {
-      buf.writeln('\n🛡️ **Lưu ý an toàn bộ rễ:**');
+      buf.writeln('\n[AN TOÀN BỘ RỄ] Lưu ý an toàn bộ rễ:');
       for (final w in analysis.safetyWarnings) {
-        buf.writeln('• $w');
+        buf.writeln('- $w');
       }
     }
 
+    buf.writeln('\nNguồn: Optimal Transport · Open-Meteo · FAO EcoCrop');
     return buf.toString().trim();
   }
 
@@ -751,32 +753,33 @@ class NutritionDeviationEngine {
     final scope = targetBedName.trim().isNotEmpty
         ? '${targetBedName.trim()} (${plot.name})'
         : plot.name;
-    final sevIcon = switch (devSev) {
-      NutritionDeviationSeverity.critical => '🚨',
-      NutritionDeviationSeverity.high => '⚠️',
-      NutritionDeviationSeverity.moderate => '🟠',
-      NutritionDeviationSeverity.low => '🟡',
+    final sevTag = switch (devSev) {
+      NutritionDeviationSeverity.critical => '[KHẨN CẤP]',
+      NutritionDeviationSeverity.high => '[CẢNH BÁO CAO]',
+      NutritionDeviationSeverity.moderate => '[CẢNH BÁO]',
+      NutritionDeviationSeverity.low => '[THEO DÕI]',
     };
 
     final buf = StringBuffer()
       ..writeln(
-          '$sevIcon **Đã ghi nhận ${devType?.labelVi ?? 'sự cố dinh dưỡng'}** — $scope')
+          '$sevTag Đã ghi nhận ${devType?.labelVi ?? 'sự cố dinh dưỡng'} — $scope')
       ..writeln(
-          '• **Mức độ:** ${devSev.labelVi} | **Mục tiêu vườn:** pH* **${targetPh.toStringAsFixed(2)}**, EC* **${targetEc.toStringAsFixed(2)} mS/cm**')
+          '- Mức độ: ${devSev.labelVi} | Mục tiêu vườn: pH ${targetPh.toStringAsFixed(2)}, EC ${targetEc.toStringAsFixed(2)} mS/cm')
       ..writeln(
-          '• **Thời tiết:** ${weather.temperatureC.toStringAsFixed(1)}°C, ẩm ${weather.humidityPct}%, mưa ${weather.rainProbabilityPct}%');
+          '- Thời tiết: ${weather.temperatureC.toStringAsFixed(1)}°C, ẩm ${weather.humidityPct}%, mưa ${weather.rainProbabilityPct}%');
 
     if (summary.trim().isNotEmpty) {
-      buf.writeln('\n📋 **Tóm tắt & khuyến nghị xử lý:**\n${summary.trim()}');
+      buf.writeln('\n[PHÁC ĐỒ XỬ LÝ] Tóm tắt và khuyến nghị:\n${summary.trim()}');
     }
     if (pauseFertilizingDays > 0) {
       buf.writeln(
-          '\n⏸️ **Tạm ngưng bón phân hóa học:** Tối thiểu **$pauseFertilizingDays ngày** để ổn định vùng rễ.');
+          '\n[TẠM NGƯNG BÓN PHÂN] Tạm ngưng phân hóa học tối thiểu $pauseFertilizingDays ngày để ổn định vùng rễ.');
     }
     if (recommendPhEcCheck) {
       buf.writeln(
-          '🧪 **Kiểm tra pH/EC:** Đã nhắc đo lại pH/EC hôm nay (đảm bảo EC ≤ ${targetEc.toStringAsFixed(2)} mS/cm).');
+          '[TỐI ƯU pH/EC] Kiểm tra pH/EC: Đã nhắc đo lại pH/EC hôm nay (đảm bảo EC <= ${targetEc.toStringAsFixed(2)} mS/cm).');
     }
+    buf.writeln('\nNguồn: Optimal Transport · Open-Meteo');
     return buf.toString().trim();
   }
 
@@ -974,6 +977,10 @@ class NutritionDeviationEngine {
       return true;
     }
 
+    if (RegExp(r'\b(tang|ha|giam|lech)\s+(ph|ec)\b').hasMatch(q)) {
+      return true;
+    }
+
     return _matchesAny(q, [
       'ph cao',
       'ph thap',
@@ -992,14 +999,8 @@ class NutritionDeviationEngine {
       'ec lech',
       'ec vuot',
       'ec bat thuong',
-      'lech ph',
-      'lech ec',
       'mat can bang ph',
       'mat can bang ec',
-      'tang ph',
-      'ha ph',
-      'ha ec',
-      'giam ec',
     ]);
   }
 
@@ -2006,7 +2007,7 @@ class NutritionDeviationEngine {
 
   double? _extractMeasuredPh(String q) {
     final match = RegExp(
-      r'\bph\b(?:(?!\bec\b)[^\d.,;?!]){0,30}?(\d+(?:[.,]\d+)?)(?!\s*(?:kg|ky|ki|lang|g|gr|gam|gram|ngay|hom|tuan|cay|luong|phut|gio|ms)\b)',
+      r'\bph\b(?:(?!\bec\b)[^\d.,;?!]){0,30}?(?<!\b(?:luong|khoi|binh|dot|lan|buoc|ngay|thang|nam)\s)(\d+(?:[.,]\d+)?)(?!\s*(?:kg|ky|ki|lang|g|gr|gam|gram|ngay|hom|tuan|cay|luong|phut|gio|ms)\b)',
     ).firstMatch(q);
     if (match == null) return null;
     final val = double.tryParse(match.group(1)!.replaceAll(',', '.'));
@@ -2016,7 +2017,7 @@ class NutritionDeviationEngine {
 
   double? _extractMeasuredEc(String q) {
     final match = RegExp(
-      r'\bec\b(?:(?!\bph\b)[^\d.,;?!]){0,30}?(\d+(?:[.,]\d+)?)(?!\s*(?:kg|ky|ki|lang|g|gr|gam|gram|ngay|hom|tuan|cay|luong|phut|gio)\b)',
+      r'\bec\b(?:(?!\bph\b)[^\d.,;?!]){0,30}?(?<!\b(?:luong|khoi|binh|dot|lan|buoc|ngay|thang|nam)\s)(\d+(?:[.,]\d+)?)(?!\s*(?:kg|ky|ki|lang|g|gr|gam|gram|ngay|hom|tuan|cay|luong|phut|gio)\b)',
     ).firstMatch(q);
     if (match == null) return null;
     final val = double.tryParse(match.group(1)!.replaceAll(',', '.'));

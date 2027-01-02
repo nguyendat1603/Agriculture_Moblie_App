@@ -529,7 +529,7 @@ void main() {
         },
       );
 
-      expect(resp.providerLabel, 'Trợ lý Nội bộ (0đ)');
+      expect(resp.providerLabel, AgriAiAgentService.localProviderLabel);
       expect(navigatedScreen, 'economics_calc');
       expect(resp.navigatedScreenLabel, 'Tính kinh tế mùa vụ');
       expect(resp.executedActions, hasLength(1));
@@ -573,7 +573,7 @@ void main() {
         weather: weather,
       );
       expect(geminiCallCount, 0);
-      expect(waterResp.providerLabel, 'Trợ lý Nội bộ (0đ)');
+      expect(waterResp.providerLabel, AgriAiAgentService.localProviderLabel);
       expect(controller.isCareTaskDoneToday(CareTaskType.watering), isTrue);
 
       // 2. Navigation: "Mở bản đồ đo ruộng"
@@ -589,7 +589,7 @@ void main() {
         },
       );
       expect(geminiCallCount, 0);
-      expect(navResp.providerLabel, 'Trợ lý Nội bộ (0đ)');
+      expect(navResp.providerLabel, AgriAiAgentService.localProviderLabel);
       expect(openedScreen, 'map_picker');
 
       // 3. Daily checklist query: "Hôm nay cần làm gì?"
@@ -601,7 +601,7 @@ void main() {
         weather: weather,
       );
       expect(geminiCallCount, 0);
-      expect(statusResp.providerLabel, 'Trợ lý Nội bộ (0đ)');
+      expect(statusResp.providerLabel, AgriAiAgentService.localProviderLabel);
       expect(statusResp.replyText, contains('Tiến độ chăm sóc hôm nay'));
 
       // 4. Simple add-crop: "Thêm 20 cây cà chua"
@@ -613,7 +613,7 @@ void main() {
         weather: weather,
       );
       expect(geminiCallCount, 0);
-      expect(addResp.providerLabel, 'Trợ lý Nội bộ (0đ)');
+      expect(addResp.providerLabel, AgriAiAgentService.localProviderLabel);
       expect(addResp.executedActions, isNotEmpty);
 
       // 5. Time block & cultivation mode switch
@@ -629,7 +629,7 @@ void main() {
       );
       expect(geminiCallCount, 0);
       expect(block, 2);
-      expect(blockResp.providerLabel, 'Trợ lý Nội bộ (0đ)');
+      expect(blockResp.providerLabel, AgriAiAgentService.localProviderLabel);
     });
 
     test(
@@ -830,7 +830,7 @@ void main() {
         weather: weather,
         timeBlockIndex: 2,
       );
-      expect(overdoseOffline.providerLabel, 'Trợ lý Nội bộ (0đ)');
+      expect(overdoseOffline.providerLabel, AgriAiAgentService.localProviderLabel);
       expect(overdoseOffline.replyText, contains('Bón quá liều'));
       expect(overdoseOffline.replyText, contains('1000g'));
       expect(overdoseOffline.replyText, contains('750g'));
@@ -866,7 +866,7 @@ void main() {
         ),
         timeBlockIndex: 1,
       );
-      expect(washoutOffline.providerLabel, 'Trợ lý Nội bộ (0đ)');
+      expect(washoutOffline.providerLabel, AgriAiAgentService.localProviderLabel);
       expect(washoutOffline.replyText, contains('Rửa trôi'));
       expect(washoutOffline.replyText, contains('50% + 50%'));
       expect(washoutOffline.executedActions, hasLength(1));
@@ -882,7 +882,7 @@ void main() {
         weather: weather,
         timeBlockIndex: 4,
       );
-      expect(missedOffline.providerLabel, 'Trợ lý Nội bộ (0đ)');
+      expect(missedOffline.providerLabel, AgriAiAgentService.localProviderLabel);
       expect(missedOffline.replyText, contains('4 ngày'));
       expect(missedOffline.replyText, contains('KHÔNG bón gấp đôi'));
       expect(missedOffline.executedActions, hasLength(1));
@@ -1329,7 +1329,7 @@ void main() {
           },
         );
         expect(geminiCalls, 0, reason: 'Query "${entry.key}" must stay 0đ local');
-        expect(resp.providerLabel, 'Trợ lý Nội bộ (0đ)');
+        expect(resp.providerLabel, AgriAiAgentService.localProviderLabel);
         expect(openedScreen, entry.value.$1);
         expect(resp.navigatedScreenLabel, entry.value.$2);
         expect(resp.executedActions, hasLength(1));

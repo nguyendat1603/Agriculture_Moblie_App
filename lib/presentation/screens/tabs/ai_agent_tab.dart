@@ -18,6 +18,7 @@ class _AiChatMessage {
   final bool isUser;
   final String text;
   final DateTime timestamp;
+  final String providerLabel;
   final List<AiExecutedAction> executedActions;
   final AiPendingConfirmation? pendingConfirmation;
 
@@ -26,6 +27,7 @@ class _AiChatMessage {
     required this.isUser,
     required this.text,
     required this.timestamp,
+    this.providerLabel = AgriAiAgentService.localProviderLabel,
     this.executedActions = const [],
     this.pendingConfirmation,
   });
@@ -88,17 +90,17 @@ class _AiAgentTabState extends State<AiAgentTab>
 
   static const List<String> _quickQuestions = [
     'Nay tưới rồi',
+    'Lịch bón tuần này',
+    'Kiểm tra tương kỵ phân',
+    'Chẩn đoán triệu chứng',
+    'Quy đổi phân sẵn có',
+    'Tính bình phun 16L',
+    'So sánh cây trồng',
     'Mới bón phân xong',
-    'Lịch bón phân',
-    'Quy đổi phân ở nhà',
-    'Kiểm tra tương kỵ',
     'Lỡ bón quá 2kg NPK',
     'Quên bón phân 3 ngày',
     'Mở bản đồ đo ruộng',
-    'Tính liều lượng bình phun',
     'Hôm nay cần làm gì?',
-    'Bón phân gì hôm nay?',
-    'Pha pH/EC chung?',
   ];
 
   final AgriAiAgentService _aiService = const AgriAiAgentService();
@@ -130,8 +132,9 @@ class _AiAgentTabState extends State<AiAgentTab>
         id: 'welcome',
         isUser: false,
         text:
-            'Chào nhà nông! Nói hoặc nhắn lệnh nhanh như "Nay tưới rồi", "Bón phân gì hôm nay?" hay "Thêm 20 cây cà chua" để cập nhật vườn ngay.',
+            'AgriLib Local Engine sẵn sàng (xử lý 100% nội bộ không cần mạng). Nhập lệnh cập nhật vườn ("Nay tưới rồi", "Chuyển luống 1 sang ra hoa") hoặc hỏi chuyên môn ("Lịch bón tuần này", "Kiểm tra tương kỵ phân", "Chẩn đoán triệu chứng").',
         timestamp: DateTime.now(),
+        providerLabel: AgriAiAgentService.localProviderLabel,
       ),
     );
   }
@@ -217,7 +220,7 @@ class _AiAgentTabState extends State<AiAgentTab>
       if (activePlot == null) {
         response = const AiAgentResponse(
           replyText:
-              'Chưa có thửa ruộng nào. Tạo hoặc chọn ruộng ở tab Trang trại để AI phân tích nhé!',
+              'Chưa có thửa ruộng nào. Tạo hoặc chọn ruộng tại tab Trang trại (hoặc nhắn "Tạo vườn mới Vườn A 100 m2") để Engine phân tích.',
         );
       } else {
         response = await _aiService.processUserMessage(
@@ -246,6 +249,7 @@ class _AiAgentTabState extends State<AiAgentTab>
         isUser: false,
         text: response.replyText,
         timestamp: DateTime.now(),
+        providerLabel: response.providerLabel,
         executedActions: response.executedActions,
         pendingConfirmation: response.pendingConfirmation,
       );
@@ -485,7 +489,7 @@ class _AiAgentTabState extends State<AiAgentTab>
               if (plots.isNotEmpty && activePlot != null) ...[
                 const SizedBox(width: 8),
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 142),
+                  constraints: const BoxConstraints(maxWidth: 124),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -585,14 +589,18 @@ class _AiAgentTabState extends State<AiAgentTab>
             ),
           ),
           const SizedBox(width: 5),
-          Text(
-            _isGeminiLive ? 'Gemini AI' : 'Offline',
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w800,
-              color: _isGeminiLive
-                  ? PlantixTheme.primaryDark
-                  : PlantixTheme.textSecondary,
+          Flexible(
+            child: Text(
+              _isGeminiLive ? 'Gemini AI' : 'AgriLib Local Engine',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10.0,
+                fontWeight: FontWeight.w800,
+                color: _isGeminiLive
+                    ? PlantixTheme.primaryDark
+                    : PlantixTheme.textSecondary,
+              ),
             ),
           ),
         ],
@@ -679,7 +687,7 @@ class _AiAgentTabState extends State<AiAgentTab>
           SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Tạo thửa ruộng ở tab Trang trại để nhận phác đồ AI.',
+              'Tạo thửa ruộng ở tab Trang trại để nhận phác đồ Optimal Transport.',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -1246,7 +1254,7 @@ class _AiAgentTabState extends State<AiAgentTab>
             ),
             SizedBox(width: 9),
             Text(
-              'AI đang xử lý...',
+              'AgriLib Engine đang tính toán...',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
@@ -1348,7 +1356,7 @@ class _AiAgentTabState extends State<AiAgentTab>
             children: [
               Expanded(
                 child: Text(
-                  'AI · ${_formatTime(msg.timestamp)}',
+                  '${msg.providerLabel} · ${_formatTime(msg.timestamp)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
