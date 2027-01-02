@@ -80,10 +80,13 @@ from services.auth_service import (
     AuthError,
     change_password,
     get_authenticated_user,
+    login_or_register_facebook,
     login_or_register_google,
+    login_or_register_phone,
     login_with_password,
     logout_user,
     register_with_password,
+    register_with_username,
     request_email_otp,
     reset_password_with_otp,
     verify_email_otp,
@@ -661,7 +664,7 @@ def make_handler(
                     with db.connect() as conn:
                         u = conn.execute(
                             """
-                            SELECT id, email, display_name, location_name, latitude, longitude,
+                            SELECT id, email, username, phone, display_name, location_name, latitude, longitude,
                                    role, is_verified_expert, auth_provider, email_verified,
                                    avatar_url, password_hash
                             FROM users_profiles WHERE id = ?
@@ -673,7 +676,9 @@ def make_handler(
                         return self._send_json(
                             {
                                 "id": u["id"],
-                                "email": u["email"],
+                                "email": u["email"] or "",
+                                "username": u["username"] or "",
+                                "phone": u["phone"] or "",
                                 "displayName": u["display_name"],
                                 "locationName": u["location_name"],
                                 "latitude": u["latitude"],
@@ -922,12 +927,40 @@ def make_handler(
                     )
                     return self._send_json(res, HTTPStatus.CREATED)
 
+                if path == "/api/v1/auth/register-username":
+                    res = register_with_username(
+                        db,
+                        username=str(body.get("username") or ""),
+                        password=str(body.get("password") or ""),
+                        display_name=str(body.get("displayName") or ""),
+                        location_name=str(body.get("locationName") or "Đà Lạt, Lâm Đồng"),
+                    )
+                    return self._send_json(res, HTTPStatus.CREATED)
+
                 if path == "/api/v1/auth/login":
+                    identifier = str(
+                        body.get("username")
+                        or body.get("identifier")
+                        or body.get("email")
+                        or ""
+                    )
                     res = login_with_password(
                         db,
-                        email=str(body.get("email") or ""),
+                        identifier=identifier,
                         password=str(body.get("password") or ""),
                         otp_code=str(body.get("otpCode") or body.get("code") or ""),
+                    )
+                    return self._send_json(res)
+
+                if path == "/api/v1/auth/facebook":
+                    res = login_or_register_facebook(
+                        db,
+                        facebook_id=str(
+                            body.get("facebookId") or body.get("facebook_id") or ""
+                        ),
+                        display_name=str(body.get("displayName") or ""),
+                        email=str(body.get("email") or ""),
+                        avatar_url=str(body.get("avatarUrl") or ""),
                     )
                     return self._send_json(res)
 
@@ -937,7 +970,22 @@ def make_handler(
                         id_token,
                         token_verifier=google_token_verifier,
                     )
-                    res = login_or_register_google(db, claims)
+                    res = login_or_register_google(
+                        db,
+                        claims,
+                        otp_code=str(body.get("otpCode") or body.get("code") or ""),
+                        require_otp=bool(body.get("requireOtp")),
+                    )
+                    return self._send_json(res)
+
+                if path == "/api/v1/auth/phone":
+                    res = login_or_register_phone(
+                        db,
+                        phone=str(body.get("phone") or ""),
+                        email=str(body.get("email") or ""),
+                        otp_code=str(body.get("otpCode") or body.get("code") or ""),
+                        display_name=str(body.get("displayName") or ""),
+                    )
                     return self._send_json(res)
 
                 if path == "/api/v1/auth/change-password":

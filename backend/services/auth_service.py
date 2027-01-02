@@ -33,7 +33,16 @@ from db import DEFAULT_USER_ID, Database, hash_password, utc_now_iso, verify_pas
 EMAIL_REGEX = re.compile(
     r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$"
 )
-VALID_OTP_PURPOSES = {"register", "reset_password", "change_password", "login"}
+USERNAME_REGEX = re.compile(r"^[a-z0-9._-]{3,32}$")
+VN_PHONE_REGEX = re.compile(r"^0\d{9}$")
+OTP_PURPOSES = {
+    "register",
+    "reset_password",
+    "change_password",
+    "login_google",
+    "login_phone",
+}
+VALID_OTP_PURPOSES = OTP_PURPOSES | {"login"}
 OTP_TTL_MINUTES = 10
 OTP_MAX_ATTEMPTS = 5
 OTP_PBKDF2_ITERATIONS = 120_000
@@ -97,6 +106,30 @@ def validate_email(email: str) -> str:
     return norm
 
 
+def normalize_username(username: str) -> str:
+    return (username or "").strip().lower()
+
+
+def validate_username(username: str) -> str:
+    norm = normalize_username(username)
+    if not norm or not USERNAME_REGEX.match(norm):
+        raise AuthValidationError(
+            "Tên tài khoản phải từ 3–32 ký tự và chỉ gồm a-z, 0-9, dấu chấm (.), gạch dưới (_) hoặc gạch ngang (-)"
+        )
+    return norm
+
+
+def validate_vn_phone(phone: str) -> str:
+    cleaned = re.sub(r"[\s.\-()]+", "", (phone or "").strip())
+    if cleaned.startswith("+84") and len(cleaned) == 12 and cleaned[3:].isdigit():
+        cleaned = f"0{cleaned[3:]}"
+    if not VN_PHONE_REGEX.match(cleaned):
+        raise AuthValidationError(
+            "Số điện thoại Việt Nam không hợp lệ (10 chữ số, VD: 0912345678 hoặc +84912345678)"
+        )
+    return cleaned
+
+
 def validate_strong_password(password: str) -> None:
     if not isinstance(password, str) or len(password) < 8:
         raise AuthValidationError("Mật khẩu phải có ít nhất 8 ký tự")
@@ -145,9 +178,13 @@ def serialize_user_session(row: Any, *, include_token: bool = True) -> dict[str,
     email_verified = bool(row["email_verified"]) if "email_verified" in keys else False
     avatar_url = (row["avatar_url"] if "avatar_url" in keys else None) or ""
     has_password = bool(row["password_hash"]) if "password_hash" in keys else False
+    username = (row["username"] if "username" in keys else None) or ""
+    phone = (row["phone"] if "phone" in keys else None) or ""
     payload: dict[str, Any] = {
         "userId": row["id"],
         "email": row["email"] or "",
+        "username": username,
+        "phone": phone,
         "displayName": row["display_name"],
         "locationName": row["location_name"] or "Đà Lạt, Lâm Đồng",
         "authProvider": auth_provider,
@@ -169,6 +206,10 @@ def _purpose_vi_label(purpose: str) -> str:
         return "đặt lại mật khẩu AgriLib"
     if purpose == "change_password":
         return "xác nhận đổi mật khẩu AgriLib"
+    if purpose == "login_google":
+        return "xác thực đăng nhập Google AgriLib"
+    if purpose == "login_phone":
+        return "xác thực đăng nhập số điện thoại AgriLib"
     return "xác thực đăng nhập AgriLib"
 
 
@@ -263,7 +304,7 @@ def request_email_otp(
     norm_purpose = (purpose or "").strip()
     if norm_purpose not in VALID_OTP_PURPOSES:
         raise AuthValidationError(
-            "Mục đích OTP không hợp lệ (chỉ hỗ trợ register, reset_password, change_password)"
+            "Mục đích OTP không hợp lệ (chỉ hỗ trợ register, reset_password, change_password, login_google, login_phone)"
         )
 
     now = datetime.now(timezone.utc)
@@ -282,6 +323,9 @@ def request_email_otp(
         if norm_purpose == "register":
             if existing_user is not None:
                 raise AuthConflictError("Email đã được đăng ký")
+        elif norm_purpose in {"login_google", "login_phone"}:
+            # Cho phép gửi mã Email OTP cho mọi email hợp lệ khi đăng nhập Google hoặc SĐT
+            pass
         else:
             if existing_user is None or existing_user["id"] == DEFAULT_USER_ID:
                 raise AuthNotFoundError("Không tìm thấy tài khoản với email này")
@@ -566,15 +610,27 @@ def verify_google_id_token(
 
 
 def login_or_register_google(
-    db: Database, claims: dict[str, Any]
+    db: Database,
+    claims: dict[str, Any],
+    *,
+    otp_code: str = "",
+    require_otp: bool = False,
 ) -> dict[str, Any]:
-    """Tạo mới hoặc liên kết tài khoản theo google_sub / email và xoay vòng token."""
+    """Tạo mới hoặc liên kết tài khoản theo google_sub / email, kiểm tra Email OTP nếu yêu cầu và xoay vòng token."""
     sub = str(claims.get("sub") or "").strip()
     email = validate_email(str(claims.get("email") or ""))
     display_name = str(claims.get("name") or "").strip() or email.split("@")[0]
     avatar_url = str(claims.get("picture") or "").strip()
     if not sub:
         raise AuthValidationError("Thiếu định danh Google (sub)")
+
+    clean_otp = str(otp_code or "").strip()
+    if require_otp or clean_otp:
+        if not clean_otp:
+            raise AuthValidationError(
+                "Vui lòng nhập mã OTP 6 chữ số đã gửi về email để đăng nhập Google"
+            )
+        verify_email_otp(db, email, "login_google", clean_otp, consume=True)
 
     new_token = secrets.token_hex(24)
     now = utc_now_iso()
@@ -635,6 +691,239 @@ def login_or_register_google(
             "SELECT * FROM users_profiles WHERE id = ?", (new_id,)
         ).fetchone()
         return serialize_user_session(created, include_token=True)
+
+
+def login_or_register_facebook(
+    db: Database,
+    facebook_id: str,
+    display_name: str,
+    email: str = "",
+    avatar_url: str = "",
+) -> dict[str, Any]:
+    """Đăng nhập hoặc tạo tài khoản Facebook trực tiếp (KHÔNG cần OTP) và xoay vòng token."""
+    fb_id = str(facebook_id or "").strip()
+    if not fb_id:
+        raise AuthValidationError("Thiếu định danh Facebook (facebookId)")
+
+    norm_email = validate_email(email) if (email or "").strip() else ""
+    clean_name = (display_name or "").strip() or (
+        norm_email.split("@")[0] if norm_email else "Nhà vườn Facebook"
+    )
+    clean_avatar = str(avatar_url or "").strip()
+    new_token = secrets.token_hex(24)
+    now = utc_now_iso()
+
+    with db.connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM users_profiles WHERE facebook_id = ?", (fb_id,)
+        ).fetchone()
+        if row is None and norm_email:
+            row = conn.execute(
+                "SELECT * FROM users_profiles WHERE email = ?", (norm_email,)
+            ).fetchone()
+
+        if row is not None and row["id"] != DEFAULT_USER_ID:
+            next_name = row["display_name"] or clean_name
+            next_avatar = clean_avatar or (row["avatar_url"] or "")
+            next_email = row["email"] or (norm_email or None)
+            conn.execute(
+                """
+                UPDATE users_profiles
+                SET facebook_id = ?,
+                    email = ?,
+                    auth_provider = 'facebook',
+                    avatar_url = ?,
+                    display_name = ?,
+                    token = ?,
+                    updated_at = ?
+                WHERE id = ?
+                """,
+                (fb_id, next_email, next_avatar, next_name, new_token, now, row["id"]),
+            )
+            updated = conn.execute(
+                "SELECT * FROM users_profiles WHERE id = ?", (row["id"],)
+            ).fetchone()
+            return serialize_user_session(updated, include_token=True)
+
+        new_id = str(uuid.uuid4())
+        try:
+            conn.execute(
+                """
+                INSERT INTO users_profiles (
+                    id, email, facebook_id, password_hash, token, display_name,
+                    location_name, role, is_verified_expert, auth_provider,
+                    email_verified, avatar_url, updated_at, created_at
+                ) VALUES (?, ?, ?, NULL, ?, ?, ?, 'farmer', 0, 'facebook', 0, ?, ?, ?)
+                """,
+                (
+                    new_id,
+                    norm_email or None,
+                    fb_id,
+                    new_token,
+                    clean_name,
+                    "Đà Lạt, Lâm Đồng",
+                    clean_avatar,
+                    now,
+                    now,
+                ),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise AuthConflictError("Tài khoản Facebook hoặc email đã tồn tại") from exc
+        created = conn.execute(
+            "SELECT * FROM users_profiles WHERE id = ?", (new_id,)
+        ).fetchone()
+        return serialize_user_session(created, include_token=True)
+
+
+def login_or_register_phone(
+    db: Database,
+    phone: str,
+    email: str,
+    otp_code: str,
+    display_name: str = "",
+) -> dict[str, Any]:
+    """Đăng nhập / tạo tài khoản bằng Số điện thoại VN + Email OTP ('login_phone') bắt buộc."""
+    norm_phone = validate_vn_phone(phone)
+    norm_email = validate_email(email)
+    clean_otp = str(otp_code or "").strip()
+    if not clean_otp:
+        raise AuthValidationError(
+            "Vui lòng nhập mã OTP 6 chữ số đã gửi về email để xác thực số điện thoại"
+        )
+
+    verify_email_otp(db, norm_email, "login_phone", clean_otp, consume=True)
+
+    clean_name = (display_name or "").strip() or f"Nhà vườn {norm_phone[-4:]}"
+    new_token = secrets.token_hex(24)
+    now = utc_now_iso()
+
+    with db.connect() as conn:
+        phone_row = conn.execute(
+            "SELECT * FROM users_profiles WHERE phone = ?", (norm_phone,)
+        ).fetchone()
+        email_row = conn.execute(
+            "SELECT * FROM users_profiles WHERE email = ?", (norm_email,)
+        ).fetchone()
+
+        if (
+            phone_row is not None
+            and phone_row["id"] != DEFAULT_USER_ID
+            and email_row is not None
+            and email_row["id"] != DEFAULT_USER_ID
+            and phone_row["id"] != email_row["id"]
+        ):
+            raise AuthConflictError(
+                "Số điện thoại và email này đã thuộc về hai tài khoản khác nhau"
+            )
+
+        row = (
+            phone_row
+            if (phone_row is not None and phone_row["id"] != DEFAULT_USER_ID)
+            else email_row
+        )
+        if row is not None and row["id"] != DEFAULT_USER_ID:
+            next_name = (display_name or "").strip() or row["display_name"] or clean_name
+            conn.execute(
+                """
+                UPDATE users_profiles
+                SET phone = ?,
+                    email = ?,
+                    email_verified = 1,
+                    auth_provider = 'phone',
+                    display_name = ?,
+                    token = ?,
+                    updated_at = ?
+                WHERE id = ?
+                """,
+                (norm_phone, norm_email, next_name, new_token, now, row["id"]),
+            )
+            updated = conn.execute(
+                "SELECT * FROM users_profiles WHERE id = ?", (row["id"],)
+            ).fetchone()
+            return serialize_user_session(updated, include_token=True)
+
+        new_id = str(uuid.uuid4())
+        try:
+            conn.execute(
+                """
+                INSERT INTO users_profiles (
+                    id, email, phone, password_hash, token, display_name,
+                    location_name, role, is_verified_expert, auth_provider,
+                    email_verified, avatar_url, updated_at, created_at
+                ) VALUES (?, ?, ?, NULL, ?, ?, ?, 'farmer', 0, 'phone', 1, '', ?, ?)
+                """,
+                (
+                    new_id,
+                    norm_email,
+                    norm_phone,
+                    new_token,
+                    clean_name,
+                    "Đà Lạt, Lâm Đồng",
+                    now,
+                    now,
+                ),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise AuthConflictError("Số điện thoại hoặc email đã được sử dụng") from exc
+        created = conn.execute(
+            "SELECT * FROM users_profiles WHERE id = ?", (new_id,)
+        ).fetchone()
+        return serialize_user_session(created, include_token=True)
+
+
+def register_with_username(
+    db: Database,
+    username: str,
+    password: str,
+    display_name: str = "",
+    location_name: str = "Đà Lạt, Lâm Đồng",
+) -> dict[str, Any]:
+    """Đăng ký tài khoản chay bằng Tên tài khoản + Mật khẩu (>= 6 ký tự, KHÔNG cần OTP)."""
+    norm_username = validate_username(username)
+    if not isinstance(password, str) or len(password) < 6 or len(password) > 128:
+        raise AuthValidationError(
+            "Mật khẩu phải có từ 6 đến 128 ký tự"
+        )
+    clean_name = (display_name or "").strip() or norm_username
+    clean_location = (location_name or "").strip() or "Đà Lạt, Lâm Đồng"
+    new_id = str(uuid.uuid4())
+    token = secrets.token_hex(24)
+    now = utc_now_iso()
+
+    try:
+        with db.connect() as conn:
+            exists = conn.execute(
+                "SELECT 1 FROM users_profiles WHERE username = ?", (norm_username,)
+            ).fetchone()
+            if exists is not None:
+                raise AuthConflictError("Tên tài khoản đã tồn tại")
+
+            conn.execute(
+                """
+                INSERT INTO users_profiles (
+                    id, email, username, password_hash, token, display_name,
+                    location_name, role, is_verified_expert, auth_provider,
+                    email_verified, avatar_url, updated_at, created_at
+                ) VALUES (?, NULL, ?, ?, ?, ?, ?, 'farmer', 0, 'username', 0, '', ?, ?)
+                """,
+                (
+                    new_id,
+                    norm_username,
+                    hash_password(password),
+                    token,
+                    clean_name,
+                    clean_location,
+                    now,
+                    now,
+                ),
+            )
+            created = conn.execute(
+                "SELECT * FROM users_profiles WHERE id = ?", (new_id,)
+            ).fetchone()
+    except sqlite3.IntegrityError as exc:
+        raise AuthConflictError("Tên tài khoản đã tồn tại") from exc
+
+    return serialize_user_session(created, include_token=True)
 
 
 def register_with_password(
@@ -712,28 +1001,41 @@ def register_with_password(
 
 def login_with_password(
     db: Database,
-    *,
-    email: str,
-    password: str,
+    identifier: str = "",
+    password: str = "",
     otp_code: str = "",
+    *,
+    email: str = "",
 ) -> dict[str, Any]:
-    """Đăng nhập bằng email và mật khẩu (hỗ trợ tùy chọn otpCode)."""
-    norm_email = normalize_email(email)
+    """Đăng nhập bằng email hoặc tên tài khoản và mật khẩu (hỗ trợ tùy chọn otpCode)."""
+    raw_identifier = (identifier or email or "").strip().lower()
     clean_otp = str(otp_code or "").strip()
+    if not raw_identifier:
+        raise AuthUnauthorizedError("Sai tên tài khoản/email hoặc mật khẩu")
 
     with db.connect() as conn:
-        user = conn.execute(
-            "SELECT * FROM users_profiles WHERE email = ?", (norm_email,)
-        ).fetchone()
+        if "@" in raw_identifier:
+            user = conn.execute(
+                "SELECT * FROM users_profiles WHERE email = ?", (raw_identifier,)
+            ).fetchone()
+        else:
+            user = conn.execute(
+                "SELECT * FROM users_profiles WHERE username = ? OR email = ?",
+                (raw_identifier, raw_identifier),
+            ).fetchone()
         if (
             user is None
             or user["id"] == DEFAULT_USER_ID
             or not verify_password(password or "", user["password_hash"])
         ):
-            raise AuthUnauthorizedError("Sai email hoặc mật khẩu")
+            raise AuthUnauthorizedError("Sai tên tài khoản/email hoặc mật khẩu")
 
         if clean_otp:
-            verify_email_otp(db, norm_email, "login", clean_otp, consume=True)
+            if not user["email"]:
+                raise AuthValidationError(
+                    "Tài khoản chưa liên kết email để xác thực OTP"
+                )
+            verify_email_otp(db, user["email"], "login", clean_otp, consume=True)
             conn.execute(
                 "UPDATE users_profiles SET email_verified = 1, updated_at = ? WHERE id = ?",
                 (utc_now_iso(), user["id"]),

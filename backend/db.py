@@ -208,6 +208,9 @@ class Database:
                 CREATE TABLE IF NOT EXISTS users_profiles (
                     id TEXT PRIMARY KEY,
                     email TEXT UNIQUE,
+                    username TEXT,
+                    phone TEXT,
+                    facebook_id TEXT,
                     password_hash TEXT,
                     token TEXT UNIQUE,
                     display_name TEXT NOT NULL,
@@ -366,11 +369,38 @@ class Database:
                 conn.execute(
                     "ALTER TABLE users_profiles ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''"
                 )
+            if "username" not in user_cols:
+                conn.execute("ALTER TABLE users_profiles ADD COLUMN username TEXT")
+            if "phone" not in user_cols:
+                conn.execute("ALTER TABLE users_profiles ADD COLUMN phone TEXT")
+            if "facebook_id" not in user_cols:
+                conn.execute("ALTER TABLE users_profiles ADD COLUMN facebook_id TEXT")
             conn.execute(
                 """
                 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_profiles_google_sub
                 ON users_profiles(google_sub)
                 WHERE google_sub IS NOT NULL
+                """
+            )
+            conn.execute(
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_users_profiles_username
+                ON users_profiles(username)
+                WHERE username IS NOT NULL AND username != ''
+                """
+            )
+            conn.execute(
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_users_profiles_phone
+                ON users_profiles(phone)
+                WHERE phone IS NOT NULL AND phone != ''
+                """
+            )
+            conn.execute(
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_users_profiles_facebook_id
+                ON users_profiles(facebook_id)
+                WHERE facebook_id IS NOT NULL AND facebook_id != ''
                 """
             )
             conn.execute(

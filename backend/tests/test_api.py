@@ -1676,6 +1676,236 @@ class AgroRestApiTests(unittest.TestCase):
             self.assertEqual(ok_google["authProvider"], "google")
             self.assertTrue(ok_google["emailVerified"])
 
+    def test_22_plain_username_and_facebook_no_otp(self) -> None:
+        # 1. Plain username validation & short password rejection (no OTP required)
+        st_bad_u, _ = self._request(
+            "POST",
+            "/api/v1/auth/register-username",
+            {"username": "ab", "password": "secret123"},
+        )
+        self.assertEqual(st_bad_u, 400)
+
+        st_bad_pw, _ = self._request(
+            "POST",
+            "/api/v1/auth/register-username",
+            {"username": "nongdan_1", "password": "12345"},
+        )
+        self.assertEqual(st_bad_pw, 400)
+
+        # 2. Register two plain username accounts (both with NULL email) -> no email UNIQUE collision
+        st_u1, u1 = self._request(
+            "POST",
+            "/api/v1/auth/register-username",
+            {
+                "username": "NongDan.01",
+                "password": "matkhau6",
+                "displayName": "Nguyễn Văn A",
+            },
+        )
+        self.assertEqual(st_u1, 201)
+        self.assertEqual(u1["authProvider"], "username")
+        self.assertEqual(u1["username"], "nongdan.01")
+        self.assertEqual(u1["email"], "")
+        self.assertEqual(u1["phone"], "")
+        self.assertTrue(u1["token"])
+
+        st_u2, u2 = self._request(
+            "POST",
+            "/api/v1/auth/register-username",
+            {"username": "nongdan_02", "password": "matkhau7"},
+        )
+        self.assertEqual(st_u2, 201)
+        self.assertEqual(u2["username"], "nongdan_02")
+
+        # Duplicate username -> 409
+        st_dup, _ = self._request(
+            "POST",
+            "/api/v1/auth/register-username",
+            {"username": "nongdan.01", "password": "matkhau9"},
+        )
+        self.assertEqual(st_dup, 409)
+
+        # Login with username or identifier -> 200; wrong password -> 401
+        st_wrong_pw, _ = self._request(
+            "POST",
+            "/api/v1/auth/login",
+            {"identifier": "nongdan.01", "password": "sai"},
+        )
+        self.assertEqual(st_wrong_pw, 401)
+
+        st_ok_login, login_res = self._request(
+            "POST",
+            "/api/v1/auth/login",
+            {"username": "nongdan.01", "password": "matkhau6"},
+        )
+        self.assertEqual(st_ok_login, 200)
+        self.assertEqual(login_res["token"], u1["token"])
+
+        st_me, me = self._request("GET", "/api/v1/auth/me", token=u1["token"])
+        self.assertEqual(st_me, 200)
+        self.assertEqual(me["username"], "nongdan.01")
+
+        # 3. Facebook direct login without OTP (multiple accounts without email work cleanly)
+        st_fb1, fb1 = self._request(
+            "POST",
+            "/api/v1/auth/facebook",
+            {"facebookId": "fb_1001", "displayName": "Minh Facebook"},
+        )
+        self.assertEqual(st_fb1, 200)
+        self.assertEqual(fb1["authProvider"], "facebook")
+        self.assertEqual(fb1["displayName"], "Minh Facebook")
+        self.assertEqual(fb1["email"], "")
+        self.assertTrue(fb1["token"])
+
+        st_fb2, fb2 = self._request(
+            "POST",
+            "/api/v1/auth/facebook",
+            {"facebookId": "fb_1002", "displayName": "Lan Facebook"},
+        )
+        self.assertEqual(st_fb2, 200)
+        self.assertNotEqual(fb2["userId"], fb1["userId"])
+
+        # Re-login same facebook_id rotates token and updates same user
+        st_fb1_again, fb1_again = self._request(
+            "POST",
+            "/api/v1/auth/facebook",
+            {
+                "facebookId": "fb_1001",
+                "displayName": "Minh Facebook",
+                "email": "minh.fb@example.com",
+            },
+        )
+        self.assertEqual(st_fb1_again, 200)
+        self.assertEqual(fb1_again["userId"], fb1["userId"])
+        self.assertEqual(fb1_again["email"], "minh.fb@example.com")
+        self.assertNotEqual(fb1_again["token"], fb1["token"])
+
+    def test_23_google_and_phone_email_otp_enforcement(self) -> None:
+        # 1. Google login with requireOtp=True enforces 'login_google' Email OTP
+        google_email = "google.otp.new@gmail.com"
+        with mock.patch.dict(
+            os.environ, {"GOOGLE_CLIENT_ID": "", "AGRO_ALLOW_DEV_GOOGLE": "1"}, clear=False
+        ):
+            st_no_otp, _ = self._request(
+                "POST",
+                "/api/v1/auth/google",
+                {
+                    "idToken": f"dev_google:{google_email}:Lê Google OTP",
+                    "requireOtp": True,
+                },
+            )
+            self.assertEqual(st_no_otp, 400)
+
+            # Request 'login_google' OTP works even when email is not registered yet
+            st_g_otp, g_otp_res = self._request(
+                "POST",
+                "/api/v1/auth/otp/request",
+                {"email": google_email, "purpose": "login_google"},
+            )
+            self.assertEqual(st_g_otp, 200)
+            g_code = g_otp_res["devOtpCode"]
+
+            st_bad_otp, _ = self._request(
+                "POST",
+                "/api/v1/auth/google",
+                {
+                    "idToken": f"dev_google:{google_email}:Lê Google OTP",
+                    "requireOtp": True,
+                    "otpCode": "000000" if g_code != "000000" else "999999",
+                },
+            )
+            self.assertEqual(st_bad_otp, 400)
+
+            st_ok_g, ok_g = self._request(
+                "POST",
+                "/api/v1/auth/google",
+                {
+                    "idToken": f"dev_google:{google_email}:Lê Google OTP",
+                    "requireOtp": True,
+                    "otpCode": g_code,
+                },
+            )
+            self.assertEqual(st_ok_g, 200)
+            self.assertEqual(ok_g["authProvider"], "google")
+            self.assertTrue(ok_g["emailVerified"])
+
+            # OTP consumed -> replay fails
+            st_replay_g, _ = self._request(
+                "POST",
+                "/api/v1/auth/google",
+                {
+                    "idToken": f"dev_google:{google_email}:Lê Google OTP",
+                    "requireOtp": True,
+                    "otpCode": g_code,
+                },
+            )
+            self.assertEqual(st_replay_g, 400)
+
+        # 2. Phone + Email OTP ('login_phone') validates VN phone and consumes OTP
+        phone_email = "phone.farmer@example.com"
+        st_p_otp, p_otp_res = self._request(
+            "POST",
+            "/api/v1/auth/otp/request",
+            {"email": phone_email, "purpose": "login_phone"},
+        )
+        self.assertEqual(st_p_otp, 200)
+        p_code = p_otp_res["devOtpCode"]
+
+        # Invalid VN phone rejected without consuming valid OTP
+        st_bad_phone, _ = self._request(
+            "POST",
+            "/api/v1/auth/phone",
+            {
+                "phone": "12345",
+                "email": phone_email,
+                "otpCode": p_code,
+            },
+        )
+        self.assertEqual(st_bad_phone, 400)
+
+        # Wrong OTP rejected
+        st_wrong_p_otp, _ = self._request(
+            "POST",
+            "/api/v1/auth/phone",
+            {
+                "phone": "+84912345678",
+                "email": phone_email,
+                "otpCode": "000000" if p_code != "000000" else "999999",
+            },
+        )
+        self.assertEqual(st_wrong_p_otp, 400)
+
+        # Valid +84 phone normalized to 0912345678 + valid OTP logs in cleanly
+        st_phone_ok, phone_res = self._request(
+            "POST",
+            "/api/v1/auth/phone",
+            {
+                "phone": "+84912345678",
+                "email": phone_email,
+                "otpCode": p_code,
+                "displayName": "Trần SĐT",
+            },
+        )
+        self.assertEqual(st_phone_ok, 200)
+        self.assertEqual(phone_res["authProvider"], "phone")
+        self.assertEqual(phone_res["phone"], "0912345678")
+        self.assertEqual(phone_res["email"], phone_email)
+        self.assertTrue(phone_res["emailVerified"])
+        self.assertTrue(phone_res["token"])
+
+        # Profile endpoints include username and phone
+        st_me, me = self._request("GET", "/api/v1/auth/me", token=phone_res["token"])
+        self.assertEqual(st_me, 200)
+        self.assertEqual(me["phone"], "0912345678")
+        self.assertIn("username", me)
+
+        st_prof, prof = self._request(
+            "GET", "/api/v1/me/profile", token=phone_res["token"]
+        )
+        self.assertEqual(st_prof, 200)
+        self.assertEqual(prof["phone"], "0912345678")
+        self.assertIn("username", prof)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
