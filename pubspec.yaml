@@ -18,6 +18,8 @@ dependencies:
   latlong2: ^0.9.1
   speech_to_text: ^7.0.0
   flutter_tts: ^4.2.0
+  google_sign_in: ^6.2.1
+  crypto: ^3.0.3
 
 dev_dependencies:
   flutter_test:
@@ -30,5 +32,6 @@ flutter:
     - assets/images/3d/
     - assets/images/diseases/
     - assets/images/tips/
+    - assets/images/crops/
     - assets/icons/
     - assets/presets/
